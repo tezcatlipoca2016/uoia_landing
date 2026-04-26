@@ -43,15 +43,15 @@
 }
 
 :root {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
+  --primary: oklch(0.54 0.14 175);
+  --primary-foreground: oklch(0.97 0.01 175);
+  --sidebar-primary: oklch(0.54 0.14 175);
+  --sidebar-primary-foreground: oklch(0.97 0.01 175);
+  --chart-1: oklch(0.7 0.1 175);
+  --chart-2: oklch(0.6 0.12 175);
+  --chart-3: oklch(0.54 0.14 175);
+  --chart-4: oklch(0.48 0.15 175);
+  --chart-5: oklch(0.42 0.16 175);
   --radius: 0.65rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.235 0.015 65);
