@@ -9,6 +9,8 @@ import Athletics from "./pages/Athletics";
 import Apply from "./pages/Apply";
 import AdminDashboard from "./pages/AdminDashboard";
 import Portal from "./pages/Portal";
+import Contact from "./pages/Contact";
+import About from "./pages/About";
 
 function Router() {
   return (
@@ -21,6 +23,8 @@ function Router() {
       <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/portal"} component={Portal} />
       <Route path={"/track"} component={Portal} />
+      <Route path={"/contact"} component={Contact} />
+      <Route path={"/about"} component={About} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

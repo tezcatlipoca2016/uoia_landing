@@ -1,0 +1,275 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
+import NavBar from "@/components/NavBar";
+import { MapPin, Phone, Mail, Globe, Facebook, Instagram, ArrowRight } from "lucide-react";
+
+const CAMPUSES = [
+  { city: "Mérida", country: "Mexico", flag: "🇲🇽", address: "Mérida, Yucatán, México", currency: "MX$26,000 / term" },
+  { city: "Dallas", country: "USA", flag: "🇺🇸", address: "Dallas, Texas, USA", currency: "$1,500 / residency" },
+  { city: "Nottingham", country: "UK", flag: "🇬🇧", address: "Nottingham, England, UK", currency: "£1,500 / camp" },
+  { city: "Vienna", country: "Austria", flag: "🇦🇹", address: "Vienna, Austria", currency: "€1,500 / camp" },
+];
+
+export default function Contact() {
+  const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
+  const [submitted, setSubmitted] = useState(false);
+
+  const submitMutation = trpc.admissions.submit.useMutation({
+    onSuccess: () => {
+      setSubmitted(true);
+      toast.success("Message sent! We'll be in touch within 24 hours.");
+    },
+    onError: () => {
+      toast.error("Something went wrong. Please try again or email us directly.");
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name || !form.email || !form.message) return;
+    const [firstName, ...rest] = form.name.split(" ");
+    submitMutation.mutate({
+      studentFirstName: firstName || form.name,
+      studentLastName: rest.join(" ") || "—",
+      parentName: form.name,
+      parentEmail: form.email,
+      parentPhone: form.phone,
+      inquiryType: "contact_form",
+      message: `[${form.subject}] ${form.message}`,
+      entryPoint: "contact_page",
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900">
+      <NavBar />
+
+      {/* Hero */}
+      <section className="relative pt-32 pb-20 px-4 overflow-hidden">
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute top-20 left-1/4 w-96 h-96 bg-teal-500 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500 rounded-full blur-3xl" />
+        </div>
+        <div className="max-w-4xl mx-auto text-center relative z-10">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="inline-flex items-center gap-2 bg-teal-500/20 text-teal-300 border border-teal-500/30 rounded-full px-4 py-2 text-sm font-semibold mb-6">
+              <Mail className="w-4 h-4" /> Get in Touch
+            </div>
+            <h1 className="text-5xl lg:text-6xl font-black text-white mb-6">
+              Let's Start Your{" "}
+              <span className="bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">
+                Journey
+              </span>
+            </h1>
+            <p className="text-white/60 text-xl max-w-2xl mx-auto">
+              Our Admissions Advisors are ready to answer your questions and guide your family through the enrollment process.
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <section className="pb-24 px-4">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-10">
+
+          {/* Left: Info */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.1 }}
+            className="lg:col-span-2 space-y-6"
+          >
+            {/* Direct Contact */}
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+              <h3 className="text-white font-black text-lg mb-5">Direct Contact</h3>
+              <div className="space-y-4">
+                <a href="mailto:admissions@universaloneacademy.com" className="flex items-center gap-3 text-white/70 hover:text-teal-400 transition-colors group">
+                  <div className="w-9 h-9 bg-teal-500/20 rounded-xl flex items-center justify-center group-hover:bg-teal-500/30 transition-colors">
+                    <Mail className="w-4 h-4 text-teal-400" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-white/40 uppercase tracking-wider">Email</div>
+                    <div className="text-sm font-semibold">admissions@universaloneacademy.com</div>
+                  </div>
+                </a>
+                <a href="https://universaloneacademy.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-white/70 hover:text-teal-400 transition-colors group">
+                  <div className="w-9 h-9 bg-teal-500/20 rounded-xl flex items-center justify-center group-hover:bg-teal-500/30 transition-colors">
+                    <Globe className="w-4 h-4 text-teal-400" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-white/40 uppercase tracking-wider">Website</div>
+                    <div className="text-sm font-semibold">universaloneacademy.com</div>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            {/* Social */}
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+              <h3 className="text-white font-black text-lg mb-4">Follow Us</h3>
+              <div className="flex gap-3">
+                {[
+                  { icon: Facebook, label: "Facebook", href: "https://facebook.com/universaloneacademy", color: "bg-blue-600/20 text-blue-400" },
+                  { icon: Instagram, label: "Instagram", href: "https://instagram.com/universaloneacademy", color: "bg-pink-600/20 text-pink-400" },
+                ].map(s => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`flex items-center gap-2 px-4 py-2.5 ${s.color} rounded-xl text-sm font-semibold hover:opacity-80 transition-opacity`}
+                  >
+                    <s.icon className="w-4 h-4" />
+                    {s.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Global Campuses */}
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
+              <h3 className="text-white font-black text-lg mb-4">Global Campuses</h3>
+              <div className="space-y-3">
+                {CAMPUSES.map(c => (
+                  <div key={c.city} className="flex items-start gap-3">
+                    <span className="text-2xl flex-shrink-0">{c.flag}</span>
+                    <div>
+                      <div className="text-white font-bold text-sm">{c.city}, {c.country}</div>
+                      <div className="text-white/40 text-xs">{c.address}</div>
+                      <div className="text-teal-400 text-xs font-semibold mt-0.5">{c.currency}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right: Form */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 }}
+            className="lg:col-span-3"
+          >
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
+              {submitted ? (
+                <div className="text-center py-12">
+                  <div className="text-6xl mb-4">✅</div>
+                  <h3 className="text-white font-black text-2xl mb-3">Message Received!</h3>
+                  <p className="text-white/60 mb-6">
+                    Thank you for reaching out. Our Admissions Advisor will contact you within 24 hours.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                    <a href="/apply">
+                      <Button className="bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold">
+                        Start Full Application <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </a>
+                    <a href="/portal">
+                      <Button variant="outline" className="border-white/20 text-white/70 hover:text-white bg-transparent">
+                        Track Your Application
+                      </Button>
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <h2 className="text-white font-black text-2xl mb-2">Send Us a Message</h2>
+                  <p className="text-white/50 text-sm mb-6">Fill out the form and an Admissions Advisor will respond within 24 hours.</p>
+                  <form onSubmit={handleSubmit} className="space-y-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-white/70 text-sm mb-1.5 block">Full Name *</Label>
+                        <Input
+                          value={form.name}
+                          onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                          placeholder="Your full name"
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white/70 text-sm mb-1.5 block">Email Address *</Label>
+                        <Input
+                          type="email"
+                          value={form.email}
+                          onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+                          placeholder="your@email.com"
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-white/70 text-sm mb-1.5 block">Phone Number</Label>
+                        <Input
+                          value={form.phone}
+                          onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
+                          placeholder="+1 (555) 000-0000"
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-white/70 text-sm mb-1.5 block">Subject</Label>
+                        <Input
+                          value={form.subject}
+                          onChange={e => setForm(f => ({ ...f, subject: e.target.value }))}
+                          placeholder="e.g. Admissions Inquiry"
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <Label className="text-white/70 text-sm mb-1.5 block">Message *</Label>
+                      <Textarea
+                        value={form.message}
+                        onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
+                        placeholder="Tell us about your child, which program interests you, and any questions you have..."
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/30 min-h-[140px] resize-none"
+                        required
+                      />
+                    </div>
+                    <Button
+                      type="submit"
+                      disabled={submitMutation.isPending}
+                      className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold py-3 text-base"
+                    >
+                      {submitMutation.isPending ? (
+                        <span className="flex items-center gap-2"><span className="animate-spin">⏳</span> Sending...</span>
+                      ) : (
+                        <span className="flex items-center gap-2"><Mail className="w-4 h-4" /> Send Message</span>
+                      )}
+                    </Button>
+                    <p className="text-white/30 text-xs text-center">
+                      By submitting, you agree to be contacted by our Admissions team. We respect your privacy.
+                    </p>
+                  </form>
+                </>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Footer CTA */}
+      <section className="border-t border-white/10 py-12 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <h3 className="text-white font-black text-2xl mb-3">Ready to Begin?</h3>
+          <p className="text-white/50 mb-6">Submit a full application and receive your personalized scholarship award letter.</p>
+          <a href="/apply">
+            <Button size="lg" className="bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold shadow-lg hover:shadow-teal-500/30 transition-all">
+              Start Full Application <ArrowRight className="w-5 h-5 ml-2" />
+            </Button>
+          </a>
+        </div>
+      </section>
+    </div>
+  );
+}

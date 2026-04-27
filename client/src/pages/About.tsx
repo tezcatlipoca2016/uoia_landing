@@ -1,0 +1,252 @@
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import NavBar from "@/components/NavBar";
+import { ArrowRight, Leaf, Globe, Zap, Award, Users, BookOpen } from "lucide-react";
+
+const fadeInUp = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true }, transition: { duration: 0.6 } };
+
+const VALUES = [
+  { icon: Leaf, title: "Solarpunk Vision", desc: "We believe in a future where technology and nature coexist in harmony. Our campuses are living laboratories of sustainable innovation.", color: "from-emerald-500/20 to-teal-500/10 border-emerald-500/20", iconColor: "text-emerald-400" },
+  { icon: Zap, title: "STEAM Excellence", desc: "Science, Technology, Engineering, Arts, and Mathematics are woven into every lesson, project, and experience at Universal One.", color: "from-amber-500/20 to-orange-500/10 border-amber-500/20", iconColor: "text-amber-400" },
+  { icon: Globe, title: "Polyglot Culture", desc: "Students learn in multiple languages, building the cognitive flexibility and cultural empathy needed to thrive in a global society.", color: "from-blue-500/20 to-indigo-500/10 border-blue-500/20", iconColor: "text-blue-400" },
+  { icon: Award, title: "Athletic Excellence", desc: "Our international athletic programs develop discipline, resilience, and teamwork — qualities that define leaders in every field.", color: "from-red-500/20 to-orange-500/10 border-red-500/20", iconColor: "text-red-400" },
+  { icon: Users, title: "Global Community", desc: "With students from 50+ countries, Universal One is a microcosm of the world — diverse, inclusive, and united by curiosity.", color: "from-purple-500/20 to-violet-500/10 border-purple-500/20", iconColor: "text-purple-400" },
+  { icon: BookOpen, title: "Knowledge Seekers", desc: "We don't just teach content — we cultivate the love of learning itself. Every student is a Knowledge Seeker on a lifelong journey.", color: "from-teal-500/20 to-cyan-500/10 border-teal-500/20", iconColor: "text-teal-400" },
+];
+
+const TEAM = [
+  { name: "Admissions Team", role: "Global Enrollment Advisors", emoji: "🌍", desc: "Dedicated advisors guiding families through every step of the enrollment journey across all four campuses." },
+  { name: "STEAM Faculty", role: "Certified Educators", emoji: "🔬", desc: "Passionate teachers who integrate science, technology, engineering, arts, and mathematics into every lesson." },
+  { name: "Athletic Coaches", role: "International Trainers", emoji: "⚽", desc: "Professional coaches with international competition experience preparing student-athletes for global stages." },
+  { name: "Language Instructors", role: "Polyglot Educators", emoji: "🗣️", desc: "Native-speaking instructors building multilingual fluency and cross-cultural communication skills." },
+];
+
+const STATS = [
+  { number: "150k+", label: "Scholarships Awarded", icon: "🏆" },
+  { number: "50+", label: "Countries Represented", icon: "🌍" },
+  { number: "4", label: "Global Campuses", icon: "🏫" },
+  { number: "100%", label: "STEAM Integrated", icon: "🔬" },
+];
+
+export default function About() {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900">
+      <NavBar />
+
+      {/* Hero */}
+      <section className="relative pt-32 pb-24 px-4 overflow-hidden">
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute top-20 left-1/3 w-96 h-96 bg-teal-500 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 right-1/4 w-80 h-80 bg-purple-500 rounded-full blur-3xl" />
+        </div>
+        <div className="max-w-5xl mx-auto relative z-10">
+          <motion.div {...fadeInUp} className="text-center mb-16">
+            <div className="inline-flex items-center gap-2 bg-teal-500/20 text-teal-300 border border-teal-500/30 rounded-full px-4 py-2 text-sm font-semibold mb-6">
+              <Leaf className="w-4 h-4" /> Our Story
+            </div>
+            <h1 className="text-5xl lg:text-7xl font-black text-white mb-6 leading-tight">
+              Educating the{" "}
+              <span className="bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent">
+                Whole Child
+              </span>
+            </h1>
+            <p className="text-white/60 text-xl max-w-3xl mx-auto leading-relaxed">
+              Universal One International Academy was founded on a simple but radical belief: every child deserves a world-class education that nurtures their intellect, body, creativity, and global citizenship.
+            </p>
+          </motion.div>
+
+          {/* Stats */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+          >
+            {STATS.map((stat, i) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center hover:bg-white/10 transition-all"
+              >
+                <div className="text-3xl mb-2">{stat.icon}</div>
+                <div className="text-3xl font-black bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">{stat.number}</div>
+                <div className="text-white/50 text-xs uppercase tracking-wider mt-1">{stat.label}</div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Mission */}
+      <section className="py-20 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <motion.div {...fadeInUp}>
+              <div className="text-teal-400 uppercase text-xs font-bold tracking-widest mb-4">Our Mission</div>
+              <h2 className="text-4xl font-black text-white mb-6 leading-tight">
+                Where Nature Meets{" "}
+                <span className="text-teal-400">Technology</span>
+              </h2>
+              <p className="text-white/60 text-lg leading-relaxed mb-6">
+                At Universal One, we envision a Solarpunk future — one where advanced technology harmonizes with the natural world, and education prepares young people to build that future with wisdom, creativity, and compassion.
+              </p>
+              <p className="text-white/60 leading-relaxed mb-8">
+                Our curriculum integrates STEAM disciplines with multilingual education, competitive athletics, and environmental stewardship. Students don't just learn about the world — they learn to shape it.
+              </p>
+              <a href="/apply">
+                <Button className="bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold">
+                  Join the Academy <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </a>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="grid grid-cols-2 gap-4"
+            >
+              {[
+                { emoji: "🌱", title: "Sustainable Campuses", desc: "Solar-powered, eco-designed learning environments" },
+                { emoji: "🤖", title: "AI Integration", desc: "Technology as a tool for human flourishing" },
+                { emoji: "🎨", title: "Arts & Creativity", desc: "Expression as the foundation of innovation" },
+                { emoji: "🏆", title: "Global Competition", desc: "International stages for every talent" },
+              ].map(item => (
+                <div key={item.title} className="bg-white/5 border border-white/10 rounded-2xl p-5 hover:bg-white/10 transition-all">
+                  <div className="text-3xl mb-3">{item.emoji}</div>
+                  <div className="text-white font-bold text-sm mb-1">{item.title}</div>
+                  <div className="text-white/40 text-xs">{item.desc}</div>
+                </div>
+              ))}
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Core Values */}
+      <section className="py-20 px-4">
+        <div className="max-w-6xl mx-auto">
+          <motion.div {...fadeInUp} className="text-center mb-12">
+            <div className="text-teal-400 uppercase text-xs font-bold tracking-widest mb-4">What We Stand For</div>
+            <h2 className="text-4xl font-black text-white mb-4">Our Core Values</h2>
+            <p className="text-white/50 max-w-2xl mx-auto">Six pillars that define every experience at Universal One International Academy.</p>
+          </motion.div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {VALUES.map((v, i) => (
+              <motion.div
+                key={v.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+                className={`bg-gradient-to-br ${v.color} border rounded-2xl p-6 hover:scale-[1.02] transition-all`}
+              >
+                <div className={`w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center mb-4`}>
+                  <v.icon className={`w-5 h-5 ${v.iconColor}`} />
+                </div>
+                <h3 className="text-white font-black text-lg mb-2">{v.title}</h3>
+                <p className="text-white/60 text-sm leading-relaxed">{v.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Team */}
+      <section className="py-20 px-4">
+        <div className="max-w-5xl mx-auto">
+          <motion.div {...fadeInUp} className="text-center mb-12">
+            <div className="text-teal-400 uppercase text-xs font-bold tracking-widest mb-4">Our People</div>
+            <h2 className="text-4xl font-black text-white mb-4">The Team Behind the Vision</h2>
+            <p className="text-white/50 max-w-2xl mx-auto">Passionate educators, coaches, and advisors dedicated to every student's success.</p>
+          </motion.div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {TEAM.map((member, i) => (
+              <motion.div
+                key={member.name}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="bg-white/5 border border-white/10 rounded-2xl p-6 flex items-start gap-4 hover:bg-white/10 transition-all"
+              >
+                <div className="w-14 h-14 bg-gradient-to-br from-teal-500/30 to-emerald-500/20 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0">
+                  {member.emoji}
+                </div>
+                <div>
+                  <div className="text-white font-black">{member.name}</div>
+                  <div className="text-teal-400 text-xs font-semibold uppercase tracking-wider mb-2">{member.role}</div>
+                  <p className="text-white/50 text-sm leading-relaxed">{member.desc}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Global Campuses */}
+      <section className="py-20 px-4">
+        <div className="max-w-5xl mx-auto">
+          <motion.div {...fadeInUp} className="text-center mb-12">
+            <div className="text-teal-400 uppercase text-xs font-bold tracking-widest mb-4">Where We Are</div>
+            <h2 className="text-4xl font-black text-white mb-4">Four Global Campuses</h2>
+            <p className="text-white/50 max-w-2xl mx-auto">From the tropical heart of Mexico to the cultural capitals of Europe and North America.</p>
+          </motion.div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { flag: "🇲🇽", city: "Mérida", country: "Mexico", desc: "Flagship campus in the cultural heart of the Yucatán Peninsula", tuition: "MX$26,000 / term" },
+              { flag: "🇺🇸", city: "Dallas", country: "USA", desc: "Athletic residency program in the heart of Texas", tuition: "$1,500 / residency" },
+              { flag: "🇬🇧", city: "Nottingham", country: "UK", desc: "Residential camp in historic Nottingham, England", tuition: "£1,500 / camp" },
+              { flag: "🇦🇹", city: "Vienna", country: "Austria", desc: "European immersion in the City of Music and Culture", tuition: "€1,500 / camp" },
+            ].map((campus, i) => (
+              <motion.div
+                key={campus.city}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center hover:bg-white/10 transition-all"
+              >
+                <div className="text-4xl mb-3">{campus.flag}</div>
+                <div className="text-white font-black text-lg">{campus.city}</div>
+                <div className="text-white/40 text-xs uppercase tracking-wider mb-2">{campus.country}</div>
+                <p className="text-white/50 text-xs leading-relaxed mb-3">{campus.desc}</p>
+                <div className="text-teal-400 text-xs font-bold">{campus.tuition}</div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-20 px-4">
+        <div className="max-w-3xl mx-auto">
+          <motion.div
+            {...fadeInUp}
+            className="bg-gradient-to-br from-teal-600/30 to-emerald-600/20 border border-teal-500/30 rounded-3xl p-12 text-center"
+          >
+            <div className="text-5xl mb-4">🌱</div>
+            <h2 className="text-4xl font-black text-white mb-4">Ready to Join the Family?</h2>
+            <p className="text-white/60 text-lg mb-8 max-w-xl mx-auto">
+              Enrollment is open for the upcoming academic year. Every accepted student receives a named scholarship recognition award.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <a href="/apply">
+                <Button size="lg" className="bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold shadow-lg hover:shadow-teal-500/30 transition-all">
+                  Apply for Admission <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </a>
+              <a href="/contact">
+                <Button size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 bg-transparent font-bold">
+                  Contact an Advisor
+                </Button>
+              </a>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+    </div>
+  );
+}

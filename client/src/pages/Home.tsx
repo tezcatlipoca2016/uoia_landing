@@ -1,4 +1,5 @@
 import { useAuth } from "@/_core/hooks/useAuth";
+import NavBar from "@/components/NavBar";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, Globe, Zap, Leaf, Users, Award, BookOpen } from "lucide-react";
 import { motion } from "framer-motion";
@@ -25,6 +26,7 @@ export default function Home() {
 
   return (
     <div className="w-full overflow-hidden">
+      <NavBar />
       {/* Hero Section */}
       <section className="relative py-24 lg:py-40 bg-gradient-to-br from-teal-50 via-white to-purple-50 overflow-hidden">
         {/* Animated background elements */}

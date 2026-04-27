@@ -1,0 +1,219 @@
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail } from "lucide-react";
+
+const NAV_LINKS = [
+  { label: "Home", href: "/" },
+  {
+    label: "Academy",
+    href: "#",
+    children: [
+      { label: "STEAM Curriculum", href: "/", icon: Zap, desc: "Science, Technology, Engineering, Arts & Math" },
+      { label: "AI Academy", href: "/", icon: BookOpen, desc: "K-12 AI & technology integration" },
+      { label: "Polyglot Program", href: "/", icon: Globe, desc: "Multilingual education in 3+ languages" },
+    ],
+  },
+  {
+    label: "Athletics",
+    href: "/athletics",
+    children: [
+      { label: "Gap Year Program", href: "/athletics", icon: Award, desc: "Train. Compete. Transform." },
+      { label: "Global Training Hubs", href: "/athletics", icon: Globe, desc: "Dallas, Denver, Vienna, Mérida" },
+    ],
+  },
+  { label: "Apply", href: "/apply" },
+  { label: "Track Application", href: "/portal" },
+  { label: "Contact", href: "/contact" },
+];
+
+export default function NavBar() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [location] = useLocation();
+
+  useEffect(() => {
+    const handler = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", handler);
+    return () => window.removeEventListener("scroll", handler);
+  }, []);
+
+  useEffect(() => {
+    setOpen(false);
+    setActiveDropdown(null);
+  }, [location]);
+
+  return (
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled ? "bg-slate-900/95 backdrop-blur-xl shadow-2xl border-b border-white/10" : "bg-transparent"
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 lg:h-20">
+          {/* Logo */}
+          <Link href="/">
+            <div className="flex items-center gap-3 cursor-pointer group">
+              <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-xl flex items-center justify-center font-black text-white text-lg shadow-lg group-hover:shadow-teal-500/30 transition-all">
+                U
+              </div>
+              <div className="hidden sm:block">
+                <div className="text-white font-black text-sm leading-tight">Universal One</div>
+                <div className="text-teal-400 text-xs font-semibold tracking-wider">INTERNATIONAL ACADEMY</div>
+              </div>
+            </div>
+          </Link>
+
+          {/* Desktop Nav */}
+          <nav className="hidden lg:flex items-center gap-1">
+            {NAV_LINKS.map(link => (
+              <div
+                key={link.label}
+                className="relative"
+                onMouseEnter={() => link.children && setActiveDropdown(link.label)}
+                onMouseLeave={() => setActiveDropdown(null)}
+              >
+                {link.children ? (
+                  <button
+                    className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+                      location.startsWith(link.href) && link.href !== "#"
+                        ? "text-teal-400 bg-teal-500/10"
+                        : "text-white/80 hover:text-white hover:bg-white/10"
+                    }`}
+                  >
+                    {link.label}
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${activeDropdown === link.label ? "rotate-180" : ""}`} />
+                  </button>
+                ) : (
+                  <Link href={link.href}>
+                    <span
+                      className={`flex items-center px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                        location === link.href
+                          ? "text-teal-400 bg-teal-500/10"
+                          : "text-white/80 hover:text-white hover:bg-white/10"
+                      }`}
+                    >
+                      {link.label}
+                    </span>
+                  </Link>
+                )}
+
+                {/* Dropdown */}
+                <AnimatePresence>
+                  {link.children && activeDropdown === link.label && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.97 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute top-full left-0 mt-2 w-72 bg-slate-800/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
+                    >
+                      {link.children.map(child => (
+                        <Link key={child.label} href={child.href}>
+                          <div className="flex items-start gap-3 px-4 py-3 hover:bg-white/5 transition-colors cursor-pointer group">
+                            <div className="w-8 h-8 bg-teal-500/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-teal-500/30 transition-colors">
+                              <child.icon className="w-4 h-4 text-teal-400" />
+                            </div>
+                            <div>
+                              <div className="text-white text-sm font-semibold">{child.label}</div>
+                              <div className="text-white/40 text-xs mt-0.5">{child.desc}</div>
+                            </div>
+                          </div>
+                        </Link>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ))}
+          </nav>
+
+          {/* CTA + Mobile Toggle */}
+          <div className="flex items-center gap-3">
+            <Link href="/apply">
+              <Button
+                size="sm"
+                className="hidden sm:flex bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold shadow-lg hover:shadow-teal-500/30 transition-all"
+              >
+                Enroll Now
+              </Button>
+            </Link>
+            <button
+              className="lg:hidden w-10 h-10 flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-all"
+              onClick={() => setOpen(!open)}
+              aria-label="Toggle menu"
+            >
+              {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="lg:hidden bg-slate-900/98 backdrop-blur-xl border-t border-white/10 overflow-hidden"
+          >
+            <div className="px-4 py-4 space-y-1">
+              {NAV_LINKS.map(link => (
+                <div key={link.label}>
+                  {link.children ? (
+                    <>
+                      <button
+                        className="w-full flex items-center justify-between px-4 py-3 text-white/80 hover:text-white hover:bg-white/5 rounded-xl text-sm font-semibold transition-all"
+                        onClick={() => setActiveDropdown(activeDropdown === link.label ? null : link.label)}
+                      >
+                        {link.label}
+                        <ChevronDown className={`w-4 h-4 transition-transform ${activeDropdown === link.label ? "rotate-180" : ""}`} />
+                      </button>
+                      <AnimatePresence>
+                        {activeDropdown === link.label && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="ml-4 space-y-1 overflow-hidden"
+                          >
+                            {link.children.map(child => (
+                              <Link key={child.label} href={child.href}>
+                                <div className="flex items-center gap-3 px-4 py-2.5 text-white/60 hover:text-white hover:bg-white/5 rounded-xl text-sm transition-all cursor-pointer">
+                                  <child.icon className="w-4 h-4 text-teal-400 flex-shrink-0" />
+                                  {child.label}
+                                </div>
+                              </Link>
+                            ))}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </>
+                  ) : (
+                    <Link href={link.href}>
+                      <div className={`px-4 py-3 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                        location === link.href ? "text-teal-400 bg-teal-500/10" : "text-white/80 hover:text-white hover:bg-white/5"
+                      }`}>
+                        {link.label}
+                      </div>
+                    </Link>
+                  )}
+                </div>
+              ))}
+              <div className="pt-3 border-t border-white/10">
+                <Link href="/apply">
+                  <Button className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold">
+                    Enroll Now
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}

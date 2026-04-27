@@ -21,9 +21,9 @@
 
 ## Pending
 - [x] Parent portal (/portal) for families to track application by Lead ID
-- [ ] Navigation header with menu links across all pages
-- [ ] Contact page (/contact)
-- [ ] About page (/about)
+- [x] Navigation header with menu links across all pages (NavBar component with dropdowns)
+- [x] Contact page (/contact)
+- [x] About page (/about)
 - [ ] Acceptance letter / scholarship award letter PDF generation
 - [ ] Email notifications to families on status change
 - [ ] Parent portal to track application status by Lead ID

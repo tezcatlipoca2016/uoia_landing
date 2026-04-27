@@ -1,4 +1,5 @@
 import { useState } from "react";
+import NavBar from "@/components/NavBar";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -114,6 +115,7 @@ export default function Apply() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-teal-900 to-slate-900">
+      <NavBar />
       {/* Hero */}
       <div className="relative py-20 px-6 text-center overflow-hidden">
         <div className="absolute inset-0 opacity-10">
