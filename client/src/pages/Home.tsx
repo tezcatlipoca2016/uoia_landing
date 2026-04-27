@@ -1,424 +1,472 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Check, Quote } from "lucide-react";
+import { ArrowRight, Check, Globe, Zap, Leaf, Users, Award, BookOpen } from "lucide-react";
+import { motion } from "framer-motion";
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6 }
+};
+
+const staggerContainer = {
+  animate: {
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    }
+  }
+};
 
 export default function Home() {
   return (
     <div className="w-full overflow-hidden">
       {/* Hero Section */}
-      <section className="relative py-20 lg:py-32 bg-gradient-to-b from-teal-50 to-white overflow-hidden">
-        <div className="absolute inset-0 opacity-20">
-          <img
-            src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029268014/kJkVfBYImitGxwIT.jpeg"
-            alt="Background"
-            className="w-full h-full object-cover"
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/50 to-white/80"></div>
+      <section className="relative py-24 lg:py-40 bg-gradient-to-br from-teal-50 via-white to-purple-50 overflow-hidden">
+        {/* Animated background elements */}
+        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-teal-200 to-transparent rounded-full opacity-20 blur-3xl -mr-48 -mt-48 animate-pulse"></div>
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-purple-200 to-transparent rounded-full opacity-20 blur-3xl -ml-48 -mb-48 animate-pulse" style={{ animationDelay: "1s" }}></div>
 
         <div className="container relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          <motion.div 
+            className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center"
+            variants={staggerContainer}
+            initial="initial"
+            animate="animate"
+          >
             {/* Left Content */}
-            <div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-100 text-teal-700 rounded-full text-sm font-medium mb-6 border border-teal-200">
-                <span>✨</span>
+            <motion.div variants={fadeInUp}>
+              <motion.div 
+                className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-100 to-emerald-100 text-teal-700 rounded-full text-sm font-semibold mb-6 border border-teal-200 shadow-sm"
+                whileHover={{ scale: 1.05 }}
+              >
+                <span className="text-lg">✨</span>
                 <span>Welcome to the Future of Education</span>
-              </div>
+              </motion.div>
 
-              <h1 className="text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+              <h1 className="text-5xl lg:text-7xl font-black mb-6 leading-tight tracking-tight">
                 Universal One <br />
-                <span className="bg-gradient-to-r from-teal-600 via-purple-600 to-orange-500 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-teal-600 via-emerald-500 to-purple-600 bg-clip-text text-transparent">
                   International Academy
                 </span>
               </h1>
 
-              <p className="text-lg text-gray-600 mb-8 max-w-md leading-relaxed">
-                Empowering the next generation of Knowledge Seekers through S.T.E.A.M. innovation, global citizenship, and creative leadership.
+              <p className="text-lg lg:text-xl text-gray-700 mb-8 max-w-lg leading-relaxed font-medium">
+                Empowering the next generation of Knowledge Seekers through <span className="font-bold text-teal-600">S.T.E.A.M.</span> innovation, global citizenship, and creative leadership.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 mb-12">
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-teal-600 hover:bg-teal-700 text-white shadow-lg hover:shadow-xl transition-all"
-                >
-                  <a href="https://universaloneacademy.com/registration-2026" target="_blank" rel="noopener noreferrer">
-                    Apply for Admission
-                  </a>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  size="lg"
-                  className="border-2 border-gray-300 hover:bg-gray-50"
-                >
-                  <a href="https://universaloneacademy.com/giveaway-2" target="_blank" rel="noopener noreferrer">
-                    Scholarship Giveaway
-                  </a>
-                </Button>
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg hover:shadow-2xl transition-all font-semibold text-base"
+                  >
+                    <a href="https://universaloneacademy.com/registration-2026" target="_blank" rel="noopener noreferrer">
+                      Apply for Admission <ArrowRight className="w-5 h-5 ml-2" />
+                    </a>
+                  </Button>
+                </motion.div>
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Button
+                    asChild
+                    size="lg"
+                    className="border-2 border-teal-600 text-teal-600 hover:bg-teal-50 font-semibold text-base"
+                  >
+                    <a href="https://universaloneacademy.com/giveaway-2" target="_blank" rel="noopener noreferrer">
+                      Scholarship Giveaway
+                    </a>
+                  </Button>
+                </motion.div>
               </div>
 
               {/* Stats */}
-              <div className="flex flex-wrap gap-8 pt-8 border-t border-gray-200">
-                <div>
-                  <div className="text-3xl font-bold text-gray-900">150k+</div>
-                  <div className="text-sm text-gray-600 uppercase tracking-wide font-medium">Scholarships</div>
-                </div>
-                <div className="h-12 w-px bg-gray-300"></div>
-                <div>
-                  <div className="text-3xl font-bold text-gray-900">50+</div>
-                  <div className="text-sm text-gray-600 uppercase tracking-wide font-medium">Countries</div>
-                </div>
-                <div className="h-12 w-px bg-gray-300"></div>
-                <div>
-                  <div className="text-3xl font-bold text-gray-900">100%</div>
-                  <div className="text-sm text-gray-600 uppercase tracking-wide font-medium">S.T.E.A.M. Focus</div>
-                </div>
-              </div>
-            </div>
+              <motion.div variants={fadeInUp} className="flex flex-wrap gap-8 pt-8 border-t border-gray-200">
+                {[
+                  { number: "150k+", label: "Scholarships" },
+                  { number: "50+", label: "Countries" },
+                  { number: "100%", label: "S.T.E.A.M. Focus" },
+                  { number: "4", label: "Global Campuses" }
+                ].map((stat, idx) => (
+                  <motion.div key={idx} whileHover={{ scale: 1.1 }}>
+                    <div className="text-3xl lg:text-4xl font-black bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">{stat.number}</div>
+                    <div className="text-xs text-gray-600 uppercase tracking-widest font-bold">{stat.label}</div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            </motion.div>
 
             {/* Right Image */}
-            <div className="relative">
-              <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
+            <motion.div 
+              variants={fadeInUp}
+              className="relative"
+              whileHover={{ scale: 1.02 }}
+              transition={{ duration: 0.3 }}
+            >
+              <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white">
                 <img
-                  src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029268014/IXDTDPneiTxfxomc.jpeg"
+                  src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_hero_solarpunk-iwzTwHSyMtzU8Pk8h8rGTY.webp"
                   alt="Students learning in a futuristic classroom"
                   className="w-full h-auto"
                 />
               </div>
-              <div className="absolute -bottom-6 -left-6 bg-white rounded-2xl p-4 shadow-xl border border-gray-100 max-w-xs">
+              <motion.div 
+                className="absolute -bottom-6 -left-6 bg-white rounded-2xl p-4 shadow-2xl border-2 border-teal-100 max-w-xs"
+                animate={{ y: [0, -10, 0] }}
+                transition={{ duration: 3, repeat: Infinity }}
+              >
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center text-white">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                    </svg>
+                  <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center text-white font-bold">
+                    🌍
                   </div>
                   <div>
-                    <div className="text-xs text-gray-600 uppercase tracking-wide font-semibold">Global Campus</div>
+                    <div className="text-xs text-gray-600 uppercase tracking-widest font-bold">Global Campus</div>
                     <div className="text-sm font-bold text-gray-900">Connecting Minds</div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
+              </motion.div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
       {/* Philosophy Section */}
-      <section className="relative py-20 lg:py-32 bg-white">
-        <div className="absolute inset-0 opacity-5">
-          <img
-            src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029268014/XHKZLUNMNnPHSyxl.jpeg"
-            alt="Background"
-            className="w-full h-full object-cover"
-          />
-        </div>
-
+      <section className="relative py-24 lg:py-40 bg-gradient-to-b from-white to-teal-50 overflow-hidden">
         <div className="container relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          <motion.div 
+            className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center"
+            variants={staggerContainer}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
             {/* Image */}
-            <div className="order-2 lg:order-1">
-              <div className="rounded-3xl overflow-hidden shadow-xl" style={{ borderRadius: "40px 4px 40px 4px" }}>
+            <motion.div variants={fadeInUp} className="order-2 lg:order-1">
+              <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
                 <img
-                  src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029268014/natPRXusyadxVEOI.jpeg"
+                  src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600https://images.unsplash.com/photo-1427504494785-cdab38d3b1e3?w=600&h=600&fit=croph=600https://images.unsplash.com/photo-1427504494785-cdab38d3b1e3?w=600&h=600&fit=cropfit=crop"
                   alt="Eco-friendly campus vision"
                   className="w-full h-auto"
                 />
               </div>
-            </div>
+            </motion.div>
 
             {/* Content */}
-            <div className="order-1 lg:order-2">
-              <div className="text-teal-600 uppercase text-sm font-bold tracking-widest mb-4">Our Philosophy</div>
-              <h2 className="text-4xl lg:text-5xl font-bold mb-6 leading-tight">
+            <motion.div variants={fadeInUp} className="order-1 lg:order-2">
+              <div className="text-teal-600 uppercase text-sm font-bold tracking-widest mb-4 flex items-center gap-2">
+                <Leaf className="w-5 h-5" />
+                Our Philosophy
+              </div>
+              <h2 className="text-4xl lg:text-5xl font-black mb-6 leading-tight">
                 Where <span className="text-teal-600">Nature</span> Meets <span className="text-orange-500">Technology</span>
               </h2>
-              <p className="text-lg text-gray-600 mb-8 leading-relaxed">
-                At UOIA, we believe in a Solarpunk future where technology harmonizes with the natural world. Our curriculum is designed to foster:
+              <p className="text-lg text-gray-700 mb-8 leading-relaxed font-medium">
+                At UOIA, we believe in a <span className="font-bold text-emerald-600">Solarpunk future</span> where technology harmonizes with the natural world. Our curriculum is designed to foster:
               </p>
 
-              <ul className="space-y-4 mb-8">
-                <li className="flex items-start gap-3">
-                  <Check className="w-6 h-6 text-orange-500 flex-shrink-0 mt-1" />
-                  <div>
-                    <strong className="text-gray-900">Critical Thinking:</strong>
-                    <span className="text-gray-600"> Solving real-world problems.</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Check className="w-6 h-6 text-orange-500 flex-shrink-0 mt-1" />
-                  <div>
-                    <strong className="text-gray-900">Creative Expression:</strong>
-                    <span className="text-gray-600"> Art as a catalyst for innovation.</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Check className="w-6 h-6 text-orange-500 flex-shrink-0 mt-1" />
-                  <div>
-                    <strong className="text-gray-900">Global Citizenship:</strong>
-                    <span className="text-gray-600"> Understanding our interconnected world.</span>
-                  </div>
-                </li>
+              <ul className="space-y-5 mb-8">
+                {[
+                  { icon: Zap, title: "Critical Thinking", desc: "Solving real-world problems." },
+                  { icon: Leaf, title: "Creative Expression", desc: "Art as a catalyst for innovation." },
+                  { icon: Globe, title: "Global Citizenship", desc: "Understanding our interconnected world." }
+                ].map((item, idx) => (
+                  <motion.li 
+                    key={idx}
+                    className="flex items-start gap-4 p-4 rounded-xl bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-100"
+                    whileHover={{ scale: 1.02, x: 10 }}
+                  >
+                    <item.icon className="w-6 h-6 text-orange-500 flex-shrink-0 mt-1" />
+                    <div>
+                      <strong className="text-gray-900 text-lg">{item.title}:</strong>
+                      <span className="text-gray-700"> {item.desc}</span>
+                    </div>
+                  </motion.li>
+                ))}
               </ul>
 
               <Button
                 asChild
-                variant="ghost"
-                className="text-teal-600 hover:text-teal-700 font-bold text-lg p-0 h-auto"
+                className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-base"
               >
                 <a href="https://universaloneacademy.com/about" target="_blank" rel="noopener noreferrer">
-                  Read Our Mission <ArrowRight className="w-5 h-5 ml-2 inline" />
+                  Read Our Mission <ArrowRight className="w-5 h-5 ml-2" />
                 </a>
               </Button>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* STEAM Section */}
+      <section className="relative py-24 lg:py-40 bg-white overflow-hidden">
+        <div className="container relative z-10">
+          <motion.div 
+            className="text-center mb-16"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+              A Holistic <span className="bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">S.T.E.A.M.</span> Approach
+            </h2>
+            <p className="text-xl text-gray-600 font-medium">Science, Technology, Engineering, Arts, and Mathematics integrated into every lesson.</p>
+          </motion.div>
+
+          <motion.div
+            className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white"
+            whileHover={{ scale: 1.02 }}
+            transition={{ duration: 0.3 }}
+          >
+            <img
+              src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_steam_section-QYNYMWABGLuCnUEgTmRfTU.webp"
+              alt="STEAM Education Integration"
+              className="w-full h-auto"
+            />
+          </motion.div>
         </div>
       </section>
 
       {/* Pathways Section */}
-      <section className="relative py-20 lg:py-32 bg-teal-50">
-        <div className="absolute inset-0 opacity-5">
-          <img
-            src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029268014/LzljbxaBuDYZRNko.jpeg"
-            alt="Background"
-            className="w-full h-full object-cover"
-          />
-        </div>
+      <section className="relative py-24 lg:py-40 bg-gradient-to-b from-teal-50 to-white overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-purple-200 to-transparent rounded-full opacity-20 blur-3xl -mr-48 -mt-48"></div>
 
         <div className="container relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl lg:text-5xl font-bold mb-4">
+          <motion.div 
+            className="text-center mb-16"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
               Your Child's <span className="bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">Journey</span>
             </h2>
-            <p className="text-xl text-gray-600">Tailored educational pathways for every stage of development.</p>
-          </div>
+            <p className="text-xl text-gray-600 font-medium">Tailored educational pathways for every stage of development.</p>
+          </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Early Years */}
-            <div className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
-              <div className="relative h-64 overflow-hidden">
-                <img
-                  src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029268014/jENzfMjiROpaUodF.jpeg"
-                  alt="Early Years Classroom"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute top-4 right-4 bg-white text-teal-600 px-3 py-1 rounded-full text-sm font-bold shadow-md">
-                  Ages 3-6
+          <motion.div 
+            className="grid grid-cols-1 md:grid-cols-3 gap-8"
+            variants={staggerContainer}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            {[
+              { 
+                age: "Ages 3-6", 
+                title: "Early Years", 
+                icon: "👶",
+                desc: "Play-based learning that sparks curiosity and builds a strong foundation in S.T.E.A.M. concepts." 
+              },
+              { 
+                age: "Ages 7-11", 
+                title: "Primary", 
+                icon: "📚",
+                desc: "Hands-on projects, robotics, and environmental science to develop critical thinking skills." 
+              },
+              { 
+                age: "Ages 12-18", 
+                title: "Secondary", 
+                icon: "🎓",
+                desc: "Advanced curriculum preparing students for university and leadership in a global society." 
+              }
+            ].map((pathway, idx) => (
+              <motion.div 
+                key={idx}
+                variants={fadeInUp}
+                className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all border-2 border-transparent hover:border-teal-200"
+                whileHover={{ y: -10 }}
+              >
+                <div className="relative h-64 overflow-hidden bg-gradient-to-br from-teal-100 to-purple-100 flex items-center justify-center">
+                  <span className="text-7xl">{pathway.icon}</span>
+                  <div className="absolute top-4 right-4 bg-white text-teal-600 px-3 py-1 rounded-full text-xs font-bold shadow-md">
+                    {pathway.age}
+                  </div>
                 </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-2xl font-bold mb-3">Early Years</h3>
-                <p className="text-gray-600 mb-4">
-                  Play-based learning that sparks curiosity and builds a strong foundation in S.T.E.A.M. concepts.
-                </p>
-                <a href="https://universaloneacademy.com/registration-2026" className="text-orange-500 font-semibold hover:text-orange-600 flex items-center gap-2">
-                  Learn More <ArrowRight className="w-4 h-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Primary */}
-            <div className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
-              <div className="relative h-64 overflow-hidden">
-                <img
-                  src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029268014/BGBtGShVTnptUvZY.jpeg"
-                  alt="Primary Students"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute top-4 right-4 bg-white text-teal-600 px-3 py-1 rounded-full text-sm font-bold shadow-md">
-                  Ages 7-11
+                <div className="p-6">
+                  <h3 className="text-2xl font-bold mb-3 text-gray-900">{pathway.title}</h3>
+                  <p className="text-gray-700 mb-4 leading-relaxed">
+                    {pathway.desc}
+                  </p>
+                  <a href="https://universaloneacademy.com/registration-2026" className="text-orange-500 font-bold hover:text-orange-600 flex items-center gap-2 group">
+                    Learn More <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </a>
                 </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-2xl font-bold mb-3">Primary</h3>
-                <p className="text-gray-600 mb-4">
-                  Hands-on projects, robotics, and environmental science to develop critical thinking skills.
-                </p>
-                <a href="https://universaloneacademy.com/registration-2026" className="text-orange-500 font-semibold hover:text-orange-600 flex items-center gap-2">
-                  Learn More <ArrowRight className="w-4 h-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Secondary */}
-            <div className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
-              <div className="relative h-64 overflow-hidden">
-                <img
-                  src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029268014/UfAGxmjyObPgzFvr.jpeg"
-                  alt="Secondary Lab"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute top-4 right-4 bg-white text-teal-600 px-3 py-1 rounded-full text-sm font-bold shadow-md">
-                  Ages 12-18
-                </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-2xl font-bold mb-3">Secondary</h3>
-                <p className="text-gray-600 mb-4">
-                  Advanced curriculum preparing students for university and leadership in a global society.
-                </p>
-                <a href="https://universaloneacademy.com/registration-2026" className="text-orange-500 font-semibold hover:text-orange-600 flex items-center gap-2">
-                  Learn More <ArrowRight className="w-4 h-4" />
-                </a>
-              </div>
-            </div>
-          </div>
+              </motion.div>
+            ))}
+          </motion.div>
         </div>
       </section>
 
-      {/* S.T.E.A.M. Curriculum Section */}
-      <section className="relative py-20 lg:py-32 bg-white">
-        <div className="absolute inset-0 opacity-5">
-          <img
-            src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029268014/kJkVfBYImitGxwIT.jpeg"
-            alt="Background"
-            className="w-full h-full object-cover"
-          />
-        </div>
-
+      {/* Athletics Section */}
+      <section className="relative py-24 lg:py-40 bg-white overflow-hidden">
         <div className="container relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl lg:text-5xl font-bold mb-4">
-              A Holistic <span className="bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">S.T.E.A.M.</span> Approach
+          <motion.div 
+            className="text-center mb-16"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+              International <span className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">Athletic Excellence</span>
             </h2>
-            <p className="text-xl text-gray-600">Science, Technology, Engineering, Arts, and Mathematics integrated into every lesson.</p>
-          </div>
+            <p className="text-xl text-gray-600 font-medium">Elite training programs with professional coaches and global opportunities.</p>
+          </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
-            {/* Science */}
-            <div className="bg-teal-50 p-8 rounded-xl text-center hover:shadow-lg transition-shadow">
-              <div className="text-5xl mb-4">🔬</div>
-              <h3 className="text-xl font-bold mb-3">Science</h3>
-              <p className="text-gray-600">Biology, Chemistry, and Environmental Science with hands-on labs.</p>
-            </div>
+          <motion.div
+            className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white"
+            whileHover={{ scale: 1.02 }}
+            transition={{ duration: 0.3 }}
+          >
+            <img
+              src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_athletic_section-FrqSzfuHdPWYzGjwRkNw9n.webp"
+              alt="Athletic Excellence"
+              className="w-full h-auto"
+            />
+          </motion.div>
+        </div>
+      </section>
 
-            {/* Technology */}
-            <div className="bg-blue-50 p-8 rounded-xl text-center hover:shadow-lg transition-shadow">
-              <div className="text-5xl mb-4">💻</div>
-              <h3 className="text-xl font-bold mb-3">Technology</h3>
-              <p className="text-gray-600">Coding, AI, and Digital Literacy for the modern age.</p>
-            </div>
+      {/* Community Section */}
+      <section className="relative py-24 lg:py-40 bg-gradient-to-b from-white to-purple-50 overflow-hidden">
+        <div className="container relative z-10">
+          <motion.div 
+            className="text-center mb-16"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+              Global <span className="bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">Community</span>
+            </h2>
+            <p className="text-xl text-gray-600 font-medium">Students from 50+ countries learning and growing together.</p>
+          </motion.div>
 
-            {/* Engineering */}
-            <div className="bg-orange-50 p-8 rounded-xl text-center hover:shadow-lg transition-shadow">
-              <div className="text-5xl mb-4">⚙️</div>
-              <h3 className="text-xl font-bold mb-3">Engineering</h3>
-              <p className="text-gray-600">Robotics, 3D Printing, and Sustainable Design.</p>
-            </div>
-
-            {/* Arts */}
-            <div className="bg-purple-50 p-8 rounded-xl text-center hover:shadow-lg transition-shadow">
-              <div className="text-5xl mb-4">🎨</div>
-              <h3 className="text-xl font-bold mb-3">Arts</h3>
-              <p className="text-gray-600">Visual Arts, Music, and Drama to fuel creativity.</p>
-            </div>
-
-            {/* Mathematics */}
-            <div className="bg-pink-50 p-8 rounded-xl text-center hover:shadow-lg transition-shadow">
-              <div className="text-5xl mb-4">📐</div>
-              <h3 className="text-xl font-bold mb-3">Mathematics</h3>
-              <p className="text-gray-600">Logic, Geometry, and Financial Literacy.</p>
-            </div>
-          </div>
+          <motion.div
+            className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white"
+            whileHover={{ scale: 1.02 }}
+            transition={{ duration: 0.3 }}
+          >
+            <img
+              src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_community_section-VLSnRXAkpnfvCqJBDz9zgK.webp"
+              alt="Global Community"
+              className="w-full h-auto"
+            />
+          </motion.div>
         </div>
       </section>
 
       {/* Testimonials Section */}
-      <section className="relative py-20 lg:py-32 bg-teal-50">
+      <section className="relative py-24 lg:py-40 bg-white overflow-hidden">
         <div className="container relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl lg:text-5xl font-bold mb-4">
-              Voices of the <span className="text-teal-600">Future</span>
+          <motion.div 
+            className="text-center mb-16"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+              Voices of the <span className="bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">Future</span>
             </h2>
-            <p className="text-xl text-gray-600">Hear from our community of parents and students.</p>
-          </div>
+            <p className="text-xl text-gray-600 font-medium">Hear from our community of parents and students.</p>
+          </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Testimonial 1 */}
-            <div className="bg-white p-8 rounded-xl shadow-lg">
-              <Quote className="w-8 h-8 text-teal-600 mb-4" />
-              <p className="text-lg text-gray-900 mb-6 leading-relaxed">
-                UOIA has completely transformed how my daughter views learning. She wakes up excited for school every single day.
-              </p>
-              <div className="flex items-center gap-4">
-                <img
-                  src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029268014/mJahxrWARWqWZsWB.png"
-                  alt="Parent"
-                  className="w-12 h-12 rounded-full object-cover"
-                />
-                <div>
-                  <h4 className="font-bold text-gray-900">Sarah J.</h4>
-                  <span className="text-sm text-gray-600">Parent of Year 4 Student</span>
+          <motion.div 
+            className="grid grid-cols-1 md:grid-cols-3 gap-8"
+            variants={staggerContainer}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            {[
+              {
+                text: "UOIA has completely transformed how my daughter views learning. She wakes up excited for school every single day.",
+                author: "Sarah J.",
+                role: "Parent of Year 4 Student"
+              },
+              {
+                text: "The robotics program is amazing! I learned how to code and build my own solar-powered car. It's the best school ever.",
+                author: "Michael T.",
+                role: "Year 6 Student"
+              },
+              {
+                text: "I enjoy participating in physical education and studying botany. There are so many incredible things we can do here at Universal One.",
+                author: "Valentina Simón",
+                role: "Student"
+              }
+            ].map((testimonial, idx) => (
+              <motion.div 
+                key={idx}
+                variants={fadeInUp}
+                className="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all border-2 border-teal-100"
+                whileHover={{ y: -5 }}
+              >
+                <div className="flex gap-1 mb-4">
+                  {[...Array(5)].map((_, i) => (
+                    <span key={i} className="text-yellow-400">⭐</span>
+                  ))}
                 </div>
-              </div>
-            </div>
-
-            {/* Testimonial 2 */}
-            <div className="bg-white p-8 rounded-xl shadow-lg">
-              <Quote className="w-8 h-8 text-teal-600 mb-4" />
-              <p className="text-lg text-gray-900 mb-6 leading-relaxed">
-                The robotics program is amazing! I learned how to code and build my own solar-powered car. It's the best school ever.
-              </p>
-              <div className="flex items-center gap-4">
-                <img
-                  src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029268014/UfwwakStIbJOlEff.png"
-                  alt="Student"
-                  className="w-12 h-12 rounded-full object-cover"
-                />
+                <p className="text-gray-700 mb-6 italic text-lg leading-relaxed">
+                  "{testimonial.text}"
+                </p>
                 <div>
-                  <h4 className="font-bold text-gray-900">Michael T.</h4>
-                  <span className="text-sm text-gray-600">Year 6 Student</span>
+                  <p className="font-bold text-gray-900 text-lg">{testimonial.author}</p>
+                  <p className="text-teal-600 font-semibold text-sm">{testimonial.role}</p>
                 </div>
-              </div>
-            </div>
-          </div>
+              </motion.div>
+            ))}
+          </motion.div>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="relative py-20 lg:py-32 bg-white">
-        <div className="container relative z-10">
-          <div className="relative rounded-3xl overflow-hidden p-12 lg:p-20 text-center">
-            <div className="absolute inset-0 -z-10">
-              <img
-                src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029268014/cjRreGUDaQiunrWl.jpeg"
-                alt="Background"
-                className="w-full h-full object-cover opacity-40"
-              />
-            </div>
-            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-teal-600/70 to-purple-600/70"></div>
-
-            <div className="relative z-10">
-              <h2 className="text-4xl lg:text-5xl font-bold text-white mb-4">
-                Join the <span className="text-white">Knowledge Seekers</span>
-              </h2>
-              <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
-                Enrollment is open for the upcoming academic year. Secure your child's future today.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-orange-500 hover:bg-orange-600 text-white shadow-lg hover:shadow-xl"
-                >
-                  <a href="https://universaloneacademy.com/registration-2026" target="_blank" rel="noopener noreferrer">
-                    Apply Now
-                  </a>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  size="lg"
-                  className="border-2 border-white/50 text-white hover:bg-white/10"
-                >
-                  <a href="https://universaloneacademy.com/giveaway-2" target="_blank" rel="noopener noreferrer">
-                    Scholarship Info
-                  </a>
-                </Button>
-              </div>
-            </div>
-          </div>
+      <section className="relative py-24 lg:py-40 bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-700 overflow-hidden">
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl -mr-48 -mt-48"></div>
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl -ml-48 -mb-48"></div>
         </div>
+
+        <motion.div 
+          className="container relative z-10 text-center"
+          variants={fadeInUp}
+          initial="initial"
+          whileInView="animate"
+          viewport={{ once: true }}
+        >
+          <h2 className="text-4xl lg:text-5xl font-black mb-4 text-white">
+            Join the Knowledge Seekers
+          </h2>
+          <p className="text-xl text-white/90 mb-8 font-medium max-w-2xl mx-auto">
+            Enrollment is open for the upcoming academic year. Secure your child's future today.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Button
+                asChild
+                size="lg"
+                className="bg-white text-teal-600 hover:bg-gray-100 font-bold text-base shadow-lg"
+              >
+                <a href="https://universaloneacademy.com/registration-2026" target="_blank" rel="noopener noreferrer">
+                  Apply Now <ArrowRight className="w-5 h-5 ml-2" />
+                </a>
+              </Button>
+            </motion.div>
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Button
+                asChild
+                size="lg"
+                className="bg-white/20 text-white hover:bg-white/30 border-2 border-white font-bold text-base"
+              >
+                <a href="https://universaloneacademy.com/giveaway-2" target="_blank" rel="noopener noreferrer">
+                  Scholarship Info
+                </a>
+              </Button>
+            </motion.div>
+          </div>
+        </motion.div>
       </section>
     </div>
   );
