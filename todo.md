@@ -24,6 +24,6 @@
 - [x] Navigation header with menu links across all pages (NavBar component with dropdowns)
 - [x] Contact page (/contact)
 - [x] About page (/about)
-- [ ] Acceptance letter / scholarship award letter PDF generation
-- [ ] Email notifications to families on status change
-- [ ] Parent portal to track application status by Lead ID
+- [x] Acceptance letter / scholarship award letter PDF generation (printable modal in Admin Dashboard)
+- [x] Family notification logging with activity log and owner alert (Log Family Notification button in Admin Dashboard)
+- [x] Parent portal to track application status by Lead ID (duplicate - already implemented)

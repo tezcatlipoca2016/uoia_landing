@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { Users, TrendingUp, Award, DollarSign, Search, ChevronRight, X, CheckCircle, Globe, Edit } from "lucide-react";
+import { Users, TrendingUp, Award, DollarSign, Search, ChevronRight, X, CheckCircle, Globe, Edit, FileText, Bell, Printer } from "lucide-react";
 import { getLoginUrl } from "@/const";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -53,6 +53,10 @@ export default function AdminDashboard() {
     startDate: "", residentialPlacement: "", adminNotes: "",
   });
   const [editingProgram, setEditingProgram] = useState<{ id: number; baseTuition: string } | null>(null);
+  const [showAwardLetter, setShowAwardLetter] = useState(false);
+  const [showNotifyModal, setShowNotifyModal] = useState(false);
+  const [notifyMessage, setNotifyMessage] = useState("");
+  const [awardLetterId, setAwardLetterId] = useState<number | null>(null);
 
   const utils = trpc.useUtils();
   const { data: stats } = trpc.admissions.stats.useQuery();
@@ -73,6 +77,21 @@ export default function AdminDashboard() {
       toast.success(`Scholarship assigned! Student ID: ${data.studentId}`);
     },
     onError: () => toast.error("Failed to assign scholarship"),
+  });
+
+  const { data: awardLetter } = trpc.admissions.generateAwardLetter.useQuery(
+    { id: awardLetterId! },
+    { enabled: !!awardLetterId && showAwardLetter }
+  );
+
+  const notifyFamily = trpc.admissions.notifyFamily.useMutation({
+    onSuccess: () => {
+      utils.admissions.get.invalidate();
+      setShowNotifyModal(false);
+      setNotifyMessage("");
+      toast.success("Family notification logged successfully");
+    },
+    onError: () => toast.error("Failed to send notification"),
   });
 
   const updateProgram = trpc.programs.update.useMutation({
@@ -296,6 +315,23 @@ export default function AdminDashboard() {
                     >
                       <Award className="w-4 h-4 mr-2" /> Assign Scholarship & Accept
                     </Button>
+
+                    {(detail.application.status === "accepted" || detail.application.status === "enrolled") && (
+                      <Button
+                        onClick={() => { setAwardLetterId(detail.application.id); setShowAwardLetter(true); }}
+                        className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold"
+                      >
+                        <FileText className="w-4 h-4 mr-2" /> Generate Award Letter
+                      </Button>
+                    )}
+
+                    <Button
+                      onClick={() => setShowNotifyModal(true)}
+                      variant="outline"
+                      className="w-full border-white/20 text-white/70 hover:text-white bg-transparent font-bold"
+                    >
+                      <Bell className="w-4 h-4 mr-2" /> Log Family Notification
+                    </Button>
                   </div>
 
                   {/* Activity Log */}
@@ -488,6 +524,147 @@ export default function AdminDashboard() {
                   {assignScholarship.isPending ? "Assigning..." : "Assign & Accept Student"}
                 </Button>
                 <Button variant="outline" onClick={() => setShowScholarshipModal(false)} className="border-white/20 text-white/70 bg-transparent">Cancel</Button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      {/* Award Letter Modal */}
+      {showAwardLetter && awardLetter && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            {/* Letter Header */}
+            <div className="bg-gradient-to-r from-teal-700 to-emerald-700 p-8 text-white rounded-t-2xl">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center font-black text-2xl">U</div>
+                  <div>
+                    <div className="font-black text-lg">Universal One International Academy</div>
+                    <div className="text-white/70 text-sm">Official Scholarship Award Letter</div>
+                  </div>
+                </div>
+                <button onClick={() => setShowAwardLetter(false)} className="text-white/60 hover:text-white"><X className="w-6 h-6" /></button>
+              </div>
+              <div className="text-white/60 text-sm">Issued: {awardLetter.issueDate}</div>
+            </div>
+
+            {/* Letter Body */}
+            <div className="p-8 space-y-6 text-slate-800" id="award-letter-content">
+              <div>
+                <p className="text-slate-600 mb-1">Dear {awardLetter.parentName},</p>
+                <p className="text-slate-700 leading-relaxed">
+                  We are delighted to inform you that <strong>{awardLetter.studentFirstName} {awardLetter.studentLastName}</strong> has been accepted to Universal One International Academy and has been awarded the <strong>{awardLetter.scholarshipName}</strong>.
+                </p>
+              </div>
+
+              {/* Award Summary */}
+              <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <Award className="w-6 h-6 text-amber-600" />
+                  <h3 className="font-black text-amber-800 text-lg">Scholarship Award Summary</h3>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <div className="text-amber-600 text-xs uppercase tracking-wider font-bold">Award Name</div>
+                    <div className="font-bold text-slate-800">{awardLetter.scholarshipName}</div>
+                  </div>
+                  <div>
+                    <div className="text-amber-600 text-xs uppercase tracking-wider font-bold">Scholarship %</div>
+                    <div className="font-black text-2xl text-amber-700">{awardLetter.scholarshipPct}%</div>
+                  </div>
+                  <div>
+                    <div className="text-amber-600 text-xs uppercase tracking-wider font-bold">Program Tuition</div>
+                    <div className="font-bold text-slate-800">{awardLetter.sym}{awardLetter.baseTuition.toLocaleString()} {awardLetter.currency}</div>
+                  </div>
+                  <div>
+                    <div className="text-amber-600 text-xs uppercase tracking-wider font-bold">Scholarship Award</div>
+                    <div className="font-black text-xl text-green-700">{awardLetter.sym}{awardLetter.awardAmount.toLocaleString()} {awardLetter.currency}</div>
+                  </div>
+                  <div className="col-span-2 bg-teal-50 border border-teal-200 rounded-lg p-3">
+                    <div className="text-teal-600 text-xs uppercase tracking-wider font-bold">Family Investment</div>
+                    <div className="font-black text-2xl text-teal-800">{awardLetter.sym}{awardLetter.familyInvestment.toLocaleString()} {awardLetter.currency}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Enrollment Details */}
+              <div className="grid grid-cols-2 gap-4 bg-slate-50 rounded-xl p-4">
+                <div>
+                  <div className="text-slate-500 text-xs uppercase tracking-wider font-bold">Student ID</div>
+                  <div className="font-mono font-bold text-teal-700">{awardLetter.studentId}</div>
+                </div>
+                <div>
+                  <div className="text-slate-500 text-xs uppercase tracking-wider font-bold">Program</div>
+                  <div className="font-bold text-slate-800">{awardLetter.programName}</div>
+                </div>
+                <div>
+                  <div className="text-slate-500 text-xs uppercase tracking-wider font-bold">Start Date</div>
+                  <div className="font-bold text-slate-800">{awardLetter.startDate}</div>
+                </div>
+                <div>
+                  <div className="text-slate-500 text-xs uppercase tracking-wider font-bold">Placement</div>
+                  <div className="font-bold text-slate-800">{awardLetter.residentialPlacement}</div>
+                </div>
+              </div>
+
+              <p className="text-slate-600 text-sm leading-relaxed">
+                To confirm enrollment, please contact our admissions team with your Student ID <strong>{awardLetter.studentId}</strong>. We look forward to welcoming {awardLetter.studentFirstName} to the Universal One family.
+              </p>
+
+              <div className="border-t pt-4">
+                <div className="font-bold text-slate-800">Universal One International Academy</div>
+                <div className="text-slate-500 text-sm">admissions@universaloneacademy.com</div>
+                <div className="text-slate-400 text-xs mt-2">Campuses: Mérida, Mexico · Dallas, USA · Denver, USA · Nottingham, UK · Vienna, Austria</div>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="px-8 pb-8 flex gap-3">
+              <Button onClick={() => window.print()} className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold">
+                <Printer className="w-4 h-4 mr-2" /> Print / Save PDF
+              </Button>
+              <Button variant="outline" onClick={() => setShowAwardLetter(false)} className="border-slate-300 text-slate-600">
+                Close
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      {/* Notify Family Modal */}
+      {showNotifyModal && detail && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-slate-800 border border-white/20 rounded-2xl p-8 max-w-lg w-full">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-white text-xl font-black">Log Family Notification</h2>
+              <button onClick={() => setShowNotifyModal(false)} className="text-white/40 hover:text-white"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="bg-teal-600/10 border border-teal-500/20 rounded-xl p-4 mb-6">
+              <div className="text-teal-300 font-bold">{detail.application.studentFirstName} {detail.application.studentLastName}</div>
+              <div className="text-white/50 text-sm">{detail.application.parentName} · {detail.application.parentEmail}</div>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <Label className="text-white/80 text-sm mb-2 block">Message / Note to Family</Label>
+                <Textarea
+                  value={notifyMessage}
+                  onChange={e => setNotifyMessage(e.target.value)}
+                  placeholder="e.g. Your application is under review. We will contact you within 3 business days..."
+                  rows={5}
+                  className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
+                />
+              </div>
+              <div className="text-white/40 text-xs">This logs the notification in the activity log and alerts the admin team.</div>
+              <div className="flex gap-3">
+                <Button
+                  onClick={() => notifyFamily.mutate({ id: detail.application.id, message: notifyMessage })}
+                  disabled={!notifyMessage.trim() || notifyFamily.isPending}
+                  className="flex-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold"
+                >
+                  {notifyFamily.isPending ? "Logging..." : "Log Notification"}
+                </Button>
+                <Button variant="outline" onClick={() => setShowNotifyModal(false)} className="border-white/20 text-white/70 bg-transparent">Cancel</Button>
               </div>
             </div>
           </motion.div>

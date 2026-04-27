@@ -23,7 +23,7 @@ export default function Athletics() {
     <div className="w-full overflow-hidden">
       <NavBar />
       {/* Hero Section */}
-      <section className="relative py-24 lg:py-40 bg-gradient-to-br from-orange-50 via-white to-red-50 overflow-hidden">
+      <section className="relative pt-36 pb-24 lg:pt-48 lg:pb-40 bg-gradient-to-br from-orange-50 via-white to-red-50 overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-orange-200 to-transparent rounded-full opacity-20 blur-3xl -mr-48 -mt-48 animate-pulse"></div>
 
         <div className="container relative z-10">

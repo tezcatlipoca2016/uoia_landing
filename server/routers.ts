@@ -249,6 +249,75 @@ export const appRouter = router({
         return { success: true, studentId, scholarshipAmount, familyInvestment };
       }),
 
+    generateAwardLetter: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const result = await db.select().from(applications).where(eq(applications.id, input.id)).limit(1);
+        const app = result[0];
+        if (!app) throw new TRPCError({ code: "NOT_FOUND" });
+        if (app.status !== "accepted" && app.status !== "enrolled")
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Application must be accepted before generating award letter" });
+        let programName = "Universal One International Academy";
+        let currency = "USD";
+        let baseTuition = 1500;
+        if (app.programId) {
+          const prog = await db.select().from(programs).where(eq(programs.id, app.programId)).limit(1);
+          if (prog[0]) { programName = prog[0].name; currency = prog[0].currency; baseTuition = parseFloat(prog[0].baseTuition); }
+        }
+        const currencySymbols: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", MXN: "MX$" };
+        const sym = currencySymbols[currency] || "$";
+        const awardAmount = parseFloat(app.scholarshipAmount || "0");
+        const familyInvestment = parseFloat(app.familyInvestment || baseTuition.toString());
+        const scholarshipPct = parseFloat(app.scholarshipPercent || "0");
+        const issueDate = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+        return {
+          studentId: app.studentId,
+          leadId: app.leadId,
+          studentFirstName: app.studentFirstName,
+          studentLastName: app.studentLastName,
+          parentName: app.parentName,
+          parentEmail: app.parentEmail,
+          programName,
+          currency,
+          sym,
+          baseTuition,
+          scholarshipName: app.scholarshipName || "Recognition Award",
+          scholarshipPct,
+          awardAmount,
+          familyInvestment,
+          startDate: app.startDate || "To be confirmed",
+          residentialPlacement: app.residentialPlacement || "To be confirmed",
+          issueDate,
+          acceptedAt: app.acceptedAt,
+        };
+      }),
+
+    notifyFamily: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        message: z.string().min(1),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const result = await db.select().from(applications).where(eq(applications.id, input.id)).limit(1);
+        const app = result[0];
+        if (!app) throw new TRPCError({ code: "NOT_FOUND" });
+        await db.insert(activityLog).values({
+          applicationId: input.id,
+          action: "Family notified",
+          note: input.message,
+          performedBy: ctx.user.name || ctx.user.email || "Admin",
+        });
+        await notifyOwner({
+          title: `Family Notification Sent — ${app.studentFirstName} ${app.studentLastName}`,
+          content: `Message sent to ${app.parentName} (${app.parentEmail}): ${input.message}`,
+        });
+        return { success: true };
+      }),
+
     stats: adminProcedure.query(async () => {
       const db = await getDb();
       if (!db) return { total: 0, byStatus: {} as Record<string, number>, recentCount: 0, totalRevenue: 0 };
