@@ -1,0 +1,112 @@
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean } from "drizzle-orm/mysql-core";
+
+/**
+ * Core user table backing auth flow.
+ * Extend this file with additional tables as your product grows.
+ * Columns use camelCase to match both database fields and generated types.
+ */
+export const users = mysqlTable("users", {
+  /**
+   * Surrogate primary key. Auto-incremented numeric value managed by the database.
+   * Use this for relations between tables.
+   */
+  id: int("id").autoincrement().primaryKey(),
+  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
+  openId: varchar("openId", { length: 64 }).notNull().unique(),
+  name: text("name"),
+  email: varchar("email", { length: 320 }),
+  loginMethod: varchar("loginMethod", { length: 64 }),
+  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
+});
+
+export type User = typeof users.$inferSelect;
+export type InsertUser = typeof users.$inferInsert;
+
+// Programs with multi-currency pricing
+export const programs = mysqlTable("programs", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  location: varchar("location", { length: 100 }).notNull(),
+  description: text("description"),
+  currency: varchar("currency", { length: 10 }).notNull(),
+  baseTuition: decimal("baseTuition", { precision: 12, scale: 2 }).notNull(),
+  active: boolean("active").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Program = typeof programs.$inferSelect;
+export type InsertProgram = typeof programs.$inferInsert;
+
+// Student applications
+export const applications = mysqlTable("applications", {
+  id: int("id").autoincrement().primaryKey(),
+  leadId: varchar("leadId", { length: 32 }).notNull().unique(),
+  studentFirstName: varchar("studentFirstName", { length: 100 }).notNull(),
+  studentLastName: varchar("studentLastName", { length: 100 }).notNull(),
+  studentAge: int("studentAge"),
+  parentName: varchar("parentName", { length: 200 }).notNull(),
+  parentEmail: varchar("parentEmail", { length: 320 }).notNull(),
+  parentPhone: varchar("parentPhone", { length: 50 }),
+  country: varchar("country", { length: 100 }),
+  programId: int("programId"),
+  academicInterest: varchar("academicInterest", { length: 100 }),
+  inquiryType: varchar("inquiryType", { length: 100 }),
+  message: text("message"),
+  entryPoint: varchar("entryPoint", { length: 100 }).default("website"),
+  referralName: varchar("referralName", { length: 200 }),
+  status: mysqlEnum("status", [
+    "prospective",
+    "under_review",
+    "interview_scheduled",
+    "scholarship_review",
+    "accepted",
+    "enrolled",
+    "declined",
+    "withdrawn"
+  ]).default("prospective").notNull(),
+  scholarshipName: varchar("scholarshipName", { length: 200 }),
+  scholarshipPercent: decimal("scholarshipPercent", { precision: 5, scale: 2 }),
+  scholarshipAmount: decimal("scholarshipAmount", { precision: 12, scale: 2 }),
+  familyInvestment: decimal("familyInvestment", { precision: 12, scale: 2 }),
+  startDate: varchar("startDate", { length: 50 }),
+  residentialPlacement: varchar("residentialPlacement", { length: 200 }),
+  studentId: varchar("studentId", { length: 32 }),
+  adminNotes: text("adminNotes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  acceptedAt: timestamp("acceptedAt"),
+  enrolledAt: timestamp("enrolledAt"),
+});
+
+export type Application = typeof applications.$inferSelect;
+export type InsertApplication = typeof applications.$inferInsert;
+
+// Scholarship types
+export const scholarships = mysqlTable("scholarships", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 200 }).notNull(),
+  description: text("description"),
+  percentMin: decimal("percentMin", { precision: 5, scale: 2 }).notNull(),
+  percentMax: decimal("percentMax", { precision: 5, scale: 2 }).notNull(),
+  active: boolean("active").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Scholarship = typeof scholarships.$inferSelect;
+export type InsertScholarship = typeof scholarships.$inferInsert;
+
+// Activity log
+export const activityLog = mysqlTable("activity_log", {
+  id: int("id").autoincrement().primaryKey(),
+  applicationId: int("applicationId").notNull(),
+  action: varchar("action", { length: 200 }).notNull(),
+  note: text("note"),
+  performedBy: varchar("performedBy", { length: 200 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ActivityLog = typeof activityLog.$inferSelect;

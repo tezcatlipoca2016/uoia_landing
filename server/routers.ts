@@ -1,0 +1,269 @@
+import { COOKIE_NAME } from "@shared/const";
+import { getSessionCookieOptions } from "./_core/cookies";
+import { systemRouter } from "./_core/systemRouter";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { z } from "zod";
+import { getDb } from "./db";
+import { applications, programs, scholarships, activityLog } from "../drizzle/schema";
+import { eq, desc } from "drizzle-orm";
+import { nanoid } from "nanoid";
+import { notifyOwner } from "./_core/notification";
+import { TRPCError } from "@trpc/server";
+
+const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
+  return next({ ctx });
+});
+
+async function seedPrograms() {
+  const db = await getDb();
+  if (!db) return;
+  const existing = await db.select().from(programs).limit(1);
+  if (existing.length > 0) return;
+  await db.insert(programs).values([
+    { name: "Mérida Campus Program", location: "merida", description: "Full STEAM curriculum at our flagship Mérida, Mexico campus", currency: "MXN", baseTuition: "26000.00" },
+    { name: "USA Residency Program", location: "usa_residency", description: "Athletic & academic residency in Dallas or Denver, USA", currency: "USD", baseTuition: "1500.00" },
+    { name: "UK Residency Camp", location: "uk_residency", description: "Nottingham, UK residential camp program", currency: "GBP", baseTuition: "1500.00" },
+    { name: "Austria Residency Camp", location: "austria_residency", description: "Vienna, Austria European immersion program", currency: "EUR", baseTuition: "1500.00" },
+  ]);
+}
+
+async function seedScholarships() {
+  const db = await getDb();
+  if (!db) return;
+  const existing = await db.select().from(scholarships).limit(1);
+  if (existing.length > 0) return;
+  await db.insert(scholarships).values([
+    { name: "Knowledge Seekers Award", description: "For academically exceptional students demonstrating curiosity and innovation", percentMin: "10.00", percentMax: "30.00" },
+    { name: "Athletic Excellence Scholarship", description: "For student-athletes with demonstrated competitive achievement", percentMin: "20.00", percentMax: "50.00" },
+    { name: "Global Citizenship Grant", description: "For students from underrepresented regions promoting cultural diversity", percentMin: "15.00", percentMax: "40.00" },
+    { name: "STEAM Innovation Award", description: "For students with exceptional STEAM project portfolios", percentMin: "25.00", percentMax: "60.00" },
+    { name: "Leadership Recognition Award", description: "Awarded to all full-pay families in recognition of their commitment", percentMin: "0.00", percentMax: "0.00" },
+    { name: "Ambassador Scholarship", description: "For students who refer other families to Universal One", percentMin: "10.00", percentMax: "20.00" },
+  ]);
+}
+
+export const appRouter = router({
+  system: systemRouter,
+
+  auth: router({
+    me: publicProcedure.query(opts => opts.ctx.user),
+    logout: publicProcedure.mutation(({ ctx }) => {
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
+      return { success: true } as const;
+    }),
+  }),
+
+  programs: router({
+    list: publicProcedure.query(async () => {
+      await seedPrograms();
+      const db = await getDb();
+      if (!db) return [];
+      return db.select().from(programs).where(eq(programs.active, true));
+    }),
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        baseTuition: z.number(),
+        name: z.string().optional(),
+        description: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        await db.update(programs).set({
+          baseTuition: input.baseTuition.toString(),
+          ...(input.name && { name: input.name }),
+          ...(input.description && { description: input.description }),
+        }).where(eq(programs.id, input.id));
+        return { success: true };
+      }),
+  }),
+
+  scholarships: router({
+    list: publicProcedure.query(async () => {
+      await seedScholarships();
+      const db = await getDb();
+      if (!db) return [];
+      return db.select().from(scholarships).where(eq(scholarships.active, true));
+    }),
+  }),
+
+  portal: router({
+    lookup: publicProcedure
+      .input(z.object({ leadId: z.string().min(1), email: z.string().email() }))
+      .query(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const results = await db.select().from(applications)
+          .where(eq(applications.leadId, input.leadId.toUpperCase()))
+          .limit(1);
+        const app = results[0];
+        if (!app) throw new TRPCError({ code: "NOT_FOUND", message: "Application not found" });
+        if (app.parentEmail.toLowerCase() !== input.email.toLowerCase())
+          throw new TRPCError({ code: "NOT_FOUND", message: "Application not found" });
+        return {
+          leadId: app.leadId,
+          studentId: app.studentId,
+          studentFirstName: app.studentFirstName,
+          studentLastName: app.studentLastName,
+          status: app.status,
+          scholarshipName: app.scholarshipName,
+          scholarshipPercent: app.scholarshipPercent,
+          scholarshipAmount: app.scholarshipAmount,
+          familyInvestment: app.familyInvestment,
+          startDate: app.startDate,
+          residentialPlacement: app.residentialPlacement,
+          acceptedAt: app.acceptedAt,
+          enrolledAt: app.enrolledAt,
+        };
+      }),
+  }),
+
+  admissions: router({
+    submit: publicProcedure
+      .input(z.object({
+        studentFirstName: z.string().min(1),
+        studentLastName: z.string().min(1),
+        studentAge: z.number().optional(),
+        parentName: z.string().min(1),
+        parentEmail: z.string().email(),
+        parentPhone: z.string().optional(),
+        country: z.string().optional(),
+        programId: z.number().optional(),
+        academicInterest: z.string().optional(),
+        inquiryType: z.string().optional(),
+        message: z.string().optional(),
+        entryPoint: z.string().optional(),
+        referralName: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const leadId = nanoid(12).toUpperCase();
+        await db.insert(applications).values({ ...input, leadId, status: "prospective" });
+        await notifyOwner({
+          title: "New Admissions Inquiry",
+          content: `New application from ${input.parentName} for student ${input.studentFirstName} ${input.studentLastName}. Lead ID: ${leadId}. Country: ${input.country || "Unknown"}.`,
+        });
+        return { leadId, success: true };
+      }),
+
+    list: adminProcedure
+      .input(z.object({ status: z.string().optional(), search: z.string().optional() }).optional())
+      .query(async ({ input }) => {
+        const db = await getDb();
+        if (!db) return [];
+        const results = await db.select().from(applications).orderBy(desc(applications.createdAt));
+        if (!input) return results;
+        let filtered = results;
+        if (input.status) filtered = filtered.filter(a => a.status === input.status);
+        if (input.search) {
+          const s = input.search.toLowerCase();
+          filtered = filtered.filter(a =>
+            a.studentFirstName.toLowerCase().includes(s) ||
+            a.studentLastName.toLowerCase().includes(s) ||
+            a.parentEmail.toLowerCase().includes(s) ||
+            a.leadId.toLowerCase().includes(s)
+          );
+        }
+        return filtered;
+      }),
+
+    get: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const result = await db.select().from(applications).where(eq(applications.id, input.id)).limit(1);
+        if (!result[0]) throw new TRPCError({ code: "NOT_FOUND" });
+        const logs = await db.select().from(activityLog).where(eq(activityLog.applicationId, input.id)).orderBy(desc(activityLog.createdAt));
+        return { application: result[0], logs };
+      }),
+
+    updateStatus: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        status: z.enum(["prospective", "under_review", "interview_scheduled", "scholarship_review", "accepted", "enrolled", "declined", "withdrawn"]),
+        note: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const updates: Record<string, unknown> = { status: input.status };
+        if (input.status === "accepted") updates.acceptedAt = new Date();
+        if (input.status === "enrolled") updates.enrolledAt = new Date();
+        await db.update(applications).set(updates).where(eq(applications.id, input.id));
+        await db.insert(activityLog).values({
+          applicationId: input.id,
+          action: `Status changed to: ${input.status}`,
+          note: input.note || null,
+          performedBy: ctx.user.name || ctx.user.email || "Admin",
+        });
+        return { success: true };
+      }),
+
+    assignScholarship: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        scholarshipName: z.string(),
+        scholarshipPercent: z.number().min(0).max(100),
+        customAmount: z.number().optional(),
+        startDate: z.string().optional(),
+        residentialPlacement: z.string().optional(),
+        adminNotes: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const appResult = await db.select().from(applications).where(eq(applications.id, input.id)).limit(1);
+        const app = appResult[0];
+        if (!app) throw new TRPCError({ code: "NOT_FOUND" });
+        let baseTuition = 1500;
+        if (app.programId) {
+          const prog = await db.select().from(programs).where(eq(programs.id, app.programId)).limit(1);
+          if (prog[0]) baseTuition = parseFloat(prog[0].baseTuition);
+        }
+        const scholarshipAmount = input.customAmount ?? (baseTuition * input.scholarshipPercent / 100);
+        const familyInvestment = baseTuition - scholarshipAmount;
+        const studentId = app.studentId || `UNI-${nanoid(8).toUpperCase()}`;
+        await db.update(applications).set({
+          scholarshipName: input.scholarshipName,
+          scholarshipPercent: input.scholarshipPercent.toString(),
+          scholarshipAmount: scholarshipAmount.toString(),
+          familyInvestment: familyInvestment.toString(),
+          startDate: input.startDate || null,
+          residentialPlacement: input.residentialPlacement || null,
+          adminNotes: input.adminNotes || null,
+          studentId,
+          status: "accepted",
+          acceptedAt: new Date(),
+        }).where(eq(applications.id, input.id));
+        await db.insert(activityLog).values({
+          applicationId: input.id,
+          action: `Scholarship assigned: ${input.scholarshipName} (${input.scholarshipPercent}%)`,
+          note: `Award: ${scholarshipAmount} | Family Investment: ${familyInvestment}`,
+          performedBy: ctx.user.name || ctx.user.email || "Admin",
+        });
+        return { success: true, studentId, scholarshipAmount, familyInvestment };
+      }),
+
+    stats: adminProcedure.query(async () => {
+      const db = await getDb();
+      if (!db) return { total: 0, byStatus: {} as Record<string, number>, recentCount: 0, totalRevenue: 0 };
+      const all = await db.select().from(applications);
+      const byStatus: Record<string, number> = {};
+      for (const a of all) {
+        byStatus[a.status] = (byStatus[a.status] || 0) + 1;
+      }
+      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+      const recentCount = all.filter(a => new Date(a.createdAt) > weekAgo).length;
+      const enrolled = all.filter(a => a.status === "enrolled");
+      const totalRevenue = enrolled.reduce((sum, a) => sum + parseFloat(a.familyInvestment || "0"), 0);
+      return { total: all.length, byStatus, recentCount, totalRevenue };
+    }),
+  }),
+});
+
+export type AppRouter = typeof appRouter;

@@ -1,0 +1,498 @@
+import { useState } from "react";
+import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import { motion } from "framer-motion";
+import { Users, TrendingUp, Award, DollarSign, Search, ChevronRight, X, CheckCircle, Globe, Edit } from "lucide-react";
+import { getLoginUrl } from "@/const";
+
+const STATUS_COLORS: Record<string, string> = {
+  prospective: "bg-blue-100 text-blue-700",
+  under_review: "bg-yellow-100 text-yellow-700",
+  interview_scheduled: "bg-purple-100 text-purple-700",
+  scholarship_review: "bg-orange-100 text-orange-700",
+  accepted: "bg-green-100 text-green-700",
+  enrolled: "bg-teal-100 text-teal-700",
+  declined: "bg-red-100 text-red-700",
+  withdrawn: "bg-gray-100 text-gray-700",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  prospective: "Prospective",
+  under_review: "Under Review",
+  interview_scheduled: "Interview Scheduled",
+  scholarship_review: "Scholarship Review",
+  accepted: "Accepted",
+  enrolled: "Enrolled",
+  declined: "Declined",
+  withdrawn: "Withdrawn",
+};
+
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
+};
+
+type TabType = "pipeline" | "programs" | "scholarships";
+
+export default function AdminDashboard() {
+  const { user, loading } = useAuth();
+  const [activeTab, setActiveTab] = useState<TabType>("pipeline");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [showScholarshipModal, setShowScholarshipModal] = useState(false);
+  const [scholarshipForm, setScholarshipForm] = useState({
+    scholarshipName: "", scholarshipPercent: 0, customAmount: "",
+    startDate: "", residentialPlacement: "", adminNotes: "",
+  });
+  const [editingProgram, setEditingProgram] = useState<{ id: number; baseTuition: string } | null>(null);
+
+  const utils = trpc.useUtils();
+  const { data: stats } = trpc.admissions.stats.useQuery();
+  const { data: applications, isLoading } = trpc.admissions.list.useQuery({ status: statusFilter || undefined, search: search || undefined });
+  const { data: detail } = trpc.admissions.get.useQuery({ id: selectedId! }, { enabled: !!selectedId });
+  const { data: programs } = trpc.programs.list.useQuery();
+  const { data: scholarshipTypes } = trpc.scholarships.list.useQuery();
+
+  const updateStatus = trpc.admissions.updateStatus.useMutation({
+    onSuccess: () => { utils.admissions.list.invalidate(); utils.admissions.get.invalidate(); utils.admissions.stats.invalidate(); toast.success("Status updated"); },
+    onError: () => toast.error("Failed to update status"),
+  });
+
+  const assignScholarship = trpc.admissions.assignScholarship.useMutation({
+    onSuccess: (data) => {
+      utils.admissions.list.invalidate(); utils.admissions.get.invalidate();
+      setShowScholarshipModal(false);
+      toast.success(`Scholarship assigned! Student ID: ${data.studentId}`);
+    },
+    onError: () => toast.error("Failed to assign scholarship"),
+  });
+
+  const updateProgram = trpc.programs.update.useMutation({
+    onSuccess: () => { utils.programs.list.invalidate(); setEditingProgram(null); toast.success("Program pricing updated"); },
+    onError: () => toast.error("Failed to update program"),
+  });
+
+  if (loading) return <div className="min-h-screen flex items-center justify-center bg-slate-900"><div className="text-white text-xl animate-pulse">Loading...</div></div>;
+  if (!user) return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-900">
+      <Card className="bg-white/10 border-white/20 text-center p-8 max-w-md">
+        <div className="text-5xl mb-4">🔐</div>
+        <h2 className="text-white text-2xl font-bold mb-4">Admin Access Required</h2>
+        <p className="text-white/60 mb-6">Please sign in to access the admissions dashboard.</p>
+        <Button onClick={() => window.location.href = getLoginUrl()} className="bg-teal-600 hover:bg-teal-700 text-white">Sign In</Button>
+      </Card>
+    </div>
+  );
+  if (user.role !== "admin") return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-900">
+      <Card className="bg-white/10 border-white/20 text-center p-8 max-w-md">
+        <div className="text-5xl mb-4">🚫</div>
+        <h2 className="text-white text-2xl font-bold mb-4">Access Denied</h2>
+        <p className="text-white/60">You do not have admin privileges.</p>
+      </Card>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-900 text-white">
+      {/* Header */}
+      <div className="bg-slate-800 border-b border-white/10 px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-xl flex items-center justify-center font-black text-white">U</div>
+          <div>
+            <div className="font-black text-lg">Universal One</div>
+            <div className="text-white/50 text-xs">Admissions Engine</div>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Badge className="bg-teal-600/20 text-teal-300 border-teal-500/30">Admin</Badge>
+          <span className="text-white/60 text-sm">{user.name}</span>
+          <Button variant="outline" size="sm" onClick={() => window.location.href = "/"} className="border-white/20 text-white/70 hover:text-white bg-transparent">← Site</Button>
+        </div>
+      </div>
+
+      {/* Stats Bar */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 p-6">
+        {[
+          { label: "Total Applications", value: stats?.total ?? 0, icon: Users, color: "from-blue-500 to-blue-600" },
+          { label: "New This Week", value: stats?.recentCount ?? 0, icon: TrendingUp, color: "from-teal-500 to-emerald-600" },
+          { label: "Accepted / Enrolled", value: (stats?.byStatus?.["accepted"] ?? 0) + (stats?.byStatus?.["enrolled"] ?? 0), icon: Award, color: "from-green-500 to-green-600" },
+          { label: "Revenue (Enrolled)", value: `$${(stats?.totalRevenue ?? 0).toLocaleString()}`, icon: DollarSign, color: "from-amber-500 to-orange-600" },
+        ].map(stat => (
+          <Card key={stat.label} className="bg-white/5 border-white/10">
+            <CardContent className="p-5">
+              <div className={`w-10 h-10 bg-gradient-to-br ${stat.color} rounded-xl flex items-center justify-center mb-3`}>
+                <stat.icon className="w-5 h-5 text-white" />
+              </div>
+              <div className="text-3xl font-black text-white">{stat.value}</div>
+              <div className="text-white/50 text-sm">{stat.label}</div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Tabs */}
+      <div className="px-6 mb-6">
+        <div className="flex gap-2 bg-white/5 rounded-xl p-1 w-fit">
+          {(["pipeline", "programs", "scholarships"] as TabType[]).map(tab => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all capitalize ${activeTab === tab ? "bg-teal-600 text-white" : "text-white/50 hover:text-white"}`}
+            >
+              {tab === "pipeline" ? "Admissions Pipeline" : tab === "programs" ? "Program Pricing" : "Scholarship Types"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {activeTab === "pipeline" && (
+        <div className="px-6 pb-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
+          {/* Applications List */}
+          <div className="lg:col-span-2">
+            {/* Filters */}
+            <div className="flex gap-3 mb-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search name, email, ID..." className="pl-9 bg-white/5 border-white/10 text-white placeholder:text-white/30" />
+              </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-40 bg-white/5 border-white/10 text-white">
+                  <SelectValue placeholder="All Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">All Status</SelectItem>
+                  {Object.entries(STATUS_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
+              {isLoading && <div className="text-white/50 text-center py-8">Loading applications...</div>}
+              {!isLoading && applications?.length === 0 && (
+                <div className="text-center py-12 text-white/40">
+                  <Users className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                  <div>No applications yet</div>
+                  <div className="text-sm mt-1">Share the Apply page to start receiving inquiries</div>
+                </div>
+              )}
+              {applications?.map(app => (
+                <motion.div
+                  key={app.id}
+                  whileHover={{ scale: 1.01 }}
+                  onClick={() => setSelectedId(app.id)}
+                  className={`cursor-pointer rounded-xl p-4 border transition-all ${selectedId === app.id ? "bg-teal-600/20 border-teal-500/50" : "bg-white/5 border-white/10 hover:border-white/20"}`}
+                >
+                  <div className="flex items-start justify-between mb-2">
+                    <div>
+                      <div className="font-bold text-white">{app.studentFirstName} {app.studentLastName}</div>
+                      <div className="text-white/50 text-xs">{app.parentEmail}</div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-white/30 mt-1" />
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge className={`text-xs ${STATUS_COLORS[app.status]}`}>{STATUS_LABELS[app.status]}</Badge>
+                    <span className="text-white/40 text-xs">#{app.leadId}</span>
+                    {app.country && <span className="text-white/40 text-xs">🌍 {app.country}</span>}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          {/* Detail Panel */}
+          <div className="lg:col-span-3">
+            {!selectedId ? (
+              <div className="h-full flex items-center justify-center text-white/30 flex-col gap-3">
+                <Users className="w-16 h-16 opacity-20" />
+                <div className="text-lg">Select an application to review</div>
+              </div>
+            ) : detail ? (
+              <Card className="bg-white/5 border-white/10">
+                <CardHeader className="flex flex-row items-start justify-between">
+                  <div>
+                    <CardTitle className="text-white text-xl">{detail.application.studentFirstName} {detail.application.studentLastName}</CardTitle>
+                    <div className="text-white/50 text-sm mt-1">Lead ID: <span className="font-mono text-teal-400">{detail.application.leadId}</span></div>
+                    {detail.application.studentId && (
+                      <div className="text-white/50 text-sm">Student ID: <span className="font-mono text-amber-400">{detail.application.studentId}</span></div>
+                    )}
+                  </div>
+                  <Badge className={`${STATUS_COLORS[detail.application.status]} text-sm px-3 py-1`}>{STATUS_LABELS[detail.application.status]}</Badge>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Info Grid */}
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    {[
+                      { label: "Parent", value: detail.application.parentName },
+                      { label: "Email", value: detail.application.parentEmail },
+                      { label: "Phone", value: detail.application.parentPhone || "—" },
+                      { label: "Country", value: detail.application.country || "—" },
+                      { label: "Age", value: detail.application.studentAge ? `${detail.application.studentAge} years` : "—" },
+                      { label: "Interest", value: detail.application.academicInterest || "—" },
+                      { label: "Entry Point", value: detail.application.inquiryType || detail.application.entryPoint || "—" },
+                      { label: "Applied", value: new Date(detail.application.createdAt).toLocaleDateString() },
+                    ].map(item => (
+                      <div key={item.label}>
+                        <div className="text-white/40 text-xs uppercase tracking-wider">{item.label}</div>
+                        <div className="text-white font-medium">{item.value}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {detail.application.message && (
+                    <div className="bg-white/5 rounded-xl p-4">
+                      <div className="text-white/40 text-xs uppercase tracking-wider mb-2">Message</div>
+                      <p className="text-white/80 text-sm leading-relaxed">{detail.application.message}</p>
+                    </div>
+                  )}
+
+                  {/* Scholarship Info */}
+                  {detail.application.scholarshipName && (
+                    <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Award className="w-5 h-5 text-amber-400" />
+                        <span className="text-amber-300 font-bold">Scholarship Assigned</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div><div className="text-white/40 text-xs">Award Name</div><div className="text-white font-bold">{detail.application.scholarshipName}</div></div>
+                        <div><div className="text-white/40 text-xs">Percentage</div><div className="text-amber-400 font-black text-lg">{detail.application.scholarshipPercent}%</div></div>
+                        <div><div className="text-white/40 text-xs">Award Amount</div><div className="text-green-400 font-bold">{parseFloat(detail.application.scholarshipAmount || "0").toLocaleString()}</div></div>
+                        <div><div className="text-white/40 text-xs">Family Investment</div><div className="text-white font-bold">{parseFloat(detail.application.familyInvestment || "0").toLocaleString()}</div></div>
+                        {detail.application.startDate && <div><div className="text-white/40 text-xs">Start Date</div><div className="text-white">{detail.application.startDate}</div></div>}
+                        {detail.application.residentialPlacement && <div><div className="text-white/40 text-xs">Placement</div><div className="text-white">{detail.application.residentialPlacement}</div></div>}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Actions */}
+                  <div className="space-y-3">
+                    <div className="text-white/40 text-xs uppercase tracking-wider">Update Status</div>
+                    <div className="flex flex-wrap gap-2">
+                      {Object.entries(STATUS_LABELS).map(([k, v]) => (
+                        <Button
+                          key={k}
+                          size="sm"
+                          variant="outline"
+                          disabled={detail.application.status === k || updateStatus.isPending}
+                          onClick={() => updateStatus.mutate({ id: detail.application.id, status: k as any })}
+                          className={`border-white/20 text-white/70 hover:text-white bg-transparent text-xs ${detail.application.status === k ? "opacity-30" : ""}`}
+                        >
+                          {v}
+                        </Button>
+                      ))}
+                    </div>
+
+                    <Button
+                      onClick={() => setShowScholarshipModal(true)}
+                      className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold"
+                    >
+                      <Award className="w-4 h-4 mr-2" /> Assign Scholarship & Accept
+                    </Button>
+                  </div>
+
+                  {/* Activity Log */}
+                  {detail.logs.length > 0 && (
+                    <div>
+                      <div className="text-white/40 text-xs uppercase tracking-wider mb-3">Activity Log</div>
+                      <div className="space-y-2">
+                        {detail.logs.map(log => (
+                          <div key={log.id} className="bg-white/5 rounded-lg p-3 text-sm">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-white/80 font-medium">{log.action}</span>
+                              <span className="text-white/30 text-xs">{new Date(log.createdAt).toLocaleString()}</span>
+                            </div>
+                            {log.note && <div className="text-white/50 text-xs">{log.note}</div>}
+                            {log.performedBy && <div className="text-teal-400/60 text-xs">by {log.performedBy}</div>}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ) : null}
+          </div>
+        </div>
+      )}
+
+      {activeTab === "programs" && (
+        <div className="px-6 pb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {programs?.map(prog => (
+              <Card key={prog.id} className="bg-white/5 border-white/10">
+                <CardContent className="p-6">
+                  <div className="text-4xl mb-3">
+                    {prog.location === "merida" ? "🇲🇽" : prog.location === "usa_residency" ? "🇺🇸" : prog.location === "uk_residency" ? "🇬🇧" : "🇦🇹"}
+                  </div>
+                  <h3 className="text-white font-bold mb-1">{prog.name}</h3>
+                  <p className="text-white/50 text-xs mb-4">{prog.description}</p>
+                  {editingProgram?.id === prog.id ? (
+                    <div className="space-y-3">
+                      <div>
+                        <Label className="text-white/60 text-xs mb-1 block">Base Tuition ({prog.currency})</Label>
+                        <Input
+                          type="number"
+                          value={editingProgram.baseTuition}
+                          onChange={e => setEditingProgram(p => p ? { ...p, baseTuition: e.target.value } : null)}
+                          className="bg-white/10 border-white/20 text-white"
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <Button size="sm" onClick={() => updateProgram.mutate({ id: prog.id, baseTuition: parseFloat(editingProgram.baseTuition) })} className="bg-teal-600 hover:bg-teal-700 text-white flex-1">Save</Button>
+                        <Button size="sm" variant="outline" onClick={() => setEditingProgram(null)} className="border-white/20 text-white/70 bg-transparent">Cancel</Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="text-3xl font-black text-teal-400 mb-1">
+                        {CURRENCY_SYMBOLS[prog.currency]}{parseFloat(prog.baseTuition).toLocaleString()}
+                      </div>
+                      <div className="text-white/40 text-xs mb-4">{prog.currency} · Base tuition</div>
+                      <Button size="sm" variant="outline" onClick={() => setEditingProgram({ id: prog.id, baseTuition: prog.baseTuition })} className="border-white/20 text-white/70 hover:text-white bg-transparent w-full">
+                        <Edit className="w-3 h-3 mr-1" /> Edit Pricing
+                      </Button>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {activeTab === "scholarships" && (
+        <div className="px-6 pb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {scholarshipTypes?.map(s => (
+              <Card key={s.id} className="bg-white/5 border-white/10">
+                <CardContent className="p-6">
+                  <Award className="w-8 h-8 text-amber-400 mb-3" />
+                  <h3 className="text-white font-bold text-lg mb-2">{s.name}</h3>
+                  <p className="text-white/50 text-sm mb-4">{s.description}</p>
+                  <div className="bg-amber-500/10 rounded-xl p-3 text-center">
+                    <div className="text-amber-300 font-black text-2xl">
+                      {parseFloat(s.percentMin) === 0 && parseFloat(s.percentMax) === 0 ? "0%" : `${s.percentMin}% – ${s.percentMax}%`}
+                    </div>
+                    <div className="text-white/40 text-xs">Award Range</div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Scholarship Assignment Modal */}
+      {showScholarshipModal && detail && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-slate-800 border border-white/20 rounded-2xl p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-white text-xl font-black">Assign Scholarship</h2>
+              <button onClick={() => setShowScholarshipModal(false)} className="text-white/40 hover:text-white"><X className="w-5 h-5" /></button>
+            </div>
+
+            <div className="bg-teal-600/10 border border-teal-500/20 rounded-xl p-4 mb-6">
+              <div className="text-teal-300 font-bold">{detail.application.studentFirstName} {detail.application.studentLastName}</div>
+              <div className="text-white/50 text-sm">Lead #{detail.application.leadId}</div>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <Label className="text-white/80 text-sm mb-1 block">Scholarship Name *</Label>
+                <Select onValueChange={v => setScholarshipForm(f => ({ ...f, scholarshipName: v }))}>
+                  <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                    <SelectValue placeholder="Select scholarship type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {scholarshipTypes?.map(s => <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}
+                    <SelectItem value="Custom Award">Custom Award</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-white/80 text-sm mb-1 block">Scholarship Percentage (0–100%)</Label>
+                <Input
+                  type="number" min={0} max={100}
+                  value={scholarshipForm.scholarshipPercent}
+                  onChange={e => setScholarshipForm(f => ({ ...f, scholarshipPercent: parseFloat(e.target.value) || 0 }))}
+                  className="bg-white/10 border-white/20 text-white"
+                />
+                <div className="text-white/40 text-xs mt-1">Common tiers: 10%, 20%, 25%, 30%, 40%, 50%</div>
+              </div>
+
+              <div>
+                <Label className="text-white/80 text-sm mb-1 block">Custom Amount Override (optional)</Label>
+                <Input
+                  type="number"
+                  value={scholarshipForm.customAmount}
+                  onChange={e => setScholarshipForm(f => ({ ...f, customAmount: e.target.value }))}
+                  placeholder="Leave blank to calculate from %"
+                  className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-white/80 text-sm mb-1 block">Start Date</Label>
+                  <Input
+                    type="date"
+                    value={scholarshipForm.startDate}
+                    onChange={e => setScholarshipForm(f => ({ ...f, startDate: e.target.value }))}
+                    className="bg-white/10 border-white/20 text-white"
+                  />
+                </div>
+                <div>
+                  <Label className="text-white/80 text-sm mb-1 block">Residential Placement</Label>
+                  <Input
+                    value={scholarshipForm.residentialPlacement}
+                    onChange={e => setScholarshipForm(f => ({ ...f, residentialPlacement: e.target.value }))}
+                    placeholder="e.g. Mérida Campus"
+                    className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-white/80 text-sm mb-1 block">Admin Notes</Label>
+                <Textarea
+                  value={scholarshipForm.adminNotes}
+                  onChange={e => setScholarshipForm(f => ({ ...f, adminNotes: e.target.value }))}
+                  placeholder="Internal notes about this decision..."
+                  className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
+                />
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <Button
+                  onClick={() => assignScholarship.mutate({
+                    id: detail.application.id,
+                    scholarshipName: scholarshipForm.scholarshipName,
+                    scholarshipPercent: scholarshipForm.scholarshipPercent,
+                    customAmount: scholarshipForm.customAmount ? parseFloat(scholarshipForm.customAmount) : undefined,
+                    startDate: scholarshipForm.startDate || undefined,
+                    residentialPlacement: scholarshipForm.residentialPlacement || undefined,
+                    adminNotes: scholarshipForm.adminNotes || undefined,
+                  })}
+                  disabled={!scholarshipForm.scholarshipName || assignScholarship.isPending}
+                  className="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold"
+                >
+                  {assignScholarship.isPending ? "Assigning..." : "Assign & Accept Student"}
+                </Button>
+                <Button variant="outline" onClick={() => setShowScholarshipModal(false)} className="border-white/20 text-white/70 bg-transparent">Cancel</Button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </div>
+  );
+}

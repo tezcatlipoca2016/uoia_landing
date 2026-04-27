@@ -1,0 +1,389 @@
+import { useState } from "react";
+import { trpc } from "@/lib/trpc";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import { motion } from "framer-motion";
+import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign } from "lucide-react";
+
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
+};
+
+const LOCATION_FLAGS: Record<string, string> = {
+  merida: "🇲🇽", usa_residency: "🇺🇸", uk_residency: "🇬🇧", austria_residency: "🇦🇹",
+};
+
+const STATUS_STEPS = [
+  { key: "prospective", label: "Inquiry Received", icon: "📬" },
+  { key: "under_review", label: "Under Review", icon: "🔍" },
+  { key: "interview_scheduled", label: "Interview", icon: "🎙️" },
+  { key: "scholarship_review", label: "Scholarship Review", icon: "🏆" },
+  { key: "accepted", label: "Accepted", icon: "✅" },
+  { key: "enrolled", label: "Enrolled", icon: "🎓" },
+];
+
+export default function Apply() {
+  const [submitted, setSubmitted] = useState(false);
+  const [leadId, setLeadId] = useState("");
+  const [selectedProgramId, setSelectedProgramId] = useState<number | undefined>();
+  const [form, setForm] = useState({
+    studentFirstName: "", studentLastName: "", studentAge: "",
+    parentName: "", parentEmail: "", parentPhone: "",
+    country: "", academicInterest: "", inquiryType: "", message: "", referralName: "",
+  });
+
+  const { data: programsList } = trpc.programs.list.useQuery();
+  const submitMutation = trpc.admissions.submit.useMutation({
+    onSuccess: (data) => {
+      setLeadId(data.leadId);
+      setSubmitted(true);
+      toast.success("Application submitted! You will hear from us within 24 hours.");
+    },
+    onError: () => toast.error("Something went wrong. Please try again."),
+  });
+
+  const selectedProgram = programsList?.find(p => p.id === selectedProgramId);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.studentFirstName || !form.studentLastName || !form.parentName || !form.parentEmail) {
+      toast.error("Please fill in all required fields.");
+      return;
+    }
+    submitMutation.mutate({
+      ...form,
+      studentAge: form.studentAge ? parseInt(form.studentAge) : undefined,
+      programId: selectedProgramId,
+      entryPoint: "website",
+    });
+  };
+
+  if (submitted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50 flex items-center justify-center p-6">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="max-w-2xl w-full text-center"
+        >
+          <div className="text-8xl mb-6">🎉</div>
+          <h1 className="text-4xl font-black text-gray-900 mb-4">Application Received!</h1>
+          <p className="text-xl text-gray-600 mb-8">
+            Welcome to the Universal One admissions journey. Your Lead ID is:
+          </p>
+          <div className="bg-gradient-to-r from-teal-600 to-emerald-600 text-white text-3xl font-black py-6 px-10 rounded-2xl mb-8 shadow-xl tracking-widest">
+            {leadId}
+          </div>
+          <p className="text-gray-600 mb-10 text-lg">
+            Save this ID to track your application status. Our Admissions Advisor will contact you within <strong>24 hours</strong> to schedule your interview.
+          </p>
+
+          {/* Admissions Journey Steps */}
+          <div className="bg-white rounded-2xl p-8 shadow-lg border border-teal-100 mb-8 text-left">
+            <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">Your Admissions Journey</h3>
+            <div className="space-y-4">
+              {STATUS_STEPS.map((step, idx) => (
+                <div key={step.key} className={`flex items-center gap-4 p-3 rounded-xl ${idx === 0 ? "bg-teal-50 border-2 border-teal-300" : "opacity-50"}`}>
+                  <span className="text-2xl">{step.icon}</span>
+                  <div>
+                    <div className="font-semibold text-gray-900">{step.label}</div>
+                    {idx === 0 && <div className="text-sm text-teal-600 font-medium">Current Stage ✓</div>}
+                  </div>
+                  {idx === 0 && <CheckCircle className="ml-auto w-5 h-5 text-teal-600" />}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <Button
+            onClick={() => window.location.href = "/"}
+            className="bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold px-8 py-3 text-lg"
+          >
+            Return to Home <ArrowRight className="ml-2 w-5 h-5" />
+          </Button>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-teal-900 to-slate-900">
+      {/* Hero */}
+      <div className="relative py-20 px-6 text-center overflow-hidden">
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-teal-400 rounded-full blur-3xl -mr-48 -mt-48" />
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-400 rounded-full blur-3xl -ml-48 -mb-48" />
+        </div>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative z-10">
+          <Badge className="bg-teal-500/20 text-teal-300 border-teal-500/30 text-sm px-4 py-2 mb-6">
+            ✨ Elite Admissions — Limited Cohort Spaces
+          </Badge>
+          <h1 className="text-5xl lg:text-6xl font-black text-white mb-4">
+            Begin Your <span className="bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">Selection</span>
+          </h1>
+          <p className="text-xl text-white/70 max-w-2xl mx-auto mb-8">
+            You are not signing up. You are being considered for one of the most transformative educational experiences in the world.
+          </p>
+          <div className="flex flex-wrap justify-center gap-6 text-white/80 text-sm">
+            {["150k+ Scholarships Available", "50+ Countries Represented", "4 Global Campuses", "72-Hour Response"].map(item => (
+              <div key={item} className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-teal-400" />
+                {item}
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 pb-20 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Program Cards */}
+        <div className="lg:col-span-1 space-y-4">
+          <h2 className="text-white font-bold text-xl mb-4 flex items-center gap-2">
+            <Globe className="w-5 h-5 text-teal-400" /> Select Your Program
+          </h2>
+          {programsList?.map(prog => (
+            <motion.div
+              key={prog.id}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => setSelectedProgramId(prog.id)}
+              className={`cursor-pointer rounded-2xl p-5 border-2 transition-all ${
+                selectedProgramId === prog.id
+                  ? "bg-teal-600/30 border-teal-400 shadow-lg shadow-teal-500/20"
+                  : "bg-white/5 border-white/10 hover:border-white/30"
+              }`}
+            >
+              <div className="flex items-start justify-between mb-2">
+                <span className="text-3xl">{LOCATION_FLAGS[prog.location] || "🌍"}</span>
+                {selectedProgramId === prog.id && (
+                  <CheckCircle className="w-5 h-5 text-teal-400" />
+                )}
+              </div>
+              <div className="font-bold text-white text-sm mb-1">{prog.name}</div>
+              <div className="text-white/60 text-xs mb-3">{prog.description}</div>
+              <div className="flex items-center gap-1 text-teal-300 font-black text-lg">
+                <DollarSign className="w-4 h-4" />
+                {CURRENCY_SYMBOLS[prog.currency]}{parseFloat(prog.baseTuition).toLocaleString()} {prog.currency}
+              </div>
+              <div className="text-white/40 text-xs mt-1">Base tuition · Scholarship may apply</div>
+            </motion.div>
+          ))}
+
+          {/* Scholarship Preview */}
+          <div className="bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 rounded-2xl p-5 mt-6">
+            <div className="flex items-center gap-2 mb-3">
+              <Award className="w-5 h-5 text-amber-400" />
+              <span className="text-amber-300 font-bold text-sm">Scholarship Available</span>
+            </div>
+            <p className="text-white/70 text-xs leading-relaxed">
+              Every accepted student receives a named scholarship award. Our committee reviews each application individually — you are never just a number.
+            </p>
+          </div>
+        </div>
+
+        {/* Application Form */}
+        <div className="lg:col-span-2">
+          <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
+            <CardHeader>
+              <CardTitle className="text-white text-2xl font-black">Student Interest Form</CardTitle>
+              <CardDescription className="text-white/60">
+                Complete this form to begin your admissions journey. All fields marked * are required.
+              </CardDescription>
+              {selectedProgram && (
+                <div className="bg-teal-600/20 border border-teal-500/30 rounded-xl p-3 mt-2">
+                  <div className="text-teal-300 text-sm font-semibold">
+                    {LOCATION_FLAGS[selectedProgram.location]} Selected: {selectedProgram.name}
+                    <span className="ml-2 text-teal-400 font-black">
+                      {CURRENCY_SYMBOLS[selectedProgram.currency]}{parseFloat(selectedProgram.baseTuition).toLocaleString()} {selectedProgram.currency}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Student Info */}
+                <div>
+                  <h3 className="text-white font-bold mb-4 flex items-center gap-2">
+                    <span className="w-6 h-6 bg-teal-600 rounded-full flex items-center justify-center text-xs text-white font-black">1</span>
+                    Student Information
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-white/80 text-sm mb-1 block">First Name *</Label>
+                      <Input
+                        value={form.studentFirstName}
+                        onChange={e => setForm(f => ({ ...f, studentFirstName: e.target.value }))}
+                        placeholder="Student's first name"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 text-sm mb-1 block">Last Name *</Label>
+                      <Input
+                        value={form.studentLastName}
+                        onChange={e => setForm(f => ({ ...f, studentLastName: e.target.value }))}
+                        placeholder="Student's last name"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 text-sm mb-1 block">Student Age</Label>
+                      <Input
+                        type="number"
+                        min={3}
+                        max={25}
+                        value={form.studentAge}
+                        onChange={e => setForm(f => ({ ...f, studentAge: e.target.value }))}
+                        placeholder="Age"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 text-sm mb-1 block">Academic Interest</Label>
+                      <Select onValueChange={v => setForm(f => ({ ...f, academicInterest: v }))}>
+                        <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                          <SelectValue placeholder="Select interest" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="steam">STEAM / Science & Tech</SelectItem>
+                          <SelectItem value="arts">Arts & Creative</SelectItem>
+                          <SelectItem value="athletics">Athletics / Sports</SelectItem>
+                          <SelectItem value="languages">Languages / Polyglot</SelectItem>
+                          <SelectItem value="leadership">Leadership & Business</SelectItem>
+                          <SelectItem value="general">General Education</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Parent Info */}
+                <div>
+                  <h3 className="text-white font-bold mb-4 flex items-center gap-2">
+                    <span className="w-6 h-6 bg-teal-600 rounded-full flex items-center justify-center text-xs text-white font-black">2</span>
+                    Parent / Guardian Information
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2">
+                      <Label className="text-white/80 text-sm mb-1 block">Full Name *</Label>
+                      <Input
+                        value={form.parentName}
+                        onChange={e => setForm(f => ({ ...f, parentName: e.target.value }))}
+                        placeholder="Parent or guardian full name"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 text-sm mb-1 block">Email Address *</Label>
+                      <Input
+                        type="email"
+                        value={form.parentEmail}
+                        onChange={e => setForm(f => ({ ...f, parentEmail: e.target.value }))}
+                        placeholder="your@email.com"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 text-sm mb-1 block">Phone Number</Label>
+                      <Input
+                        value={form.parentPhone}
+                        onChange={e => setForm(f => ({ ...f, parentPhone: e.target.value }))}
+                        placeholder="+1 (555) 000-0000"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 text-sm mb-1 block">Country</Label>
+                      <Input
+                        value={form.country}
+                        onChange={e => setForm(f => ({ ...f, country: e.target.value }))}
+                        placeholder="Your country"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 text-sm mb-1 block">Inquiry Type</Label>
+                      <Select onValueChange={v => setForm(f => ({ ...f, inquiryType: v }))}>
+                        <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                          <SelectValue placeholder="How did you hear about us?" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="website">Website</SelectItem>
+                          <SelectItem value="social_media">Social Media</SelectItem>
+                          <SelectItem value="sports_recruitment">Sports Recruitment</SelectItem>
+                          <SelectItem value="scholarship_campaign">Scholarship Campaign</SelectItem>
+                          <SelectItem value="referral">Referral from Parent/Student</SelectItem>
+                          <SelectItem value="event">Event / Combine / Showcase</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Message */}
+                <div>
+                  <h3 className="text-white font-bold mb-4 flex items-center gap-2">
+                    <span className="w-6 h-6 bg-teal-600 rounded-full flex items-center justify-center text-xs text-white font-black">3</span>
+                    Tell Us About Your Scholar
+                  </h3>
+                  <Textarea
+                    value={form.message}
+                    onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
+                    placeholder="Share your child's goals, achievements, interests, and what excites them about Universal One..."
+                    className="bg-white/10 border-white/20 text-white placeholder:text-white/40 min-h-[120px]"
+                  />
+                  {form.inquiryType === "referral" && (
+                    <div className="mt-3">
+                      <Label className="text-white/80 text-sm mb-1 block">Referring Family Name</Label>
+                      <Input
+                        value={form.referralName}
+                        onChange={e => setForm(f => ({ ...f, referralName: e.target.value }))}
+                        placeholder="Name of the family who referred you"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Submit */}
+                <div className="pt-4 border-t border-white/10">
+                  <div className="flex items-start gap-3 mb-6 bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
+                    <Award className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+                    <p className="text-white/70 text-sm">
+                      <strong className="text-amber-300">Scholarship Note:</strong> Every accepted student receives a named scholarship award. Our committee reviews each application individually — you are never just a number.
+                    </p>
+                  </div>
+                  <Button
+                    type="submit"
+                    disabled={submitMutation.isPending}
+                    className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black text-lg py-6 rounded-xl shadow-xl hover:shadow-teal-500/30 transition-all"
+                  >
+                    {submitMutation.isPending ? (
+                      <span className="flex items-center gap-2"><span className="animate-spin">⏳</span> Submitting Application...</span>
+                    ) : (
+                      <span className="flex items-center gap-2">Submit Application <ArrowRight className="w-5 h-5" /></span>
+                    )}
+                  </Button>
+                  <p className="text-white/40 text-xs text-center mt-3">
+                    By submitting, you agree to be contacted by our Admissions team. Your information is kept strictly confidential.
+                  </p>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, Globe, Zap, Leaf, Users, Award, BookOpen } from "lucide-react";
 import { motion } from "framer-motion";
@@ -18,6 +19,10 @@ const staggerContainer = {
 };
 
 export default function Home() {
+  // The userAuth hooks provides authentication state
+  // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
+  let { user, loading, error, isAuthenticated, logout } = useAuth();
+
   return (
     <div className="w-full overflow-hidden">
       {/* Hero Section */}
@@ -61,7 +66,7 @@ export default function Home() {
                     size="lg"
                     className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg hover:shadow-2xl transition-all font-semibold text-base"
                   >
-                    <a href="https://universaloneacademy.com/registration-2026" target="_blank" rel="noopener noreferrer">
+                    <a href="/apply">
                       Apply for Admission <ArrowRight className="w-5 h-5 ml-2" />
                     </a>
                   </Button>
@@ -72,8 +77,8 @@ export default function Home() {
                     size="lg"
                     className="border-2 border-teal-600 text-teal-600 hover:bg-teal-50 font-semibold text-base"
                   >
-                    <a href="https://universaloneacademy.com/giveaway-2" target="_blank" rel="noopener noreferrer">
-                      Scholarship Giveaway
+                    <a href="/apply">
+                      Scholarship &amp; Admissions
                     </a>
                   </Button>
                 </motion.div>
@@ -449,9 +454,9 @@ export default function Home() {
                 size="lg"
                 className="bg-white text-teal-600 hover:bg-gray-100 font-bold text-base shadow-lg"
               >
-                <a href="https://universaloneacademy.com/registration-2026" target="_blank" rel="noopener noreferrer">
-                  Apply Now <ArrowRight className="w-5 h-5 ml-2" />
-                </a>
+                    <a href="/apply">
+                      Apply Now <ArrowRight className="w-5 h-5 ml-2" />
+                    </a>
               </Button>
             </motion.div>
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
@@ -460,9 +465,9 @@ export default function Home() {
                 size="lg"
                 className="bg-white/20 text-white hover:bg-white/30 border-2 border-white font-bold text-base"
               >
-                <a href="https://universaloneacademy.com/giveaway-2" target="_blank" rel="noopener noreferrer">
-                  Scholarship Info
-                </a>
+                    <a href="/apply">
+                      Scholarship Info
+                    </a>
               </Button>
             </motion.div>
           </div>

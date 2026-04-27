@@ -1,0 +1,29 @@
+# UOIA Website TODO
+
+## Completed
+- [x] Basic homepage layout with Solarpunk design
+- [x] Hero section with animated badge and stats
+- [x] Philosophy / STEAM / Pathways / Athletics / Community / Testimonials sections
+- [x] CTA section with enrollment buttons
+- [x] Athletics page (/athletics)
+- [x] Database schema: programs, applications, scholarships, activity_log tables
+- [x] Backend tRPC router: admissions, programs, scholarships procedures
+- [x] Public Apply page (/apply) with multi-currency program selector
+- [x] Student interest form with all fields
+- [x] Admin Dashboard (/admin) with scholarship engine
+- [x] Admissions pipeline management (status updates)
+- [x] Scholarship assignment modal with percentage + custom amount
+- [x] Program pricing editor (edit tuition per location/currency)
+- [x] Scholarship types management view
+- [x] Activity log per application
+- [x] Owner notifications on new applications
+- [x] Home page CTA buttons linked to /apply
+
+## Pending
+- [x] Parent portal (/portal) for families to track application by Lead ID
+- [ ] Navigation header with menu links across all pages
+- [ ] Contact page (/contact)
+- [ ] About page (/about)
+- [ ] Acceptance letter / scholarship award letter PDF generation
+- [ ] Email notifications to families on status change
+- [ ] Parent portal to track application status by Lead ID
