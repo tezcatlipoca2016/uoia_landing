@@ -27,3 +27,12 @@
 - [x] Acceptance letter / scholarship award letter PDF generation (printable modal in Admin Dashboard)
 - [x] Family notification logging with activity log and owner alert (Log Family Notification button in Admin Dashboard)
 - [x] Parent portal to track application status by Lead ID (duplicate - already implemented)
+
+## Media Hub
+- [x] Official UOIA logo as navbar icon and favicon
+- [ ] Media Hub / Gallery page (/media) with social feed embeds
+- [ ] YouTube channel embed with video grid
+- [ ] Instagram feed embed (EmbedSocial or Elfsight widget)
+- [ ] Facebook page embed
+- [ ] 10-year timeline / stats section
+- [ ] Add Media Hub link to NavBar

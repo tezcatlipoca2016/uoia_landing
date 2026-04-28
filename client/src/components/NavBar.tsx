@@ -57,9 +57,11 @@ export default function NavBar() {
           {/* Logo */}
           <Link href="/">
             <div className="flex items-center gap-3 cursor-pointer group">
-              <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-xl flex items-center justify-center font-black text-white text-lg shadow-lg group-hover:shadow-teal-500/30 transition-all">
-                U
-              </div>
+              <img
+                src="/manus-storage/universal1logo_718c55ac.png"
+                alt="Universal One International Academy Logo"
+                className="w-10 h-10 rounded-xl object-contain shadow-lg group-hover:shadow-teal-500/30 transition-all"
+              />
               <div className="hidden sm:block">
                 <div className="text-white font-black text-sm leading-tight">Universal One</div>
                 <div className="text-teal-400 text-xs font-semibold tracking-wider">INTERNATIONAL ACADEMY</div>
