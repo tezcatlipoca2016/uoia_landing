@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -25,6 +25,17 @@ const NAV_LINKS = [
   },
   { label: "Apply", href: "/apply" },
   { label: "Track Application", href: "/portal" },
+  {
+    label: "Media",
+    href: "/media",
+    children: [
+      { label: "Gallery & Videos", href: "/media", icon: Camera, desc: "10 years of photos, videos & memories" },
+      { label: "YouTube Channel", href: "https://www.youtube.com/@universalonemerida", icon: Youtube, desc: "Watch campus life & student stories", external: true },
+      { label: "Instagram", href: "https://www.instagram.com/uone.international.academy/", icon: Instagram, desc: "Daily campus updates & student life", external: true },
+      { label: "Facebook", href: "https://www.facebook.com/universaloneacademy", icon: Facebook, desc: "Community news & events", external: true },
+      { label: "TikTok", href: "https://www.tiktok.com/@universaloneacademy", icon: Music2, desc: "Short-form highlights & reels", external: true },
+    ],
+  },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
@@ -114,17 +125,31 @@ export default function NavBar() {
                       className="absolute top-full left-0 mt-2 w-72 bg-slate-800/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
                     >
                       {link.children.map(child => (
-                        <Link key={child.label} href={child.href}>
-                          <div className="flex items-start gap-3 px-4 py-3 hover:bg-white/5 transition-colors cursor-pointer group">
-                            <div className="w-8 h-8 bg-teal-500/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-teal-500/30 transition-colors">
-                              <child.icon className="w-4 h-4 text-teal-400" />
+                        (child as any).external ? (
+                          <a key={child.label} href={child.href} target="_blank" rel="noopener noreferrer">
+                            <div className="flex items-start gap-3 px-4 py-3 hover:bg-white/5 transition-colors cursor-pointer group">
+                              <div className="w-8 h-8 bg-teal-500/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-teal-500/30 transition-colors">
+                                <child.icon className="w-4 h-4 text-teal-400" />
+                              </div>
+                              <div>
+                                <div className="text-white text-sm font-semibold">{child.label}</div>
+                                <div className="text-white/40 text-xs mt-0.5">{child.desc}</div>
+                              </div>
                             </div>
-                            <div>
-                              <div className="text-white text-sm font-semibold">{child.label}</div>
-                              <div className="text-white/40 text-xs mt-0.5">{child.desc}</div>
+                          </a>
+                        ) : (
+                          <Link key={child.label} href={child.href}>
+                            <div className="flex items-start gap-3 px-4 py-3 hover:bg-white/5 transition-colors cursor-pointer group">
+                              <div className="w-8 h-8 bg-teal-500/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-teal-500/30 transition-colors">
+                                <child.icon className="w-4 h-4 text-teal-400" />
+                              </div>
+                              <div>
+                                <div className="text-white text-sm font-semibold">{child.label}</div>
+                                <div className="text-white/40 text-xs mt-0.5">{child.desc}</div>
+                              </div>
                             </div>
-                          </div>
-                        </Link>
+                          </Link>
+                        )
                       ))}
                     </motion.div>
                   )}

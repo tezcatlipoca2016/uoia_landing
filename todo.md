@@ -30,9 +30,9 @@
 
 ## Media Hub
 - [x] Official UOIA logo as navbar icon and favicon
-- [ ] Media Hub / Gallery page (/media) with social feed embeds
-- [ ] YouTube channel embed with video grid
-- [ ] Instagram feed embed (EmbedSocial or Elfsight widget)
-- [ ] Facebook page embed
-- [ ] 10-year timeline / stats section
-- [ ] Add Media Hub link to NavBar
+- [x] Media Hub / Gallery page (/media) with social feed embeds
+- [x] YouTube channel embed with video grid
+- [x] Instagram feed embed (EmbedSocial or Elfsight widget)
+- [x] Facebook page embed
+- [x] 10-year timeline / stats section
+- [x] Add Media Hub link to NavBar with social platform dropdown

@@ -11,6 +11,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import Portal from "./pages/Portal";
 import Contact from "./pages/Contact";
 import About from "./pages/About";
+import MediaHub from "./pages/MediaHub";
 
 function Router() {
   return (
@@ -25,6 +26,8 @@ function Router() {
       <Route path={"/track"} component={Portal} />
       <Route path={"/contact"} component={Contact} />
       <Route path={"/about"} component={About} />
+      <Route path={"/media"} component={MediaHub} />
+      <Route path={"/gallery"} component={MediaHub} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>
