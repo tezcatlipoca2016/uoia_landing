@@ -10,7 +10,24 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign } from "lucide-react";
+import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, Loader2 } from "lucide-react";
+import { useState as useLocalState } from "react";
+
+const STRIPE_PROGRAMS = [
+  { id: "early-years-residency", name: "Early Years Residency (Ages 3–6)", type: "residency" },
+  { id: "primary-residency", name: "Primary Residency (Ages 7–11)", type: "residency" },
+  { id: "secondary-residency", name: "Secondary Residency (Ages 12–18)", type: "residency" },
+  { id: "merida-program", name: "Mérida Campus Program", type: "merida" },
+  { id: "athletic-gap-year", name: "Athletic Gap Year Program", type: "residency" },
+];
+
+const CURRENCY_OPTIONS = [
+  { value: "usd", label: "USD — $1,500", flag: "🇺🇸" },
+  { value: "eur", label: "EUR — €1,500", flag: "🇪🇺" },
+  { value: "gbp", label: "GBP — £1,500", flag: "🇬🇧" },
+];
+
+const MERIDA_CURRENCY = { value: "mxn", label: "MXN — $26,000", flag: "🇲🇽" };
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
@@ -33,6 +50,9 @@ export default function Apply() {
   const [submitted, setSubmitted] = useState(false);
   const [leadId, setLeadId] = useState("");
   const [selectedProgramId, setSelectedProgramId] = useState<number | undefined>();
+  const [paymentProgramId, setPaymentProgramId] = useLocalState("early-years-residency");
+  const [paymentCurrency, setPaymentCurrency] = useLocalState("usd");
+  const [paymentLoading, setPaymentLoading] = useLocalState(false);
   const [form, setForm] = useState({
     studentFirstName: "", studentLastName: "", studentAge: "",
     parentName: "", parentEmail: "", parentPhone: "",
@@ -40,6 +60,35 @@ export default function Apply() {
   });
 
   const { data: programsList } = trpc.programs.list.useQuery();
+  const checkoutMutation = trpc.payment.createCheckout.useMutation({
+    onSuccess: (data) => {
+      if (data.checkoutUrl) {
+        toast.success("Redirecting to secure payment...");
+        window.open(data.checkoutUrl, "_blank");
+      }
+      setPaymentLoading(false);
+    },
+    onError: (err) => {
+      toast.error(err.message || "Payment setup failed. Please try again.");
+      setPaymentLoading(false);
+    },
+  });
+
+  const handlePayment = () => {
+    const prog = STRIPE_PROGRAMS.find(p => p.id === paymentProgramId);
+    const isMerida = prog?.type === "merida";
+    const currency = isMerida ? "mxn" : paymentCurrency;
+    setPaymentLoading(true);
+    checkoutMutation.mutate({
+      programId: paymentProgramId,
+      currency: currency as "usd" | "eur" | "gbp" | "mxn",
+      leadId,
+      customerEmail: form.parentEmail,
+      customerName: form.parentName,
+      origin: window.location.origin,
+    });
+  };
+
   const submitMutation = trpc.admissions.submit.useMutation({
     onSuccess: (data) => {
       setLeadId(data.leadId);
@@ -102,9 +151,91 @@ export default function Apply() {
             </div>
           </div>
 
+          {/* Payment Section */}
+          <div className="bg-white rounded-2xl p-8 shadow-lg border border-teal-100 mb-8 text-left">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center">
+                <CreditCard className="w-5 h-5 text-teal-600" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-gray-900">Secure Your Spot</h3>
+                <p className="text-sm text-gray-500">Pay your enrollment deposit to confirm your place</p>
+              </div>
+            </div>
+
+            {/* Program Selector */}
+            <div className="mb-4">
+              <Label className="text-sm font-semibold text-gray-700 mb-2 block">Select Program</Label>
+              <select
+                value={paymentProgramId}
+                onChange={e => {
+                  setPaymentProgramId(e.target.value);
+                  const isMerida = STRIPE_PROGRAMS.find(p => p.id === e.target.value)?.type === "merida";
+                  if (isMerida) setPaymentCurrency("mxn");
+                  else if (paymentCurrency === "mxn") setPaymentCurrency("usd");
+                }}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"
+              >
+                {STRIPE_PROGRAMS.map(p => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Currency Selector */}
+            {STRIPE_PROGRAMS.find(p => p.id === paymentProgramId)?.type !== "merida" && (
+              <div className="mb-6">
+                <Label className="text-sm font-semibold text-gray-700 mb-2 block">Payment Currency</Label>
+                <div className="grid grid-cols-3 gap-2">
+                  {CURRENCY_OPTIONS.map(opt => (
+                    <button
+                      key={opt.value}
+                      onClick={() => setPaymentCurrency(opt.value)}
+                      className={`p-3 rounded-xl border-2 text-sm font-medium transition-all ${
+                        paymentCurrency === opt.value
+                          ? "border-teal-500 bg-teal-50 text-teal-700"
+                          : "border-gray-200 text-gray-600 hover:border-teal-300"
+                      }`}
+                    >
+                      <span className="text-lg block mb-1">{opt.flag}</span>
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Mérida fixed currency notice */}
+            {STRIPE_PROGRAMS.find(p => p.id === paymentProgramId)?.type === "merida" && (
+              <div className="mb-6 p-3 bg-orange-50 border border-orange-200 rounded-xl flex items-center gap-3">
+                <span className="text-2xl">{MERIDA_CURRENCY.flag}</span>
+                <div>
+                  <p className="text-sm font-semibold text-orange-800">Mérida Campus — Local Pricing</p>
+                  <p className="text-sm text-orange-600">{MERIDA_CURRENCY.label}</p>
+                </div>
+              </div>
+            )}
+
+            <Button
+              onClick={handlePayment}
+              disabled={paymentLoading}
+              className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold py-4 text-lg rounded-xl shadow-lg"
+            >
+              {paymentLoading ? (
+                <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Processing...</>
+              ) : (
+                <><CreditCard className="w-5 h-5 mr-2" /> Pay Enrollment Deposit</>
+              )}
+            </Button>
+            <p className="text-xs text-gray-400 text-center mt-3">
+              🔒 Secured by Stripe. Use card <strong>4242 4242 4242 4242</strong> for test payments.
+            </p>
+          </div>
+
           <Button
             onClick={() => window.location.href = "/"}
-            className="bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold px-8 py-3 text-lg"
+            variant="outline"
+            className="border-teal-300 text-teal-700 hover:bg-teal-50 font-bold px-8 py-3 text-lg"
           >
             Return to Home <ArrowRight className="ml-2 w-5 h-5" />
           </Button>

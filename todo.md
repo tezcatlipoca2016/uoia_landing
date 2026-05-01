@@ -36,3 +36,14 @@
 - [x] Facebook page embed
 - [x] 10-year timeline / stats section
 - [x] Add Media Hub link to NavBar with social platform dropdown
+
+## Stripe Payment Integration
+- [x] Add Stripe feature via webdev_add_feature
+- [x] Configure STRIPE_SECRET_KEY and VITE_STRIPE_PUBLISHABLE_KEY secrets (auto-provisioned)
+- [x] Create payment backend: checkout session creation for each program/currency
+- [x] Create webhook handler for payment confirmation
+- [x] Update database schema: add payments table to track transactions
+- [x] Build PaymentSuccess page with next-steps and Lead ID display
+- [x] Integrate payment UI into Apply page with program deposit selector
+- [x] Multi-currency support: USD $1,500 / EUR €1,500 / GBP £1,500 / MXN $26,000
+- [x] Link payment confirmation to admissions lead record

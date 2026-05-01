@@ -110,3 +110,25 @@ export const activityLog = mysqlTable("activity_log", {
 });
 
 export type ActivityLog = typeof activityLog.$inferSelect;
+
+// Stripe payments tracking
+export const payments = mysqlTable("payments", {
+  id: int("id").autoincrement().primaryKey(),
+  applicationId: int("applicationId"),
+  stripeSessionId: varchar("stripeSessionId", { length: 255 }).notNull().unique(),
+  stripePaymentIntentId: varchar("stripePaymentIntentId", { length: 255 }),
+  programId: varchar("programId", { length: 100 }).notNull(),
+  programName: varchar("programName", { length: 255 }).notNull(),
+  currency: varchar("currency", { length: 10 }).notNull(),
+  amount: int("amount").notNull(), // in smallest currency unit
+  status: mysqlEnum("status", ["pending", "completed", "failed", "refunded"]).default("pending").notNull(),
+  customerEmail: varchar("customerEmail", { length: 320 }),
+  customerName: varchar("customerName", { length: 200 }),
+  leadId: varchar("leadId", { length: 32 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  completedAt: timestamp("completedAt"),
+});
+
+export type Payment = typeof payments.$inferSelect;
+export type InsertPayment = typeof payments.$inferInsert;

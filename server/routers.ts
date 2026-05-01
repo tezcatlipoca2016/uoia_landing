@@ -9,6 +9,15 @@ import { eq, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { notifyOwner } from "./_core/notification";
 import { TRPCError } from "@trpc/server";
+import Stripe from "stripe";
+import { payments } from "../drizzle/schema";
+import { PROGRAMS, getProgramById, getPriceForCurrency, type ProgramCurrency } from "./stripeProducts";
+
+function getStripe(): Stripe {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
+  return new Stripe(key, { apiVersion: "2026-04-22.dahlia" });
+}
 
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
@@ -119,6 +128,83 @@ export const appRouter = router({
           enrolledAt: app.enrolledAt,
         };
       }),
+  }),
+
+  payment: router({
+    createCheckout: publicProcedure
+      .input(z.object({
+        programId: z.string(),
+        currency: z.enum(["usd", "eur", "gbp", "mxn"]),
+        leadId: z.string().optional(),
+        customerEmail: z.string().email().optional(),
+        customerName: z.string().optional(),
+        origin: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const stripe = getStripe();
+        const program = getProgramById(input.programId);
+        if (!program) throw new TRPCError({ code: "NOT_FOUND", message: "Program not found" });
+        const price = getPriceForCurrency(program, input.currency as ProgramCurrency);
+        if (!price) throw new TRPCError({ code: "BAD_REQUEST", message: `This program is not available in ${input.currency.toUpperCase()}` });
+        const db = await getDb();
+        const session = await stripe.checkout.sessions.create({
+          payment_method_types: ["card"],
+          mode: "payment",
+          allow_promotion_codes: true,
+          customer_email: input.customerEmail,
+          line_items: [{
+            price_data: {
+              currency: input.currency,
+              unit_amount: price.amount,
+              product_data: {
+                name: `${program.name} — Enrollment Deposit`,
+                description: program.description,
+                images: [],
+              },
+            },
+            quantity: 1,
+          }],
+          metadata: {
+            program_id: program.id,
+            program_name: program.name,
+            currency: input.currency,
+            lead_id: input.leadId || "",
+            customer_email: input.customerEmail || "",
+            customer_name: input.customerName || "",
+          },
+          client_reference_id: input.leadId || undefined,
+          success_url: `${input.origin}/payment-success?session_id={CHECKOUT_SESSION_ID}&lead_id=${input.leadId || ""}`,
+          cancel_url: `${input.origin}/payment-cancel`,
+        });
+        if (db) {
+          await db.insert(payments).values({
+            stripeSessionId: session.id,
+            programId: program.id,
+            programName: program.name,
+            currency: input.currency,
+            amount: price.amount,
+            status: "pending",
+            customerEmail: input.customerEmail || null,
+            customerName: input.customerName || null,
+            leadId: input.leadId || null,
+          });
+        }
+        return { checkoutUrl: session.url };
+      }),
+
+    listByLead: publicProcedure
+      .input(z.object({ leadId: z.string().min(1) }))
+      .query(async ({ input }) => {
+        const db = await getDb();
+        if (!db) return [];
+        return db.select().from(payments).where(eq(payments.leadId, input.leadId));
+      }),
+
+    adminList: adminProcedure.query(async () => {
+      const db = await getDb();
+      if (!db) return [];
+      return db.select().from(payments).orderBy(desc(payments.createdAt)).limit(100);
+    }),
   }),
 
   admissions: router({
