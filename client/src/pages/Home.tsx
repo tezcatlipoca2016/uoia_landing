@@ -1,4 +1,5 @@
 import { useAuth } from "@/_core/hooks/useAuth";
+import Footer from "@/components/Footer";
 import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
 import { Button } from "@/components/ui/button";
@@ -476,6 +477,7 @@ export default function Home() {
           </div>
         </motion.div>
       </section>
+      <Footer />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Clock, BookOpen, Globe, Music, Code, Leaf, Cpu, ChevronRight, Wifi, Users, Star, Zap, Calculator, PenTool, Keyboard, Languages } from "lucide-react";
@@ -650,6 +651,7 @@ export default function AIAcademy() {
           </div>
         </motion.div>
       </section>
+      <Footer />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import NavBar from "@/components/NavBar";
@@ -247,6 +248,7 @@ export default function About() {
           </motion.div>
         </div>
       </section>
+      <Footer />
     </div>
   );
 }

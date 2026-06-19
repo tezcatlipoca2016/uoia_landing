@@ -1,3 +1,4 @@
+import Footer from "@/components/Footer";
 import { useState } from "react";
 import NavBar from "@/components/NavBar";
 import { trpc } from "@/lib/trpc";
@@ -517,6 +518,7 @@ export default function Apply() {
           </Card>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

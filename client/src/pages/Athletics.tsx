@@ -1,3 +1,4 @@
+import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import NavBar from "@/components/NavBar";
 import { ArrowRight, Check, Zap, Clock, Users, Globe, Award } from "lucide-react";
@@ -315,6 +316,7 @@ export default function Athletics() {
           </motion.div>
         </div>
       </section>
+      <Footer />
     </div>
   );
 }

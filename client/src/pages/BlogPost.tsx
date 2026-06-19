@@ -1,3 +1,4 @@
+import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
 import { trpc } from "@/lib/trpc";
 import { Link, useParams } from "wouter";
@@ -169,6 +170,7 @@ export default function BlogPost() {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

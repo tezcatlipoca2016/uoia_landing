@@ -1,3 +1,4 @@
+import Footer from "@/components/Footer";
 import { useState } from "react";
 import NavBar from "@/components/NavBar";
 import { motion } from "framer-motion";
@@ -527,6 +528,7 @@ export default function MediaHub() {
           </motion.div>
         )}
       </div>
+      <Footer />
     </div>
   );
 }
