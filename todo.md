@@ -60,8 +60,10 @@
 - [x] Site settings panel (contact info, social links, pricing) — CMSSiteSettings.tsx
 - [x] CMS routes registered in App.tsx (/cms, /cms/blog, /cms/blog/:id, /cms/pages, /cms/staff, /cms/settings)
 - [x] CMS link in NavBar (visible only to admin users)
-- [ ] Public Blog page (/blog) showing published posts
-- [ ] Integrate CMS content into public-facing pages
+- [x] Public Blog page (/blog) showing published posts with featured post + grid layout
+- [x] Blog post detail page (/blog/:slug) with full rich text rendering
+- [x] Blog link added to NavBar
+- [ ] Integrate CMS content into public-facing pages (future: dynamic page content from DB)
 
 ## Future Enhancements
 - [ ] Extend auth user roles beyond admin/user to support staff/content/admissions roles from the staff table

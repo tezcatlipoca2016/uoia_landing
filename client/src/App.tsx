@@ -14,6 +14,9 @@ import About from "./pages/About";
 import MediaHub from "./pages/MediaHub";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentCancel from "./pages/PaymentCancel";
+// Public Blog
+import Blog from "./pages/Blog";
+import BlogPost from "./pages/BlogPost";
 // CMS Pages
 import CMSDashboard from "./pages/cms/CMSDashboard";
 import CMSBlogList from "./pages/cms/CMSBlogList";
@@ -40,6 +43,9 @@ function Router() {
       <Route path={"/gallery"} component={MediaHub} />
       <Route path={"/payment-success"} component={PaymentSuccess} />
       <Route path={"/payment-cancel"} component={PaymentCancel} />
+      {/* Public Blog */}
+      <Route path={"/blog"} component={Blog} />
+      <Route path={"/blog/:slug"} component={BlogPost} />
       {/* CMS Admin routes */}
       <Route path={"/cms"} component={CMSDashboard} />
       <Route path={"/cms/blog"} component={CMSBlogList} />
