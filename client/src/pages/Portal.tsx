@@ -27,17 +27,22 @@ export default function Portal() {
   const [leadId, setLeadId] = useState("");
   const [email, setEmail] = useState("");
   const [searched, setSearched] = useState(false);
-  const [lookupKey, setLookupKey] = useState<{ leadId: string; email: string } | null>(null);
+  const [lookupKey, setLookupKey] = useState<{ leadId?: string; email?: string } | null>(null);
 
   const { data, isLoading, error } = trpc.portal.lookup.useQuery(
-    { leadId: lookupKey?.leadId ?? "", email: lookupKey?.email ?? "" },
+    { leadId: lookupKey?.leadId || undefined, email: lookupKey?.email || undefined },
     { enabled: !!lookupKey }
   );
 
+  const canSearch = leadId.trim().length > 0 || email.trim().length > 0;
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!leadId.trim() || !email.trim()) return;
-    setLookupKey({ leadId: leadId.trim().toUpperCase(), email: email.trim().toLowerCase() });
+    if (!canSearch) return;
+    setLookupKey({
+      leadId: leadId.trim() ? leadId.trim().toUpperCase() : undefined,
+      email: email.trim() ? email.trim().toLowerCase() : undefined,
+    });
     setSearched(true);
   };
 
@@ -66,7 +71,7 @@ export default function Portal() {
             Track Your <span className="bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">Application</span>
           </h1>
           <p className="text-white/60 text-lg max-w-xl mx-auto">
-            Enter your Lead ID and email address to check the status of your admissions journey.
+            Enter your Lead ID <strong className="text-white/80">or</strong> your email address — either one is enough to find your application.
           </p>
         </motion.div>
 
@@ -76,7 +81,7 @@ export default function Portal() {
             <form onSubmit={handleSearch} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-white/70 text-sm mb-2 block">Lead ID</Label>
+                  <Label className="text-white/70 text-sm mb-2 block">Lead ID <span className="text-white/40 font-normal">(optional)</span></Label>
                   <Input
                     value={leadId}
                     onChange={e => setLeadId(e.target.value.toUpperCase())}
@@ -87,7 +92,7 @@ export default function Portal() {
                   <p className="text-white/30 text-xs mt-1">Provided in your confirmation email</p>
                 </div>
                 <div>
-                  <Label className="text-white/70 text-sm mb-2 block">Parent Email Address</Label>
+                  <Label className="text-white/70 text-sm mb-2 block">Parent Email Address <span className="text-white/40 font-normal">(optional)</span></Label>
                   <Input
                     type="email"
                     value={email}
@@ -95,11 +100,12 @@ export default function Portal() {
                     placeholder="your@email.com"
                     className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
                   />
+                  <p className="text-white/30 text-xs mt-1">Use either field — you only need one</p>
                 </div>
               </div>
               <Button
                 type="submit"
-                disabled={isLoading || !leadId || !email}
+                disabled={isLoading || !canSearch}
                 className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold py-3"
               >
                 {isLoading ? (

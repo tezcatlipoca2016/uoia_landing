@@ -10,7 +10,7 @@ import NavBar from "@/components/NavBar";
 import { MapPin, Phone, Mail, Globe, Facebook, Instagram, ArrowRight } from "lucide-react";
 
 const CAMPUSES = [
-  { city: "Mérida", country: "Mexico", flag: "🇲🇽", address: "Mérida, Yucatán, México", currency: "MX$26,000 / term" },
+  { city: "Conkal", country: "Mexico", flag: "🇲🇽", address: "Calle 18 101, 97345 Conkal, Yucatán", currency: "Main Campus · Open Mon–Fri 8AM–5PM" },
   { city: "Dallas", country: "USA", flag: "🇺🇸", address: "Dallas, Texas, USA", currency: "$1,500 / residency" },
   { city: "Nottingham", country: "UK", flag: "🇬🇧", address: "Nottingham, England, UK", currency: "£1,500 / camp" },
   { city: "Vienna", country: "Austria", flag: "🇦🇹", address: "Vienna, Austria", currency: "€1,500 / camp" },
@@ -96,6 +96,25 @@ export default function Contact() {
                   <div>
                     <div className="text-xs text-white/40 uppercase tracking-wider">Email</div>
                     <div className="text-sm font-semibold">admissions@universaloneacademy.com</div>
+                  </div>
+                </a>
+                <a href="tel:+19901014135" className="flex items-center gap-3 text-white/70 hover:text-teal-400 transition-colors group">
+                  <div className="w-9 h-9 bg-teal-500/20 rounded-xl flex items-center justify-center group-hover:bg-teal-500/30 transition-colors">
+                    <Phone className="w-4 h-4 text-teal-400" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-white/40 uppercase tracking-wider">Phone</div>
+                    <div className="text-sm font-semibold">990 101 4135</div>
+                  </div>
+                </a>
+                <a href="https://maps.google.com/?q=Calle+18+101,+97345+Conkal,+Yucatán,+Mexico" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-white/70 hover:text-teal-400 transition-colors group">
+                  <div className="w-9 h-9 bg-teal-500/20 rounded-xl flex items-center justify-center group-hover:bg-teal-500/30 transition-colors">
+                    <MapPin className="w-4 h-4 text-teal-400" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-white/40 uppercase tracking-wider">Address</div>
+                    <div className="text-sm font-semibold">Calle 18 101, 97345 Conkal, Yucatán</div>
+                    <div className="text-xs text-white/40">13 km from Mérida · Open Mon–Fri 8AM–5PM</div>
                   </div>
                 </a>
                 <a href="https://universaloneacademy.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-white/70 hover:text-teal-400 transition-colors group">

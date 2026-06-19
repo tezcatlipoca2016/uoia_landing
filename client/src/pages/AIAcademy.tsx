@@ -1,0 +1,628 @@
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, Clock, BookOpen, Globe, Music, Code, Leaf, Cpu, ChevronRight, Wifi, Users, Star, Zap, Calculator, PenTool, Keyboard, Languages } from "lucide-react";
+import NavBar from "@/components/NavBar";
+import { useLanguage } from "@/contexts/LanguageContext";
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 30 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.6 } },
+};
+
+const staggerContainer = {
+  animate: { transition: { staggerChildren: 0.1 } },
+};
+
+// Pomodoro session data
+const morningSchedule = [
+  { time: "8:00 – 8:20", type: "focus", subject: "Mathematics", icon: Calculator, color: "from-blue-500 to-indigo-600", desc: "Adaptive AI math: arithmetic, algebra, geometry, problem-solving" },
+  { time: "8:20 – 8:25", type: "break", subject: "Movement Break", icon: Zap, color: "from-green-400 to-teal-500", desc: "Stretch, breathe, reset" },
+  { time: "8:25 – 8:45", type: "focus", subject: "Reading & Comprehension", icon: BookOpen, color: "from-purple-500 to-pink-600", desc: "AI-guided reading at your Lexile level with comprehension checks" },
+  { time: "8:45 – 8:50", type: "break", subject: "Hydration Break", icon: Zap, color: "from-green-400 to-teal-500", desc: "Water, snack, recharge" },
+  { time: "8:50 – 9:10", type: "focus", subject: "Typing & Keyboarding", icon: Keyboard, color: "from-orange-500 to-red-600", desc: "Touch typing mastery — from 20 WPM to 60+ WPM with accuracy drills" },
+  { time: "9:10 – 9:15", type: "break", subject: "Brain Break", icon: Zap, color: "from-green-400 to-teal-500", desc: "Mindfulness minute or quick game" },
+  { time: "9:15 – 9:35", type: "focus", subject: "Writing & Expression", icon: PenTool, color: "from-teal-500 to-emerald-600", desc: "Creative writing, essays, journaling — AI feedback on structure and style" },
+  { time: "9:35 – 9:40", type: "break", subject: "Transition Break", icon: Zap, color: "from-green-400 to-teal-500", desc: "Prepare for next session" },
+  { time: "9:40 – 10:00", type: "focus", subject: "Languages (Polyglot)", icon: Languages, color: "from-yellow-500 to-orange-600", desc: "Spanish, English, or a 3rd language — powered by LIOTA Institute curriculum" },
+];
+
+// STEAM Workshop electives
+const steamElectives = [
+  {
+    icon: "🏦",
+    title: "Business & Financial Literacy",
+    tag: "Entrepreneurship",
+    color: "from-green-500 to-emerald-600",
+    desc: "Learn to build a business plan, manage a budget, understand investing, and pitch ideas. Real-world simulations with virtual companies.",
+    skills: ["Budgeting", "Entrepreneurship", "Investing", "Pitch Decks"],
+  },
+  {
+    icon: "🌍",
+    title: "Polyglot Multi-Language Studies",
+    tag: "Languages",
+    color: "from-yellow-500 to-orange-500",
+    desc: "Dive deep into Spanish, English, French, or Mandarin using the LIOTA Institute's Polyglot Magic curriculum. Become a true polyglot.",
+    skills: ["Spanish", "English", "French", "Magic Languages Key"],
+  },
+  {
+    icon: "🎸",
+    title: "Music — Learn to Play in a Band",
+    tag: "Arts",
+    color: "from-pink-500 to-purple-600",
+    desc: "Learn guitar, keyboard, drums, or vocals. Students form real bands, write original songs, and perform at school events.",
+    skills: ["Guitar", "Keyboard", "Drums", "Songwriting"],
+  },
+  {
+    icon: "♟️",
+    title: "Chess & Strategic Thinking",
+    tag: "Critical Thinking",
+    color: "from-slate-600 to-gray-800",
+    desc: "From beginner to tournament level. Chess builds patience, pattern recognition, and deep strategic thinking across all subjects.",
+    skills: ["Openings", "Tactics", "Endgames", "Tournament Play"],
+  },
+  {
+    icon: "💻",
+    title: "Coding & Programming",
+    tag: "Technology",
+    color: "from-blue-600 to-cyan-600",
+    desc: "Python, JavaScript, and Scratch. Students build real projects — from websites to scripts — with AI pair-programming support.",
+    skills: ["Python", "JavaScript", "Scratch", "Algorithms"],
+  },
+  {
+    icon: "🎮",
+    title: "Game Development",
+    tag: "Technology + Arts",
+    color: "from-violet-600 to-purple-700",
+    desc: "Design and build video games using Unity and Godot. Covers game design, 2D/3D art, physics, and storytelling.",
+    skills: ["Unity", "Godot", "Game Design", "Level Building"],
+  },
+  {
+    icon: "🌿",
+    title: "Botany & Environmental Science",
+    tag: "Science",
+    color: "from-green-600 to-lime-600",
+    desc: "Grow real plants, study ecosystems, and explore sustainable agriculture. Solarpunk principles applied in the school garden.",
+    skills: ["Plant Biology", "Ecosystems", "Hydroponics", "Sustainability"],
+  },
+  {
+    icon: "⚽",
+    title: "Sports Engineering",
+    tag: "Engineering + Athletics",
+    color: "from-orange-500 to-red-600",
+    desc: "The science behind sport — biomechanics, nutrition, equipment design, and performance analytics. Build and test your own sports gear.",
+    skills: ["Biomechanics", "Nutrition", "Equipment Design", "Analytics"],
+  },
+  {
+    icon: "🤖",
+    title: "Robotics & Arduino",
+    tag: "Engineering",
+    color: "from-teal-600 to-blue-600",
+    desc: "Students LOVE this class. Build and program real robots using Arduino microcontrollers. Sensors, motors, and autonomous systems.",
+    skills: ["Arduino", "Sensors", "Motors", "Autonomous Systems"],
+    featured: true,
+  },
+];
+
+// Online program features
+const onlineFeatures = [
+  { icon: Wifi, title: "Live Virtual Classes", desc: "Real-time sessions with the same teachers — not pre-recorded videos." },
+  { icon: Users, title: "Full Online Team Support", desc: "Dedicated online coordinators, tutors, and counselors available daily." },
+  { icon: Globe, title: "Global Cohorts", desc: "Join students from 50+ countries in shared project rooms and electives." },
+  { icon: Star, title: "Same Curriculum", desc: "Every elective, every Pomodoro block — fully available online." },
+  { icon: Clock, title: "Flexible Scheduling", desc: "Timezone-aware scheduling for families in any region." },
+  { icon: Cpu, title: "AI Learning Tools", desc: "Personalized AI tutors adapt to each student's pace and learning style." },
+];
+
+export default function AIAcademy() {
+  const { t } = useLanguage();
+
+  return (
+    <div className="min-h-screen bg-white">
+      <NavBar />
+
+      {/* Hero */}
+      <section className="relative pt-32 pb-20 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-900 overflow-hidden">
+        {/* Animated grid background */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0" style={{
+            backgroundImage: "linear-gradient(rgba(99,179,237,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(99,179,237,0.3) 1px, transparent 1px)",
+            backgroundSize: "40px 40px"
+          }} />
+        </div>
+        <div className="absolute top-20 right-10 w-96 h-96 bg-blue-500 rounded-full opacity-10 blur-3xl" />
+        <div className="absolute bottom-10 left-10 w-64 h-64 bg-purple-500 rounded-full opacity-10 blur-3xl" />
+
+        <div className="container relative z-10">
+          <motion.div
+            className="max-w-4xl mx-auto text-center"
+            variants={staggerContainer}
+            initial="initial"
+            animate="animate"
+          >
+            <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 bg-blue-500/20 border border-blue-400/30 text-blue-300 px-4 py-2 rounded-full text-sm font-semibold mb-6">
+              <Cpu className="w-4 h-4" />
+              Powered by AI · Driven by Curiosity
+            </motion.div>
+
+            <motion.h1 variants={fadeInUp} className="text-5xl lg:text-7xl font-black mb-6 text-white leading-tight">
+              The{" "}
+              <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">AI Academy</span>
+            </motion.h1>
+
+            <motion.p variants={fadeInUp} className="text-xl lg:text-2xl text-blue-100/80 mb-8 max-w-3xl mx-auto leading-relaxed">
+              A revolutionary daily learning structure — 2 hours of AI-powered core skills in the morning, 4 hours of hands-on STEAM workshops in the afternoon. Every day is an adventure.
+            </motion.p>
+
+            <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button asChild size="lg" className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-bold shadow-lg shadow-blue-500/30">
+                <a href="/apply">Enroll in AI Academy <ArrowRight className="w-5 h-5 ml-2" /></a>
+              </Button>
+              <Button asChild size="lg" className="bg-white/10 border border-white/20 text-white hover:bg-white/20 font-semibold">
+                <a href="#schedule">View Daily Schedule</a>
+              </Button>
+            </motion.div>
+
+            {/* Quick stats */}
+            <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16">
+              {[
+                { num: "6", label: "Pomodoro Sessions / Day" },
+                { num: "9", label: "STEAM Electives" },
+                { num: "20min", label: "Focus Blocks" },
+                { num: "100%", label: "Available Online" },
+              ].map((s, i) => (
+                <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-4 text-center">
+                  <div className="text-3xl font-black text-blue-300">{s.num}</div>
+                  <div className="text-xs text-blue-200/70 font-semibold uppercase tracking-wide mt-1">{s.label}</div>
+                </div>
+              ))}
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Pomodoro Explanation */}
+      <section className="py-20 bg-gradient-to-b from-slate-50 to-white">
+        <div className="container">
+          <motion.div
+            className="text-center mb-12"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <div className="inline-flex items-center gap-2 text-blue-600 uppercase text-sm font-bold tracking-widest mb-4">
+              <Clock className="w-5 h-5" />
+              The Pomodoro Method
+            </div>
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+              Morning Block:{" "}
+              <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">2 Hours of Focus</span>
+            </h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Science-backed 20-minute focus sprints with 5-minute breaks. Students learn more in 2 hours than a traditional 6-hour school day.
+            </p>
+          </motion.div>
+
+          {/* Pomodoro visual explainer */}
+          <motion.div
+            className="max-w-3xl mx-auto mb-16 bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-8 text-white shadow-2xl"
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+          >
+            <div className="flex flex-col md:flex-row items-center gap-8">
+              <div className="text-center flex-shrink-0">
+                <div className="w-32 h-32 rounded-full border-4 border-white/30 flex items-center justify-center bg-white/10 mx-auto">
+                  <div className="text-center">
+                    <div className="text-4xl font-black">20</div>
+                    <div className="text-xs font-bold opacity-80">MIN FOCUS</div>
+                  </div>
+                </div>
+                <div className="mt-3 text-sm font-semibold opacity-80">+ 5 min break</div>
+              </div>
+              <div>
+                <h3 className="text-2xl font-black mb-3">Why Pomodoro Works</h3>
+                <p className="text-blue-100 leading-relaxed mb-4">
+                  The Pomodoro Technique was developed by Francesco Cirillo and is backed by decades of neuroscience research. Short, intense focus sessions followed by brief breaks maximize retention, reduce mental fatigue, and keep students genuinely engaged.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {["Better Retention", "Less Burnout", "More Focus", "Higher Motivation"].map(tag => (
+                    <span key={tag} className="bg-white/20 px-3 py-1 rounded-full text-sm font-semibold">{tag}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Schedule timeline */}
+          <div id="schedule" className="max-w-4xl mx-auto space-y-3">
+            {morningSchedule.map((session, idx) => (
+              <motion.div
+                key={idx}
+                className={`flex items-center gap-4 rounded-2xl p-4 border-2 ${
+                  session.type === "break"
+                    ? "bg-green-50 border-green-200"
+                    : "bg-white border-gray-100 shadow-md hover:shadow-lg transition-shadow"
+                }`}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.05 }}
+              >
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${session.color} flex items-center justify-center flex-shrink-0 shadow-md`}>
+                  <session.icon className="w-6 h-6 text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <span className="font-black text-gray-900 text-lg">{session.subject}</span>
+                    {session.type === "break" && (
+                      <span className="bg-green-100 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full">BREAK</span>
+                    )}
+                    {session.type === "focus" && (
+                      <span className="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full">20 MIN FOCUS</span>
+                    )}
+                  </div>
+                  <p className="text-gray-600 text-sm mt-0.5">{session.desc}</p>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <div className="text-sm font-bold text-gray-500 whitespace-nowrap">{session.time}</div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* STEAM Workshops */}
+      <section className="py-24 bg-gradient-to-b from-white to-slate-50">
+        <div className="container">
+          <motion.div
+            className="text-center mb-16"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <div className="inline-flex items-center gap-2 text-orange-600 uppercase text-sm font-bold tracking-widest mb-4">
+              <Zap className="w-5 h-5" />
+              Afternoon Block
+            </div>
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+              4 Hours of{" "}
+              <span className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">STEAM Workshops</span>
+            </h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Students choose the electives they are passionate about. No forced curriculum — just deep, joyful learning in areas they love.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            variants={staggerContainer}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            {steamElectives.map((elective, idx) => (
+              <motion.div
+                key={idx}
+                variants={fadeInUp}
+                className={`relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all border-2 ${
+                  elective.featured ? "border-teal-400 ring-2 ring-teal-200" : "border-transparent hover:border-gray-200"
+                }`}
+                whileHover={{ y: -6 }}
+              >
+                {elective.featured && (
+                  <div className="absolute top-3 right-3 bg-gradient-to-r from-teal-500 to-blue-500 text-white text-xs font-black px-3 py-1 rounded-full flex items-center gap-1">
+                    <Star className="w-3 h-3" /> STUDENTS LOVE THIS
+                  </div>
+                )}
+                <div className={`h-3 bg-gradient-to-r ${elective.color}`} />
+                <div className="p-6">
+                  <div className="flex items-start gap-4 mb-4">
+                    <span className="text-4xl">{elective.icon}</span>
+                    <div>
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full bg-gradient-to-r ${elective.color} text-white`}>
+                        {elective.tag}
+                      </span>
+                      <h3 className="text-xl font-black text-gray-900 mt-1 leading-tight">{elective.title}</h3>
+                    </div>
+                  </div>
+                  <p className="text-gray-600 text-sm leading-relaxed mb-4">{elective.desc}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {elective.skills.map(skill => (
+                      <span key={skill} className="bg-gray-100 text-gray-700 text-xs font-semibold px-2 py-1 rounded-lg">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+
+          {/* Rule #1 callout */}
+          <motion.div
+            className="mt-16 bg-gradient-to-r from-teal-600 to-emerald-600 rounded-3xl p-10 text-white text-center shadow-2xl"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <div className="text-6xl mb-4">📜</div>
+            <h3 className="text-3xl font-black mb-3">School Rule #1</h3>
+            <p className="text-2xl font-bold text-white/90 max-w-2xl mx-auto">
+              "Students LOVE School."
+            </p>
+            <p className="text-white/80 mt-4 text-lg max-w-xl mx-auto">
+              Every class, every elective, every Pomodoro session is designed with one goal: to make students genuinely excited to come back tomorrow.
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Online Program */}
+      <section className="py-24 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-900 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute inset-0" style={{
+            backgroundImage: "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
+            backgroundSize: "60px 60px"
+          }} />
+        </div>
+        <div className="container relative z-10">
+          <motion.div
+            className="text-center mb-16"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <div className="inline-flex items-center gap-2 bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 px-4 py-2 rounded-full text-sm font-semibold mb-6">
+              <Wifi className="w-4 h-4" />
+              Fully Online Available
+            </div>
+            <h2 className="text-4xl lg:text-5xl font-black mb-4 text-white">
+              Learn From{" "}
+              <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">Anywhere in the World</span>
+            </h2>
+            <p className="text-xl text-blue-100/80 max-w-2xl mx-auto">
+              Every class, every elective, and every Pomodoro session is available 100% online with a full dedicated support team.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            variants={staggerContainer}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            {onlineFeatures.map((feature, idx) => (
+              <motion.div
+                key={idx}
+                variants={fadeInUp}
+                className="bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-all"
+                whileHover={{ scale: 1.02 }}
+              >
+                <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center mb-4 shadow-lg">
+                  <feature.icon className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-xl font-black text-white mb-2">{feature.title}</h3>
+                <p className="text-blue-200/70 text-sm leading-relaxed">{feature.desc}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+
+          <motion.div
+            className="text-center mt-16"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <Button asChild size="lg" className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-bold text-lg px-10 shadow-lg shadow-cyan-500/30">
+              <a href="/apply">Apply for Online Enrollment <ArrowRight className="w-5 h-5 ml-2" /></a>
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Daily Structure Summary */}
+      <section className="py-20 bg-white">
+        <div className="container">
+          <motion.div
+            className="max-w-4xl mx-auto"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <div className="text-center mb-12">
+              <h2 className="text-4xl font-black mb-4">A Full Day at <span className="text-blue-600">AI Academy</span></h2>
+              <p className="text-gray-600 text-lg">From morning focus to afternoon passion projects — every minute is intentional.</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[
+                {
+                  time: "8:00 AM – 10:00 AM",
+                  title: "AI Core Block",
+                  color: "from-blue-500 to-indigo-600",
+                  icon: "🧠",
+                  items: ["Math (20 min)", "Reading (20 min)", "Typing (20 min)", "Writing (20 min)", "Languages (20 min)", "3 × 5-min breaks"],
+                },
+                {
+                  time: "10:00 AM – 10:30 AM",
+                  title: "Recess & Nutrition",
+                  color: "from-green-500 to-teal-500",
+                  icon: "🌿",
+                  items: ["Outdoor play", "Healthy snack", "Social time", "Movement & exercise"],
+                },
+                {
+                  time: "10:30 AM – 2:30 PM",
+                  title: "STEAM Workshops",
+                  color: "from-orange-500 to-red-600",
+                  icon: "⚡",
+                  items: ["Choose your electives", "Project-based learning", "Team collaboration", "Expert instructors", "Real deliverables"],
+                },
+              ].map((block, idx) => (
+                <motion.div
+                  key={idx}
+                  className="rounded-2xl overflow-hidden shadow-lg border border-gray-100"
+                  whileHover={{ y: -4 }}
+                >
+                  <div className={`bg-gradient-to-r ${block.color} p-5 text-white`}>
+                    <div className="text-3xl mb-2">{block.icon}</div>
+                    <div className="text-xs font-bold opacity-80 uppercase tracking-wide">{block.time}</div>
+                    <div className="text-xl font-black mt-1">{block.title}</div>
+                  </div>
+                  <div className="p-5 bg-white">
+                    <ul className="space-y-2">
+                      {block.items.map((item, i) => (
+                        <li key={i} className="flex items-center gap-2 text-gray-700 text-sm">
+                          <ChevronRight className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Stars Timeback Platform */}
+      <section className="py-24 bg-gradient-to-b from-slate-50 to-white">
+        <div className="container">
+          <motion.div
+            className="max-w-5xl mx-auto"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              {/* Left: Description */}
+              <div>
+                <div className="inline-flex items-center gap-2 text-yellow-600 uppercase text-sm font-bold tracking-widest mb-4">
+                  <Star className="w-5 h-5" />
+                  Student Engagement Platform
+                </div>
+                <h2 className="text-4xl lg:text-5xl font-black mb-6 leading-tight">
+                  Uni1{" "}
+                  <a
+                    href="https://uni1starstimeback.click"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-gradient-to-r from-yellow-500 to-orange-500 bg-clip-text text-transparent hover:underline decoration-yellow-400"
+                  >
+                    Stars Timeback
+                  </a>
+                </h2>
+                <p className="text-gray-600 text-lg leading-relaxed mb-6">
+                  Every student at Universal One earns <strong>Stars</strong> — our school-wide reward currency that recognizes effort, achievement, and great character. Stars are tracked in real time through the <strong>Uni1 Stars Timeback</strong> platform, visible to students, parents, and teachers at all times.
+                </p>
+                <p className="text-gray-600 leading-relaxed mb-8">
+                  Parents have their own portal to monitor their child's star balance, view activity logs, and even add or remove stars from home — reinforcing the same values at school and at home. Teachers award stars for completing Pomodoro sessions, excellent work, helping classmates, and demonstrating the school's core values.
+                </p>
+                <div className="flex flex-wrap gap-3 mb-8">
+                  {[
+                    { emoji: "⭐", label: "Earn Stars Daily" },
+                    { emoji: "👨‍👩‍👧", label: "Parent Portal" },
+                    { emoji: "📊", label: "Live Tracking" },
+                    { emoji: "🎁", label: "Redeem Rewards" },
+                    { emoji: "🏫", label: "Teacher Dashboard" },
+                    { emoji: "🏠", label: "Home + School Sync" },
+                  ].map(f => (
+                    <span key={f.label} className="flex items-center gap-1.5 bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm font-semibold px-3 py-1.5 rounded-full">
+                      {f.emoji} {f.label}
+                    </span>
+                  ))}
+                </div>
+                <a
+                  href="https://uni1starstimeback.click"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-yellow-500/30 transition-all hover:scale-105"
+                >
+                  <Star className="w-5 h-5" />
+                  Open Stars Platform
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
+
+              {/* Right: Stars breakdown cards */}
+              <div className="space-y-4">
+                <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-200 rounded-2xl p-6">
+                  <h3 className="font-black text-gray-900 text-lg mb-3 flex items-center gap-2">
+                    <span className="text-2xl">⭐</span> How Students Earn Stars
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    {[
+                      { action: "Complete Pomodoro Session", stars: "+10 ⭐" },
+                      { action: "Perfect Score on Assignment", stars: "+25 ⭐" },
+                      { action: "Help a Classmate", stars: "+15 ⭐" },
+                      { action: "On Time Every Day (Week)", stars: "+30 ⭐" },
+                      { action: "STEAM Project Completed", stars: "+50 ⭐" },
+                      { action: "Acts of Kindness", stars: "+20 ⭐" },
+                    ].map(r => (
+                      <div key={r.action} className="flex justify-between items-center bg-white rounded-lg px-3 py-2 border border-yellow-100">
+                        <span className="text-gray-700 text-xs font-medium">{r.action}</span>
+                        <span className="text-yellow-600 font-black text-xs whitespace-nowrap ml-2">{r.stars}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-gradient-to-r from-red-50 to-orange-50 border-2 border-red-200 rounded-2xl p-6">
+                  <h3 className="font-black text-gray-900 text-lg mb-3 flex items-center gap-2">
+                    <span className="text-2xl">⚠️</span> Accountability (Minus Stars)
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    {[
+                      { action: "Disruptive Behavior", stars: "-15 ⭐" },
+                      { action: "Disrespect", stars: "-20 ⭐" },
+                      { action: "Cheating on Work", stars: "-25 ⭐" },
+                      { action: "Bullying", stars: "-30 ⭐" },
+                      { action: "Phone Misuse", stars: "-10 ⭐" },
+                      { action: "Incomplete Work", stars: "-5 ⭐" },
+                    ].map(r => (
+                      <div key={r.action} className="flex justify-between items-center bg-white rounded-lg px-3 py-2 border border-red-100">
+                        <span className="text-gray-700 text-xs font-medium">{r.action}</span>
+                        <span className="text-red-500 font-black text-xs whitespace-nowrap ml-2">{r.stars}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-gray-500 mt-3">Parents can also deduct stars from the Parent Portal for behavior at home.</p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="py-20 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700">
+        <motion.div
+          className="container text-center"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <h2 className="text-4xl lg:text-5xl font-black text-white mb-4">
+            Ready to Join the AI Academy?
+          </h2>
+          <p className="text-xl text-white/80 mb-8 max-w-2xl mx-auto">
+            Enrollment is open for in-person and online students. Secure your child's spot today.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button asChild size="lg" className="bg-white text-blue-700 hover:bg-gray-100 font-bold text-base shadow-lg">
+              <a href="/apply">Apply Now <ArrowRight className="w-5 h-5 ml-2" /></a>
+            </Button>
+            <Button asChild size="lg" className="bg-white/20 text-white hover:bg-white/30 border-2 border-white font-bold text-base">
+              <a href="/contact">Contact Admissions</a>
+            </Button>
+          </div>
+        </motion.div>
+      </section>
+    </div>
+  );
+}

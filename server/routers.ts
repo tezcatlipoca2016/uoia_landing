@@ -120,17 +120,36 @@ export const appRouter = router({
 
   portal: router({
     lookup: publicProcedure
-      .input(z.object({ leadId: z.string().min(1), email: z.string().email() }))
+      .input(z.object({
+        leadId: z.string().optional(),
+        email: z.string().optional(),
+      }).refine(d => (d.leadId && d.leadId.trim().length > 0) || (d.email && d.email.trim().length > 0), {
+        message: "Provide at least a Lead ID or email address",
+      }))
       .query(async ({ input }) => {
         const db = await getDb();
         if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-        const results = await db.select().from(applications)
-          .where(eq(applications.leadId, input.leadId.toUpperCase()))
-          .limit(1);
+
+        let results: typeof applications.$inferSelect[] = [];
+
+        // Search by Lead ID first (most specific)
+        if (input.leadId && input.leadId.trim().length > 0) {
+          results = await db.select().from(applications)
+            .where(eq(applications.leadId, input.leadId.trim().toUpperCase()))
+            .limit(1);
+        }
+
+        // If not found by leadId, try email
+        if (results.length === 0 && input.email && input.email.trim().length > 0) {
+          results = await db.select().from(applications)
+            .where(eq(applications.parentEmail, input.email.trim().toLowerCase()))
+            .orderBy(applications.createdAt)
+            .limit(1);
+        }
+
         const app = results[0];
         if (!app) throw new TRPCError({ code: "NOT_FOUND", message: "Application not found" });
-        if (app.parentEmail.toLowerCase() !== input.email.toLowerCase())
-          throw new TRPCError({ code: "NOT_FOUND", message: "Application not found" });
+
         return {
           leadId: app.leadId,
           studentId: app.studentId,

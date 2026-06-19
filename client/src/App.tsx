@@ -17,6 +17,7 @@ import PaymentCancel from "./pages/PaymentCancel";
 // Public Blog
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
+import AIAcademy from "./pages/AIAcademy";
 // CMS Pages
 import CMSDashboard from "./pages/cms/CMSDashboard";
 import CMSBlogList from "./pages/cms/CMSBlogList";
@@ -43,6 +44,7 @@ function Router() {
       <Route path={"/gallery"} component={MediaHub} />
       <Route path={"/payment-success"} component={PaymentSuccess} />
       <Route path={"/payment-cancel"} component={PaymentCancel} />
+      <Route path={"/ai-academy"} component={AIAcademy} />
       {/* Public Blog */}
       <Route path={"/blog"} component={Blog} />
       <Route path={"/blog/:slug"} component={BlogPost} />

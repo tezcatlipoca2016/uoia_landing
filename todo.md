@@ -82,3 +82,30 @@
 - [x] Add language toggle button to NavBar (desktop + mobile)
 - [x] Translate Home.tsx hero, philosophy, STEAM, journey, athletics, community, testimonials, CTA
 - [x] Language preference persisted to localStorage
+
+## Sprint: CMS + CRM Spanish Translation
+- [ ] Add CMS and CRM translation keys to LanguageContext (EN + ES)
+- [ ] Wire useLanguage into CMSLayout sidebar navigation
+- [ ] Wire useLanguage into CMSDashboard
+- [ ] Wire useLanguage into CMSBlogList
+- [ ] Wire useLanguage into CMSBlogEditor
+- [ ] Wire useLanguage into CMSPageContent
+- [ ] Wire useLanguage into CMSStaff
+- [ ] Wire useLanguage into CMSSiteSettings
+- [ ] Wire useLanguage into AdminDashboard (CRM)
+
+## Polyglot Program (LIOTA / Language Institute of the Americas)
+- [ ] Fix LanguageContext syntax error (stray placeholder key)
+- [ ] Research LIOTA Institute books and Language Institute of the Americas
+- [ ] Build /polyglot public program page
+- [ ] Add Polyglot link to NavBar Academy dropdown
+- [ ] Add EN/ES translations for Polyglot page
+
+- [x] Fix portal tracking: allow lookup by Lead ID OR email (either one sufficient)
+- [x] Update Contact page with real address (Calle 18 101, 97345 Conkal, Yucatán) and phone (990 101 4135)
+
+## AI Academy & Polyglot Program Pages
+- [ ] Build /polyglot public program page (LIOTA Institute books + Language Institute of the Americas)
+- [ ] Build /ai-academy program page (morning Pomodoro block + afternoon STEAM electives + online)
+- [ ] Add both pages to NavBar Academy dropdown
+- [ ] Add EN/ES translations for both new pages

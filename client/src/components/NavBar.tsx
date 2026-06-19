@@ -13,8 +13,8 @@ const NAV_LINKS = [
     href: "#",
     children: [
       { label: "STEAM Curriculum", href: "/", icon: Zap, desc: "Science, Technology, Engineering, Arts & Math" },
-      { label: "AI Academy", href: "/", icon: BookOpen, desc: "K-12 AI & technology integration" },
-      { label: "Polyglot Program", href: "/", icon: Globe, desc: "Multilingual education in 3+ languages" },
+      { label: "AI Academy", href: "/ai-academy", icon: BookOpen, desc: "Pomodoro learning blocks + 9 STEAM electives" },
+      { label: "Polyglot Program", href: "/polyglot", icon: Globe, desc: "Multilingual education powered by LIOTA Institute" },
     ],
   },
   {
