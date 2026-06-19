@@ -132,3 +132,71 @@ export const payments = mysqlTable("payments", {
 
 export type Payment = typeof payments.$inferSelect;
 export type InsertPayment = typeof payments.$inferInsert;
+
+// Blog posts / News articles
+export const blogPosts = mysqlTable("blog_posts", {
+  id: int("id").autoincrement().primaryKey(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  title: varchar("title", { length: 500 }).notNull(),
+  excerpt: text("excerpt"),
+  content: text("content").notNull(), // Rich HTML content from TipTap
+  coverImage: varchar("coverImage", { length: 1000 }),
+  category: varchar("category", { length: 100 }).default("news"),
+  tags: varchar("tags", { length: 500 }),
+  status: mysqlEnum("status", ["draft", "published", "archived"]).default("draft").notNull(),
+  authorId: int("authorId"),
+  authorName: varchar("authorName", { length: 200 }),
+  publishedAt: timestamp("publishedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type BlogPost = typeof blogPosts.$inferSelect;
+export type InsertBlogPost = typeof blogPosts.$inferInsert;
+
+// Page content blocks (editable sections per page)
+export const pageContent = mysqlTable("page_content", {
+  id: int("id").autoincrement().primaryKey(),
+  page: varchar("page", { length: 100 }).notNull(), // e.g. 'home', 'about', 'athletics'
+  section: varchar("section", { length: 100 }).notNull(), // e.g. 'hero', 'philosophy'
+  key: varchar("key", { length: 100 }).notNull(), // e.g. 'title', 'subtitle', 'body'
+  value: text("value").notNull(),
+  updatedBy: varchar("updatedBy", { length: 200 }),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type PageContent = typeof pageContent.$inferSelect;
+export type InsertPageContent = typeof pageContent.$inferInsert;
+
+// Staff members
+export const staff = mysqlTable("staff", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 200 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  role: mysqlEnum("role", ["admin", "staff", "admissions", "content"]).default("staff").notNull(),
+  department: varchar("department", { length: 100 }),
+  campus: varchar("campus", { length: 100 }),
+  active: boolean("active").default(true).notNull(),
+  invitedAt: timestamp("invitedAt").defaultNow().notNull(),
+  lastActive: timestamp("lastActive"),
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Staff = typeof staff.$inferSelect;
+export type InsertStaff = typeof staff.$inferInsert;
+
+// Site settings (key-value store for global config)
+export const siteSettings = mysqlTable("site_settings", {
+  id: int("id").autoincrement().primaryKey(),
+  key: varchar("key", { length: 100 }).notNull().unique(),
+  value: text("value").notNull(),
+  label: varchar("label", { length: 200 }),
+  group: varchar("group", { length: 100 }).default("general"),
+  updatedBy: varchar("updatedBy", { length: 200 }),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SiteSetting = typeof siteSettings.$inferSelect;
+export type InsertSiteSetting = typeof siteSettings.$inferInsert;

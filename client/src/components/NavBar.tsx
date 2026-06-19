@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -41,6 +42,8 @@ const NAV_LINKS = [
 ];
 
 export default function NavBar() {
+  const { user } = useAuth();
+  const isAdminOrStaff = user?.role === "admin";
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -160,6 +163,18 @@ export default function NavBar() {
 
           {/* CTA + Mobile Toggle */}
           <div className="flex items-center gap-3">
+            {isAdminOrStaff && (
+              <Link href="/cms">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="hidden sm:flex border-white/20 text-white/80 hover:text-white hover:bg-white/10 gap-1.5"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                  CMS
+                </Button>
+              </Link>
+            )}
             <Link href="/apply">
               <Button
                 size="sm"
@@ -231,7 +246,15 @@ export default function NavBar() {
                   )}
                 </div>
               ))}
-              <div className="pt-3 border-t border-white/10">
+              <div className="pt-3 border-t border-white/10 space-y-2">
+                {isAdminOrStaff && (
+                  <Link href="/cms">
+                    <Button variant="outline" className="w-full border-white/20 text-white/80 hover:text-white hover:bg-white/10 gap-2">
+                      <Settings className="w-4 h-4" />
+                      CMS Dashboard
+                    </Button>
+                  </Link>
+                )}
                 <Link href="/apply">
                   <Button className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold">
                     Enroll Now

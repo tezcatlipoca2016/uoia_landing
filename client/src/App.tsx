@@ -14,10 +14,18 @@ import About from "./pages/About";
 import MediaHub from "./pages/MediaHub";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentCancel from "./pages/PaymentCancel";
+// CMS Pages
+import CMSDashboard from "./pages/cms/CMSDashboard";
+import CMSBlogList from "./pages/cms/CMSBlogList";
+import CMSBlogEditor from "./pages/cms/CMSBlogEditor";
+import CMSPageContent from "./pages/cms/CMSPageContent";
+import CMSStaff from "./pages/cms/CMSStaff";
+import CMSSiteSettings from "./pages/cms/CMSSiteSettings";
 
 function Router() {
   return (
     <Switch>
+      {/* Public pages */}
       <Route path={"/"} component={Home} />
       <Route path={"/athletics"} component={Athletics} />
       <Route path={"/international-athletics"} component={Athletics} />
@@ -32,6 +40,15 @@ function Router() {
       <Route path={"/gallery"} component={MediaHub} />
       <Route path={"/payment-success"} component={PaymentSuccess} />
       <Route path={"/payment-cancel"} component={PaymentCancel} />
+      {/* CMS Admin routes */}
+      <Route path={"/cms"} component={CMSDashboard} />
+      <Route path={"/cms/blog"} component={CMSBlogList} />
+      <Route path={"/cms/blog/new"} component={CMSBlogEditor} />
+      <Route path={"/cms/blog/:id"} component={CMSBlogEditor} />
+      <Route path={"/cms/pages"} component={CMSPageContent} />
+      <Route path={"/cms/staff"} component={CMSStaff} />
+      <Route path={"/cms/settings"} component={CMSSiteSettings} />
+      {/* Fallback */}
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

@@ -2,6 +2,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { cmsRouter } from "./cmsRouter";
 import { z } from "zod";
 import { getDb } from "./db";
 import { applications, programs, scholarships, activityLog } from "../drizzle/schema";
@@ -419,6 +420,8 @@ export const appRouter = router({
       return { total: all.length, byStatus, recentCount, totalRevenue };
     }),
   }),
+
+  cms: cmsRouter,
 });
 
 export type AppRouter = typeof appRouter;

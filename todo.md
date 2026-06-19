@@ -47,3 +47,24 @@
 - [x] Integrate payment UI into Apply page with program deposit selector
 - [x] Multi-currency support: USD $1,500 / EUR €1,500 / GBP £1,500 / MXN $26,000
 - [x] Link payment confirmation to admissions lead record
+
+## CMS / Admin Backend (WordPress-like)
+- [x] Database schema: blog posts, page content blocks, staff table, site settings (migrated)
+- [x] Backend API: blog CRUD, page content CRUD, staff management, site settings (cmsRouter.ts)
+- [x] Admin sidebar layout with role-based access (CMSLayout.tsx)
+- [x] Blog/News manager with rich text editor (TipTap) — CMSBlogList.tsx + CMSBlogEditor.tsx
+- [x] Page content editor (edit hero text, sections per page) — CMSPageContent.tsx
+- [x] Admissions CRM panel (link to existing AdminDashboard from CMS sidebar)
+- [x] Staff management (add, edit, deactivate, delete) — CMSStaff.tsx
+- [ ] Media library (upload and manage campus photos)
+- [x] Site settings panel (contact info, social links, pricing) — CMSSiteSettings.tsx
+- [x] CMS routes registered in App.tsx (/cms, /cms/blog, /cms/blog/:id, /cms/pages, /cms/staff, /cms/settings)
+- [x] CMS link in NavBar (visible only to admin users)
+- [ ] Public Blog page (/blog) showing published posts
+- [ ] Integrate CMS content into public-facing pages
+
+## Future Enhancements
+- [ ] Extend auth user roles beyond admin/user to support staff/content/admissions roles from the staff table
+- [ ] CMSLayout: allow staff/content/admissions roles with section-level access restrictions
+- [ ] Public Blog page (/blog) showing published posts with full article view
+- [ ] Media library: upload and manage campus photos via S3 storage
