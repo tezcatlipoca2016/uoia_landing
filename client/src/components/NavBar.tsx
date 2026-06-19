@@ -3,7 +3,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings, Star } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const NAV_LINKS = [
@@ -187,6 +187,21 @@ export default function NavBar() {
                 </Button>
               </Link>
             )}
+            <a
+              href="https://uni1starstimeback.click/login"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:flex"
+            >
+              <Button
+                size="sm"
+                variant="outline"
+                className="border-yellow-400/60 text-yellow-300 hover:text-yellow-200 hover:bg-yellow-500/10 gap-1.5 font-bold"
+              >
+                <Star className="w-3.5 h-3.5" />
+                Student Portal
+              </Button>
+            </a>
             <Link href="/apply">
               <Button
                 size="sm"
@@ -275,6 +290,17 @@ export default function NavBar() {
                     </Button>
                   </Link>
                 )}
+                <a
+                  href="https://uni1starstimeback.click/login"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block"
+                >
+                  <Button variant="outline" className="w-full border-yellow-400/60 text-yellow-300 hover:text-yellow-200 hover:bg-yellow-500/10 gap-2 font-bold">
+                    <Star className="w-4 h-4" />
+                    Student Portal
+                  </Button>
+                </a>
                 <Link href="/apply">
                   <Button className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold">
                     {t("nav.enroll")}

@@ -613,13 +613,40 @@ export default function AIAcademy() {
           <p className="text-xl text-white/80 mb-8 max-w-2xl mx-auto">
             Enrollment is open for in-person and online students. Secure your child's spot today.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
             <Button asChild size="lg" className="bg-white text-blue-700 hover:bg-gray-100 font-bold text-base shadow-lg">
               <a href="/apply">Apply Now <ArrowRight className="w-5 h-5 ml-2" /></a>
             </Button>
             <Button asChild size="lg" className="bg-white/20 text-white hover:bg-white/30 border-2 border-white font-bold text-base">
               <a href="/contact">Contact Admissions</a>
             </Button>
+          </div>
+
+          {/* Log In to Your Academy */}
+          <div className="max-w-2xl mx-auto bg-white/10 border-2 border-yellow-400/40 rounded-2xl p-8 backdrop-blur-sm">
+            <div className="flex items-center justify-center gap-3 mb-4">
+              <Star className="w-7 h-7 text-yellow-400" />
+              <h3 className="text-2xl font-black text-white">Already Enrolled?</h3>
+            </div>
+            <p className="text-white/70 text-base mb-6">
+              Access your daily Pomodoro sessions, track your Stars, view your progress, and connect with your teachers — all inside the <strong className="text-yellow-300">Uni1 Stars Timeback</strong> platform. This is where the real learning happens every day.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+              <a
+                href="https://uni1starstimeback.click/login"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-400 hover:to-orange-400 text-white font-black px-8 py-3 rounded-xl shadow-lg shadow-yellow-500/30 transition-all hover:scale-105 text-base"
+              >
+                <Star className="w-5 h-5" />
+                Log In to Your Academy
+                <ArrowRight className="w-4 h-4" />
+              </a>
+              <span className="text-white/40 text-sm">Opens in a new tab</span>
+            </div>
+            <p className="text-white/40 text-xs mt-4">
+              Not enrolled yet? <a href="/apply" className="text-teal-300 hover:underline">Apply for admission</a> to get your login credentials.
+            </p>
           </div>
         </motion.div>
       </section>
