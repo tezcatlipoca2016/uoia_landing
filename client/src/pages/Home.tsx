@@ -114,7 +114,7 @@ export default function Home() {
             >
               <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white">
                 <img
-                  src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_hero_solarpunk-iwzTwHSyMtzU8Pk8h8rGTY.webp"
+                  src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_hero_students-nc7hLpiqhBP3cyBaYHktJ6.webp"
                   alt="Students learning in a futuristic classroom"
                   className="w-full h-auto"
                 />
@@ -153,7 +153,7 @@ export default function Home() {
             <motion.div variants={fadeInUp} className="order-2 lg:order-1">
               <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
                 <img
-                  src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600https://images.unsplash.com/photo-1427504494785-cdab38d3b1e3?w=600&h=600&fit=croph=600https://images.unsplash.com/photo-1427504494785-cdab38d3b1e3?w=600&h=600&fit=cropfit=crop"
+                  src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_community_students-SReZbn7Y2uvKNvuaUhvCcU.webp"
                   alt="Eco-friendly campus vision"
                   className="w-full h-auto"
                 />
@@ -227,7 +227,7 @@ export default function Home() {
             transition={{ duration: 0.3 }}
           >
             <img
-              src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_steam_section-QYNYMWABGLuCnUEgTmRfTU.webp"
+              src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_steam_students-cqWQdNwuojwQCAQyQfVrCL.webp"
               alt="STEAM Education Integration"
               className="w-full h-auto"
             />
@@ -329,7 +329,7 @@ export default function Home() {
             transition={{ duration: 0.3 }}
           >
             <img
-              src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_athletic_section-FrqSzfuHdPWYzGjwRkNw9n.webp"
+              src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_athletics_students-ZtgNysgggVEa738RdMHmS4.webp"
               alt="Athletic Excellence"
               className="w-full h-auto"
             />
@@ -359,7 +359,7 @@ export default function Home() {
             transition={{ duration: 0.3 }}
           >
             <img
-              src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_community_section-VLSnRXAkpnfvCqJBDz9zgK.webp"
+              src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_hero_students-nc7hLpiqhBP3cyBaYHktJ6.webp"
               alt="Global Community"
               className="w-full h-auto"
             />
