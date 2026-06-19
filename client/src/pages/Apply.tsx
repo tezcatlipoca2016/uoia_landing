@@ -28,7 +28,7 @@ const CURRENCY_OPTIONS = [
   { value: "gbp", label: "GBP — £1,500", flag: "🇬🇧" },
 ];
 
-const MERIDA_CURRENCY = { value: "mxn", label: "MXN — $26,000", flag: "🇲🇽" };
+const MERIDA_CURRENCY = { value: "mxn", label: "MXN — $15,000/mo", flag: "🇲🇽" };
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$", EUR: "€", GBP: "£", MXN: "MX$",

@@ -239,7 +239,7 @@ export default function MediaHub() {
               {/* Embedded YouTube Channel Search */}
               <div className="aspect-video w-full">
                 <iframe
-                  src={`https://www.youtube.com/embed?listType=user_uploads&list=${YOUTUBE_CHANNEL_ID}&rel=0&modestbranding=1`}
+                  src={`https://www.youtube.com/embed/Hm0nylW5JR8?rel=0&modestbranding=1&autoplay=0`}
                   title="Universal One Academy YouTube Channel"
                   className="w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -252,9 +252,9 @@ export default function MediaHub() {
             <h3 className="text-2xl font-bold text-white mb-6">Featured Playlists & Videos</h3>
             <div className="grid md:grid-cols-3 gap-6 mb-10">
               {[
-                { title: "Athletic Gap Year Program", desc: "Train. Compete. Transform — international training highlights", videoId: "AYACPQM2ghE" },
-                { title: "Campus Life & Culture", desc: "Beach trips, concerts, and daily life at our Mérida campus", videoId: "NDoIufMDfVY" },
-                { title: "Language & Learning", desc: "SSL Method, polyglot programs, and STEAM projects", videoId: "wV6GTthizlM" },
+                { title: "STEAM Education in Action", desc: "Week 3 at Universal One — hands-on STEAM projects and student highlights", videoId: "Hm0nylW5JR8" },
+                { title: "STEAM + Gamer Summer Camp", desc: "LIOTA Summer Camp 2025 — coding, gaming, and STEAM workshops", videoId: "VBuWCOlnEEw" },
+                { title: "Athletic Gap Year Program", desc: "Train. Compete. Transform — international training highlights", videoId: "gRgJQjGqpGM" },
               ].map((playlist) => (
                 <a
                   key={playlist.title}
@@ -422,7 +422,7 @@ export default function MediaHub() {
                     {platform.name === "YouTube" && (
                       <div className="aspect-video rounded-2xl overflow-hidden">
                         <iframe
-                          src={`https://www.youtube.com/embed/AYACPQM2ghE?rel=0&modestbranding=1`}
+                          src={`https://www.youtube.com/embed/Hm0nylW5JR8?rel=0&modestbranding=1`}
                           title="Universal One Academy YouTube"
                           className="w-full h-full"
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

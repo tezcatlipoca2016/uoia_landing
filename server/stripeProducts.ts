@@ -1,7 +1,7 @@
 /**
  * UOIA Program Pricing & Stripe Product Definitions
  * Residency programs: $1,500 USD / €1,500 EUR / £1,500 GBP
- * Mérida local program: $26,000 MXN
+ * Mérida local program: $15,000 MXN per month
  */
 
 export type ProgramCurrency = "usd" | "eur" | "gbp" | "mxn";
@@ -91,7 +91,7 @@ export const PROGRAMS: Program[] = [
       "Local community immersion",
     ],
     prices: [
-      { currency: "mxn", amount: 2600000, displayAmount: "$26,000", displayCurrency: "MXN", label: "Mexican Peso" },
+      { currency: "mxn", amount: 1500000, displayAmount: "$15,000", displayCurrency: "MXN", label: "Mexican Peso (per month)" },
     ],
   },
   {

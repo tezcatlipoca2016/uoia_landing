@@ -109,3 +109,10 @@
 - [ ] Build /ai-academy program page (morning Pomodoro block + afternoon STEAM electives + online)
 - [ ] Add both pages to NavBar Academy dropdown
 - [ ] Add EN/ES translations for both new pages
+
+## STEAM & Gamer Camps
+- [ ] Upload Summer STEAM Camp flyer image to CDN
+- [ ] Build dedicated /camps page with all four seasonal sessions
+- [ ] Show MX$1,500/week pricing, 9AM–1PM Mon–Fri, limited spots
+- [ ] Add Camps link to NavBar Academy dropdown
+- [ ] Update Mérida tuition to MX$15,000/month in all displayed locations
