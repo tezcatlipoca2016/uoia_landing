@@ -1,4 +1,5 @@
 import { useAuth } from "@/_core/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, Globe, Zap, Leaf, Users, Award, BookOpen } from "lucide-react";
@@ -20,6 +21,7 @@ const staggerContainer = {
 };
 
 export default function Home() {
+  const { t } = useLanguage();
   // The userAuth hooks provides authentication state
   // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
   let { user, loading, error, isAuthenticated, logout } = useAuth();
@@ -47,18 +49,18 @@ export default function Home() {
                 whileHover={{ scale: 1.05 }}
               >
                 <span className="text-lg">✨</span>
-                <span>Welcome to the Future of Education</span>
+                <span>{t("home.badge")}</span>
               </motion.div>
 
               <h1 className="text-5xl lg:text-7xl font-black mb-6 leading-tight tracking-tight">
-                Universal One <br />
+                {t("home.hero.title1")} <br />
                 <span className="bg-gradient-to-r from-teal-600 via-emerald-500 to-purple-600 bg-clip-text text-transparent">
-                  International Academy
+                  {t("home.hero.title2")} {t("home.hero.title3")}
                 </span>
               </h1>
 
               <p className="text-lg lg:text-xl text-gray-700 mb-8 max-w-lg leading-relaxed font-medium">
-                Empowering the next generation of Knowledge Seekers through <span className="font-bold text-teal-600">S.T.E.A.M.</span> innovation, global citizenship, and creative leadership.
+                {t("home.hero.subtitle")}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 mb-12">
@@ -69,7 +71,7 @@ export default function Home() {
                     className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg hover:shadow-2xl transition-all font-semibold text-base"
                   >
                     <a href="/apply">
-                      Apply for Admission <ArrowRight className="w-5 h-5 ml-2" />
+                      {t("home.hero.cta1")} <ArrowRight className="w-5 h-5 ml-2" />
                     </a>
                   </Button>
                 </motion.div>
@@ -80,7 +82,7 @@ export default function Home() {
                     className="border-2 border-teal-600 text-teal-600 hover:bg-teal-50 font-semibold text-base"
                   >
                     <a href="/apply">
-                      Scholarship &amp; Admissions
+                      {t("home.hero.cta2")}
                     </a>
                   </Button>
                 </motion.div>
@@ -89,10 +91,10 @@ export default function Home() {
               {/* Stats */}
               <motion.div variants={fadeInUp} className="flex flex-wrap gap-8 pt-8 border-t border-gray-200">
                 {[
-                  { number: "150k+", label: "Scholarships" },
-                  { number: "50+", label: "Countries" },
-                  { number: "100%", label: "S.T.E.A.M. Focus" },
-                  { number: "4", label: "Global Campuses" }
+                  { number: "150k+", label: t("home.stats.scholarships") },
+                  { number: "50+", label: t("home.stats.countries") },
+                  { number: "100%", label: t("home.stats.steam") },
+                  { number: "4", label: t("home.stats.campuses") }
                 ].map((stat, idx) => (
                   <motion.div key={idx} whileHover={{ scale: 1.1 }}>
                     <div className="text-3xl lg:text-4xl font-black bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">{stat.number}</div>
@@ -126,8 +128,8 @@ export default function Home() {
                     🌍
                   </div>
                   <div>
-                    <div className="text-xs text-gray-600 uppercase tracking-widest font-bold">Global Campus</div>
-                    <div className="text-sm font-bold text-gray-900">Connecting Minds</div>
+                    <div className="text-xs text-gray-600 uppercase tracking-widest font-bold">{t("home.hero.badge")}</div>
+                    <div className="text-sm font-bold text-gray-900">{t("home.hero.badgeSub")}</div>
                   </div>
                 </div>
               </motion.div>
@@ -161,20 +163,20 @@ export default function Home() {
             <motion.div variants={fadeInUp} className="order-1 lg:order-2">
               <div className="text-teal-600 uppercase text-sm font-bold tracking-widest mb-4 flex items-center gap-2">
                 <Leaf className="w-5 h-5" />
-                Our Philosophy
+                {t("home.philosophy.label")}
               </div>
               <h2 className="text-4xl lg:text-5xl font-black mb-6 leading-tight">
-                Where <span className="text-teal-600">Nature</span> Meets <span className="text-orange-500">Technology</span>
+                {t("home.philosophy.title")}
               </h2>
               <p className="text-lg text-gray-700 mb-8 leading-relaxed font-medium">
-                At UOIA, we believe in a <span className="font-bold text-emerald-600">Solarpunk future</span> where technology harmonizes with the natural world. Our curriculum is designed to foster:
+                {t("home.philosophy.body")}
               </p>
 
               <ul className="space-y-5 mb-8">
                 {[
-                  { icon: Zap, title: "Critical Thinking", desc: "Solving real-world problems." },
-                  { icon: Leaf, title: "Creative Expression", desc: "Art as a catalyst for innovation." },
-                  { icon: Globe, title: "Global Citizenship", desc: "Understanding our interconnected world." }
+                  { icon: Zap, text: t("home.philosophy.item1") },
+                  { icon: Leaf, text: t("home.philosophy.item2") },
+                  { icon: Globe, text: t("home.philosophy.item3") }
                 ].map((item, idx) => (
                   <motion.li 
                     key={idx}
@@ -183,8 +185,7 @@ export default function Home() {
                   >
                     <item.icon className="w-6 h-6 text-orange-500 flex-shrink-0 mt-1" />
                     <div>
-                      <strong className="text-gray-900 text-lg">{item.title}:</strong>
-                      <span className="text-gray-700"> {item.desc}</span>
+                      <span className="text-gray-900 font-semibold">{item.text}</span>
                     </div>
                   </motion.li>
                 ))}
@@ -195,7 +196,7 @@ export default function Home() {
                 className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-base"
               >
                 <a href="https://universaloneacademy.com/about" target="_blank" rel="noopener noreferrer">
-                  Read Our Mission <ArrowRight className="w-5 h-5 ml-2" />
+                  {t("home.philosophy.cta")} <ArrowRight className="w-5 h-5 ml-2" />
                 </a>
               </Button>
             </motion.div>
@@ -214,9 +215,9 @@ export default function Home() {
             viewport={{ once: true }}
           >
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              A Holistic <span className="bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">S.T.E.A.M.</span> Approach
+              {t("home.steam.title")}
             </h2>
-            <p className="text-xl text-gray-600 font-medium">Science, Technology, Engineering, Arts, and Mathematics integrated into every lesson.</p>
+            <p className="text-xl text-gray-600 font-medium">{t("home.steam.subtitle")}</p>
           </motion.div>
 
           <motion.div
@@ -246,9 +247,9 @@ export default function Home() {
             viewport={{ once: true }}
           >
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              Your Child's <span className="bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">Journey</span>
+              {t("home.journey.title")}
             </h2>
-            <p className="text-xl text-gray-600 font-medium">Tailored educational pathways for every stage of development.</p>
+            <p className="text-xl text-gray-600 font-medium">{t("home.journey.subtitle")}</p>
           </motion.div>
 
           <motion.div 
@@ -260,22 +261,22 @@ export default function Home() {
           >
             {[
               { 
-                age: "Ages 3-6", 
-                title: "Early Years", 
+                age: t("home.journey.early.age"), 
+                title: t("home.journey.early.title"), 
                 icon: "👶",
-                desc: "Play-based learning that sparks curiosity and builds a strong foundation in S.T.E.A.M. concepts." 
+                desc: t("home.journey.early.desc") 
               },
               { 
-                age: "Ages 7-11", 
-                title: "Primary", 
+                age: t("home.journey.primary.age"), 
+                title: t("home.journey.primary.title"), 
                 icon: "📚",
-                desc: "Hands-on projects, robotics, and environmental science to develop critical thinking skills." 
+                desc: t("home.journey.primary.desc") 
               },
               { 
-                age: "Ages 12-18", 
-                title: "Secondary", 
+                age: t("home.journey.secondary.age"), 
+                title: t("home.journey.secondary.title"), 
                 icon: "🎓",
-                desc: "Advanced curriculum preparing students for university and leadership in a global society." 
+                desc: t("home.journey.secondary.desc") 
               }
             ].map((pathway, idx) => (
               <motion.div 
@@ -296,7 +297,7 @@ export default function Home() {
                     {pathway.desc}
                   </p>
                   <a href="https://universaloneacademy.com/registration-2026" className="text-orange-500 font-bold hover:text-orange-600 flex items-center gap-2 group">
-                    Learn More <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    {t("home.journey.learnMore")} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </a>
                 </div>
               </motion.div>
@@ -316,9 +317,9 @@ export default function Home() {
             viewport={{ once: true }}
           >
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              International <span className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">Athletic Excellence</span>
+              {t("home.athletics.title")}
             </h2>
-            <p className="text-xl text-gray-600 font-medium">Elite training programs with professional coaches and global opportunities.</p>
+            <p className="text-xl text-gray-600 font-medium">{t("home.athletics.subtitle")}</p>
           </motion.div>
 
           <motion.div
@@ -346,9 +347,9 @@ export default function Home() {
             viewport={{ once: true }}
           >
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              Global <span className="bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">Community</span>
+              {t("home.community.title")}
             </h2>
-            <p className="text-xl text-gray-600 font-medium">Students from 50+ countries learning and growing together.</p>
+            <p className="text-xl text-gray-600 font-medium">{t("home.community.subtitle")}</p>
           </motion.div>
 
           <motion.div
@@ -376,9 +377,9 @@ export default function Home() {
             viewport={{ once: true }}
           >
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              Voices of the <span className="bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">Future</span>
+              {t("home.testimonials.title")}
             </h2>
-            <p className="text-xl text-gray-600 font-medium">Hear from our community of parents and students.</p>
+            <p className="text-xl text-gray-600 font-medium">{t("home.testimonials.subtitle")}</p>
           </motion.div>
 
           <motion.div 
@@ -444,10 +445,10 @@ export default function Home() {
           viewport={{ once: true }}
         >
           <h2 className="text-4xl lg:text-5xl font-black mb-4 text-white">
-            Join the Knowledge Seekers
+            {t("home.cta.title")}
           </h2>
           <p className="text-xl text-white/90 mb-8 font-medium max-w-2xl mx-auto">
-            Enrollment is open for the upcoming academic year. Secure your child's future today.
+            {t("home.cta.subtitle")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
@@ -457,7 +458,7 @@ export default function Home() {
                 className="bg-white text-teal-600 hover:bg-gray-100 font-bold text-base shadow-lg"
               >
                     <a href="/apply">
-                      Apply Now <ArrowRight className="w-5 h-5 ml-2" />
+                      {t("home.cta.apply")} <ArrowRight className="w-5 h-5 ml-2" />
                     </a>
               </Button>
             </motion.div>
@@ -468,7 +469,7 @@ export default function Home() {
                 className="bg-white/20 text-white hover:bg-white/30 border-2 border-white font-bold text-base"
               >
                     <a href="/apply">
-                      Scholarship Info
+                      {t("home.cta.contact")}
                     </a>
               </Button>
             </motion.div>

@@ -1,7 +1,6 @@
-import CMSLayout from "@/components/CMSLayout";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { trpc } from "@/lib/trpc";
 import { useLocation, useParams } from "wouter";
-import { useState, useEffect, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -14,7 +13,7 @@ import Image from "@tiptap/extension-image";
 import {
   Bold, Italic, UnderlineIcon, Strikethrough, Code, Heading1, Heading2, Heading3,
   List, ListOrdered, Quote, AlignLeft, AlignCenter, AlignRight, AlignJustify,
-  Link2, ImageIcon, Undo, Redo, Palette, ArrowLeft, Save, Globe, Eye
+  Link2, ImageIcon, Undo, Redo, Palette, ArrowLeft, Save, Globe, Upload, X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,26 +29,45 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
+import CMSLayout from "@/components/CMSLayout";
 
 const CATEGORIES = ["news", "announcements", "athletics", "academics", "events", "alumni", "solarpunk", "polyglot", "steam"];
 
+// ── Utility: file → base64 ────────────────────────────────────────────────────
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      // strip the data:...;base64, prefix
+      resolve(result.split(",")[1]);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── Toolbar Button ────────────────────────────────────────────────────────────
 function ToolbarButton({
   onClick,
   active,
   title,
   children,
+  disabled,
 }: {
   onClick: () => void;
   active?: boolean;
   title: string;
   children: React.ReactNode;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       title={title}
-      className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm transition-all ${
+      disabled={disabled}
+      className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
         active
           ? "bg-teal-100 text-teal-700"
           : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
@@ -60,7 +78,18 @@ function ToolbarButton({
   );
 }
 
-function EditorToolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
+// ── Editor Toolbar ────────────────────────────────────────────────────────────
+function EditorToolbar({
+  editor,
+  onUploadImage,
+  isUploading,
+}: {
+  editor: ReturnType<typeof useEditor>;
+  onUploadImage: (file: File) => Promise<void>;
+  isUploading: boolean;
+}) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   if (!editor) return null;
 
   const addLink = () => {
@@ -70,10 +99,18 @@ function EditorToolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
     }
   };
 
-  const addImage = () => {
+  const addImageByUrl = () => {
     const url = window.prompt("Enter image URL:");
     if (url) {
       editor.chain().focus().setImage({ src: url }).run();
+    }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      await onUploadImage(file);
+      e.target.value = "";
     }
   };
 
@@ -174,7 +211,7 @@ function EditorToolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
         active={editor.isActive("orderedList")}
-        title="Ordered List"
+        title="Numbered List"
       >
         <ListOrdered className="w-3.5 h-3.5" />
       </ToolbarButton>
@@ -224,13 +261,34 @@ function EditorToolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
       <ToolbarButton onClick={addLink} active={editor.isActive("link")} title="Insert Link">
         <Link2 className="w-3.5 h-3.5" />
       </ToolbarButton>
-      <ToolbarButton onClick={addImage} title="Insert Image">
+      <ToolbarButton onClick={addImageByUrl} title="Insert Image by URL">
         <ImageIcon className="w-3.5 h-3.5" />
+      </ToolbarButton>
+
+      {/* Upload image button */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleFileChange}
+      />
+      <ToolbarButton
+        onClick={() => fileInputRef.current?.click()}
+        title="Upload Image from Computer"
+        disabled={isUploading}
+      >
+        {isUploading ? (
+          <div className="w-3.5 h-3.5 border-2 border-teal-500 border-t-transparent rounded-full animate-spin" />
+        ) : (
+          <Upload className="w-3.5 h-3.5" />
+        )}
       </ToolbarButton>
     </div>
   );
 }
 
+// ── Main Component ────────────────────────────────────────────────────────────
 export default function CMSBlogEditor() {
   const params = useParams<{ id?: string }>();
   const [, setLocation] = useLocation();
@@ -244,6 +302,9 @@ export default function CMSBlogEditor() {
   const [tags, setTags] = useState("");
   const [status, setStatus] = useState<"draft" | "published" | "archived">("draft");
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingInline, setIsUploadingInline] = useState(false);
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
+  const coverFileRef = useRef<HTMLInputElement>(null);
 
   const utils = trpc.useUtils();
 
@@ -252,24 +313,84 @@ export default function CMSBlogEditor() {
     { enabled: !isNew && postId !== null }
   );
 
+  const uploadImageMutation = trpc.cms.media.uploadImage.useMutation();
+
   const editor = useEditor({
     extensions: [
       StarterKit,
       Underline,
       Link.configure({ openOnClick: false }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      Placeholder.configure({ placeholder: "Start writing your post content here..." }),
+      Placeholder.configure({ placeholder: "Start writing your post content here... You can also paste a screenshot directly into the editor!" }),
       TextStyle,
       Color,
-      Image,
+      Image.configure({ inline: false, allowBase64: true }),
     ],
     content: "",
     editorProps: {
       attributes: {
         class: "prose prose-sm max-w-none focus:outline-none min-h-[300px] p-4",
       },
+      // Handle paste events for screenshots / clipboard images
+      handlePaste(view, event) {
+        const items = event.clipboardData?.items;
+        if (!items) return false;
+        for (const item of Array.from(items)) {
+          if (item.type.startsWith("image/")) {
+            event.preventDefault();
+            const file = item.getAsFile();
+            if (file) {
+              // trigger upload via the ref we expose below
+              (window as unknown as { __cmsUploadInlineImage?: (f: File) => void }).__cmsUploadInlineImage?.(file);
+            }
+            return true;
+          }
+        }
+        return false;
+      },
+      // Handle drop events for dragged images
+      handleDrop(view, event) {
+        const files = event.dataTransfer?.files;
+        if (!files?.length) return false;
+        for (const file of Array.from(files)) {
+          if (file.type.startsWith("image/")) {
+            event.preventDefault();
+            (window as unknown as { __cmsUploadInlineImage?: (f: File) => void }).__cmsUploadInlineImage?.(file);
+            return true;
+          }
+        }
+        return false;
+      },
     },
   });
+
+  // Expose the upload handler so TipTap paste/drop handlers can call it
+  const handleUploadInlineImage = useCallback(async (file: File) => {
+    if (!editor) return;
+    setIsUploadingInline(true);
+    try {
+      const base64 = await fileToBase64(file);
+      const result = await uploadImageMutation.mutateAsync({
+        filename: file.name,
+        mimeType: file.type,
+        dataBase64: base64,
+      });
+      editor.chain().focus().setImage({ src: result.url }).run();
+      toast.success("Image uploaded and inserted!");
+    } catch {
+      toast.error("Failed to upload image");
+    } finally {
+      setIsUploadingInline(false);
+    }
+  }, [editor, uploadImageMutation]);
+
+  // Register on window so TipTap paste handler can reach it
+  useEffect(() => {
+    (window as unknown as { __cmsUploadInlineImage?: (f: File) => void }).__cmsUploadInlineImage = handleUploadInlineImage;
+    return () => {
+      delete (window as unknown as { __cmsUploadInlineImage?: (f: File) => void }).__cmsUploadInlineImage;
+    };
+  }, [handleUploadInlineImage]);
 
   // Load existing post data
   useEffect(() => {
@@ -323,6 +444,28 @@ export default function CMSBlogEditor() {
       setIsSaving(false);
     }
   }, [title, excerpt, coverImage, category, tags, status, editor, isNew, postId, createMutation, updateMutation]);
+
+  // Cover image upload handler
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingCover(true);
+    try {
+      const base64 = await fileToBase64(file);
+      const result = await uploadImageMutation.mutateAsync({
+        filename: file.name,
+        mimeType: file.type,
+        dataBase64: base64,
+      });
+      setCoverImage(result.url);
+      toast.success("Cover image uploaded!");
+    } catch {
+      toast.error("Failed to upload cover image");
+    } finally {
+      setIsUploadingCover(false);
+      e.target.value = "";
+    }
+  };
 
   return (
     <CMSLayout>
@@ -408,10 +551,18 @@ export default function CMSBlogEditor() {
 
             {/* Rich Text Editor */}
             <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
-              <EditorToolbar editor={editor} />
+              <EditorToolbar
+                editor={editor}
+                onUploadImage={handleUploadInlineImage}
+                isUploading={isUploadingInline}
+              />
+              <div className="text-xs text-slate-400 px-3 py-1.5 bg-slate-50 border-b border-slate-100 flex items-center gap-1.5">
+                <ImageIcon className="w-3 h-3" />
+                Tip: Paste a screenshot (Ctrl+V / ⌘+V) or drag &amp; drop an image directly into the editor to upload it.
+              </div>
               <EditorContent
                 editor={editor}
-                className="min-h-[400px] [&_.ProseMirror]:min-h-[400px] [&_.ProseMirror]:p-4 [&_.ProseMirror]:outline-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-slate-300 [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_h1]:text-2xl [&_.ProseMirror_h1]:font-bold [&_.ProseMirror_h2]:text-xl [&_.ProseMirror_h2]:font-bold [&_.ProseMirror_h3]:text-lg [&_.ProseMirror_h3]:font-semibold [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-5 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-5 [&_.ProseMirror_blockquote]:border-l-4 [&_.ProseMirror_blockquote]:border-teal-300 [&_.ProseMirror_blockquote]:pl-4 [&_.ProseMirror_blockquote]:italic [&_.ProseMirror_blockquote]:text-slate-600 [&_.ProseMirror_a]:text-teal-600 [&_.ProseMirror_a]:underline [&_.ProseMirror_code]:bg-slate-100 [&_.ProseMirror_code]:px-1 [&_.ProseMirror_code]:rounded [&_.ProseMirror_img]:max-w-full [&_.ProseMirror_img]:rounded-lg"
+                className="min-h-[400px] [&_.ProseMirror]:min-h-[400px] [&_.ProseMirror]:p-4 [&_.ProseMirror]:outline-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-slate-300 [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_h1]:text-2xl [&_.ProseMirror_h1]:font-bold [&_.ProseMirror_h2]:text-xl [&_.ProseMirror_h2]:font-bold [&_.ProseMirror_h3]:text-lg [&_.ProseMirror_h3]:font-semibold [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-5 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-5 [&_.ProseMirror_blockquote]:border-l-4 [&_.ProseMirror_blockquote]:border-teal-300 [&_.ProseMirror_blockquote]:pl-4 [&_.ProseMirror_blockquote]:italic [&_.ProseMirror_blockquote]:text-slate-600 [&_.ProseMirror_a]:text-teal-600 [&_.ProseMirror_a]:underline [&_.ProseMirror_code]:bg-slate-100 [&_.ProseMirror_code]:px-1 [&_.ProseMirror_code]:rounded [&_.ProseMirror_img]:max-w-full [&_.ProseMirror_img]:rounded-lg [&_.ProseMirror_img]:my-2"
               />
             </div>
           </div>
@@ -488,8 +639,40 @@ export default function CMSBlogEditor() {
             {/* Cover Image */}
             <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
               <h3 className="text-sm font-semibold text-slate-700">Cover Image</h3>
+
+              {/* Upload button */}
               <div>
-                <Label className="text-xs text-slate-500 mb-1.5 block">Image URL</Label>
+                <input
+                  ref={coverFileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleCoverUpload}
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full gap-1.5 border-dashed border-slate-300 text-slate-500 hover:text-teal-600 hover:border-teal-400"
+                  onClick={() => coverFileRef.current?.click()}
+                  disabled={isUploadingCover}
+                >
+                  {isUploadingCover ? (
+                    <>
+                      <div className="w-3.5 h-3.5 border-2 border-teal-500 border-t-transparent rounded-full animate-spin" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="w-3.5 h-3.5" />
+                      Upload Cover Image
+                    </>
+                  )}
+                </Button>
+              </div>
+
+              {/* Or enter URL manually */}
+              <div>
+                <Label className="text-xs text-slate-500 mb-1.5 block">Or paste image URL</Label>
                 <Input
                   value={coverImage}
                   onChange={(e) => setCoverImage(e.target.value)}
@@ -497,9 +680,19 @@ export default function CMSBlogEditor() {
                   className="border-slate-200 text-sm"
                 />
               </div>
+
+              {/* Preview */}
               {coverImage && (
-                <div className="rounded-lg overflow-hidden border border-slate-200">
+                <div className="relative rounded-lg overflow-hidden border border-slate-200">
                   <img src={coverImage} alt="Cover preview" className="w-full h-32 object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setCoverImage("")}
+                    className="absolute top-1.5 right-1.5 w-6 h-6 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors"
+                    title="Remove cover image"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               )}
             </div>

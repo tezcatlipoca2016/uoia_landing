@@ -60,7 +60,7 @@ export default function AdminDashboard() {
 
   const utils = trpc.useUtils();
   const { data: stats } = trpc.admissions.stats.useQuery();
-  const { data: applications, isLoading } = trpc.admissions.list.useQuery({ status: statusFilter || undefined, search: search || undefined });
+  const { data: applications, isLoading } = trpc.admissions.list.useQuery({ status: (statusFilter && statusFilter !== "all") ? statusFilter : undefined, search: search || undefined });
   const { data: detail } = trpc.admissions.get.useQuery({ id: selectedId! }, { enabled: !!selectedId });
   const { data: programs } = trpc.programs.list.useQuery();
   const { data: scholarshipTypes } = trpc.scholarships.list.useQuery();
@@ -188,7 +188,7 @@ export default function AdminDashboard() {
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Status</SelectItem>
+                  <SelectItem value="all">All Status</SelectItem>
                   {Object.entries(STATUS_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
                 </SelectContent>
               </Select>

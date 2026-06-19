@@ -53,6 +53,24 @@ async function seedScholarships() {
   ]);
 }
 
+async function seedDemoAdmissions() {
+  const db = await getDb();
+  if (!db) return;
+  const existing = await db.select().from(applications).limit(1);
+  if (existing.length > 0) return;
+  const demoApps = [
+    { leadId: "DEMO001UOIA", studentFirstName: "Sofia", studentLastName: "Martinez", studentAge: 12, parentName: "Carlos Martinez", parentEmail: "carlos.martinez@example.com", parentPhone: "+52 999 123 4567", country: "Mexico", academicInterest: "STEAM & Robotics", inquiryType: "enrollment", message: "Interested in the Mérida campus full program for my daughter who loves science and math.", status: "under_review" as const, programId: 1 },
+    { leadId: "DEMO002UOIA", studentFirstName: "Liam", studentLastName: "Johnson", studentAge: 15, parentName: "Sarah Johnson", parentEmail: "sarah.j@example.com", parentPhone: "+1 214 555 0198", country: "USA", academicInterest: "Athletic Excellence & STEAM", inquiryType: "gap_year", message: "My son is a competitive swimmer looking for the USA residency athletic program.", status: "interview_scheduled" as const, programId: 2 },
+    { leadId: "DEMO003UOIA", studentFirstName: "Amara", studentLastName: "Osei", studentAge: 10, parentName: "Kwame Osei", parentEmail: "k.osei@example.com", parentPhone: "+44 7700 900123", country: "Ghana", academicInterest: "Polyglot & Global Citizenship", inquiryType: "enrollment", message: "Looking for a school that teaches multiple languages and has a global perspective.", status: "scholarship_review" as const, programId: 1 },
+    { leadId: "DEMO004UOIA", studentFirstName: "Mateo", studentLastName: "Rossi", studentAge: 8, parentName: "Elena Rossi", parentEmail: "elena.rossi@example.com", parentPhone: "+43 1 234 5678", country: "Austria", academicInterest: "Early STEAM", inquiryType: "enrollment", message: "We are relocating to Vienna and would love the Austria residency camp for our son.", status: "accepted" as const, programId: 4, scholarshipName: "Knowledge Seekers Award", scholarshipPercent: "25.00", scholarshipAmount: "375.00", familyInvestment: "1125.00", studentId: "UNI-MATEO001", acceptedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000) },
+    { leadId: "DEMO005UOIA", studentFirstName: "Yuki", studentLastName: "Tanaka", studentAge: 14, parentName: "Hiroshi Tanaka", parentEmail: "h.tanaka@example.com", parentPhone: "+81 3 1234 5678", country: "Japan", academicInterest: "AI & Technology", inquiryType: "enrollment", message: "Interested in the AI Academy program. My daughter wants to study machine learning.", status: "prospective" as const, programId: 1 },
+    { leadId: "DEMO006UOIA", studentFirstName: "Diego", studentLastName: "Herrera", studentAge: 16, parentName: "Ana Herrera", parentEmail: "ana.herrera@example.com", parentPhone: "+34 91 123 4567", country: "Spain", academicInterest: "Athletics & Leadership", inquiryType: "gap_year", message: "Diego plays football at regional level and is looking for an international athletic program.", status: "enrolled" as const, programId: 2, scholarshipName: "Athletic Excellence Scholarship", scholarshipPercent: "40.00", scholarshipAmount: "600.00", familyInvestment: "900.00", studentId: "UNI-DIEGO002", acceptedAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), enrolledAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000) },
+  ];
+  for (const app of demoApps) {
+    await db.insert(applications).values({ ...app, status: app.status });
+  }
+}
+
 export const appRouter = router({
   system: systemRouter,
 
@@ -240,6 +258,7 @@ export const appRouter = router({
     list: adminProcedure
       .input(z.object({ status: z.string().optional(), search: z.string().optional() }).optional())
       .query(async ({ input }) => {
+        await seedDemoAdmissions();
         const db = await getDb();
         if (!db) return [];
         const results = await db.select().from(applications).orderBy(desc(applications.createdAt));

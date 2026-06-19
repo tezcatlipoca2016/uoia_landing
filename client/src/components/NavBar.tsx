@@ -4,6 +4,7 @@ import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -49,6 +50,7 @@ export default function NavBar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [location] = useLocation();
+  const { language, setLanguage, t } = useLanguage();
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 20);
@@ -164,6 +166,15 @@ export default function NavBar() {
 
           {/* CTA + Mobile Toggle */}
           <div className="flex items-center gap-3">
+            {/* Language Toggle */}
+            <button
+              onClick={() => setLanguage(language === "en" ? "es" : "en")}
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 text-white/80 hover:text-white hover:bg-white/10 text-xs font-bold transition-all"
+              title={language === "en" ? "Cambiar a Español" : "Switch to English"}
+            >
+              <Globe className="w-3.5 h-3.5" />
+              {t("nav.lang")}
+            </button>
             {isAdminOrStaff && (
               <Link href="/cms">
                 <Button
@@ -181,7 +192,7 @@ export default function NavBar() {
                 size="sm"
                 className="hidden sm:flex bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold shadow-lg hover:shadow-teal-500/30 transition-all"
               >
-                Enroll Now
+                {t("nav.enroll")}
               </Button>
             </Link>
             <button
@@ -248,6 +259,14 @@ export default function NavBar() {
                 </div>
               ))}
               <div className="pt-3 border-t border-white/10 space-y-2">
+                {/* Language toggle in mobile menu */}
+                <button
+                  onClick={() => setLanguage(language === "en" ? "es" : "en")}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-white/20 text-white/80 hover:text-white hover:bg-white/5 text-sm font-semibold transition-all"
+                >
+                  <Globe className="w-4 h-4" />
+                  {language === "en" ? "🇲🇽 Cambiar a Español" : "🇺🇸 Switch to English"}
+                </button>
                 {isAdminOrStaff && (
                   <Link href="/cms">
                     <Button variant="outline" className="w-full border-white/20 text-white/80 hover:text-white hover:bg-white/10 gap-2">
@@ -258,7 +277,7 @@ export default function NavBar() {
                 )}
                 <Link href="/apply">
                   <Button className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold">
-                    Enroll Now
+                    {t("nav.enroll")}
                   </Button>
                 </Link>
               </div>

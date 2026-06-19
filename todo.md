@@ -70,3 +70,15 @@
 - [ ] CMSLayout: allow staff/content/admissions roles with section-level access restrictions
 - [ ] Public Blog page (/blog) showing published posts with full article view
 - [ ] Media library: upload and manage campus photos via S3 storage
+
+## Sprint: CRM Fix + Image Upload + Spanish Toggle
+- [x] Fix admissions CRM empty SelectItem value crash
+- [x] Fix CRM status filter (treat 'all' as no filter)
+- [x] Seed demo admission data (auto-seeded on first load)
+- [x] Add image upload to blog editor (file picker + paste screenshot + drag and drop)
+- [x] Add cover image upload button to blog editor sidebar
+- [x] Add backend image upload procedure (cms.media.uploadImage)
+- [x] Create LanguageContext with EN/ES translations for all pages
+- [x] Add language toggle button to NavBar (desktop + mobile)
+- [x] Translate Home.tsx hero, philosophy, STEAM, journey, athletics, community, testimonials, CTA
+- [x] Language preference persisted to localStorage

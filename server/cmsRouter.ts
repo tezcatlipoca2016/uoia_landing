@@ -5,6 +5,7 @@ import { TRPCError } from "@trpc/server";
 import { getDb } from "./db";
 import { blogPosts, pageContent, staff, siteSettings } from "../drizzle/schema";
 import { nanoid } from "nanoid";
+import { storagePut } from "./storage";
 
 // Helper: admin or content role check
 const requireAdminOrContent = (role: string) => {
@@ -380,10 +381,32 @@ const publicBlogRouter = router({
     }),
 });
 
+// ── Media Upload Router ──────────────────────────────────────────────────────
+const mediaRouter = router({
+  uploadImage: protectedProcedure
+    .input(z.object({
+      filename: z.string(),
+      mimeType: z.string(),
+      dataBase64: z.string(), // base64-encoded file content
+    }))
+    .mutation(async ({ input, ctx }) => {
+      requireAdminOrContent(ctx.user.role);
+      const buffer = Buffer.from(input.dataBase64, "base64");
+      if (buffer.length > 10 * 1024 * 1024) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Image too large (max 10MB)" });
+      }
+      const ext = input.filename.split(".").pop()?.toLowerCase() || "jpg";
+      const key = `cms-images/${nanoid(12)}.${ext}`;
+      const { url } = await storagePut(key, buffer, input.mimeType);
+      return { url, key };
+    }),
+});
+
 export const cmsRouter = router({
   blog: blogRouter,
   publicBlog: publicBlogRouter,
   pageContent: pageContentRouter,
   staff: staffRouter,
   settings: siteSettingsRouter,
+  media: mediaRouter,
 });
