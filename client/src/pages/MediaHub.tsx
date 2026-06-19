@@ -252,13 +252,13 @@ export default function MediaHub() {
             <h3 className="text-2xl font-bold text-white mb-6">Featured Playlists & Videos</h3>
             <div className="grid md:grid-cols-3 gap-6 mb-10">
               {[
-                { title: "STEAM Education in Action", desc: "Week 3 at Universal One — hands-on STEAM projects and student highlights", videoId: "Hm0nylW5JR8" },
-                { title: "STEAM + Gamer Summer Camp", desc: "LIOTA Summer Camp 2025 — coding, gaming, and STEAM workshops", videoId: "VBuWCOlnEEw" },
-                { title: "Athletic Gap Year Program", desc: "Train. Compete. Transform — international training highlights", videoId: "gRgJQjGqpGM" },
+                { title: "STEAM Education in Action", desc: "Week 3 at Universal One — hands-on STEAM projects and student highlights", videoId: "Hm0nylW5JR8", url: "https://www.youtube.com/watch?v=Hm0nylW5JR8" },
+                { title: "UOIA Student Shorts #1", desc: "A quick look at life at Universal One International Academy — students in action!", videoId: "J-OJKkjQLsk", url: "https://www.youtube.com/shorts/J-OJKkjQLsk" },
+                { title: "UOIA Student Shorts #2", desc: "More moments from our Global Citizens — STEAM, sports, and community at UOIA", videoId: "tHz2b2gUvhA", url: "https://www.youtube.com/shorts/tHz2b2gUvhA" },
               ].map((playlist) => (
                 <a
                   key={playlist.title}
-                  href={SOCIAL_LINKS.youtube}
+                  href={playlist.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:border-red-500/40 hover:bg-white/10 transition-all"
