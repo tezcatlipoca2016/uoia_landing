@@ -155,6 +155,32 @@ export default function About() {
         </div>
       </section>
 
+      {/* Campus Gallery */}
+      <section className="py-16 px-4">
+        <div className="max-w-5xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="relative rounded-3xl overflow-hidden shadow-2xl"
+          >
+            <img
+              src="/manus-storage/uoia_mural_art_7cebb486.jpg"
+              alt="UOIA students painting a mural together — global community in action"
+              className="w-full h-96 object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-8">
+              <p className="text-teal-300 text-sm font-bold uppercase tracking-widest mb-2">Global Community</p>
+              <h3 className="text-white text-3xl font-black mb-2">Students Creating Together</h3>
+              <p className="text-white/70 text-base max-w-2xl">
+                Art, culture, and collaboration — our students from 50+ countries express their shared vision for a better world through creativity.
+              </p>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Team */}
       <section className="py-20 px-4">
         <div className="max-w-5xl mx-auto">

@@ -116,3 +116,11 @@
 - [ ] Show MX$1,500/week pricing, 9AM–1PM Mon–Fri, limited spots
 - [ ] Add Camps link to NavBar Academy dropdown
 - [ ] Update Mérida tuition to MX$15,000/month in all displayed locations
+
+## Sprint: 7 New Campus Photos Placed
+- [x] Upload 7 new campus photos to CDN (playground_nature, medal_girl, chess_tournament, taekwondo, botany_garden, mural_art, guitar_music)
+- [x] Home.tsx: playground_nature placed in philosophy/nature section
+- [x] Home.tsx: mural_art placed in community section
+- [x] Athletics.tsx: Add "Campus Life in Action" photo gallery section with medal_girl and taekwondo images
+- [x] AIAcademy.tsx: Add "STEAM Campus Life" photo gallery section with chess_tournament, botany_garden, and guitar_music images
+- [x] About.tsx: Add campus gallery section with mural_art image in Global Community context

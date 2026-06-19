@@ -153,8 +153,8 @@ export default function Home() {
             <motion.div variants={fadeInUp} className="order-2 lg:order-1">
               <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
                 <img
-                  src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_community_students-SReZbn7Y2uvKNvuaUhvCcU.webp"
-                  alt="Eco-friendly campus vision"
+                  src="/manus-storage/uoia_playground_nature_b2a3c2ae.webp"
+                  alt="Students learning outdoors in the campus garden"
                   className="w-full h-auto"
                 />
               </div>
@@ -359,8 +359,8 @@ export default function Home() {
             transition={{ duration: 0.3 }}
           >
             <img
-              src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_hero_students-nc7hLpiqhBP3cyBaYHktJ6.webp"
-              alt="Global Community"
+              src="/manus-storage/uoia_mural_art_7cebb486.jpg"
+              alt="UOIA students painting a colorful mural together"
               className="w-full h-auto"
             />
           </motion.div>

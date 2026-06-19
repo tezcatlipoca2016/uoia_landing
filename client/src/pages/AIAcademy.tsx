@@ -361,6 +361,90 @@ export default function AIAcademy() {
         </div>
       </section>
 
+      {/* STEAM in Action Photo Gallery */}
+      <section className="py-20 bg-white">
+        <div className="container">
+          <motion.div
+            className="text-center mb-12"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <div className="inline-flex items-center gap-2 text-orange-600 uppercase text-sm font-bold tracking-widest mb-4">
+              <Leaf className="w-5 h-5" />
+              Our Students in Action
+            </div>
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+              STEAM{" "}
+              <span className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">Campus Life</span>
+            </h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Real photos from our Conkal campus — students learning, competing, and creating every day.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-3 gap-6"
+            variants={staggerContainer}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <motion.div
+              variants={fadeInUp}
+              className="relative rounded-3xl overflow-hidden shadow-xl group"
+              whileHover={{ scale: 1.02 }}
+            >
+              <img
+                src="/manus-storage/uoia_chess_tournament_e0534a1c.jpg"
+                alt="UOIA students competing in chess tournament"
+                className="w-full h-72 object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-5">
+                <p className="text-white font-bold text-base">Chess &amp; Strategic Thinking</p>
+                <p className="text-white/75 text-sm">Tournament-level competition builds critical thinking.</p>
+              </div>
+            </motion.div>
+
+            <motion.div
+              variants={fadeInUp}
+              className="relative rounded-3xl overflow-hidden shadow-xl group"
+              whileHover={{ scale: 1.02 }}
+            >
+              <img
+                src="/manus-storage/uoia_botany_garden_def8d4d5.jpg"
+                alt="UOIA students working in the school botany garden"
+                className="w-full h-72 object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-5">
+                <p className="text-white font-bold text-base">Botany &amp; Environmental Science</p>
+                <p className="text-white/75 text-sm">Solarpunk principles in our school garden.</p>
+              </div>
+            </motion.div>
+
+            <motion.div
+              variants={fadeInUp}
+              className="relative rounded-3xl overflow-hidden shadow-xl group"
+              whileHover={{ scale: 1.02 }}
+            >
+              <img
+                src="/manus-storage/uoia_guitar_music_351546ac.jpg"
+                alt="UOIA student playing guitar in music class"
+                className="w-full h-72 object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-5">
+                <p className="text-white font-bold text-base">Music &amp; Band</p>
+                <p className="text-white/75 text-sm">Students form real bands and perform at school events.</p>
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Online Program */}
       <section className="py-24 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-900 relative overflow-hidden">
         <div className="absolute inset-0 opacity-5">

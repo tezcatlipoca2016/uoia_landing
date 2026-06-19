@@ -316,6 +316,71 @@ export default function Athletics() {
           </motion.div>
         </div>
       </section>
+      {/* Campus Life in Action Photo Gallery */}
+      <section className="relative py-24 lg:py-32 bg-gradient-to-b from-orange-50 to-white overflow-hidden">
+        <div className="container relative z-10">
+          <motion.div
+            className="text-center mb-16"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+              Campus Life{" "}
+              <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                in Action
+              </span>
+            </h2>
+            <p className="text-xl text-gray-600 font-medium max-w-2xl mx-auto">
+              Real students. Real achievements. Real moments from our Conkal campus.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-2 gap-8"
+            variants={staggerContainer}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <motion.div
+              variants={fadeInUp}
+              className="relative rounded-3xl overflow-hidden shadow-2xl group"
+              whileHover={{ scale: 1.02 }}
+            >
+              <img
+                src="/manus-storage/uoia_medal_girl_0bc5e00c.jpg"
+                alt="UOIA student proudly displaying her competition medals"
+                className="w-full h-80 object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-6">
+                <p className="text-white font-bold text-lg">Award-Winning Athletes</p>
+                <p className="text-white/80 text-sm">Our students compete — and win — at every level.</p>
+              </div>
+            </motion.div>
+
+            <motion.div
+              variants={fadeInUp}
+              className="relative rounded-3xl overflow-hidden shadow-2xl group"
+              whileHover={{ scale: 1.02 }}
+            >
+              <img
+                src="/manus-storage/uoia_taekwondo_0fd1bdec.jpg"
+                alt="UOIA students in taekwondo group training session"
+                className="w-full h-80 object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-6">
+                <p className="text-white font-bold text-lg">Martial Arts &amp; Discipline</p>
+                <p className="text-white/80 text-sm">Taekwondo builds focus, respect, and physical excellence.</p>
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
       <Footer />
     </div>
   );
