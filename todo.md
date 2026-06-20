@@ -124,3 +124,9 @@
 - [x] Athletics.tsx: Add "Campus Life in Action" photo gallery section with medal_girl and taekwondo images
 - [x] AIAcademy.tsx: Add "STEAM Campus Life" photo gallery section with chess_tournament, botany_garden, and guitar_music images
 - [x] About.tsx: Add campus gallery section with mural_art image in Global Community context
+
+## Sprint: STEAM Curriculum Page
+- [x] Extract content from S.T.E.A.M._The_Future_of_Education_in_Mexico.pdf
+- [x] Build /steam-curriculum page (SteamCurriculum.tsx) with all PDF sections
+- [x] Register /steam-curriculum and /steam routes in App.tsx
+- [x] Update NavBar Academy dropdown: STEAM Curriculum now links to /steam-curriculum

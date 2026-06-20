@@ -18,6 +18,7 @@ import PaymentCancel from "./pages/PaymentCancel";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import AIAcademy from "./pages/AIAcademy";
+import SteamCurriculum from "./pages/SteamCurriculum";
 // CMS Pages
 import CMSDashboard from "./pages/cms/CMSDashboard";
 import CMSBlogList from "./pages/cms/CMSBlogList";
@@ -45,6 +46,8 @@ function Router() {
       <Route path={"/payment-success"} component={PaymentSuccess} />
       <Route path={"/payment-cancel"} component={PaymentCancel} />
       <Route path={"/ai-academy"} component={AIAcademy} />
+      <Route path={"/steam-curriculum"} component={SteamCurriculum} />
+      <Route path={"/steam"} component={SteamCurriculum} />
       {/* Public Blog */}
       <Route path={"/blog"} component={Blog} />
       <Route path={"/blog/:slug"} component={BlogPost} />
