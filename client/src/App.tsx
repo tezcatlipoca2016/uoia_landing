@@ -19,6 +19,7 @@ import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import AIAcademy from "./pages/AIAcademy";
 import SteamCurriculum from "./pages/SteamCurriculum";
+import Polyglot from "./pages/Polyglot";
 // CMS Pages
 import CMSDashboard from "./pages/cms/CMSDashboard";
 import CMSBlogList from "./pages/cms/CMSBlogList";
@@ -48,6 +49,8 @@ function Router() {
       <Route path={"/ai-academy"} component={AIAcademy} />
       <Route path={"/steam-curriculum"} component={SteamCurriculum} />
       <Route path={"/steam"} component={SteamCurriculum} />
+      <Route path={"/polyglot"} component={Polyglot} />
+      <Route path={"/polyglot-program"} component={Polyglot} />
       {/* Public Blog */}
       <Route path={"/blog"} component={Blog} />
       <Route path={"/blog/:slug"} component={BlogPost} />

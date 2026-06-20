@@ -130,3 +130,9 @@
 - [x] Build /steam-curriculum page (SteamCurriculum.tsx) with all PDF sections
 - [x] Register /steam-curriculum and /steam routes in App.tsx
 - [x] Update NavBar Academy dropdown: STEAM Curriculum now links to /steam-curriculum
+
+## Sprint: Polyglot Program Page
+- [x] Build /polyglot page (Polyglot.tsx) converting WebWave HTML to React/Tailwind
+- [x] Sections: Hero, Methodology, 6 Languages, 3 Audience Tracks, 8 Features, Community, Pricing, Final CTA
+- [x] Register /polyglot and /polyglot-program routes in App.tsx
+- [x] NavBar Polyglot Program link already pointed to /polyglot (confirmed)
