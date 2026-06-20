@@ -21,6 +21,7 @@ import {
   Brain,
   Heart,
   Star,
+  Download,
 } from "lucide-react";
 
 const fadeInUp = {
@@ -182,6 +183,17 @@ export default function SteamCurriculum() {
               </Button>
               <Button asChild size="lg" className="bg-white/10 border border-white/20 text-white hover:bg-white/20 font-semibold">
                 <a href="#components">Explore the Curriculum</a>
+              </Button>
+              <Button asChild size="lg" className="bg-white text-indigo-900 hover:bg-gray-100 font-bold shadow-lg">
+                <a
+                  href="/manus-storage/S.T.E.A.M._The_Future_of_Education_in_Mexico_381810d8.pdf"
+                  download="UOIA-STEAM-Curriculum-Brochure.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Download className="w-5 h-5 mr-2" />
+                  Download Brochure
+                </a>
               </Button>
             </motion.div>
 
