@@ -5,7 +5,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { cmsRouter } from "./cmsRouter";
 import { z } from "zod";
 import { getDb } from "./db";
-import { applications, programs, scholarships, activityLog } from "../drizzle/schema";
+import { applications, programs, scholarships, activityLog, newsletterSubscribers } from "../drizzle/schema";
 import { eq, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { notifyOwner } from "./_core/notification";
@@ -456,6 +456,35 @@ export const appRouter = router({
       const enrolled = all.filter(a => a.status === "enrolled");
       const totalRevenue = enrolled.reduce((sum, a) => sum + parseFloat(a.familyInvestment || "0"), 0);
       return { total: all.length, byStatus, recentCount, totalRevenue };
+    }),
+  }),
+
+  newsletter: router({
+    subscribe: publicProcedure
+      .input(z.object({ email: z.string().email(), source: z.string().optional() }))
+      .mutation(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        // Upsert — ignore duplicate emails silently
+        try {
+          await db.insert(newsletterSubscribers).values({
+            email: input.email.trim().toLowerCase(),
+            source: input.source || "popup",
+          });
+        } catch {
+          // Duplicate email — already subscribed, treat as success
+        }
+        await notifyOwner({
+          title: "New Newsletter Subscriber",
+          content: `${input.email} subscribed via ${input.source || "popup"}.`,
+        });
+        return { success: true };
+      }),
+
+    adminList: adminProcedure.query(async () => {
+      const db = await getDb();
+      if (!db) return [];
+      return db.select().from(newsletterSubscribers).orderBy(desc(newsletterSubscribers.subscribedAt));
     }),
   }),
 

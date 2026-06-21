@@ -29,6 +29,13 @@
       "when": 1781840856242,
       "tag": "0003_legal_mac_gargan",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1782015277538,
+      "tag": "0004_tranquil_the_phantom",
+      "breakpoints": true
     }
   ]
 }

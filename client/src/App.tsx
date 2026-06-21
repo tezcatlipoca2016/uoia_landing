@@ -28,6 +28,7 @@ import CMSBlogEditor from "./pages/cms/CMSBlogEditor";
 import CMSPageContent from "./pages/cms/CMSPageContent";
 import CMSStaff from "./pages/cms/CMSStaff";
 import CMSSiteSettings from "./pages/cms/CMSSiteSettings";
+import NewsletterPopup from "./components/NewsletterPopup";
 
 function Router() {
   return (
@@ -78,6 +79,7 @@ function App() {
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
+          <NewsletterPopup />
           <Router />
         </TooltipProvider>
       </ThemeProvider>
