@@ -309,6 +309,42 @@ export default function Apply() {
             </motion.div>
           ))}
 
+          {/* Mérida School Year Tuition Card */}
+          <div className="bg-gradient-to-br from-orange-500/20 to-yellow-500/20 border border-orange-400/40 rounded-2xl p-5 mt-6">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-2xl">🇲🇽</span>
+              <span className="text-orange-300 font-bold text-sm">Mérida School Year</span>
+            </div>
+            <div className="mb-3">
+              <div className="text-3xl font-black text-white leading-none">MX$15,000</div>
+              <div className="text-orange-300 text-xs font-semibold mt-1">per month · Colegiatura mensual</div>
+            </div>
+            <p className="text-white/60 text-xs leading-relaxed mb-4">
+              Full-year enrollment at UOIA's Conkal campus in Mérida, Yucatán. Includes bilingual STEAM curriculum, Polyglot language program, and campus activities.
+            </p>
+            <div className="bg-white/5 rounded-xl p-3 mb-3">
+              <div className="text-white/80 text-xs font-bold mb-2 flex items-center gap-1">
+                <Award className="w-3.5 h-3.5 text-amber-400" /> Scholarships Available
+              </div>
+              <ul className="space-y-1.5">
+                {[
+                  "Merit Scholarship — academic excellence",
+                  "Need-Based Scholarship — financial aid",
+                  "Athletic Scholarship — sports achievement",
+                  "STEAM Excellence Award",
+                  "Sibling Discount (2nd child enrolled)",
+                ].map((s, i) => (
+                  <li key={i} className="text-white/60 text-xs flex items-start gap-1.5">
+                    <span className="text-amber-400 mt-0.5">✓</span>{s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <p className="text-white/40 text-xs">
+              Scholarships are awarded at time of acceptance. Indicate financial need or merit in your application message.
+            </p>
+          </div>
+
           {/* Scholarship Preview */}
           <div className="bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 rounded-2xl p-5 mt-6">
             <div className="flex items-center gap-2 mb-3">
