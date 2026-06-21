@@ -136,3 +136,8 @@
 - [x] Sections: Hero, Methodology, 6 Languages, 3 Audience Tracks, 8 Features, Community, Pricing, Final CTA
 - [x] Register /polyglot and /polyglot-program routes in App.tsx
 - [x] NavBar Polyglot Program link already pointed to /polyglot (confirmed)
+
+## Sprint: Gap Year Program Page
+- [x] Build /gap-year page (GapYear.tsx) with Hero, Overview, 3 Destination Tracks, Who It's For (international vs national), Program Details, Application CTA
+- [x] Register /gap-year route in App.tsx
+- [x] Update NavBar Academy dropdown Gap Year link to /gap-year

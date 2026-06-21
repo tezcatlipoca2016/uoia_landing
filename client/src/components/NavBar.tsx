@@ -21,7 +21,7 @@ const NAV_LINKS = [
     label: "Athletics",
     href: "/athletics",
     children: [
-      { label: "Gap Year Program", href: "/athletics", icon: Award, desc: "Train. Compete. Transform." },
+      { label: "Gap Year Program", href: "/gap-year", icon: Award, desc: "Dallas · Denver · Mérida" },
       { label: "Global Training Hubs", href: "/athletics", icon: Globe, desc: "Dallas, Denver, Vienna, Mérida" },
     ],
   },
