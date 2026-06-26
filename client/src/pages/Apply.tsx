@@ -59,6 +59,11 @@ export default function Apply() {
     parentName: "", parentEmail: "", parentPhone: "",
     country: "", academicInterest: "", inquiryType: "", message: "", referralName: "",
   });
+  const [scholarshipRequest, setScholarshipRequest] = useState(false);
+  const [monthlyBudget, setMonthlyBudget] = useState("");
+  const [scholarshipEssay, setScholarshipEssay] = useState("");
+  const [gradesDescription, setGradesDescription] = useState("");
+  const [extracurriculars, setExtracurriculars] = useState("");
 
   const { data: programsList } = trpc.programs.list.useQuery();
   const checkoutMutation = trpc.payment.createCheckout.useMutation({
@@ -107,11 +112,20 @@ export default function Apply() {
       toast.error("Please fill in all required fields.");
       return;
     }
+    if (scholarshipRequest && !monthlyBudget) {
+      toast.error("Please select your monthly budget range to apply for a scholarship.");
+      return;
+    }
     submitMutation.mutate({
       ...form,
       studentAge: form.studentAge ? parseInt(form.studentAge) : undefined,
       programId: selectedProgramId,
       entryPoint: "website",
+      scholarshipRequest,
+      monthlyBudget: scholarshipRequest ? monthlyBudget : undefined,
+      scholarshipEssay: scholarshipRequest ? scholarshipEssay : undefined,
+      gradesDescription: scholarshipRequest ? gradesDescription : undefined,
+      extracurriculars: scholarshipRequest ? extracurriculars : undefined,
     });
   };
 
@@ -522,6 +536,121 @@ export default function Apply() {
                         placeholder="Name of the family who referred you"
                         className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
                       />
+                    </div>
+                  )}
+                </div>
+
+                {/* Section 4: Scholarship Consideration */}
+                <div className="border border-amber-500/30 rounded-2xl overflow-hidden">
+                  {/* Header toggle */}
+                  <button
+                    type="button"
+                    onClick={() => setScholarshipRequest(!scholarshipRequest)}
+                    className={`w-full flex items-center justify-between p-5 transition-all ${
+                      scholarshipRequest
+                        ? "bg-amber-500/20 border-b border-amber-500/30"
+                        : "bg-amber-500/10 hover:bg-amber-500/15"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="w-6 h-6 bg-amber-500 rounded-full flex items-center justify-center text-xs text-white font-black">4</span>
+                      <div className="text-left">
+                        <div className="text-amber-300 font-bold text-sm">Apply for a Scholarship</div>
+                        <div className="text-white/50 text-xs mt-0.5">Optional — for families requesting financial consideration</div>
+                      </div>
+                    </div>
+                    <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
+                      scholarshipRequest ? "bg-amber-500 border-amber-500" : "border-white/30"
+                    }`}>
+                      {scholarshipRequest && <span className="text-white text-xs font-black">✓</span>}
+                    </div>
+                  </button>
+
+                  {/* Expanded scholarship fields */}
+                  {scholarshipRequest && (
+                    <div className="p-5 space-y-5 bg-amber-500/5">
+                      <p className="text-white/60 text-xs leading-relaxed">
+                        Scholarships are awarded based on a holistic review of each application — including grades, communication, extracurricular involvement, and financial need. Every applicant who qualifies will be considered.
+                      </p>
+
+                      {/* Monthly budget */}
+                      <div>
+                        <Label className="text-amber-300 text-sm font-bold mb-2 block">
+                          What can your family afford to invest monthly? *
+                        </Label>
+                        <p className="text-white/50 text-xs mb-2">
+                          Please be honest — this helps our committee find the right scholarship tier for your family. You will never miss a day of school due to finances.
+                        </p>
+                        <Select onValueChange={setMonthlyBudget}>
+                          <SelectTrigger className="bg-white/10 border-amber-500/30 text-white">
+                            <SelectValue placeholder="Select a monthly range" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="under_3000_mxn">Under MX$3,000 / month</SelectItem>
+                            <SelectItem value="3000_5000_mxn">MX$3,000 – MX$5,000 / month</SelectItem>
+                            <SelectItem value="5000_8000_mxn">MX$5,000 – MX$8,000 / month</SelectItem>
+                            <SelectItem value="8000_12000_mxn">MX$8,000 – MX$12,000 / month</SelectItem>
+                            <SelectItem value="12000_15000_mxn">MX$12,000 – MX$15,000 / month (full tuition)</SelectItem>
+                            <SelectItem value="under_500_usd">Under $500 USD / month</SelectItem>
+                            <SelectItem value="500_1000_usd">$500 – $1,000 USD / month</SelectItem>
+                            <SelectItem value="1000_1500_usd">$1,000 – $1,500 USD / month (full tuition)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Grades description */}
+                      <div>
+                        <Label className="text-amber-300 text-sm font-bold mb-2 block">
+                          Student's Academic Standing
+                        </Label>
+                        <Select onValueChange={setGradesDescription}>
+                          <SelectTrigger className="bg-white/10 border-amber-500/30 text-white">
+                            <SelectValue placeholder="Select grade level" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="excellent">Excellent — top of class / honor roll</SelectItem>
+                            <SelectItem value="above_average">Above average — consistent good grades</SelectItem>
+                            <SelectItem value="average">Average — meets grade-level expectations</SelectItem>
+                            <SelectItem value="improving">Improving — showing strong growth</SelectItem>
+                            <SelectItem value="early_years">Early years — too young for formal grades</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Extracurriculars */}
+                      <div>
+                        <Label className="text-amber-300 text-sm font-bold mb-2 block">
+                          Extracurricular Activities & Talents
+                        </Label>
+                        <Textarea
+                          value={extracurriculars}
+                          onChange={e => setExtracurriculars(e.target.value)}
+                          placeholder="Sports, music, art, community service, leadership roles, competitions, languages spoken..."
+                          className="bg-white/10 border-amber-500/30 text-white placeholder:text-white/40 min-h-[80px]"
+                        />
+                      </div>
+
+                      {/* Scholarship essay */}
+                      <div>
+                        <Label className="text-amber-300 text-sm font-bold mb-2 block">
+                          Why does your child deserve this scholarship? <span className="text-white/40 font-normal">(Scholarship Essay)</span>
+                        </Label>
+                        <p className="text-white/50 text-xs mb-2">
+                          Tell us about your child's character, dreams, and why Universal One is the right environment for them. This is your family's voice — write from the heart.
+                        </p>
+                        <Textarea
+                          value={scholarshipEssay}
+                          onChange={e => setScholarshipEssay(e.target.value)}
+                          placeholder="My child has always shown a passion for learning... They have overcome challenges such as... Their dream is to..."
+                          className="bg-white/10 border-amber-500/30 text-white placeholder:text-white/40 min-h-[140px]"
+                        />
+                      </div>
+
+                      <div className="bg-teal-500/10 border border-teal-500/20 rounded-xl p-4">
+                        <p className="text-teal-300 text-xs leading-relaxed">
+                          <strong>Our Promise:</strong> Every family that applies for a scholarship will receive a personal review from our Admissions Committee. Scholarships are awarded at acceptance and range from 10% to 90% of tuition. No student will be turned away due to finances alone.
+                        </p>
+                      </div>
                     </div>
                   )}
                 </div>

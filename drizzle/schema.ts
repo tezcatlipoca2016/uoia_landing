@@ -76,6 +76,12 @@ export const applications = mysqlTable("applications", {
   residentialPlacement: varchar("residentialPlacement", { length: 200 }),
   studentId: varchar("studentId", { length: 32 }),
   adminNotes: text("adminNotes"),
+  // Parent-stated scholarship affordability (from Apply form)
+  scholarshipRequest: boolean("scholarshipRequest").default(false),
+  monthlyBudget: varchar("monthlyBudget", { length: 100 }),
+  scholarshipEssay: text("scholarshipEssay"),
+  gradesDescription: varchar("gradesDescription", { length: 500 }),
+  extracurriculars: text("extracurriculars"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   acceptedAt: timestamp("acceptedAt"),

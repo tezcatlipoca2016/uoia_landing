@@ -261,15 +261,24 @@ export const appRouter = router({
         message: z.string().optional(),
         entryPoint: z.string().optional(),
         referralName: z.string().optional(),
+        // Scholarship affordability fields
+        scholarshipRequest: z.boolean().optional(),
+        monthlyBudget: z.string().optional(),
+        scholarshipEssay: z.string().optional(),
+        gradesDescription: z.string().optional(),
+        extracurriculars: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
         const db = await getDb();
         if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         const leadId = nanoid(12).toUpperCase();
         await db.insert(applications).values({ ...input, leadId, status: "prospective" });
+        const scholarshipNote = input.scholarshipRequest
+          ? ` | Scholarship requested — monthly budget: ${input.monthlyBudget || "not stated"}`
+          : "";
         await notifyOwner({
           title: "New Admissions Inquiry",
-          content: `New application from ${input.parentName} for student ${input.studentFirstName} ${input.studentLastName}. Lead ID: ${leadId}. Country: ${input.country || "Unknown"}.`,
+          content: `New application from ${input.parentName} for student ${input.studentFirstName} ${input.studentLastName}. Lead ID: ${leadId}. Country: ${input.country || "Unknown"}.${scholarshipNote}`,
         });
         return { leadId, success: true };
       }),

@@ -141,3 +141,10 @@
 - [x] Build /gap-year page (GapYear.tsx) with Hero, Overview, 3 Destination Tracks, Who It's For (international vs national), Program Details, Application CTA
 - [x] Register /gap-year route in App.tsx
 - [x] Update NavBar Academy dropdown Gap Year link to /gap-year
+
+## Sprint: Scholarship Affordability on Apply Page
+- [x] Add new columns to applications schema: scholarshipRequest (boolean), monthlyBudget (varchar), scholarshipEssay (text), gradesDescription (varchar), extracurriculars (text)
+- [x] Run pnpm db:push to migrate the new columns
+- [x] Add Section 4 "Scholarship Consideration" to the Apply form
+- [x] Update admissions.submit tRPC procedure to accept and store the new fields
+- [ ] Show scholarship request data in AdminDashboard application detail view
