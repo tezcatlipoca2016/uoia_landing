@@ -8,6 +8,22 @@ export default function PaymentSuccess() {
   const search = useSearch();
   const params = new URLSearchParams(search);
   const leadId = params.get("lead_id");
+  const isAssessment = params.get("type") === "assessment";
+
+  const assessmentSteps = [
+    { step: "1", icon: "✅", text: "Your $99 Application & Assessment Fee has been received and your registration for the 2026–2027 school year is confirmed." },
+    { step: "2", icon: "📞", text: "Our Admissions team will contact you within 24–48 hours to schedule your child's assessment session." },
+    { step: "3", icon: "📋", text: "Your child will complete 6 assessments: Mathematics, Reading (English), Reading (Spanish), Typing Skills, an Art Piece, and a Writing Sample." },
+    { step: "4", icon: "🎯", text: "Based on results, we will place your child in the right learning track and send you a personalized academic plan." },
+    { step: "5", icon: "🎓", text: "Once placed, you will receive your official enrollment confirmation and 2026–2027 start date." },
+  ];
+
+  const depositSteps = [
+    { step: "1", text: "Our admissions team will review your application within 48 hours." },
+    { step: "2", text: "You will receive a confirmation email with your enrollment details." },
+    { step: "3", text: "An admissions counselor will contact you to schedule your welcome call." },
+    { step: "4", text: "You'll receive your official Student ID and program start details." },
+  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50">
@@ -26,8 +42,16 @@ export default function PaymentSuccess() {
             transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
             className="flex justify-center mb-6"
           >
-            <div className="w-24 h-24 bg-gradient-to-br from-teal-400 to-emerald-500 rounded-full flex items-center justify-center shadow-2xl">
-              <CheckCircle className="w-14 h-14 text-white" />
+            <div className={`w-24 h-24 rounded-full flex items-center justify-center shadow-2xl ${
+              isAssessment
+                ? "bg-gradient-to-br from-amber-400 to-orange-500"
+                : "bg-gradient-to-br from-teal-400 to-emerald-500"
+            }`}>
+              {isAssessment ? (
+                <span className="text-5xl">📋</span>
+              ) : (
+                <CheckCircle className="w-14 h-14 text-white" />
+              )}
             </div>
           </motion.div>
 
@@ -38,7 +62,7 @@ export default function PaymentSuccess() {
             transition={{ delay: 0.4 }}
             className="text-4xl font-bold text-gray-900 mb-3"
           >
-            Payment Confirmed!
+            {isAssessment ? "Assessment Fee Paid! 🎉" : "Payment Confirmed!"}
           </motion.h1>
 
           <motion.p
@@ -47,8 +71,37 @@ export default function PaymentSuccess() {
             transition={{ delay: 0.5 }}
             className="text-lg text-gray-600 mb-8"
           >
-            Your enrollment deposit has been received. Welcome to the Universal One International Academy family!
+            {isAssessment
+              ? "Your registration for the 2026–2027 school year is confirmed. Your child's assessment will be scheduled within 24–48 hours."
+              : "Your enrollment deposit has been received. Welcome to the Universal One International Academy family!"}
           </motion.p>
+
+          {/* Assessment subjects banner */}
+          {isAssessment && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.55 }}
+              className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 mb-6"
+            >
+              <p className="text-amber-800 text-sm font-bold mb-3">Your child's assessment includes:</p>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { icon: "🔢", label: "Math" },
+                  { icon: "📖", label: "Reading EN" },
+                  { icon: "📚", label: "Reading ES" },
+                  { icon: "⌨️", label: "Typing" },
+                  { icon: "🎨", label: "Art Piece" },
+                  { icon: "✍️", label: "Writing" },
+                ].map(item => (
+                  <div key={item.label} className="bg-white rounded-xl p-2 border border-amber-100 text-center">
+                    <div className="text-xl mb-1">{item.icon}</div>
+                    <div className="text-xs font-semibold text-gray-700">{item.label}</div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          )}
 
           {/* Lead ID Card */}
           {leadId && (
@@ -56,10 +109,14 @@ export default function PaymentSuccess() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="bg-white border border-teal-200 rounded-2xl p-6 mb-8 shadow-lg"
+              className={`border rounded-2xl p-6 mb-8 shadow-lg ${
+                isAssessment ? "bg-amber-50 border-amber-200" : "bg-white border-teal-200"
+              }`}
             >
               <p className="text-sm text-gray-500 mb-1">Your Application Lead ID</p>
-              <p className="text-3xl font-bold text-teal-600 tracking-widest font-mono">{leadId}</p>
+              <p className={`text-3xl font-bold tracking-widest font-mono ${
+                isAssessment ? "text-amber-600" : "text-teal-600"
+              }`}>{leadId}</p>
               <p className="text-sm text-gray-500 mt-2">Save this ID to track your application status</p>
             </motion.div>
           )}
@@ -73,15 +130,12 @@ export default function PaymentSuccess() {
           >
             <h2 className="text-lg font-bold text-gray-900 mb-4">What Happens Next?</h2>
             <div className="space-y-3">
-              {[
-                { step: "1", text: "Our admissions team will review your application within 48 hours." },
-                { step: "2", text: "You will receive a confirmation email with your enrollment details." },
-                { step: "3", text: "An admissions counselor will contact you to schedule your welcome call." },
-                { step: "4", text: "You'll receive your official Student ID and program start details." },
-              ].map((item) => (
+              {(isAssessment ? assessmentSteps : depositSteps).map((item) => (
                 <div key={item.step} className="flex items-start gap-3">
-                  <div className="w-7 h-7 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
-                    {item.step}
+                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5 ${
+                    isAssessment ? "bg-amber-100 text-amber-700" : "bg-teal-100 text-teal-700"
+                  }`}>
+                    {("icon" in item ? (item as { icon: string; step: string; text: string }).icon : item.step)}
                   </div>
                   <p className="text-gray-600 text-sm">{item.text}</p>
                 </div>

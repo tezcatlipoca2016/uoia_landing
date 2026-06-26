@@ -47,6 +47,101 @@ const STATUS_STEPS = [
   { key: "enrolled", label: "Enrolled", icon: "🎓" },
 ];
 
+function AssessmentFeeCard({ leadId, parentEmail, parentName, studentName }: {
+  leadId: string;
+  parentEmail: string;
+  parentName: string;
+  studentName: string;
+}) {
+  const [loading, setLoading] = useState(false);
+  const assessmentMutation = trpc.payment.createAssessmentFeeCheckout.useMutation({
+    onSuccess: (data) => {
+      if (data.checkoutUrl) {
+        window.open(data.checkoutUrl, "_blank");
+        toast.success("Redirecting to secure payment...");
+      }
+      setLoading(false);
+    },
+    onError: () => {
+      toast.error("Could not start checkout. Please try again.");
+      setLoading(false);
+    },
+  });
+
+  const handleAssessmentPayment = () => {
+    setLoading(true);
+    assessmentMutation.mutate({
+      leadId,
+      customerEmail: parentEmail,
+      customerName: parentName,
+      studentName,
+      origin: window.location.origin,
+    });
+  };
+
+  return (
+    <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-8 shadow-lg border-2 border-amber-300 mb-8 text-left">
+      <div className="flex items-start gap-4 mb-6">
+        <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
+          <span className="text-2xl">📋</span>
+        </div>
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <h3 className="text-xl font-black text-gray-900">Application & Assessment Fee</h3>
+            <span className="bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">REQUIRED</span>
+          </div>
+          <p className="text-gray-600 text-sm">2026–2027 School Year Registration</p>
+        </div>
+        <div className="ml-auto text-right">
+          <div className="text-3xl font-black text-amber-600">$99</div>
+          <div className="text-xs text-gray-500">USD · one-time</div>
+        </div>
+      </div>
+
+      <p className="text-gray-700 text-sm mb-5 leading-relaxed">
+        Once your application is received, each student wishing to attend Universal One International Academy must complete a personalized assessment. Your assessment session will be <strong>scheduled by our team after payment</strong>.
+      </p>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+        {[
+          { icon: "🔢", label: "Mathematics" },
+          { icon: "📖", label: "Reading (English)" },
+          { icon: "📚", label: "Reading (Spanish)" },
+          { icon: "⌨️", label: "Typing Skills" },
+          { icon: "🎨", label: "Art Piece" },
+          { icon: "✍️", label: "Writing Sample" },
+        ].map(item => (
+          <div key={item.label} className="flex items-center gap-2 bg-white rounded-xl p-3 border border-amber-200">
+            <span className="text-xl">{item.icon}</span>
+            <span className="text-xs font-semibold text-gray-700">{item.label}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-amber-100 border border-amber-200 rounded-xl p-4 mb-5">
+        <p className="text-amber-800 text-xs leading-relaxed">
+          <strong>What happens next:</strong> After payment, our Admissions team will contact you within 24–48 hours to schedule your child's assessment at a time that works for your family. The assessment is friendly, age-appropriate, and designed to help us place your child in the right learning track.
+        </p>
+      </div>
+
+      <Button
+        onClick={handleAssessmentPayment}
+        disabled={loading}
+        className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black py-4 text-lg rounded-xl shadow-lg"
+      >
+        {loading ? (
+          <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Processing...</>
+        ) : (
+          <><CreditCard className="w-5 h-5 mr-2" /> Pay $99 Assessment Fee &amp; Register for 2026–2027</>
+        )}
+      </Button>
+      <p className="text-xs text-gray-400 text-center mt-3">
+        🔒 Secured by Stripe · Lead ID: <strong>{leadId}</strong>
+      </p>
+    </div>
+  );
+}
+
 export default function Apply() {
   const [submitted, setSubmitted] = useState(false);
   const [leadId, setLeadId] = useState("");
@@ -165,6 +260,9 @@ export default function Apply() {
               ))}
             </div>
           </div>
+
+          {/* Assessment Fee Section */}
+          <AssessmentFeeCard leadId={leadId} parentEmail={form.parentEmail} parentName={form.parentName} studentName={`${form.studentFirstName} ${form.studentLastName}`} />
 
           {/* Payment Section */}
           <div className="bg-white rounded-2xl p-8 shadow-lg border border-teal-100 mb-8 text-left">

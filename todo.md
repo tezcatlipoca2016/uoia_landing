@@ -148,3 +148,9 @@
 - [x] Add Section 4 "Scholarship Consideration" to the Apply form
 - [x] Update admissions.submit tRPC procedure to accept and store the new fields
 - [ ] Show scholarship request data in AdminDashboard application detail view
+
+## Sprint: $99 Application & Assessment Fee
+- [x] Add assessment fee Stripe checkout procedure to payment router (assessmentFee product, $99 USD)
+- [x] Add assessment fee payment card to Apply page shown after successful form submission
+- [x] Update PaymentSuccess page to explain assessment scheduling (Math, Reading EN/ES, Typing, Art, Writing)
+- [x] Link assessment fee payment to the lead record in the database

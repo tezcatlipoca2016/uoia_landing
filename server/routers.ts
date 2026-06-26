@@ -243,6 +243,61 @@ export const appRouter = router({
       if (!db) return [];
       return db.select().from(payments).orderBy(desc(payments.createdAt)).limit(100);
     }),
+
+    createAssessmentFeeCheckout: publicProcedure
+      .input(z.object({
+        leadId: z.string().optional(),
+        customerEmail: z.string().email().optional(),
+        customerName: z.string().optional(),
+        studentName: z.string().optional(),
+        origin: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const stripe = getStripe();
+        const db = await getDb();
+        const session = await stripe.checkout.sessions.create({
+          payment_method_types: ["card"],
+          mode: "payment",
+          allow_promotion_codes: true,
+          customer_email: input.customerEmail,
+          line_items: [{
+            price_data: {
+              currency: "usd",
+              unit_amount: 9900, // $99.00 USD
+              product_data: {
+                name: "Application & Assessment Fee — 2026–2027 School Year",
+                description: `Student assessment for ${input.studentName || "applicant"} · Includes: Math, Reading (English & Spanish), Typing, Art, Writing. Scheduled after payment.`,
+                images: [],
+              },
+            },
+            quantity: 1,
+          }],
+          metadata: {
+            payment_type: "assessment_fee",
+            lead_id: input.leadId || "",
+            student_name: input.studentName || "",
+            customer_email: input.customerEmail || "",
+            customer_name: input.customerName || "",
+          },
+          client_reference_id: input.leadId || undefined,
+          success_url: `${input.origin}/payment-success?session_id={CHECKOUT_SESSION_ID}&lead_id=${input.leadId || ""}&type=assessment`,
+          cancel_url: `${input.origin}/apply`,
+        });
+        if (db) {
+          await db.insert(payments).values({
+            stripeSessionId: session.id,
+            programId: "assessment_fee",
+            programName: "Application & Assessment Fee 2026–2027",
+            currency: "usd",
+            amount: 9900,
+            status: "pending",
+            customerEmail: input.customerEmail || null,
+            customerName: input.customerName || null,
+            leadId: input.leadId || null,
+          });
+        }
+        return { checkoutUrl: session.url };
+      }),
   }),
 
   admissions: router({
