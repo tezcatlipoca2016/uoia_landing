@@ -527,17 +527,18 @@ export default function Apply() {
                     placeholder="Share your child's goals, achievements, interests, and what excites them about Universal One..."
                     className="bg-white/10 border-white/20 text-white placeholder:text-white/40 min-h-[120px]"
                   />
-                  {form.inquiryType === "referral" && (
-                    <div className="mt-3">
-                      <Label className="text-white/80 text-sm mb-1 block">Referring Family Name</Label>
-                      <Input
-                        value={form.referralName}
-                        onChange={e => setForm(f => ({ ...f, referralName: e.target.value }))}
-                        placeholder="Name of the family who referred you"
-                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                      />
-                    </div>
-                  )}
+                  <div className="mt-4 p-4 bg-white/5 border border-white/10 rounded-xl">
+                    <Label className="text-white/80 text-sm font-semibold mb-1 block flex items-center gap-2">
+                      <span>🤝</span> Were you referred by someone?
+                    </Label>
+                    <p className="text-white/40 text-xs mb-2">If a current family, staff member, or community partner referred you, please list their name below.</p>
+                    <Input
+                      value={form.referralName}
+                      onChange={e => setForm(f => ({ ...f, referralName: e.target.value }))}
+                      placeholder="e.g. The García Family, Coach Martínez, Dr. López..."
+                      className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                    />
+                  </div>
                 </div>
 
                 {/* Section 4: Scholarship Consideration */}
