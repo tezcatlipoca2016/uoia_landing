@@ -154,3 +154,9 @@
 - [x] Add assessment fee payment card to Apply page shown after successful form submission
 - [x] Update PaymentSuccess page to explain assessment scheduling (Math, Reading EN/ES, Typing, Art, Writing)
 - [x] Link assessment fee payment to the lead record in the database
+
+## Sprint: Schedule a Visit
+- [x] Add "Schedule a Visit" card to Apply page submitted state (shown alongside the $99 assessment fee card as a two-path choice)
+- [x] Build /schedule-visit page with a visit booking form (date picker, time preference, campus location, parent/student info)
+- [x] Register /schedule-visit route in App.tsx
+- [x] Store visit requests in the database and notify owner

@@ -5,7 +5,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { cmsRouter } from "./cmsRouter";
 import { z } from "zod";
 import { getDb } from "./db";
-import { applications, programs, scholarships, activityLog, newsletterSubscribers } from "../drizzle/schema";
+import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests } from "../drizzle/schema";
 import { eq, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { notifyOwner } from "./_core/notification";
@@ -503,6 +503,42 @@ export const appRouter = router({
         await notifyOwner({
           title: `Family Notification Sent — ${app.studentFirstName} ${app.studentLastName}`,
           content: `Message sent to ${app.parentName} (${app.parentEmail}): ${input.message}`,
+        });
+        return { success: true };
+      }),
+
+    scheduleVisit: publicProcedure
+      .input(z.object({
+        parentName: z.string().min(1),
+        email: z.string().email(),
+        phone: z.string().optional(),
+        studentName: z.string().optional(),
+        studentAge: z.string().optional(),
+        preferredDate: z.string().min(1),
+        preferredTime: z.string().optional(),
+        visitType: z.string().optional(),
+        questions: z.string().optional(),
+        leadId: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
+        await db.insert(visitRequests).values({
+          parentName: input.parentName,
+          email: input.email,
+          phone: input.phone || null,
+          studentName: input.studentName || null,
+          studentAge: input.studentAge || null,
+          preferredDate: input.preferredDate,
+          preferredTime: input.preferredTime || "10:00 AM",
+          visitType: input.visitType || "campus_tour",
+          questions: input.questions || null,
+          leadId: input.leadId || null,
+          status: "pending",
+        });
+        await notifyOwner({
+          title: `Campus Visit Request — ${input.parentName}`,
+          content: `${input.parentName} (${input.email}) has requested a campus visit.\nStudent: ${input.studentName || "Not specified"}, Age: ${input.studentAge || "N/A"}\nDate: ${input.preferredDate} at ${input.preferredTime || "10:00 AM"}\nVisit type: ${input.visitType || "campus_tour"}\nLead ID: ${input.leadId || "New visitor"}\nQuestions: ${input.questions || "None"}`,
         });
         return { success: true };
       }),

@@ -47,11 +47,12 @@ const STATUS_STEPS = [
   { key: "enrolled", label: "Enrolled", icon: "🎓" },
 ];
 
-function AssessmentFeeCard({ leadId, parentEmail, parentName, studentName }: {
+function AssessmentFeeCard({ leadId, parentEmail, parentName, studentName, compact = false }: {
   leadId: string;
   parentEmail: string;
   parentName: string;
   studentName: string;
+  compact?: boolean;
 }) {
   const [loading, setLoading] = useState(false);
   const assessmentMutation = trpc.payment.createAssessmentFeeCheckout.useMutation({
@@ -78,6 +79,25 @@ function AssessmentFeeCard({ leadId, parentEmail, parentName, studentName }: {
       origin: window.location.origin,
     });
   };
+
+  if (compact) {
+    return (
+      <>
+        <Button
+          onClick={handleAssessmentPayment}
+          disabled={loading}
+          className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black py-3 text-base rounded-xl shadow-lg"
+        >
+          {loading ? (
+            <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Processing...</>
+          ) : (
+            <><CreditCard className="w-5 h-5 mr-2" /> Pay $99 &amp; Start Application</>
+          )}
+        </Button>
+        <p className="text-xs text-gray-400 text-center mt-2">🔒 Secured by Stripe</p>
+      </>
+    );
+  }
 
   return (
     <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-8 shadow-lg border-2 border-amber-300 mb-8 text-left">
@@ -261,8 +281,52 @@ export default function Apply() {
             </div>
           </div>
 
-          {/* Assessment Fee Section */}
-          <AssessmentFeeCard leadId={leadId} parentEmail={form.parentEmail} parentName={form.parentName} studentName={`${form.studentFirstName} ${form.studentLastName}`} />
+          {/* Two-Path Choice: Pay to Start OR Schedule a Visit */}
+          <div className="mb-8">
+            <h2 className="text-2xl font-black text-gray-900 mb-2">Choose Your Next Step</h2>
+            <p className="text-gray-500 text-sm mb-6">You can start the application process now or visit our campus first — either way, we're excited to meet you.</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              {/* Path 1: Pay & Start */}
+              <div className="relative">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-xs font-black px-3 py-1 rounded-full z-10">RECOMMENDED</div>
+                <div className="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-400 rounded-2xl p-6 h-full flex flex-col">
+                  <div className="text-3xl mb-3">📋</div>
+                  <h3 className="text-lg font-black text-gray-900 mb-1">Start the Application</h3>
+                  <p className="text-xs text-gray-500 mb-4 flex-1">Pay the $99 Application & Assessment Fee to officially begin. Your child's assessment will be scheduled within 24–48 hours.</p>
+                  <div className="text-2xl font-black text-amber-600 mb-4">$99 USD</div>
+                  <div className="space-y-1 mb-5">
+                    {["Math · Reading EN/ES", "Typing · Art · Writing", "Personalized placement", "2026–2027 registration"].map(f => (
+                      <div key={f} className="flex items-center gap-2 text-xs text-gray-600">
+                        <span className="text-amber-500 font-bold">✓</span> {f}
+                      </div>
+                    ))}
+                  </div>
+                  <AssessmentFeeCard leadId={leadId} parentEmail={form.parentEmail} parentName={form.parentName} studentName={`${form.studentFirstName} ${form.studentLastName}`} compact />
+                </div>
+              </div>
+
+              {/* Path 2: Schedule a Visit */}
+              <div className="bg-gradient-to-br from-teal-50 to-emerald-50 border-2 border-teal-300 rounded-2xl p-6 flex flex-col">
+                <div className="text-3xl mb-3">🏫</div>
+                <h3 className="text-lg font-black text-gray-900 mb-1">Schedule a Campus Visit</h3>
+                <p className="text-xs text-gray-500 mb-4 flex-1">Come see the campus, meet our teachers, and experience a day at Universal One before committing. Free — no payment required.</p>
+                <div className="text-2xl font-black text-teal-600 mb-4">Free</div>
+                <div className="space-y-1 mb-5">
+                  {["Tour the campus", "Meet our teachers", "Observe a class", "Ask all your questions"].map(f => (
+                    <div key={f} className="flex items-center gap-2 text-xs text-gray-600">
+                      <span className="text-teal-500 font-bold">✓</span> {f}
+                    </div>
+                  ))}
+                </div>
+                <a href={`/schedule-visit?leadId=${leadId}&name=${encodeURIComponent(form.parentName)}&email=${encodeURIComponent(form.parentEmail)}&student=${encodeURIComponent(form.studentFirstName + ' ' + form.studentLastName)}`}>
+                  <button className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black py-3 text-base rounded-xl shadow-lg transition-all">
+                    📅 Book a Campus Visit
+                  </button>
+                </a>
+                <p className="text-xs text-gray-400 text-center mt-2">Mérida campus · Mon–Fri</p>
+              </div>
+            </div>
+          </div>
 
           {/* Payment Section */}
           <div className="bg-white rounded-2xl p-8 shadow-lg border border-teal-100 mb-8 text-left">

@@ -217,3 +217,22 @@ export const newsletterSubscribers = mysqlTable("newsletter_subscribers", {
 
 export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
 export type InsertNewsletterSubscriber = typeof newsletterSubscribers.$inferInsert;
+
+export const visitRequests = mysqlTable("visit_requests", {
+  id: int("id").autoincrement().primaryKey(),
+  parentName: varchar("parentName", { length: 200 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  phone: varchar("phone", { length: 50 }),
+  studentName: varchar("studentName", { length: 200 }),
+  studentAge: varchar("studentAge", { length: 10 }),
+  preferredDate: varchar("preferredDate", { length: 20 }).notNull(),
+  preferredTime: varchar("preferredTime", { length: 20 }),
+  visitType: varchar("visitType", { length: 50 }).default("campus_tour"),
+  questions: text("questions"),
+  leadId: varchar("leadId", { length: 30 }),
+  status: varchar("status", { length: 50 }).default("pending"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type VisitRequest = typeof visitRequests.$inferSelect;
+export type InsertVisitRequest = typeof visitRequests.$inferInsert;

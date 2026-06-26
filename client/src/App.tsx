@@ -21,6 +21,7 @@ import AIAcademy from "./pages/AIAcademy";
 import SteamCurriculum from "./pages/SteamCurriculum";
 import Polyglot from "./pages/Polyglot";
 import GapYear from "./pages/GapYear";
+import ScheduleVisit from "./pages/ScheduleVisit";
 // CMS Pages
 import CMSDashboard from "./pages/cms/CMSDashboard";
 import CMSBlogList from "./pages/cms/CMSBlogList";
@@ -39,6 +40,7 @@ function Router() {
       <Route path={"/international-athletics"} component={Athletics} />
       <Route path={"/apply"} component={Apply} />
       <Route path={"/admissions"} component={Apply} />
+      <Route path={"/schedule-visit"} component={ScheduleVisit} />
       <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/portal"} component={Portal} />
       <Route path={"/track"} component={Portal} />
