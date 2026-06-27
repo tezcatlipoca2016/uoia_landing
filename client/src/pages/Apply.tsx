@@ -489,11 +489,25 @@ export default function Apply() {
           <div className="bg-gradient-to-br from-orange-500/20 to-yellow-500/20 border border-orange-400/40 rounded-2xl p-5 mt-6">
             <div className="flex items-center gap-2 mb-3">
               <span className="text-2xl">🇲🇽</span>
-              <span className="text-orange-300 font-bold text-sm">Mérida School Year</span>
+              <span className="text-orange-300 font-bold text-sm">Mérida School Year — 2026/2027</span>
             </div>
-            <div className="mb-3">
-              <div className="text-3xl font-black text-white leading-none">MX$15,000</div>
-              <div className="text-orange-300 text-xs font-semibold mt-1">per month · Colegiatura mensual</div>
+            {/* Tier 1: Residency with housing */}
+            <div className="bg-white/5 rounded-xl p-3 mb-3 border border-white/10">
+              <div className="text-white/50 text-xs uppercase tracking-wider font-bold mb-1">🏠 Residency — With Housing</div>
+              <div className="flex items-baseline gap-2">
+                <div className="text-2xl font-black text-white leading-none">$850 USD</div>
+                <div className="text-orange-300 text-xs font-semibold">/ month</div>
+              </div>
+              <div className="text-white/40 text-xs mt-0.5">or MX$26,000 / month · Housing included on campus</div>
+            </div>
+            {/* Tier 2: Onsite campus, no housing */}
+            <div className="bg-white/5 rounded-xl p-3 mb-3 border border-white/10">
+              <div className="text-white/50 text-xs uppercase tracking-wider font-bold mb-1">🏫 Onsite Campus — No Housing</div>
+              <div className="flex items-baseline gap-2">
+                <div className="text-2xl font-black text-white leading-none">MX$15,000</div>
+                <div className="text-orange-300 text-xs font-semibold">/ month</div>
+              </div>
+              <div className="text-white/40 text-xs mt-0.5">Colegiatura mensual · Student commutes from home</div>
             </div>
             <p className="text-white/60 text-xs leading-relaxed mb-4">
               Full-year enrollment at UOIA's Conkal campus in Mérida, Yucatán. Includes bilingual STEAM curriculum, Polyglot language program, and campus activities.

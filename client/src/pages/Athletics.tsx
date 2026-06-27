@@ -105,7 +105,7 @@ export default function Athletics() {
                 title: "IN THIS TIME",
                 items: [
                   "6 MONTHS - Mexico & USA",
-                  "3 MONTHS - Austria",
+                  "3 MONTHS - Dallas or Denver",
                   "Structured progression"
                 ]
               },

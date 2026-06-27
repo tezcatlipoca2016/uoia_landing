@@ -13,8 +13,7 @@ import { MapPin, Phone, Mail, Globe, Facebook, Instagram, ArrowRight } from "luc
 const CAMPUSES = [
   { city: "Conkal", country: "Mexico", flag: "🇲🇽", address: "Calle 18 101, 97345 Conkal, Yucatán", currency: "Main Campus · Open Mon–Fri 8AM–5PM" },
   { city: "Dallas", country: "USA", flag: "🇺🇸", address: "Dallas, Texas, USA", currency: "$1,500 / residency" },
-  { city: "Nottingham", country: "UK", flag: "🇬🇧", address: "Nottingham, England, UK", currency: "£1,500 / camp" },
-  { city: "Vienna", country: "Austria", flag: "🇦🇹", address: "Vienna, Austria", currency: "€1,500 / camp" },
+  { city: "Denver", country: "USA", flag: "🇺🇸", address: "Denver, Colorado, USA", currency: "$1,500 / residency" },
 ];
 
 export default function Contact() {

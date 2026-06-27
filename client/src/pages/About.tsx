@@ -218,15 +218,14 @@ export default function About() {
         <div className="max-w-5xl mx-auto">
           <motion.div {...fadeInUp} className="text-center mb-12">
             <div className="text-teal-400 uppercase text-xs font-bold tracking-widest mb-4">Where We Are</div>
-            <h2 className="text-4xl font-black text-white mb-4">Four Global Campuses</h2>
-            <p className="text-white/50 max-w-2xl mx-auto">From the tropical heart of Mexico to the cultural capitals of Europe and North America.</p>
+            <h2 className="text-4xl font-black text-white mb-4">Three Global Campuses</h2>
+            <p className="text-white/50 max-w-2xl mx-auto">From the tropical heart of Mexico to the cities of North America.</p>
           </motion.div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { flag: "🇲🇽", city: "Mérida", country: "Mexico", desc: "Flagship campus in the cultural heart of the Yucatán Peninsula", tuition: "MX$26,000 / term" },
+              { flag: "🇲🇽", city: "Mérida", country: "Mexico", desc: "Flagship campus in the cultural heart of the Yucatán Peninsula. Residency with housing: $850 USD / MX$26,000 per month. Onsite campus (no housing): MX$15,000 per month.", tuition: "From MX$15,000 / mo" },
               { flag: "🇺🇸", city: "Dallas", country: "USA", desc: "Athletic residency program in the heart of Texas", tuition: "$1,500 / residency" },
-              { flag: "🇬🇧", city: "Nottingham", country: "UK", desc: "Residential camp in historic Nottingham, England", tuition: "£1,500 / camp" },
-              { flag: "🇦🇹", city: "Vienna", country: "Austria", desc: "European immersion in the City of Music and Culture", tuition: "€1,500 / camp" },
+              { flag: "🇺🇸", city: "Denver", country: "USA", desc: "Gap year residency program in the Rocky Mountain city of Denver, Colorado", tuition: "$1,500 / residency" },
             ].map((campus, i) => (
               <motion.div
                 key={campus.city}
