@@ -86,6 +86,10 @@ export const applications = mysqlTable("applications", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   acceptedAt: timestamp("acceptedAt"),
   enrolledAt: timestamp("enrolledAt"),
+  isArchived: boolean("isArchived").default(false).notNull(),
+  archivedAt: timestamp("archivedAt"),
+  isDeleted: boolean("isDeleted").default(false).notNull(),
+  deletedAt: timestamp("deletedAt"),
 });
 
 export type Application = typeof applications.$inferSelect;

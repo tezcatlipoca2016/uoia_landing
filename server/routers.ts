@@ -339,16 +339,18 @@ export const appRouter = router({
       }),
 
     list: adminProcedure
-      .input(z.object({ status: z.string().optional(), search: z.string().optional() }).optional())
+      .input(z.object({ status: z.string().optional(), search: z.string().optional(), showArchived: z.boolean().optional() }).optional())
       .query(async ({ input }) => {
         await seedDemoAdmissions();
         const db = await getDb();
         if (!db) return [];
         const results = await db.select().from(applications).orderBy(desc(applications.createdAt));
-        if (!input) return results;
-        let filtered = results;
-        if (input.status) filtered = filtered.filter(a => a.status === input.status);
-        if (input.search) {
+        // Never show hard-deleted records
+        let filtered = results.filter(a => !a.isDeleted);
+        // By default hide archived; show only when showArchived=true
+        if (!input?.showArchived) filtered = filtered.filter(a => !a.isArchived);
+        if (input?.status) filtered = filtered.filter(a => a.status === input.status);
+        if (input?.search) {
           const s = input.search.toLowerCase();
           filtered = filtered.filter(a =>
             a.studentFirstName.toLowerCase().includes(s) ||
@@ -358,6 +360,49 @@ export const appRouter = router({
           );
         }
         return filtered;
+      }),
+
+    archive: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        await db.update(applications).set({ isArchived: true, archivedAt: new Date() }).where(eq(applications.id, input.id));
+        await db.insert(activityLog).values({
+          applicationId: input.id,
+          action: "Application archived",
+          performedBy: ctx.user.name || ctx.user.email || "Admin",
+        });
+        return { success: true };
+      }),
+
+    unarchive: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        await db.update(applications).set({ isArchived: false, archivedAt: null }).where(eq(applications.id, input.id));
+        await db.insert(activityLog).values({
+          applicationId: input.id,
+          action: "Application restored from archive",
+          performedBy: ctx.user.name || ctx.user.email || "Admin",
+        });
+        return { success: true };
+      }),
+
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        // Soft delete — mark as deleted, never physically remove
+        await db.update(applications).set({ isDeleted: true, deletedAt: new Date() }).where(eq(applications.id, input.id));
+        await db.insert(activityLog).values({
+          applicationId: input.id,
+          action: "Application deleted by admin",
+          performedBy: ctx.user.name || ctx.user.email || "Admin",
+        });
+        return { success: true };
       }),
 
     get: adminProcedure

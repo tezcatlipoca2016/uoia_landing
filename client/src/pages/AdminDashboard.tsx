@@ -10,7 +10,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { Users, TrendingUp, Award, DollarSign, Search, ChevronRight, X, CheckCircle, Globe, Edit, FileText, Bell, Printer } from "lucide-react";
+import { Users, TrendingUp, Award, DollarSign, Search, ChevronRight, X, CheckCircle, Globe, Edit, FileText, Bell, Printer, Archive, Trash2, ArchiveRestore, AlertTriangle } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { getLoginUrl } from "@/const";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -57,10 +67,28 @@ export default function AdminDashboard() {
   const [showNotifyModal, setShowNotifyModal] = useState(false);
   const [notifyMessage, setNotifyMessage] = useState("");
   const [awardLetterId, setAwardLetterId] = useState<number | null>(null);
+  const [showArchived, setShowArchived] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [confirmArchiveId, setConfirmArchiveId] = useState<number | null>(null);
 
   const utils = trpc.useUtils();
   const { data: stats } = trpc.admissions.stats.useQuery();
-  const { data: applications, isLoading } = trpc.admissions.list.useQuery({ status: (statusFilter && statusFilter !== "all") ? statusFilter : undefined, search: search || undefined });
+  const { data: applications, isLoading } = trpc.admissions.list.useQuery({ status: (statusFilter && statusFilter !== "all") ? statusFilter : undefined, search: search || undefined, showArchived });
+
+  const archiveMutation = trpc.admissions.archive.useMutation({
+    onSuccess: () => { utils.admissions.list.invalidate(); utils.admissions.stats.invalidate(); setSelectedId(null); setConfirmArchiveId(null); toast.success("Application archived"); },
+    onError: () => toast.error("Failed to archive application"),
+  });
+
+  const unarchiveMutation = trpc.admissions.unarchive.useMutation({
+    onSuccess: () => { utils.admissions.list.invalidate(); utils.admissions.get.invalidate(); toast.success("Application restored from archive"); },
+    onError: () => toast.error("Failed to restore application"),
+  });
+
+  const deleteMutation = trpc.admissions.delete.useMutation({
+    onSuccess: () => { utils.admissions.list.invalidate(); utils.admissions.stats.invalidate(); setSelectedId(null); setConfirmDeleteId(null); toast.success("Application deleted"); },
+    onError: () => toast.error("Failed to delete application"),
+  });
   const { data: detail } = trpc.admissions.get.useQuery({ id: selectedId! }, { enabled: !!selectedId });
   const { data: programs } = trpc.programs.list.useQuery();
   const { data: scholarshipTypes } = trpc.scholarships.list.useQuery();
@@ -178,13 +206,13 @@ export default function AdminDashboard() {
           {/* Applications List */}
           <div className="lg:col-span-2">
             {/* Filters */}
-            <div className="flex gap-3 mb-4">
-              <div className="relative flex-1">
+            <div className="flex gap-3 mb-4 flex-wrap">
+              <div className="relative flex-1 min-w-[160px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
                 <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search name, email, ID..." className="pl-9 bg-white/5 border-white/10 text-white placeholder:text-white/30" />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-40 bg-white/5 border-white/10 text-white">
+                <SelectTrigger className="w-36 bg-white/5 border-white/10 text-white">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -192,6 +220,17 @@ export default function AdminDashboard() {
                   {Object.entries(STATUS_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
                 </SelectContent>
               </Select>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setShowArchived(v => !v)}
+                className={`border-white/20 text-xs font-semibold gap-1.5 ${
+                  showArchived ? "bg-amber-500/20 border-amber-500/40 text-amber-300" : "bg-transparent text-white/50 hover:text-white"
+                }`}
+              >
+                <Archive className="w-3.5 h-3.5" />
+                {showArchived ? "Hide Archived" : "Show Archived"}
+              </Button>
             </div>
 
             <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
@@ -221,6 +260,7 @@ export default function AdminDashboard() {
                     <Badge className={`text-xs ${STATUS_COLORS[app.status]}`}>{STATUS_LABELS[app.status]}</Badge>
                     <span className="text-white/40 text-xs">#{app.leadId}</span>
                     {app.country && <span className="text-white/40 text-xs">🌍 {app.country}</span>}
+                    {app.isArchived && <Badge className="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30">🗃️ Archived</Badge>}
                   </div>
                 </motion.div>
               ))}
@@ -236,15 +276,44 @@ export default function AdminDashboard() {
               </div>
             ) : detail ? (
               <Card className="bg-white/5 border-white/10">
-                <CardHeader className="flex flex-row items-start justify-between">
-                  <div>
+                <CardHeader className="flex flex-row items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
                     <CardTitle className="text-white text-xl">{detail.application.studentFirstName} {detail.application.studentLastName}</CardTitle>
                     <div className="text-white/50 text-sm mt-1">Lead ID: <span className="font-mono text-teal-400">{detail.application.leadId}</span></div>
                     {detail.application.studentId && (
                       <div className="text-white/50 text-sm">Student ID: <span className="font-mono text-amber-400">{detail.application.studentId}</span></div>
                     )}
                   </div>
-                  <Badge className={`${STATUS_COLORS[detail.application.status]} text-sm px-3 py-1`}>{STATUS_LABELS[detail.application.status]}</Badge>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Badge className={`${STATUS_COLORS[detail.application.status]} text-sm px-3 py-1`}>{STATUS_LABELS[detail.application.status]}</Badge>
+                    {detail.application.isArchived ? (
+                      <Button
+                        size="sm" variant="outline"
+                        onClick={() => unarchiveMutation.mutate({ id: detail.application.id })}
+                        className="border-amber-500/40 text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 gap-1.5 text-xs"
+                        title="Restore from archive"
+                      >
+                        <ArchiveRestore className="w-3.5 h-3.5" /> Restore
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm" variant="outline"
+                        onClick={() => setConfirmArchiveId(detail.application.id)}
+                        className="border-white/20 text-white/50 bg-transparent hover:bg-amber-500/10 hover:text-amber-300 hover:border-amber-500/40 gap-1.5 text-xs"
+                        title="Archive this application"
+                      >
+                        <Archive className="w-3.5 h-3.5" /> Archive
+                      </Button>
+                    )}
+                    <Button
+                      size="sm" variant="outline"
+                      onClick={() => setConfirmDeleteId(detail.application.id)}
+                      className="border-white/20 text-white/50 bg-transparent hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/40 gap-1.5 text-xs"
+                      title="Delete this application"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Delete
+                    </Button>
+                  </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   {/* Info Grid */}
@@ -631,6 +700,52 @@ export default function AdminDashboard() {
           </motion.div>
         </div>
       )}
+
+      {/* Archive Confirmation Dialog */}
+      <AlertDialog open={!!confirmArchiveId} onOpenChange={open => !open && setConfirmArchiveId(null)}>
+        <AlertDialogContent className="bg-slate-900 border-white/20 text-white">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-amber-300">
+              <Archive className="w-5 h-5" /> Archive Application
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-white/60">
+              This application will be moved to the archive and hidden from the main pipeline. You can restore it at any time by toggling "Show Archived" in the filter bar.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-white/10 border-white/20 text-white hover:bg-white/20">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => confirmArchiveId && archiveMutation.mutate({ id: confirmArchiveId })}
+              className="bg-amber-600 hover:bg-amber-700 text-white font-bold"
+            >
+              Archive Application
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!confirmDeleteId} onOpenChange={open => !open && setConfirmDeleteId(null)}>
+        <AlertDialogContent className="bg-slate-900 border-white/20 text-white">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-red-400">
+              <AlertTriangle className="w-5 h-5" /> Delete Application
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-white/60">
+              This will permanently remove the application from the pipeline. The record is soft-deleted and cannot be recovered from the admin panel. Are you sure?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-white/10 border-white/20 text-white hover:bg-white/20">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => confirmDeleteId && deleteMutation.mutate({ id: confirmDeleteId })}
+              className="bg-red-600 hover:bg-red-700 text-white font-bold"
+            >
+              Yes, Delete Permanently
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Notify Family Modal */}
       {showNotifyModal && detail && (
