@@ -240,3 +240,41 @@ export const visitRequests = mysqlTable("visit_requests", {
 
 export type VisitRequest = typeof visitRequests.$inferSelect;
 export type InsertVisitRequest = typeof visitRequests.$inferInsert;
+
+// Weekly Journal entries submitted by students
+export const journals = mysqlTable("journals", {
+  id: int("id").autoincrement().primaryKey(),
+  studentId: int("studentId").notNull(), // FK → users.id
+  weekNumber: int("weekNumber").notNull(),
+  schoolYear: varchar("schoolYear", { length: 20 }).default("2026-2027"),
+  // Five sections stored as JSON strings
+  sportsAndPractice: text("sportsAndPractice"), // JSON
+  academics: text("academics"), // JSON
+  homeDormLife: text("homeDormLife"), // JSON
+  communityAndSocial: text("communityAndSocial"), // JSON
+  overallReflection: text("overallReflection"), // JSON
+  status: mysqlEnum("status", ["pending", "approved", "held", "forwarded_to_parent", "rejected"]).default("pending").notNull(),
+  submittedAt: timestamp("submittedAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Journal = typeof journals.$inferSelect;
+export type InsertJournal = typeof journals.$inferInsert;
+
+// Admin reviews of journal entries
+export const journalReviews = mysqlTable("journal_reviews", {
+  id: int("id").autoincrement().primaryKey(),
+  journalId: int("journalId").notNull(), // FK → journals.id
+  adminId: int("adminId").notNull(), // FK → users.id
+  decision: mysqlEnum("decision", ["approved", "held", "rejected"]).notNull(),
+  internalNotes: text("internalNotes"),
+  forwardedToParent: boolean("forwardedToParent").default(false).notNull(),
+  forwardedAt: timestamp("forwardedAt"),
+  parentEmail: varchar("parentEmail", { length: 320 }),
+  reviewedAt: timestamp("reviewedAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type JournalReview = typeof journalReviews.$inferSelect;
+export type InsertJournalReview = typeof journalReviews.$inferInsert;

@@ -160,3 +160,14 @@
 - [x] Build /schedule-visit page with a visit booking form (date picker, time preference, campus location, parent/student info)
 - [x] Register /schedule-visit route in App.tsx
 - [x] Store visit requests in the database and notify owner
+
+## Sprint: Weekly Journal Portal Integration
+- [ ] Add journals and journalReviews tables to Drizzle schema
+- [ ] Run pnpm db:push to migrate journal tables
+- [ ] Add journal tRPC procedures: submit, list, get, review, forwardToParent
+- [ ] Build StudentJournal.tsx page with journal list dashboard and submission form
+- [ ] Build JournalEntry.tsx view page for reading a past entry
+- [ ] Add "Weekly Journal" tab to Student Portal sidebar
+- [ ] Add "Journal Review" tab to Admin Dashboard
+- [ ] Wire /student/journal, /student/journal/new, /student/journal/:id routes in App.tsx
+- [ ] Run TypeScript check and save checkpoint

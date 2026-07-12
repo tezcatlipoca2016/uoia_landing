@@ -114,8 +114,8 @@ export default function Home() {
             >
               <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white">
                 <img
-                  src="/manus-storage/uoia_students_group_87dc0d81.jpeg"
-                  alt="UOIA students and teachers at the Conkal campus"
+                  src="/manus-storage/uoia_beach_group_1d5b2854.webp"
+                  alt="UOIA Global Citizens beach outing — students and families at the Yucatán coast"
                   className="w-full h-auto"
                 />
               </div>

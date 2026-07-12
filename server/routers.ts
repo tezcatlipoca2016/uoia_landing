@@ -5,7 +5,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { cmsRouter } from "./cmsRouter";
 import { z } from "zod";
 import { getDb } from "./db";
-import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests } from "../drizzle/schema";
+import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews } from "../drizzle/schema";
 import { eq, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { notifyOwner } from "./_core/notification";
@@ -633,7 +633,184 @@ export const appRouter = router({
     }),
   }),
 
+    journal: router({
+    // Student: submit a new weekly journal entry
+    submit: protectedProcedure
+      .input(z.object({
+        weekNumber: z.number().int().min(1).max(52),
+        schoolYear: z.string().optional(),
+        sportsAndPractice: z.object({
+          sport: z.string().optional(),
+          schedule: z.string().optional(),
+          performanceReflection: z.string().optional(),
+          coachFeedback: z.string().optional(),
+          goals: z.string().optional(),
+        }),
+        academics: z.object({
+          classes: z.string().optional(),
+          assignments: z.string().optional(),
+          performance: z.string().optional(),
+          challenges: z.string().optional(),
+          improvements: z.string().optional(),
+        }),
+        homeDormLife: z.object({
+          livingSituation: z.string().optional(),
+          wellbeing: z.string().optional(),
+          nutrition: z.string().optional(),
+          sleep: z.string().optional(),
+          roommates: z.string().optional(),
+        }),
+        communityAndSocial: z.object({
+          communityInteractions: z.string().optional(),
+          culturalAdjustment: z.string().optional(),
+          friendships: z.string().optional(),
+          activities: z.string().optional(),
+        }),
+        overallReflection: z.object({
+          learnings: z.string().optional(),
+          gratitude: z.string().optional(),
+          growthAreas: z.string().optional(),
+          nextWeekGoals: z.string().optional(),
+        }),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        await db.insert(journals).values({
+          studentId: ctx.user.id,
+          weekNumber: input.weekNumber,
+          schoolYear: input.schoolYear || "2026-2027",
+          sportsAndPractice: JSON.stringify(input.sportsAndPractice),
+          academics: JSON.stringify(input.academics),
+          homeDormLife: JSON.stringify(input.homeDormLife),
+          communityAndSocial: JSON.stringify(input.communityAndSocial),
+          overallReflection: JSON.stringify(input.overallReflection),
+          status: "pending",
+        });
+        await notifyOwner({
+          title: "New Weekly Journal Submitted",
+          content: `${ctx.user.name || ctx.user.email} submitted Week ${input.weekNumber} journal for ${input.schoolYear || "2026-2027"}.`,
+        });
+        return { success: true };
+      }),
+
+    // Student: list own journal entries
+    myJournals: protectedProcedure.query(async ({ ctx }) => {
+      const db = await getDb();
+      if (!db) return [];
+      return db.select().from(journals)
+        .where(eq(journals.studentId, ctx.user.id))
+        .orderBy(desc(journals.submittedAt));
+    }),
+
+    // Student: get a single journal entry (own only)
+    getMyEntry: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const result = await db.select().from(journals)
+          .where(eq(journals.id, input.id)).limit(1);
+        if (!result[0]) throw new TRPCError({ code: "NOT_FOUND" });
+        if (result[0].studentId !== ctx.user.id && ctx.user.role !== "admin")
+          throw new TRPCError({ code: "FORBIDDEN" });
+        const review = await db.select().from(journalReviews)
+          .where(eq(journalReviews.journalId, input.id)).limit(1);
+        return { journal: result[0], review: review[0] || null };
+      }),
+
+    // Admin: list all journals with optional status filter
+    adminList: adminProcedure
+      .input(z.object({ status: z.string().optional() }).optional())
+      .query(async ({ input }) => {
+        const db = await getDb();
+        if (!db) return [];
+        const all = await db.select().from(journals).orderBy(desc(journals.submittedAt));
+        if (input?.status) return all.filter(j => j.status === input.status);
+        return all;
+      }),
+
+    // Admin: get full journal detail with student info and review
+    adminGet: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const result = await db.select().from(journals).where(eq(journals.id, input.id)).limit(1);
+        if (!result[0]) throw new TRPCError({ code: "NOT_FOUND" });
+        const student = await db.select().from(journals)
+          .innerJoin(require("../drizzle/schema").users, eq(journals.studentId, require("../drizzle/schema").users.id))
+          .where(eq(journals.id, input.id)).limit(1).catch(() => []);
+        const review = await db.select().from(journalReviews).where(eq(journalReviews.journalId, input.id)).limit(1);
+        return { journal: result[0], review: review[0] || null };
+      }),
+
+    // Admin: review a journal (approve / hold / reject)
+    review: adminProcedure
+      .input(z.object({
+        journalId: z.number(),
+        decision: z.enum(["approved", "held", "rejected"]),
+        internalNotes: z.string().optional(),
+        parentEmail: z.string().email().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const newStatus = input.decision === "approved" ? "approved" : input.decision === "held" ? "held" : "rejected";
+        await db.update(journals).set({ status: newStatus }).where(eq(journals.id, input.journalId));
+        // Upsert review record
+        const existing = await db.select().from(journalReviews).where(eq(journalReviews.journalId, input.journalId)).limit(1);
+        if (existing[0]) {
+          await db.update(journalReviews).set({
+            decision: input.decision,
+            internalNotes: input.internalNotes || null,
+            parentEmail: input.parentEmail || null,
+            adminId: ctx.user.id,
+            reviewedAt: new Date(),
+          }).where(eq(journalReviews.id, existing[0].id));
+        } else {
+          await db.insert(journalReviews).values({
+            journalId: input.journalId,
+            adminId: ctx.user.id,
+            decision: input.decision,
+            internalNotes: input.internalNotes || null,
+            parentEmail: input.parentEmail || null,
+            forwardedToParent: false,
+          });
+        }
+        return { success: true };
+      }),
+
+    // Admin: forward approved journal to parent email
+    forwardToParent: adminProcedure
+      .input(z.object({
+        journalId: z.number(),
+        parentEmail: z.string().email(),
+        studentName: z.string(),
+        weekNumber: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        // Mark as forwarded in the review record
+        const review = await db.select().from(journalReviews).where(eq(journalReviews.journalId, input.journalId)).limit(1);
+        if (review[0]) {
+          await db.update(journalReviews).set({
+            forwardedToParent: true,
+            forwardedAt: new Date(),
+            parentEmail: input.parentEmail,
+          }).where(eq(journalReviews.id, review[0].id));
+        }
+        await db.update(journals).set({ status: "forwarded_to_parent" }).where(eq(journals.id, input.journalId));
+        // Notify owner that it was forwarded
+        await notifyOwner({
+          title: "Journal Forwarded to Parent",
+          content: `Week ${input.weekNumber} journal for ${input.studentName} was forwarded to ${input.parentEmail}.`,
+        });
+        return { success: true, message: `Journal forwarded to ${input.parentEmail}` };
+      }),
+  }),
+
   cms: cmsRouter,
 });
-
 export type AppRouter = typeof appRouter;
