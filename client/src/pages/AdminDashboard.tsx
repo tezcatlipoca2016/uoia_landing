@@ -49,11 +49,15 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
 };
 
-type TabType = "pipeline" | "programs" | "scholarships";
+type TabType = "pipeline" | "programs" | "scholarships" | "journals";
 
 export default function AdminDashboard() {
   const { user, loading } = useAuth();
   const [activeTab, setActiveTab] = useState<TabType>("pipeline");
+  const [journalStatusFilter, setJournalStatusFilter] = useState("");
+  const [selectedJournalId, setSelectedJournalId] = useState<number | null>(null);
+  const [reviewNotes, setReviewNotes] = useState("");
+  const [reviewParentEmail, setReviewParentEmail] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -189,13 +193,13 @@ export default function AdminDashboard() {
       {/* Tabs */}
       <div className="px-6 mb-6">
         <div className="flex gap-2 bg-white/5 rounded-xl p-1 w-fit">
-          {(["pipeline", "programs", "scholarships"] as TabType[]).map(tab => (
+          {(["pipeline", "programs", "scholarships", "journals"] as TabType[]).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all capitalize ${activeTab === tab ? "bg-teal-600 text-white" : "text-white/50 hover:text-white"}`}
             >
-              {tab === "pipeline" ? "Admissions Pipeline" : tab === "programs" ? "Program Pricing" : "Scholarship Types"}
+              {tab === "pipeline" ? "Admissions Pipeline" : tab === "programs" ? "Program Pricing" : tab === "scholarships" ? "Scholarship Types" : "📓 Journal Review"}
             </button>
           ))}
         </div>
@@ -495,6 +499,19 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {activeTab === "journals" && (
+        <JournalReviewPanel
+          statusFilter={journalStatusFilter}
+          setStatusFilter={setJournalStatusFilter}
+          selectedId={selectedJournalId}
+          setSelectedId={setSelectedJournalId}
+          reviewNotes={reviewNotes}
+          setReviewNotes={setReviewNotes}
+          reviewParentEmail={reviewParentEmail}
+          setReviewParentEmail={setReviewParentEmail}
+        />
+      )}
+
       {/* Scholarship Assignment Modal */}
       {showScholarshipModal && detail && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-6">
@@ -785,6 +802,256 @@ export default function AdminDashboard() {
           </motion.div>
         </div>
       )}
+    </div>
+  );
+}
+
+// ─── Journal Review Panel ────────────────────────────────────────────────────
+
+interface JournalReviewPanelProps {
+  statusFilter: string;
+  setStatusFilter: (v: string) => void;
+  selectedId: number | null;
+  setSelectedId: (v: number | null) => void;
+  reviewNotes: string;
+  setReviewNotes: (v: string) => void;
+  reviewParentEmail: string;
+  setReviewParentEmail: (v: string) => void;
+}
+
+const JOURNAL_STATUS_COLORS: Record<string, string> = {
+  pending: "bg-yellow-100 text-yellow-800",
+  approved: "bg-green-100 text-green-800",
+  held: "bg-orange-100 text-orange-800",
+  rejected: "bg-red-100 text-red-800",
+  forwarded_to_parent: "bg-blue-100 text-blue-800",
+};
+
+const JOURNAL_SECTION_LABELS: Record<string, string> = {
+  sportsAndPractice: "🏆 Sports & Practice",
+  academics: "📚 Academics",
+  homeDormLife: "🏠 Home / Dorm Life",
+  communityAndSocial: "👥 Community & Social",
+  overallReflection: "⭐ Overall Reflection",
+};
+
+function JournalReviewPanel({
+  statusFilter, setStatusFilter,
+  selectedId, setSelectedId,
+  reviewNotes, setReviewNotes,
+  reviewParentEmail, setReviewParentEmail,
+}: JournalReviewPanelProps) {
+  const utils = trpc.useUtils();
+
+  const { data: journals, isLoading } = trpc.journal.adminList.useQuery({
+    status: (statusFilter && statusFilter !== "all") ? statusFilter : undefined,
+  });
+
+  const { data: detail } = trpc.journal.adminGet.useQuery(
+    { id: selectedId! },
+    { enabled: !!selectedId }
+  );
+
+  const reviewMutation = trpc.journal.review.useMutation({
+    onSuccess: () => {
+      utils.journal.adminList.invalidate();
+      utils.journal.adminGet.invalidate();
+      setReviewNotes("");
+      toast.success("Journal reviewed successfully");
+    },
+    onError: () => toast.error("Failed to review journal"),
+  });
+
+  const forwardMutation = trpc.journal.forwardToParent.useMutation({
+    onSuccess: () => {
+      utils.journal.adminList.invalidate();
+      utils.journal.adminGet.invalidate();
+      setReviewParentEmail("");
+      toast.success("Journal forwarded to parent");
+    },
+    onError: () => toast.error("Failed to forward journal"),
+  });
+
+  function parseSection(raw: string | null | undefined): Record<string, string> {
+    if (!raw) return {};
+    try { return JSON.parse(raw); } catch { return {}; }
+  }
+
+  return (
+    <div className="px-6 pb-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
+      {/* Journal List */}
+      <div className="lg:col-span-2">
+        <div className="flex gap-2 mb-4">
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="bg-white/5 border-white/10 text-white w-44">
+              <SelectValue placeholder="All Statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="approved">Approved</SelectItem>
+              <SelectItem value="held">On Hold</SelectItem>
+              <SelectItem value="rejected">Needs Revision</SelectItem>
+              <SelectItem value="forwarded_to_parent">Forwarded to Parent</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin w-6 h-6 border-4 border-teal-500 border-t-transparent rounded-full" />
+          </div>
+        ) : !journals || journals.length === 0 ? (
+          <div className="text-center py-12 text-white/40">
+            <FileText className="w-10 h-10 mx-auto mb-3 opacity-40" />
+            <p>No journal entries yet</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {journals.map((j) => (
+              <button
+                key={j.id}
+                onClick={() => setSelectedId(j.id)}
+                className={`w-full text-left p-4 rounded-xl border transition-all ${selectedId === j.id ? "bg-teal-600/20 border-teal-500" : "bg-white/5 border-white/10 hover:border-white/30"}`}
+              >
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-white font-bold text-sm">Week {j.weekNumber} · {j.schoolYear}</span>
+                  <Badge className={`text-xs ${JOURNAL_STATUS_COLORS[j.status] || "bg-slate-700 text-slate-300"}`}>
+                    {j.status.replace(/_/g, " ")}
+                  </Badge>
+                </div>
+                <div className="text-white/50 text-xs">
+                  Student ID: {j.studentId} · {new Date(j.submittedAt).toLocaleDateString()}
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Journal Detail + Review */}
+      <div className="lg:col-span-3">
+        {!selectedId ? (
+          <div className="flex items-center justify-center h-64 text-white/30">
+            <div className="text-center">
+              <FileText className="w-12 h-12 mx-auto mb-3 opacity-30" />
+              <p>Select a journal entry to review</p>
+            </div>
+          </div>
+        ) : !detail ? (
+          <div className="flex items-center justify-center h-64">
+            <div className="animate-spin w-6 h-6 border-4 border-teal-500 border-t-transparent rounded-full" />
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {/* Header */}
+            <div className="bg-white/5 border border-white/10 rounded-xl p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <h3 className="text-white font-black text-lg">Week {detail.journal.weekNumber} Journal</h3>
+                  <p className="text-white/50 text-sm">School Year {detail.journal.schoolYear} · Student ID {detail.journal.studentId}</p>
+                </div>
+                <Badge className={`${JOURNAL_STATUS_COLORS[detail.journal.status] || "bg-slate-700 text-slate-300"}`}>
+                  {detail.journal.status.replace(/_/g, " ")}
+                </Badge>
+              </div>
+              <p className="text-white/40 text-xs">Submitted: {new Date(detail.journal.submittedAt).toLocaleString()}</p>
+            </div>
+
+            {/* Five sections */}
+            {Object.entries(JOURNAL_SECTION_LABELS).map(([sectionKey, sectionLabel]) => {
+              const data = parseSection((detail.journal as unknown as Record<string, string | null>)[sectionKey]);
+              const hasContent = Object.values(data).some(v => v && v.trim());
+              return (
+                <Card key={sectionKey} className="bg-white/5 border-white/10">
+                  <CardHeader className="pb-2 pt-4 px-5">
+                    <CardTitle className="text-white text-sm font-bold">{sectionLabel}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="px-5 pb-4">
+                    {!hasContent ? (
+                      <p className="text-white/30 text-sm italic">No content submitted.</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {Object.entries(data).map(([key, value]) => {
+                          if (!value || !value.trim()) return null;
+                          return (
+                            <div key={key}>
+                              <div className="text-white/40 text-xs uppercase tracking-wider mb-0.5">{key.replace(/([A-Z])/g, " $1").trim()}</div>
+                              <p className="text-white/80 text-sm leading-relaxed">{value}</p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+
+            {/* Review Panel */}
+            <Card className="bg-teal-900/30 border-teal-700">
+              <CardHeader className="pb-2 pt-4 px-5">
+                <CardTitle className="text-teal-300 text-sm font-bold flex items-center gap-2">
+                  <Edit className="w-4 h-4" /> Admin Review
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-5 pb-5 space-y-4">
+                <div>
+                  <Label className="text-white/70 text-xs mb-1 block">Internal Notes (optional)</Label>
+                  <Textarea
+                    value={reviewNotes}
+                    onChange={e => setReviewNotes(e.target.value)}
+                    placeholder="Notes for the team or feedback for the student..."
+                    className="bg-white/5 border-white/10 text-white placeholder:text-white/30 min-h-[80px] resize-none text-sm"
+                  />
+                </div>
+                <div className="flex gap-2 flex-wrap">
+                  {(["approved", "held", "rejected"] as const).map(decision => (
+                    <Button
+                      key={decision}
+                      size="sm"
+                      disabled={reviewMutation.isPending}
+                      onClick={() => reviewMutation.mutate({ journalId: selectedId, decision, internalNotes: reviewNotes || undefined })}
+                      className={
+                        decision === "approved" ? "bg-green-600 hover:bg-green-700 text-white" :
+                        decision === "held" ? "bg-orange-600 hover:bg-orange-700 text-white" :
+                        "bg-red-600 hover:bg-red-700 text-white"
+                      }
+                    >
+                      {decision === "approved" ? "✓ Approve" : decision === "held" ? "⏸ Hold" : "✗ Needs Revision"}
+                    </Button>
+                  ))}
+                </div>
+
+                <div className="border-t border-white/10 pt-4">
+                  <Label className="text-white/70 text-xs mb-1 block">Forward to Parent (email)</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={reviewParentEmail}
+                      onChange={e => setReviewParentEmail(e.target.value)}
+                      placeholder="parent@email.com"
+                      className="bg-white/5 border-white/10 text-white placeholder:text-white/30 text-sm flex-1"
+                    />
+                    <Button
+                      size="sm"
+                      disabled={forwardMutation.isPending || !reviewParentEmail}
+                      onClick={() => forwardMutation.mutate({
+                        journalId: selectedId,
+                        parentEmail: reviewParentEmail,
+                        studentName: `Student ${detail.journal.studentId}`,
+                        weekNumber: detail.journal.weekNumber,
+                      })}
+                      className="bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap"
+                    >
+                      <Bell className="w-3.5 h-3.5 mr-1" /> Forward
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

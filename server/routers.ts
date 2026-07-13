@@ -738,9 +738,7 @@ export const appRouter = router({
         if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         const result = await db.select().from(journals).where(eq(journals.id, input.id)).limit(1);
         if (!result[0]) throw new TRPCError({ code: "NOT_FOUND" });
-        const student = await db.select().from(journals)
-          .innerJoin(require("../drizzle/schema").users, eq(journals.studentId, require("../drizzle/schema").users.id))
-          .where(eq(journals.id, input.id)).limit(1).catch(() => []);
+        // student info is available via the journal record's studentId
         const review = await db.select().from(journalReviews).where(eq(journalReviews.journalId, input.id)).limit(1);
         return { journal: result[0], review: review[0] || null };
       }),

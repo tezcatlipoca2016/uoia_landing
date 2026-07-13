@@ -22,6 +22,8 @@ import SteamCurriculum from "./pages/SteamCurriculum";
 import Polyglot from "./pages/Polyglot";
 import GapYear from "./pages/GapYear";
 import ScheduleVisit from "./pages/ScheduleVisit";
+import StudentJournal from "./pages/StudentJournal";
+import JournalEntry from "./pages/JournalEntry";
 // CMS Pages
 import CMSDashboard from "./pages/cms/CMSDashboard";
 import CMSBlogList from "./pages/cms/CMSBlogList";
@@ -57,6 +59,9 @@ function Router() {
       <Route path={"/polyglot-program"} component={Polyglot} />
       <Route path={"/gap-year"} component={GapYear} />
       <Route path={"/gap-year-program"} component={GapYear} />
+      {/* Student Journal */}
+      <Route path={"/journal"} component={StudentJournal} />
+      <Route path={"/journal/:id"} component={JournalEntry} />
       {/* Public Blog */}
       <Route path={"/blog"} component={Blog} />
       <Route path={"/blog/:slug"} component={BlogPost} />
