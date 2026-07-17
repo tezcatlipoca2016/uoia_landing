@@ -32,6 +32,9 @@ import CMSPageContent from "./pages/cms/CMSPageContent";
 import CMSStaff from "./pages/cms/CMSStaff";
 import CMSSiteSettings from "./pages/cms/CMSSiteSettings";
 import NewsletterPopup from "./components/NewsletterPopup";
+import AdminLogin from "./pages/AdminLogin";
+import AdminSetup from "./pages/AdminSetup";
+import StaffGuard from "./components/StaffGuard";
 
 function Router() {
   return (
@@ -43,7 +46,15 @@ function Router() {
       <Route path={"/apply"} component={Apply} />
       <Route path={"/admissions"} component={Apply} />
       <Route path={"/schedule-visit"} component={ScheduleVisit} />
-      <Route path={"/admin"} component={AdminDashboard} />
+      <Route path={"/admin/login"} component={AdminLogin} />
+      <Route path={"/admin/setup"} component={AdminSetup} />
+      <Route path={"/admin"}>
+        {() => (
+          <StaffGuard>
+            <AdminDashboard />
+          </StaffGuard>
+        )}
+      </Route>
       <Route path={"/portal"} component={Portal} />
       <Route path={"/track"} component={Portal} />
       <Route path={"/contact"} component={Contact} />

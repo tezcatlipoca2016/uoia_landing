@@ -171,3 +171,14 @@
 - [ ] Add "Journal Review" tab to Admin Dashboard
 - [ ] Wire /student/journal, /student/journal/new, /student/journal/:id routes in App.tsx
 - [ ] Run TypeScript check and save checkpoint
+
+## Sprint: Staff Login System (/admin access for admins & teachers)
+- [x] Add staffAccounts table to schema (id, name, email, passwordHash, role: admin|teacher, isActive, createdAt)
+- [x] Push DB migration for staffAccounts
+- [x] Add staffAuth tRPC procedures: login (email+password → JWT cookie), logout, me, list, create, toggleActive, resetPassword, seedAdmin
+- [x] Build /admin/login page with email+password form (dark teal design)
+- [x] Build /admin/setup page for first-time admin seeding
+- [x] Protect /admin route with StaffGuard component (redirect to /admin/login if not authenticated)
+- [x] Add Staff Management tab to Admin Dashboard (create/edit/deactivate staff accounts)
+- [x] Role-based access: admin sees all tabs, teacher sees only Journal Review tab
+- [x] Logout button in Admin Dashboard header for staff sessions

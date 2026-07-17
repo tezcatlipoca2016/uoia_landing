@@ -278,3 +278,16 @@ export const journalReviews = mysqlTable("journal_reviews", {
 
 export type JournalReview = typeof journalReviews.$inferSelect;
 export type InsertJournalReview = typeof journalReviews.$inferInsert;
+
+// ─── Staff Accounts (independent email+password login for admin/teacher access) ─
+export const staffAccounts = mysqlTable("staff_accounts", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 128 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  passwordHash: varchar("passwordHash", { length: 256 }).notNull(),
+  role: mysqlEnum("staffRole", ["admin", "teacher"]).default("teacher").notNull(),
+  isActive: boolean("isActive").default(true).notNull(),
+  lastLoginAt: timestamp("lastLoginAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});

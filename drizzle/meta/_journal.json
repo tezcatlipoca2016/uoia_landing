@@ -64,6 +64,13 @@
       "when": 1783271554469,
       "tag": "0008_dapper_deathstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1783908170152,
+      "tag": "0009_abandoned_vivisector",
+      "breakpoints": true
     }
   ]
 }

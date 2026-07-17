@@ -5,8 +5,10 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { cmsRouter } from "./cmsRouter";
 import { z } from "zod";
 import { getDb } from "./db";
-import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews } from "../drizzle/schema";
-import { eq, desc } from "drizzle-orm";
+import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts } from "../drizzle/schema";
+import { eq, desc, and } from "drizzle-orm";
+import bcrypt from "bcryptjs";
+import { SignJWT, jwtVerify } from "jose";
 import { nanoid } from "nanoid";
 import { notifyOwner } from "./_core/notification";
 import { TRPCError } from "@trpc/server";
@@ -71,6 +73,125 @@ async function seedDemoAdmissions() {
   }
 }
 
+// ─── Staff Auth Router ──────────────────────────────────────────────────────
+const STAFF_COOKIE = "staff_session";
+const STAFF_JWT_ALG = "HS256";
+
+function getStaffSecret() {
+  const s = process.env.JWT_SECRET;
+  if (!s) throw new Error("JWT_SECRET not set");
+  return new TextEncoder().encode(s + "_staff");
+}
+
+const staffAuthRouter = router({
+  login: publicProcedure
+    .input(z.object({ email: z.string().email(), password: z.string().min(1) }))
+    .mutation(async ({ input, ctx }) => {
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const [staff] = await db.select().from(staffAccounts)
+        .where(and(eq(staffAccounts.email, input.email.toLowerCase()), eq(staffAccounts.isActive, true)))
+        .limit(1);
+      if (!staff) throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid email or password" });
+      const valid = await bcrypt.compare(input.password, staff.passwordHash);
+      if (!valid) throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid email or password" });
+      await db.update(staffAccounts).set({ lastLoginAt: new Date() }).where(eq(staffAccounts.id, staff.id));
+      const token = await new SignJWT({ staffId: staff.id, role: staff.role, name: staff.name, email: staff.email })
+        .setProtectedHeader({ alg: STAFF_JWT_ALG })
+        .setExpirationTime("7d")
+        .sign(getStaffSecret());
+      const cookieOpts = getSessionCookieOptions(ctx.req);
+      ctx.res.setHeader("Set-Cookie", `${STAFF_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${7 * 24 * 3600}${cookieOpts.secure ? "; Secure" : ""}`);
+      return { success: true, name: staff.name, role: staff.role };
+    }),
+
+  logout: publicProcedure.mutation(async ({ ctx }) => {
+    ctx.res.setHeader("Set-Cookie", `${STAFF_COOKIE}=; Path=/; HttpOnly; Max-Age=0`);
+    return { success: true };
+  }),
+
+  me: publicProcedure.query(async ({ ctx }) => {
+    const cookieHeader = ctx.req.headers.cookie || "";
+    const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+    if (!match) return null;
+    try {
+      const { payload } = await jwtVerify(match[1], getStaffSecret());
+      return { staffId: payload.staffId as number, role: payload.role as string, name: payload.name as string, email: payload.email as string };
+    } catch {
+      return null;
+    }
+  }),
+
+  list: publicProcedure.query(async ({ ctx }) => {
+    const cookieHeader = ctx.req.headers.cookie || "";
+    const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+    if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+    const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+    if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+    const db = await getDb();
+    if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+    const staff = await db.select({ id: staffAccounts.id, name: staffAccounts.name, email: staffAccounts.email, role: staffAccounts.role, isActive: staffAccounts.isActive, lastLoginAt: staffAccounts.lastLoginAt, createdAt: staffAccounts.createdAt }).from(staffAccounts).orderBy(desc(staffAccounts.createdAt));
+    return staff;
+  }),
+
+  create: publicProcedure
+    .input(z.object({ name: z.string().min(1), email: z.string().email(), password: z.string().min(8), role: z.enum(["admin", "teacher"]) }))
+    .mutation(async ({ input, ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const hash = await bcrypt.hash(input.password, 12);
+      await db.insert(staffAccounts).values({ name: input.name, email: input.email.toLowerCase(), passwordHash: hash, role: input.role });
+      return { success: true };
+    }),
+
+  toggleActive: publicProcedure
+    .input(z.object({ id: z.number(), isActive: z.boolean() }))
+    .mutation(async ({ input, ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      await db.update(staffAccounts).set({ isActive: input.isActive }).where(eq(staffAccounts.id, input.id));
+      return { success: true };
+    }),
+
+  resetPassword: publicProcedure
+    .input(z.object({ id: z.number(), newPassword: z.string().min(8) }))
+    .mutation(async ({ input, ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const hash = await bcrypt.hash(input.newPassword, 12);
+      await db.update(staffAccounts).set({ passwordHash: hash }).where(eq(staffAccounts.id, input.id));
+      return { success: true };
+    }),
+
+  seedAdmin: publicProcedure
+    .input(z.object({ name: z.string(), email: z.string().email(), password: z.string().min(8) }))
+    .mutation(async ({ input }) => {
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const existing = await db.select({ id: staffAccounts.id }).from(staffAccounts).limit(1);
+      if (existing.length > 0) throw new TRPCError({ code: "FORBIDDEN", message: "Admin already seeded" });
+      const hash = await bcrypt.hash(input.password, 12);
+      await db.insert(staffAccounts).values({ name: input.name, email: input.email.toLowerCase(), passwordHash: hash, role: "admin" });
+      return { success: true };
+    }),
+});
+
+// ─── Main App Router ─────────────────────────────────────────────────────────
 export const appRouter = router({
   system: systemRouter,
 
@@ -810,5 +931,8 @@ export const appRouter = router({
   }),
 
   cms: cmsRouter,
+  staffAuth: staffAuthRouter,
 });
 export type AppRouter = typeof appRouter;
+
+

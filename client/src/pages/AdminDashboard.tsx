@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { Users, TrendingUp, Award, DollarSign, Search, ChevronRight, X, CheckCircle, Globe, Edit, FileText, Bell, Printer, Archive, Trash2, ArchiveRestore, AlertTriangle } from "lucide-react";
+import { Users, TrendingUp, Award, DollarSign, Search, ChevronRight, X, CheckCircle, Globe, Edit, FileText, Bell, Printer, Archive, Trash2, ArchiveRestore, AlertTriangle, UserCog, LogOut, Plus, ToggleLeft, ToggleRight, KeyRound, ShieldCheck, BookOpen } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,10 +49,15 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
 };
 
-type TabType = "pipeline" | "programs" | "scholarships" | "journals";
+type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff";
 
 export default function AdminDashboard() {
   const { user, loading } = useAuth();
+  // Staff session (separate from Manus OAuth)
+  const { data: staffSession } = trpc.staffAuth.me.useQuery(undefined, { retry: false, staleTime: 60_000 });
+  const logoutStaffMutation = trpc.staffAuth.logout.useMutation({
+    onSuccess: () => { window.location.href = "/admin/login"; },
+  });
   const [activeTab, setActiveTab] = useState<TabType>("pipeline");
   const [journalStatusFilter, setJournalStatusFilter] = useState("");
   const [selectedJournalId, setSelectedJournalId] = useState<number | null>(null);
@@ -131,23 +136,21 @@ export default function AdminDashboard() {
     onError: () => toast.error("Failed to update program"),
   });
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center bg-slate-900"><div className="text-white text-xl animate-pulse">Loading...</div></div>;
-  if (!user) return (
+  // Determine who is logged in: prefer staff session, fall back to Manus OAuth admin
+  const isStaffSession = !!staffSession;
+  const isManusAdmin = !loading && !!user && user.role === "admin";
+  const hasAccess = isStaffSession || isManusAdmin;
+  const currentRole = staffSession?.role ?? (isManusAdmin ? "admin" : null);
+  const currentName = staffSession?.name ?? user?.name ?? "";
+
+  if (loading && !staffSession) return <div className="min-h-screen flex items-center justify-center bg-slate-900"><div className="text-white text-xl animate-pulse">Loading...</div></div>;
+  if (!hasAccess) return (
     <div className="min-h-screen flex items-center justify-center bg-slate-900">
       <Card className="bg-white/10 border-white/20 text-center p-8 max-w-md">
         <div className="text-5xl mb-4">🔐</div>
-        <h2 className="text-white text-2xl font-bold mb-4">Admin Access Required</h2>
-        <p className="text-white/60 mb-6">Please sign in to access the admissions dashboard.</p>
-        <Button onClick={() => window.location.href = getLoginUrl()} className="bg-teal-600 hover:bg-teal-700 text-white">Sign In</Button>
-      </Card>
-    </div>
-  );
-  if (user.role !== "admin") return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900">
-      <Card className="bg-white/10 border-white/20 text-center p-8 max-w-md">
-        <div className="text-5xl mb-4">🚫</div>
-        <h2 className="text-white text-2xl font-bold mb-4">Access Denied</h2>
-        <p className="text-white/60">You do not have admin privileges.</p>
+        <h2 className="text-white text-2xl font-bold mb-4">Staff Access Required</h2>
+        <p className="text-white/60 mb-6">Please sign in with your staff credentials.</p>
+        <Button onClick={() => window.location.href = "/admin/login"} className="bg-teal-600 hover:bg-teal-700 text-white">Sign In to Staff Portal</Button>
       </Card>
     </div>
   );
@@ -164,9 +167,16 @@ export default function AdminDashboard() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Badge className="bg-teal-600/20 text-teal-300 border-teal-500/30">Admin</Badge>
-          <span className="text-white/60 text-sm">{user.name}</span>
+          <Badge className={`border ${currentRole === "admin" ? "bg-teal-600/20 text-teal-300 border-teal-500/30" : "bg-blue-600/20 text-blue-300 border-blue-500/30"}`}>
+            {currentRole === "admin" ? "Admin" : "Teacher"}
+          </Badge>
+          <span className="text-white/60 text-sm">{currentName}</span>
           <Button variant="outline" size="sm" onClick={() => window.location.href = "/"} className="border-white/20 text-white/70 hover:text-white bg-transparent">← Site</Button>
+          {isStaffSession && (
+            <Button variant="outline" size="sm" onClick={() => logoutStaffMutation.mutate()} className="border-red-500/30 text-red-400 hover:text-red-300 hover:border-red-400 bg-transparent gap-1.5">
+              <LogOut className="w-3.5 h-3.5" /> Sign Out
+            </Button>
+          )}
         </div>
       </div>
 
@@ -192,14 +202,18 @@ export default function AdminDashboard() {
 
       {/* Tabs */}
       <div className="px-6 mb-6">
-        <div className="flex gap-2 bg-white/5 rounded-xl p-1 w-fit">
-          {(["pipeline", "programs", "scholarships", "journals"] as TabType[]).map(tab => (
+        <div className="flex gap-2 bg-white/5 rounded-xl p-1 w-fit flex-wrap">
+          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff"] : ["journals"]).map(tab => (
             <button
               key={tab}
-              onClick={() => setActiveTab(tab)}
+              onClick={() => setActiveTab(tab as TabType)}
               className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all capitalize ${activeTab === tab ? "bg-teal-600 text-white" : "text-white/50 hover:text-white"}`}
             >
-              {tab === "pipeline" ? "Admissions Pipeline" : tab === "programs" ? "Program Pricing" : tab === "scholarships" ? "Scholarship Types" : "📓 Journal Review"}
+              {tab === "pipeline" ? "Admissions Pipeline"
+                : tab === "programs" ? "Program Pricing"
+                : tab === "scholarships" ? "Scholarship Types"
+                : tab === "journals" ? "📓 Journal Review"
+                : "👥 Staff Management"}
             </button>
           ))}
         </div>
@@ -510,6 +524,10 @@ export default function AdminDashboard() {
           reviewParentEmail={reviewParentEmail}
           setReviewParentEmail={setReviewParentEmail}
         />
+      )}
+
+      {activeTab === "staff" && currentRole === "admin" && (
+        <StaffManagementPanel />
       )}
 
       {/* Scholarship Assignment Modal */}
@@ -1052,6 +1070,224 @@ function JournalReviewPanel({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+// ─── Staff Management Panel ──────────────────────────────────────────────────
+
+function StaffManagementPanel() {
+  const utils = trpc.useUtils();
+  const { data: staffList, isLoading } = trpc.staffAuth.list.useQuery(undefined, { retry: false });
+
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newRole, setNewRole] = useState<"admin" | "teacher">("teacher");
+
+  const [resetId, setResetId] = useState<number | null>(null);
+  const [resetPassword, setResetPasswordValue] = useState("");
+
+  const createMutation = trpc.staffAuth.create.useMutation({
+    onSuccess: () => {
+      utils.staffAuth.list.invalidate();
+      setShowCreateForm(false);
+      setNewName(""); setNewEmail(""); setNewPassword(""); setNewRole("teacher");
+      toast.success("Staff account created successfully");
+    },
+    onError: (err) => toast.error(err.message || "Failed to create staff account"),
+  });
+
+  const toggleMutation = trpc.staffAuth.toggleActive.useMutation({
+    onSuccess: () => { utils.staffAuth.list.invalidate(); toast.success("Staff status updated"); },
+    onError: () => toast.error("Failed to update staff status"),
+  });
+
+  const resetMutation = trpc.staffAuth.resetPassword.useMutation({
+    onSuccess: () => {
+      utils.staffAuth.list.invalidate();
+      setResetId(null);
+      setResetPasswordValue("");
+      toast.success("Password reset successfully");
+    },
+    onError: () => toast.error("Failed to reset password"),
+  });
+
+  return (
+    <div className="px-6 pb-6">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-white text-xl font-black flex items-center gap-2">
+            <UserCog className="w-5 h-5 text-teal-400" /> Staff Accounts
+          </h2>
+          <p className="text-white/50 text-sm mt-0.5">Manage who can access the admin dashboard</p>
+        </div>
+        <Button
+          onClick={() => setShowCreateForm(v => !v)}
+          className="bg-teal-600 hover:bg-teal-500 text-white gap-2"
+        >
+          <Plus className="w-4 h-4" /> Add Staff Member
+        </Button>
+      </div>
+
+      {/* Create Form */}
+      {showCreateForm && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6"
+        >
+          <h3 className="text-white font-bold mb-4 flex items-center gap-2">
+            <Plus className="w-4 h-4 text-teal-400" /> New Staff Account
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div className="space-y-1">
+              <Label className="text-white/70 text-xs">Full Name</Label>
+              <Input
+                value={newName}
+                onChange={e => setNewName(e.target.value)}
+                placeholder="Jane Smith"
+                className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-white/70 text-xs">Email Address</Label>
+              <Input
+                type="email"
+                value={newEmail}
+                onChange={e => setNewEmail(e.target.value)}
+                placeholder="jane@universaloneacademy.com"
+                className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-white/70 text-xs">Password (min. 8 chars)</Label>
+              <Input
+                type="password"
+                value={newPassword}
+                onChange={e => setNewPassword(e.target.value)}
+                placeholder="••••••••"
+                className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-white/70 text-xs">Role</Label>
+              <Select value={newRole} onValueChange={v => setNewRole(v as "admin" | "teacher")}>
+                <SelectTrigger className="bg-white/5 border-white/10 text-white">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="teacher">
+                    <span className="flex items-center gap-2"><BookOpen className="w-3.5 h-3.5" /> Teacher (Journal Review only)</span>
+                  </SelectItem>
+                  <SelectItem value="admin">
+                    <span className="flex items-center gap-2"><ShieldCheck className="w-3.5 h-3.5" /> Admin (Full Access)</span>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Button
+              onClick={() => createMutation.mutate({ name: newName, email: newEmail, password: newPassword, role: newRole })}
+              disabled={createMutation.isPending || !newName || !newEmail || !newPassword}
+              className="bg-teal-600 hover:bg-teal-500 text-white"
+            >
+              {createMutation.isPending ? "Creating…" : "Create Account"}
+            </Button>
+            <Button variant="outline" onClick={() => setShowCreateForm(false)} className="border-white/20 text-white/70 bg-transparent">
+              Cancel
+            </Button>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Staff List */}
+      {isLoading ? (
+        <div className="text-white/50 text-center py-12">Loading staff accounts…</div>
+      ) : !staffList?.length ? (
+        <div className="text-center py-16 text-white/30">
+          <UserCog className="w-16 h-16 mx-auto mb-4 opacity-20" />
+          <div className="text-lg">No staff accounts yet</div>
+          <div className="text-sm mt-1">Click "Add Staff Member" to create the first account</div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {staffList.map(staff => (
+            <Card key={staff.id} className="bg-white/5 border-white/10">
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <div className="font-bold text-white">{staff.name}</div>
+                    <div className="text-white/50 text-xs mt-0.5">{staff.email}</div>
+                  </div>
+                  <Badge className={`text-xs border ${staff.role === "admin" ? "bg-teal-600/20 text-teal-300 border-teal-500/30" : "bg-blue-600/20 text-blue-300 border-blue-500/30"}`}>
+                    {staff.role === "admin" ? <><ShieldCheck className="w-3 h-3 mr-1 inline" />Admin</> : <><BookOpen className="w-3 h-3 mr-1 inline" />Teacher</>}
+                  </Badge>
+                </div>
+
+                <div className="flex items-center gap-2 mb-4">
+                  <div className={`w-2 h-2 rounded-full ${staff.isActive ? "bg-green-400" : "bg-red-400"}`} />
+                  <span className="text-white/50 text-xs">{staff.isActive ? "Active" : "Inactive"}</span>
+                  {staff.lastLoginAt && (
+                    <span className="text-white/30 text-xs ml-auto">
+                      Last login: {new Date(staff.lastLoginAt).toLocaleDateString()}
+                    </span>
+                  )}
+                </div>
+
+                {/* Reset password form inline */}
+                {resetId === staff.id ? (
+                  <div className="space-y-2 mb-3">
+                    <Input
+                      type="password"
+                      value={resetPassword}
+                      onChange={e => setResetPasswordValue(e.target.value)}
+                      placeholder="New password (min. 8 chars)"
+                      className="bg-white/5 border-white/10 text-white placeholder:text-white/30 text-sm"
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        disabled={resetMutation.isPending || resetPassword.length < 8}
+                        onClick={() => resetMutation.mutate({ id: staff.id, newPassword: resetPassword })}
+                        className="bg-amber-600 hover:bg-amber-500 text-white text-xs flex-1"
+                      >
+                        {resetMutation.isPending ? "Saving…" : "Set Password"}
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => { setResetId(null); setResetPasswordValue(""); }} className="border-white/20 text-white/60 bg-transparent text-xs">
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => toggleMutation.mutate({ id: staff.id, isActive: !staff.isActive })}
+                      disabled={toggleMutation.isPending}
+                      className={`flex-1 text-xs gap-1.5 border-white/20 bg-transparent ${staff.isActive ? "text-red-400 hover:text-red-300 hover:border-red-400/50" : "text-green-400 hover:text-green-300 hover:border-green-400/50"}`}
+                    >
+                      {staff.isActive ? <><ToggleLeft className="w-3.5 h-3.5" /> Deactivate</> : <><ToggleRight className="w-3.5 h-3.5" /> Activate</>}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setResetId(staff.id)}
+                      className="text-xs gap-1.5 border-white/20 text-amber-400 hover:text-amber-300 hover:border-amber-400/50 bg-transparent"
+                    >
+                      <KeyRound className="w-3.5 h-3.5" /> Reset PW
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
