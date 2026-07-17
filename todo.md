@@ -65,6 +65,10 @@
 - [x] Blog link added to NavBar
 - [ ] Integrate CMS content into public-facing pages (future: dynamic page content from DB)
 
+## Sprint: Residency Sports VIP Integration
+- [x] Add Residency Sports VIP link to Athletics dropdown in NavBar (opens in new tab)
+- [x] Add Residency Sports VIP banner/button to Student Portal (/portal) — shown on landing state and after application lookup
+
 ## Future Enhancements
 - [ ] Extend auth user roles beyond admin/user to support staff/content/admissions roles from the staff table
 - [ ] CMSLayout: allow staff/content/admissions roles with section-level access restrictions

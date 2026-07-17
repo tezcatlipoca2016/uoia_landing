@@ -3,7 +3,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings, Star } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings, Star, Trophy } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const NAV_LINKS = [
@@ -23,6 +23,7 @@ const NAV_LINKS = [
     children: [
       { label: "Gap Year Program", href: "/gap-year", icon: Award, desc: "Dallas · Denver · Mérida" },
       { label: "Global Training Hubs", href: "/athletics", icon: Globe, desc: "Dallas, Denver, Vienna, Mérida" },
+      { label: "Residency Sports VIP", href: "https://residencysports.vip/", icon: Trophy, desc: "Elite sports residency & recruitment platform", external: true },
     ],
   },
   { label: "Apply", href: "/apply" },

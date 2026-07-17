@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Search, Award, CheckCircle, Clock, ArrowRight, Globe } from "lucide-react";
+import { Search, Award, CheckCircle, Clock, ArrowRight, Globe, Trophy, ExternalLink } from "lucide-react";
 
 const STATUS_STEPS = [
   { key: "prospective", label: "Inquiry Received", icon: "📬", desc: "Your application has been received by our admissions team." },
@@ -242,6 +242,26 @@ export default function Portal() {
                   </CardContent>
                 </Card>
 
+                {/* Residency Sports VIP CTA */}
+                <Card className="bg-gradient-to-r from-amber-900/40 to-orange-900/30 border-amber-500/30">
+                  <CardContent className="p-6 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-amber-500/20 rounded-xl flex items-center justify-center shrink-0">
+                        <Trophy className="w-6 h-6 text-amber-400" />
+                      </div>
+                      <div>
+                        <div className="text-white font-bold mb-1">Residency Sports VIP</div>
+                        <div className="text-white/50 text-sm">Elite sports residency &amp; recruitment platform — explore athletic opportunities.</div>
+                      </div>
+                    </div>
+                    <a href="https://residencysports.vip/" target="_blank" rel="noopener noreferrer" className="shrink-0">
+                      <Button className="bg-amber-600 hover:bg-amber-500 text-white gap-2 whitespace-nowrap">
+                        Visit Site <ExternalLink className="w-4 h-4" />
+                      </Button>
+                    </a>
+                  </CardContent>
+                </Card>
+
                 {/* Contact CTA */}
                 <Card className="bg-white/5 border-white/10">
                   <CardContent className="p-6 flex items-center justify-between">
@@ -263,24 +283,44 @@ export default function Portal() {
 
         {/* Not searched yet - info cards */}
         {!searched && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
-            {[
-              { icon: "📬", title: "Submit Application", desc: "Complete the Student Interest Form to begin your admissions journey.", link: "/apply", cta: "Apply Now" },
-              { icon: "🔍", title: "Track Status", desc: "Use your Lead ID and email to check where you are in the process.", link: "#", cta: "Enter Above" },
-              { icon: "🏆", title: "Scholarship Awards", desc: "Every accepted student receives a named scholarship recognition award.", link: "/apply", cta: "Learn More" },
-            ].map(card => (
-              <div key={card.title} className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center">
-                <div className="text-4xl mb-3">{card.icon}</div>
-                <div className="text-white font-bold mb-2">{card.title}</div>
-                <div className="text-white/50 text-sm mb-4">{card.desc}</div>
-                <a href={card.link}>
-                  <Button size="sm" variant="outline" className="border-white/20 text-white/70 hover:text-white bg-transparent text-xs">
-                    {card.cta}
-                  </Button>
-                </a>
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
+              {[
+                { icon: "📬", title: "Submit Application", desc: "Complete the Student Interest Form to begin your admissions journey.", link: "/apply", cta: "Apply Now", external: false },
+                { icon: "🔍", title: "Track Status", desc: "Use your Lead ID and email to check where you are in the process.", link: "#", cta: "Enter Above", external: false },
+                { icon: "🏆", title: "Scholarship Awards", desc: "Every accepted student receives a named scholarship recognition award.", link: "/apply", cta: "Learn More", external: false },
+              ].map(card => (
+                <div key={card.title} className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center">
+                  <div className="text-4xl mb-3">{card.icon}</div>
+                  <div className="text-white font-bold mb-2">{card.title}</div>
+                  <div className="text-white/50 text-sm mb-4">{card.desc}</div>
+                  <a href={card.link}>
+                    <Button size="sm" variant="outline" className="border-white/20 text-white/70 hover:text-white bg-transparent text-xs">
+                      {card.cta}
+                    </Button>
+                  </a>
+                </div>
+              ))}
+            </div>
+
+            {/* Residency Sports VIP Banner */}
+            <div className="mt-6 bg-gradient-to-r from-amber-900/40 to-orange-900/30 border border-amber-500/30 rounded-2xl p-6 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-amber-500/20 rounded-xl flex items-center justify-center shrink-0">
+                  <Trophy className="w-6 h-6 text-amber-400" />
+                </div>
+                <div>
+                  <div className="text-white font-bold text-lg">Residency Sports VIP</div>
+                  <div className="text-white/50 text-sm">Explore elite sports residency programs and athletic recruitment opportunities.</div>
+                </div>
               </div>
-            ))}
-          </div>
+              <a href="https://residencysports.vip/" target="_blank" rel="noopener noreferrer" className="shrink-0">
+                <Button className="bg-amber-600 hover:bg-amber-500 text-white gap-2">
+                  <Trophy className="w-4 h-4" /> Visit Site <ExternalLink className="w-4 h-4" />
+                </Button>
+              </a>
+            </div>
+          </>
         )}
       </div>
     </div>
