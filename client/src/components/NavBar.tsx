@@ -23,7 +23,7 @@ const NAV_LINKS = [
     children: [
       { label: "Gap Year Program", href: "/gap-year", icon: Award, desc: "Dallas · Denver · Mérida" },
       { label: "Global Training Hubs", href: "/athletics", icon: Globe, desc: "Dallas, Denver, Vienna, Mérida" },
-      { label: "Residency Sports VIP", href: "https://residencysports.vip/", icon: Trophy, desc: "Elite sports residency & recruitment platform", external: true },
+      { label: "Residency Sports VIP", href: "https://residencysports.vip/", icon: Trophy, desc: "Elite sports residency & recruitment platform", external: true, featured: true },
     ],
   },
   { label: "Apply", href: "/apply" },
@@ -134,12 +134,25 @@ export default function NavBar() {
                       {link.children.map(child => (
                         (child as any).external ? (
                           <a key={child.label} href={child.href} target="_blank" rel="noopener noreferrer">
-                            <div className="flex items-start gap-3 px-4 py-3 hover:bg-white/5 transition-colors cursor-pointer group">
-                              <div className="w-8 h-8 bg-teal-500/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-teal-500/30 transition-colors">
-                                <child.icon className="w-4 h-4 text-teal-400" />
+                            <div className={`flex items-start gap-3 px-4 py-3 hover:bg-white/5 transition-colors cursor-pointer group ${
+                              (child as any).featured ? "border-t border-amber-500/20 bg-amber-500/5" : ""
+                            }`}>
+                              <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${
+                                (child as any).featured
+                                  ? "bg-amber-500/20 group-hover:bg-amber-500/30"
+                                  : "bg-teal-500/20 group-hover:bg-teal-500/30"
+                              }`}>
+                                <child.icon className={`w-4 h-4 ${ (child as any).featured ? "text-amber-400" : "text-teal-400" }`} />
                               </div>
-                              <div>
-                                <div className="text-white text-sm font-semibold">{child.label}</div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-white text-sm font-semibold">{child.label}</span>
+                                  {(child as any).featured && (
+                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide leading-none">
+                                      Featured
+                                    </span>
+                                  )}
+                                </div>
                                 <div className="text-white/40 text-xs mt-0.5">{child.desc}</div>
                               </div>
                             </div>
@@ -252,12 +265,30 @@ export default function NavBar() {
                             className="ml-4 space-y-1 overflow-hidden"
                           >
                             {link.children.map(child => (
-                              <Link key={child.label} href={child.href}>
-                                <div className="flex items-center gap-3 px-4 py-2.5 text-white/60 hover:text-white hover:bg-white/5 rounded-xl text-sm transition-all cursor-pointer">
-                                  <child.icon className="w-4 h-4 text-teal-400 flex-shrink-0" />
-                                  {child.label}
-                                </div>
-                              </Link>
+                              (child as any).external ? (
+                                <a key={child.label} href={child.href} target="_blank" rel="noopener noreferrer">
+                                  <div className={`flex items-center gap-3 px-4 py-2.5 hover:text-white rounded-xl text-sm transition-all cursor-pointer ${
+                                    (child as any).featured
+                                      ? "text-amber-300 hover:bg-amber-500/10"
+                                      : "text-white/60 hover:bg-white/5"
+                                  }`}>
+                                    <child.icon className={`w-4 h-4 flex-shrink-0 ${ (child as any).featured ? "text-amber-400" : "text-teal-400" }`} />
+                                    <span>{child.label}</span>
+                                    {(child as any).featured && (
+                                      <span className="ml-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide leading-none">
+                                        Featured
+                                      </span>
+                                    )}
+                                  </div>
+                                </a>
+                              ) : (
+                                <Link key={child.label} href={child.href}>
+                                  <div className="flex items-center gap-3 px-4 py-2.5 text-white/60 hover:text-white hover:bg-white/5 rounded-xl text-sm transition-all cursor-pointer">
+                                    <child.icon className="w-4 h-4 text-teal-400 flex-shrink-0" />
+                                    {child.label}
+                                  </div>
+                                </Link>
+                              )
                             ))}
                           </motion.div>
                         )}
