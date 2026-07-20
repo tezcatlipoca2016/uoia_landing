@@ -37,7 +37,6 @@ const NAV_LINKS = [
     ],
   },
   { label: "Apply", href: "/apply" },
-  { label: "Track Application", href: "/portal" },
   {
     label: "Media",
     href: "/media",
@@ -52,6 +51,7 @@ const NAV_LINKS = [
   { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
+  { label: "Track Application", href: "/portal" },
 ];
 
 export default function NavBar() {
