@@ -207,3 +207,7 @@
 - [x] Scholarship attendance compliance question (yes/no + details if yes)
 - [x] Update admissions.submit backend to accept new fields
 - [x] Update Admin Dashboard to show multi-student list, uploaded documents, and attendance flag
+
+## Sprint: Liota Camps Integration
+- [x] Add "Camps" nav item to NavBar with dropdown listing camp types linking to liotacamps.com
+- [x] Add Liota Camps feature card/button on the homepage

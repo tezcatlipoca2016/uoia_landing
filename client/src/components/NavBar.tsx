@@ -3,7 +3,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings, Star, Trophy } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings, Star, Trophy, Tent, Snowflake, Sun, Dumbbell } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const NAV_LINKS = [
@@ -24,6 +24,16 @@ const NAV_LINKS = [
       { label: "Gap Year Program", href: "/gap-year", icon: Award, desc: "Dallas · Denver · Mérida" },
       { label: "Global Training Hubs", href: "/athletics", icon: Globe, desc: "Dallas, Denver, Vienna, Mérida" },
       { label: "Residency Sports VIP", href: "https://residencysports.vip/", icon: Trophy, desc: "Elite sports residency & recruitment platform", external: true, featured: true },
+    ],
+  },
+  {
+    label: "Camps",
+    href: "https://liotacamps.com",
+    children: [
+      { label: "Summer Camp", href: "https://liotacamps.com/#precios", icon: Sun, desc: "2 or 5 weeks · Ages 4–18 · Art, STEM, Sports & Gaming", external: true },
+      { label: "Winter Camp 2026", href: "https://liotacamps.com/#invierno", icon: Snowflake, desc: "Dec 17 – Jan 4 · 4 weeks of holiday fun", external: true },
+      { label: "FTI Football Bowl", href: "https://liotacamps.com/#futbol-americano", icon: Dumbbell, desc: "Dec 18–21 · USA vs México · 10U, 12U, 14U", external: true },
+      { label: "View All Camps", href: "https://liotacamps.com", icon: Tent, desc: "liotacamps.com — 10 years of unforgettable summers", external: true, featured: true },
     ],
   },
   { label: "Apply", href: "/apply" },

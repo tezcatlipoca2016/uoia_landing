@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Check, Globe, Zap, Leaf, Users, Award, BookOpen } from "lucide-react";
+import { ArrowRight, Check, Globe, Zap, Leaf, Users, Award, BookOpen, Tent, Sun, Snowflake, Dumbbell, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
 
 const fadeInUp = {
@@ -333,6 +333,111 @@ export default function Home() {
               alt="Athletic Excellence"
               className="w-full h-auto"
             />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Liota Camps Section */}
+      <section className="relative py-24 lg:py-32 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 overflow-hidden">
+        {/* Decorative blobs */}
+        <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-br from-amber-200 to-transparent rounded-full opacity-30 blur-3xl -mr-40 -mt-40"></div>
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-gradient-to-tr from-orange-200 to-transparent rounded-full opacity-30 blur-3xl -ml-40 -mb-40"></div>
+
+        <div className="container relative z-10">
+          <motion.div
+            className="text-center mb-12"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-amber-100 text-amber-700 rounded-full text-sm font-semibold mb-4 border border-amber-200">
+              <Tent className="w-4 h-4" />
+              <span>Partner Program</span>
+            </div>
+            <h2 className="text-4xl lg:text-5xl font-black mb-4 text-gray-900">
+              Summer & Winter <span className="bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent">Camps</span>
+            </h2>
+            <p className="text-xl text-gray-600 font-medium max-w-2xl mx-auto">
+              Liota Camps — 10 years of unforgettable experiences in Mérida, Yucatán. Art, STEM, sports, gaming & languages for ages 4–18.
+            </p>
+          </motion.div>
+
+          {/* Camp cards */}
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10"
+            variants={staggerContainer}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            {[
+              {
+                icon: Sun,
+                color: "from-amber-400 to-orange-400",
+                bg: "bg-amber-50 border-amber-200",
+                label: "Summer Camp",
+                desc: "2 or 5 weeks · Ages 4–18 · Art, STEM, Sports & Gaming",
+                detail: "Starting July 20, 2026 · From MX$3,000",
+                href: "https://liotacamps.com/#precios",
+              },
+              {
+                icon: Snowflake,
+                color: "from-sky-400 to-blue-400",
+                bg: "bg-sky-50 border-sky-200",
+                label: "Winter Camp 2026",
+                desc: "Dec 17 – Jan 4 · 4 weeks of holiday creativity",
+                detail: "Early bird MX$3,200 · Save MX$800",
+                href: "https://liotacamps.com/#invierno",
+              },
+              {
+                icon: Dumbbell,
+                color: "from-emerald-400 to-teal-400",
+                bg: "bg-emerald-50 border-emerald-200",
+                label: "FTI Football Bowl",
+                desc: "Dec 18–21 · USA vs México · 10U, 12U, 14U",
+                detail: "MX$5,000/player · Kit included",
+                href: "https://liotacamps.com/#futbol-americano",
+              },
+            ].map(({ icon: Icon, color, bg, label, desc, detail, href }) => (
+              <motion.a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                variants={fadeInUp}
+                whileHover={{ y: -4, scale: 1.02 }}
+                className={`block rounded-2xl border-2 p-6 ${bg} transition-all duration-300 shadow-sm hover:shadow-lg cursor-pointer`}
+              >
+                <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${color} mb-4 shadow-md`}>
+                  <Icon className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-lg font-black text-gray-900 mb-1">{label}</h3>
+                <p className="text-sm text-gray-600 mb-2 leading-relaxed">{desc}</p>
+                <p className="text-xs font-semibold text-gray-500">{detail}</p>
+              </motion.a>
+            ))}
+          </motion.div>
+
+          {/* CTA button */}
+          <motion.div
+            className="text-center"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <a href="https://liotacamps.com" target="_blank" rel="noopener noreferrer">
+              <Button
+                size="lg"
+                className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold px-10 py-6 text-lg rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 gap-3"
+              >
+                <Tent className="w-5 h-5" />
+                Explore All Camps at liotacamps.com
+                <ExternalLink className="w-4 h-4 opacity-70" />
+              </Button>
+            </a>
+            <p className="text-sm text-gray-500 mt-3">Opens in a new tab · Bilingual (EN/ES) · In-person &amp; Online</p>
           </motion.div>
         </div>
       </section>
