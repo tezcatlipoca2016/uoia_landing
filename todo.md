@@ -195,3 +195,15 @@
 - [x] Returning family path: pre-fill skip notice, Student ID lookup field, current tuition input
 - [x] Live 6% annual increase calculator showing next year tuition and multi-year projection table
 - [x] Admin Dashboard: show isReturning badge and tuition history in application detail view
+
+## Sprint: Returning Students Enhancements
+- [x] Add returningStudents JSON column to applications schema (multi-student array: name, previousTuition, nextTuition)
+- [x] Add returningDocumentKeys JSON column for uploaded file S3 keys
+- [x] Add scholarshipAttendanceViolation boolean + attendanceViolationDetails text columns
+- [x] Run pnpm db:push for new columns
+- [x] Add tooltip on 6% projection header explaining facility upgrades and inflation
+- [x] Add optional document upload field (medical records / expired passports) with S3 storage
+- [x] Multi-student family UI: add/remove students, per-student previous tuition + 6% next year calculation
+- [x] Scholarship attendance compliance question (yes/no + details if yes)
+- [x] Update admissions.submit backend to accept new fields
+- [x] Update Admin Dashboard to show multi-student list, uploaded documents, and attendance flag

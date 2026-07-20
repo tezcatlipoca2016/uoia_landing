@@ -387,8 +387,77 @@ export default function AdminDashboard() {
                           <div><div className="text-white/40 text-xs">Next Year (+6%)</div><div className="text-emerald-400 font-black">{detail.application.tuitionCurrency || ""} {parseFloat(detail.application.nextYearTuition).toLocaleString()}</div></div>
                         )}
                       </div>
+
+                      {/* Multi-student list */}
+                      {detail.application.returningStudents && (() => {
+                        try {
+                          const students = JSON.parse(detail.application.returningStudents) as Array<{ name: string; previousTuition: string; nextTuition: string; currency: string }>;
+                          if (!students.length) return null;
+                          return (
+                            <div className="mt-4">
+                              <div className="text-white/40 text-xs uppercase tracking-wider mb-2">Additional Students</div>
+                              <div className="space-y-2">
+                                {students.map((s, i) => (
+                                  <div key={i} className="flex items-center justify-between bg-white/5 rounded-lg px-3 py-2 text-sm">
+                                    <span className="text-white font-medium">{s.name || `Student ${i + 1}`}</span>
+                                    <div className="flex items-center gap-3 text-xs">
+                                      <span className="text-white/50">{s.currency} {parseFloat(s.previousTuition || "0").toLocaleString()} <span className="text-white/30">→</span></span>
+                                      <span className="text-teal-300 font-bold">{s.currency} {parseFloat(s.nextTuition || "0").toLocaleString()} <span className="text-teal-500/50 font-normal">(+6%)</span></span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        } catch { return null; }
+                      })()}
+
+                      {/* Uploaded documents */}
+                      {detail.application.returningDocumentKeys && (() => {
+                        try {
+                          const docs = JSON.parse(detail.application.returningDocumentKeys) as Array<{ key: string; url: string; label: string }>;
+                          if (!docs.length) return null;
+                          return (
+                            <div className="mt-4">
+                              <div className="text-white/40 text-xs uppercase tracking-wider mb-2">Uploaded Documents</div>
+                              <div className="space-y-2">
+                                {docs.map((doc, i) => (
+                                  <a key={i} href={doc.url} target="_blank" rel="noopener noreferrer"
+                                    className="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-2 text-sm transition-colors">
+                                    <span className="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded">{doc.label}</span>
+                                    <span className="text-white/70 truncate flex-1">{doc.key.split("/").pop()}</span>
+                                    <span className="text-white/30 text-xs shrink-0">↗ View</span>
+                                  </a>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        } catch { return null; }
+                      })()}
+
+                      {/* Scholarship attendance compliance */}
+                      {detail.application.scholarshipAttendanceViolation !== null && detail.application.scholarshipAttendanceViolation !== undefined && (
+                        <div className={`mt-4 rounded-xl p-3 border ${
+                          detail.application.scholarshipAttendanceViolation
+                            ? "bg-amber-500/10 border-amber-500/30"
+                            : "bg-emerald-500/10 border-emerald-500/20"
+                        }`}>
+                          <div className="text-xs font-bold mb-1 flex items-center gap-2">
+                            {detail.application.scholarshipAttendanceViolation
+                              ? <><span className="text-amber-400">⚠️</span><span className="text-amber-300">Attendance Concern Disclosed</span></>
+                              : <><span className="text-emerald-400">✓</span><span className="text-emerald-300">Attendance Confirmed Consistent</span></>
+                            }
+                          </div>
+                          {detail.application.scholarshipAttendanceViolation && detail.application.attendanceViolationDetails && (
+                            <p className="text-white/60 text-xs leading-relaxed mt-1">{detail.application.attendanceViolationDetails}</p>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
+
+                  {/* Scholarship Info — intentional duplicate anchor removed */}
+                  {false && null}
 
                   {/* Scholarship Info */}
                   {detail.application.scholarshipName && (

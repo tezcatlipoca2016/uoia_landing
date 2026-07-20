@@ -90,6 +90,13 @@ export const applications = mysqlTable("applications", {
   enrollmentYear: int("enrollmentYear"),
   yearsEnrolled: int("yearsEnrolled"),
   nextYearTuition: decimal("nextYearTuition", { precision: 12, scale: 2 }),
+  // Multi-student family: JSON array of { name, previousTuition, nextTuition, currency }
+  returningStudents: text("returningStudents"),
+  // Uploaded document S3 keys: JSON array of { key, url, label }
+  returningDocumentKeys: text("returningDocumentKeys"),
+  // Scholarship attendance compliance
+  scholarshipAttendanceViolation: boolean("scholarshipAttendanceViolation"),
+  attendanceViolationDetails: text("attendanceViolationDetails"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   acceptedAt: timestamp("acceptedAt"),

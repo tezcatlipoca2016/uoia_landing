@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, Loader2, RefreshCw, TrendingUp, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, Loader2, RefreshCw, TrendingUp, ChevronDown, ChevronUp, Plus, Trash2, Upload, Info, AlertTriangle, X } from "lucide-react";
 import { useState as useLocalState } from "react";
 
 const STRIPE_PROGRAMS = [
@@ -186,6 +186,17 @@ export default function Apply() {
   const [tuitionCurrency, setTuitionCurrency] = useState("MXN");
   const [enrollmentYear, setEnrollmentYear] = useState("");
   const [yearsEnrolled, setYearsEnrolled] = useState("");
+  // Multi-student family
+  type ReturningStudent = { id: string; name: string; previousTuition: string; currency: string };
+  const [returningStudents, setReturningStudents] = useState<ReturningStudent[]>([]);
+  // Document uploads
+  const [uploadedDocs, setUploadedDocs] = useState<Array<{ key: string; url: string; label: string; fileName: string }>>([]);
+  const [docUploading, setDocUploading] = useState(false);
+  // Scholarship attendance compliance
+  const [scholarshipAttendanceViolation, setScholarshipAttendanceViolation] = useState<boolean | null>(null);
+  const [attendanceViolationDetails, setAttendanceViolationDetails] = useState("");
+  // Tooltip visibility
+  const [showProjectionTooltip, setShowProjectionTooltip] = useState(false);
 
   // Compute 6% annual increase projections
   const tuitionNum = parseFloat(currentTuition.replace(/,/g, "")) || 0;
@@ -194,6 +205,40 @@ export default function Apply() {
   const year2Tuition = nextYearTuition * (1 + INCREASE_RATE);
   const year3Tuition = year2Tuition * (1 + INCREASE_RATE);
   const currencySymbol: Record<string, string> = { MXN: "MX$", USD: "$", EUR: "€", GBP: "£" };
+
+  // Document upload handler
+  const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 16 * 1024 * 1024) { toast.error("File must be under 16 MB."); return; }
+    setDocUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("label", file.name.includes("passport") || file.name.includes("Passport") ? "Passport" : "Medical Record");
+      const res = await fetch("/api/upload-returning-doc", { method: "POST", body: formData, credentials: "include" });
+      if (!res.ok) throw new Error("Upload failed");
+      const data = await res.json() as { key: string; url: string; label: string };
+      setUploadedDocs(prev => [...prev, { ...data, fileName: file.name }]);
+      toast.success(`${file.name} uploaded successfully.`);
+    } catch {
+      toast.error("Upload failed. Please try again.");
+    } finally {
+      setDocUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  // Multi-student helpers
+  const addReturningStudent = () => {
+    setReturningStudents(prev => [...prev, { id: crypto.randomUUID(), name: "", previousTuition: "", currency: "MXN" }]);
+  };
+  const removeReturningStudent = (id: string) => {
+    setReturningStudents(prev => prev.filter(s => s.id !== id));
+  };
+  const updateReturningStudent = (id: string, field: keyof ReturningStudent, value: string) => {
+    setReturningStudents(prev => prev.map(s => s.id === id ? { ...s, [field]: value } : s));
+  };
 
   const { data: programsList } = trpc.programs.list.useQuery();
   const checkoutMutation = trpc.payment.createCheckout.useMutation({
@@ -276,6 +321,19 @@ export default function Apply() {
       enrollmentYear: isReturning && enrollmentYear ? parseInt(enrollmentYear) : undefined,
       yearsEnrolled: isReturning && yearsEnrolled ? parseInt(yearsEnrolled) : undefined,
       nextYearTuition: isReturning && nextYearTuition > 0 ? nextYearTuition.toFixed(2) : undefined,
+      returningStudents: isReturning && returningStudents.length > 0
+        ? JSON.stringify(returningStudents.map(s => ({
+            name: s.name,
+            previousTuition: s.previousTuition,
+            nextTuition: s.previousTuition ? (parseFloat(s.previousTuition) * 1.06).toFixed(2) : "",
+            currency: s.currency,
+          })))
+        : undefined,
+      returningDocumentKeys: isReturning && uploadedDocs.length > 0
+        ? JSON.stringify(uploadedDocs.map(d => ({ key: d.key, url: d.url, label: d.label })))
+        : undefined,
+      scholarshipAttendanceViolation: isReturning && scholarshipAttendanceViolation !== null ? scholarshipAttendanceViolation : undefined,
+      attendanceViolationDetails: isReturning && scholarshipAttendanceViolation ? attendanceViolationDetails : undefined,
     });
   };
 
@@ -721,9 +779,28 @@ export default function Apply() {
                       {/* Live 6% calculator */}
                       {tuitionNum > 0 && (
                         <div className="bg-gradient-to-br from-teal-900/40 to-emerald-900/30 border border-teal-500/30 rounded-2xl p-5">
-                          <div className="flex items-center gap-2 mb-4">
+                          <div className="flex items-center gap-2 mb-4 relative">
                             <TrendingUp className="w-5 h-5 text-teal-400" />
                             <span className="text-teal-300 font-bold text-sm">Annual Tuition Projection (6% increase per year)</span>
+                            <button
+                              type="button"
+                              onMouseEnter={() => setShowProjectionTooltip(true)}
+                              onMouseLeave={() => setShowProjectionTooltip(false)}
+                              onFocus={() => setShowProjectionTooltip(true)}
+                              onBlur={() => setShowProjectionTooltip(false)}
+                              className="ml-1 text-white/30 hover:text-teal-400 transition-colors"
+                              aria-label="Why 6%?"
+                            >
+                              <Info className="w-4 h-4" />
+                            </button>
+                            {showProjectionTooltip && (
+                              <div className="absolute left-0 top-7 z-20 w-72 bg-slate-800 border border-teal-500/30 rounded-xl p-3 shadow-2xl">
+                                <div className="text-teal-300 font-bold text-xs mb-1">Why 6% per year?</div>
+                                <p className="text-white/70 text-xs leading-relaxed">
+                                  The annual 6% adjustment covers ongoing <strong className="text-white/90">facility upgrades</strong> (campus improvements, equipment, technology), <strong className="text-white/90">inflation</strong> in operational costs, and continued investment in program quality. This rate is applied consistently across all families to maintain fairness and transparency.
+                                </p>
+                              </div>
+                            )}
                           </div>
                           <div className="space-y-3">
                             <div className="flex items-center justify-between py-2 border-b border-white/10">
@@ -757,6 +834,177 @@ export default function Apply() {
                           <p className="text-white/30 text-xs mt-4 leading-relaxed">
                             The 6% annual adjustment reflects cost-of-living increases and program enhancements. Your Admissions Advisor will confirm the exact figure for your program and location.
                           </p>
+                        </div>
+                      )}
+
+                      {/* Multi-student family */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <Label className="text-emerald-300 text-sm font-bold">Additional Students in Your Family</Label>
+                          <button
+                            type="button"
+                            onClick={addReturningStudent}
+                            className="flex items-center gap-1.5 text-xs text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 px-3 py-1.5 rounded-lg transition-all"
+                          >
+                            <Plus className="w-3.5 h-3.5" /> Add Student
+                          </button>
+                        </div>
+                        <p className="text-white/40 text-xs mb-3">If you have more than one child re-enrolling, list each one below with their previous tuition so we can calculate their individual next-year rate.</p>
+                        {returningStudents.length === 0 && (
+                          <div className="text-white/25 text-xs text-center py-3 border border-dashed border-white/10 rounded-xl">No additional students added yet.</div>
+                        )}
+                        <div className="space-y-3">
+                          {returningStudents.map((s, idx) => (
+                            <div key={s.id} className="bg-white/5 border border-emerald-500/20 rounded-xl p-4">
+                              <div className="flex items-center justify-between mb-3">
+                                <span className="text-emerald-300 text-xs font-bold">Student {idx + 1}</span>
+                                <button type="button" onClick={() => removeReturningStudent(s.id)} className="text-white/30 hover:text-red-400 transition-colors">
+                                  <X className="w-4 h-4" />
+                                </button>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div className="sm:col-span-1">
+                                  <Label className="text-white/60 text-xs mb-1 block">Student Name</Label>
+                                  <Input
+                                    value={s.name}
+                                    onChange={e => updateReturningStudent(s.id, "name", e.target.value)}
+                                    placeholder="Full name"
+                                    className="bg-white/10 border-white/20 text-white placeholder:text-white/30 text-sm"
+                                  />
+                                </div>
+                                <div>
+                                  <Label className="text-white/60 text-xs mb-1 block">Currency</Label>
+                                  <Select value={s.currency} onValueChange={v => updateReturningStudent(s.id, "currency", v)}>
+                                    <SelectTrigger className="bg-white/10 border-white/20 text-white text-sm">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="MXN">MX$ MXN</SelectItem>
+                                      <SelectItem value="USD">$ USD</SelectItem>
+                                      <SelectItem value="EUR">€ EUR</SelectItem>
+                                      <SelectItem value="GBP">£ GBP</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                <div>
+                                  <Label className="text-white/60 text-xs mb-1 block">Previous Tuition</Label>
+                                  <Input
+                                    type="text"
+                                    inputMode="numeric"
+                                    value={s.previousTuition}
+                                    onChange={e => updateReturningStudent(s.id, "previousTuition", e.target.value.replace(/[^0-9.]/g, ""))}
+                                    placeholder="e.g. 15000"
+                                    className="bg-white/10 border-white/20 text-white placeholder:text-white/30 text-sm"
+                                  />
+                                </div>
+                              </div>
+                              {s.previousTuition && parseFloat(s.previousTuition) > 0 && (
+                                <div className="mt-2 flex items-center gap-2 text-xs">
+                                  <span className="text-white/40">Next year (+6%):</span>
+                                  <span className="text-teal-300 font-bold">
+                                    {currencySymbol[s.currency] || s.currency}{(parseFloat(s.previousTuition) * 1.06).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Document Upload */}
+                      <div>
+                        <Label className="text-emerald-300 text-sm font-bold mb-1 block">Upload Documents <span className="text-white/40 font-normal">(optional)</span></Label>
+                        <p className="text-white/40 text-xs mb-3">Upload any updated medical records, expired passports, or other documents that need to be refreshed in your file. Accepted: PDF, JPG, PNG (max 16 MB each).</p>
+                        <label className={`flex items-center justify-center gap-3 w-full border-2 border-dashed rounded-xl p-4 cursor-pointer transition-all ${
+                          docUploading ? "border-emerald-500/50 bg-emerald-500/10" : "border-white/20 hover:border-emerald-500/40 hover:bg-emerald-500/5"
+                        }`}>
+                          <input
+                            type="file"
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            className="hidden"
+                            onChange={handleDocUpload}
+                            disabled={docUploading}
+                          />
+                          {docUploading ? (
+                            <><Loader2 className="w-5 h-5 text-emerald-400 animate-spin" /><span className="text-emerald-300 text-sm">Uploading...</span></>
+                          ) : (
+                            <><Upload className="w-5 h-5 text-white/40" /><span className="text-white/50 text-sm">Click to upload a document</span></>
+                          )}
+                        </label>
+                        {uploadedDocs.length > 0 && (
+                          <div className="mt-3 space-y-2">
+                            {uploadedDocs.map((doc, i) => (
+                              <div key={i} className="flex items-center justify-between bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-2">
+                                <div className="flex items-center gap-2">
+                                  <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                                  <span className="text-white/80 text-xs truncate max-w-[200px]">{doc.fileName}</span>
+                                  <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 text-[10px] px-1.5">{doc.label}</Badge>
+                                </div>
+                                <button type="button" onClick={() => setUploadedDocs(prev => prev.filter((_, j) => j !== i))} className="text-white/30 hover:text-red-400 transition-colors ml-2">
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Scholarship Attendance Compliance */}
+                      {(scholarshipRequest || (isReturning)) && (
+                        <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-5">
+                          <div className="flex items-start gap-3 mb-4">
+                            <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+                            <div>
+                              <div className="text-amber-300 font-bold text-sm">Scholarship Attendance Compliance</div>
+                              <p className="text-white/60 text-xs mt-1 leading-relaxed">
+                                Our scholarship program requires consistent attendance. Families with more than 15 unexcused absences in the previous year may have their scholarship reviewed.
+                              </p>
+                            </div>
+                          </div>
+                          <Label className="text-amber-300 text-sm font-bold mb-3 block">
+                            Was your child absent more than 15 days last year while on a scholarship? *
+                          </Label>
+                          <div className="flex gap-3">
+                            <button
+                              type="button"
+                              onClick={() => setScholarshipAttendanceViolation(false)}
+                              className={`flex-1 py-3 rounded-xl border-2 font-bold text-sm transition-all ${
+                                scholarshipAttendanceViolation === false
+                                  ? "border-emerald-500 bg-emerald-500/20 text-emerald-300"
+                                  : "border-white/20 text-white/50 hover:border-white/40"
+                              }`}
+                            >
+                              ✓ No — attendance was consistent
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setScholarshipAttendanceViolation(true)}
+                              className={`flex-1 py-3 rounded-xl border-2 font-bold text-sm transition-all ${
+                                scholarshipAttendanceViolation === true
+                                  ? "border-amber-500 bg-amber-500/20 text-amber-300"
+                                  : "border-white/20 text-white/50 hover:border-white/40"
+                              }`}
+                            >
+                              Yes — there were absences
+                            </button>
+                          </div>
+                          {scholarshipAttendanceViolation === true && (
+                            <div className="mt-4">
+                              <Label className="text-amber-300 text-sm font-bold mb-2 block">Please briefly explain the circumstances</Label>
+                              <Textarea
+                                value={attendanceViolationDetails}
+                                onChange={e => setAttendanceViolationDetails(e.target.value)}
+                                placeholder="e.g. Medical emergency in March, family travel in April..."
+                                className="bg-white/10 border-amber-500/30 text-white placeholder:text-white/30 min-h-[80px]"
+                              />
+                              <p className="text-amber-400/70 text-xs mt-2">
+                                Our scholarship committee will review this as part of your re-enrollment. Honest disclosure helps us find the best path forward for your family.
+                              </p>
+                            </div>
+                          )}
+                          {scholarshipAttendanceViolation === false && (
+                            <p className="text-emerald-400/70 text-xs mt-3">Great — consistent attendance is one of the key factors in scholarship renewal.</p>
+                          )}
                         </div>
                       )}
                     </div>

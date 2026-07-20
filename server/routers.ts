@@ -451,17 +451,45 @@ export const appRouter = router({
         enrollmentYear: z.number().optional(),
         yearsEnrolled: z.number().optional(),
         nextYearTuition: z.string().optional(),
+        returningStudents: z.string().optional(),
+        returningDocumentKeys: z.string().optional(),
+        scholarshipAttendanceViolation: z.boolean().optional(),
+        attendanceViolationDetails: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
         const db = await getDb();
         if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         const leadId = nanoid(12).toUpperCase();
-        await db.insert(applications).values({ ...input, leadId, status: "prospective" });
+        await db.insert(applications).values({
+          ...input,
+          leadId,
+          status: "prospective",
+          // Persist new returning-student enhancement fields explicitly
+          returningStudents: input.returningStudents ?? null,
+          returningDocumentKeys: input.returningDocumentKeys ?? null,
+          scholarshipAttendanceViolation: input.scholarshipAttendanceViolation ?? null,
+          attendanceViolationDetails: input.attendanceViolationDetails ?? null,
+        });
         const scholarshipNote = input.scholarshipRequest
           ? ` | Scholarship requested — monthly budget: ${input.monthlyBudget || "not stated"}`
           : "";
+        const attendanceNote = input.isReturning && input.scholarshipAttendanceViolation !== undefined
+          ? input.scholarshipAttendanceViolation
+            ? ` | ⚠️ ATTENDANCE CONCERN: ${input.attendanceViolationDetails || "No details provided"}`
+            : " | ✓ Attendance confirmed consistent"
+          : "";
+        const multiStudentNote = input.isReturning && input.returningStudents
+          ? (() => {
+              try {
+                const students = JSON.parse(input.returningStudents) as Array<{ name: string; previousTuition: string; nextTuition: string; currency: string }>;
+                return students.length > 0
+                  ? ` | Additional students: ${students.map(s => `${s.name || "unnamed"} (${s.currency} ${s.previousTuition} → ${s.nextTuition})`).join(", ")}`
+                  : "";
+              } catch { return ""; }
+            })()
+          : "";
         const returningNote = input.isReturning
-          ? ` | RETURNING FAMILY — Student ID: ${input.existingStudentId || "not provided"}, Current tuition: ${input.tuitionCurrency || ""}${input.currentTuition || "?"}, Next year (6% increase): ${input.tuitionCurrency || ""}${input.nextYearTuition || "?"}`
+          ? ` | RETURNING FAMILY — Student ID: ${input.existingStudentId || "not provided"}, Current tuition: ${input.tuitionCurrency || ""}${input.currentTuition || "?"}, Next year (6% increase): ${input.tuitionCurrency || ""}${input.nextYearTuition || "?"}${multiStudentNote}${attendanceNote}`
           : "";
         await notifyOwner({
           title: input.isReturning ? "Re-Enrollment Request" : "New Admissions Inquiry",
