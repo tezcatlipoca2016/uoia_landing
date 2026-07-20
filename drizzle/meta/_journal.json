@@ -71,6 +71,13 @@
       "when": 1783908170152,
       "tag": "0009_abandoned_vivisector",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1784515148471,
+      "tag": "0010_wet_bishop",
+      "breakpoints": true
     }
   ]
 }

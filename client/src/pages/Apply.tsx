@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, Loader2 } from "lucide-react";
+import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, Loader2, RefreshCw, TrendingUp, ChevronDown, ChevronUp } from "lucide-react";
 import { useState as useLocalState } from "react";
 
 const STRIPE_PROGRAMS = [
@@ -179,6 +179,21 @@ export default function Apply() {
   const [scholarshipEssay, setScholarshipEssay] = useState("");
   const [gradesDescription, setGradesDescription] = useState("");
   const [extracurriculars, setExtracurriculars] = useState("");
+  // Returning student state
+  const [isReturning, setIsReturning] = useState(false);
+  const [existingStudentId, setExistingStudentId] = useState("");
+  const [currentTuition, setCurrentTuition] = useState("");
+  const [tuitionCurrency, setTuitionCurrency] = useState("MXN");
+  const [enrollmentYear, setEnrollmentYear] = useState("");
+  const [yearsEnrolled, setYearsEnrolled] = useState("");
+
+  // Compute 6% annual increase projections
+  const tuitionNum = parseFloat(currentTuition.replace(/,/g, "")) || 0;
+  const INCREASE_RATE = 0.06;
+  const nextYearTuition = tuitionNum > 0 ? tuitionNum * (1 + INCREASE_RATE) : 0;
+  const year2Tuition = nextYearTuition * (1 + INCREASE_RATE);
+  const year3Tuition = year2Tuition * (1 + INCREASE_RATE);
+  const currencySymbol: Record<string, string> = { MXN: "MX$", USD: "$", EUR: "€", GBP: "£" };
 
   const { data: programsList } = trpc.programs.list.useQuery();
   const checkoutMutation = trpc.payment.createCheckout.useMutation({
@@ -223,9 +238,21 @@ export default function Apply() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.studentFirstName || !form.studentLastName || !form.parentName || !form.parentEmail) {
-      toast.error("Please fill in all required fields.");
-      return;
+    // Returning families only need parent email + student first name to re-enroll
+    if (isReturning) {
+      if (!form.parentEmail) {
+        toast.error("Please provide your parent / guardian email so we can match your record.");
+        return;
+      }
+      if (!form.studentFirstName) {
+        toast.error("Please provide your student's first name to confirm the re-enrollment.");
+        return;
+      }
+    } else {
+      if (!form.studentFirstName || !form.studentLastName || !form.parentName || !form.parentEmail) {
+        toast.error("Please fill in all required fields.");
+        return;
+      }
     }
     if (scholarshipRequest && !monthlyBudget) {
       toast.error("Please select your monthly budget range to apply for a scholarship.");
@@ -241,6 +268,14 @@ export default function Apply() {
       scholarshipEssay: scholarshipRequest ? scholarshipEssay : undefined,
       gradesDescription: scholarshipRequest ? gradesDescription : undefined,
       extracurriculars: scholarshipRequest ? extracurriculars : undefined,
+      // Returning student fields
+      isReturning,
+      existingStudentId: isReturning ? existingStudentId : undefined,
+      currentTuition: isReturning && tuitionNum > 0 ? currentTuition : undefined,
+      tuitionCurrency: isReturning ? tuitionCurrency : undefined,
+      enrollmentYear: isReturning && enrollmentYear ? parseInt(enrollmentYear) : undefined,
+      yearsEnrolled: isReturning && yearsEnrolled ? parseInt(yearsEnrolled) : undefined,
+      nextYearTuition: isReturning && nextYearTuition > 0 ? nextYearTuition.toFixed(2) : undefined,
     });
   };
 
@@ -568,11 +603,171 @@ export default function Apply() {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
+
+                {/* Returning Family Toggle */}
+                <div className={`rounded-2xl overflow-hidden border-2 transition-all ${
+                  isReturning ? "border-emerald-500/50 bg-emerald-500/5" : "border-white/10 bg-white/3"
+                }`}>
+                  <button
+                    type="button"
+                    onClick={() => setIsReturning(!isReturning)}
+                    className="w-full flex items-center justify-between p-5 hover:bg-white/5 transition-all"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+                        isReturning ? "bg-emerald-500" : "bg-white/10"
+                      }`}>
+                        <RefreshCw className={`w-5 h-5 ${ isReturning ? "text-white" : "text-white/50" }`} />
+                      </div>
+                      <div className="text-left">
+                        <div className={`font-bold text-sm ${ isReturning ? "text-emerald-300" : "text-white/80" }`}>
+                          Returning Family Re-Enrollment
+                        </div>
+                        <div className="text-white/40 text-xs mt-0.5">
+                          Already enrolled? Skip what we have on file and confirm your next year tuition.
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {isReturning && <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 text-xs">Active</Badge>}
+                      {isReturning ? <ChevronUp className="w-4 h-4 text-white/50" /> : <ChevronDown className="w-4 h-4 text-white/50" />}
+                    </div>
+                  </button>
+
+                  {isReturning && (
+                    <div className="px-5 pb-5 space-y-5 border-t border-emerald-500/20">
+                      {/* Skip notice */}
+                      <div className="mt-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4">
+                        <div className="flex items-start gap-3">
+                          <CheckCircle className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                          <div>
+                            <div className="text-emerald-300 font-bold text-sm mb-1">Welcome back!</div>
+                            <p className="text-white/60 text-xs leading-relaxed">
+                              As a returning family, your student's academic records, parent contact details, and program history are already on file.
+                              Fill in only what has changed — your Admissions Advisor will confirm the rest with you directly.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Existing Student ID */}
+                      <div>
+                        <Label className="text-emerald-300 text-sm font-bold mb-1 block">Existing Student ID <span className="text-white/40 font-normal">(optional)</span></Label>
+                        <p className="text-white/40 text-xs mb-2">Found in your previous acceptance letter or enrollment confirmation email.</p>
+                        <Input
+                          value={existingStudentId}
+                          onChange={e => setExistingStudentId(e.target.value.toUpperCase())}
+                          placeholder="e.g. UNI-XXXXX001"
+                          className="bg-white/10 border-emerald-500/30 text-white placeholder:text-white/30 font-mono tracking-wider"
+                        />
+                      </div>
+
+                      {/* Years enrolled */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label className="text-emerald-300 text-sm font-bold mb-1 block">First Enrollment Year</Label>
+                          <Input
+                            type="number"
+                            min={2010}
+                            max={new Date().getFullYear()}
+                            value={enrollmentYear}
+                            onChange={e => setEnrollmentYear(e.target.value)}
+                            placeholder={String(new Date().getFullYear() - 1)}
+                            className="bg-white/10 border-emerald-500/30 text-white placeholder:text-white/30"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-emerald-300 text-sm font-bold mb-1 block">Years with Us</Label>
+                          <Select onValueChange={setYearsEnrolled} value={yearsEnrolled}>
+                            <SelectTrigger className="bg-white/10 border-emerald-500/30 text-white">
+                              <SelectValue placeholder="Select" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {[1,2,3,4,5,6,7,8,9,10].map(n => (
+                                <SelectItem key={n} value={String(n)}>{n} {n === 1 ? "year" : "years"}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      {/* Current tuition + currency */}
+                      <div>
+                        <Label className="text-emerald-300 text-sm font-bold mb-1 block">Current Tuition Amount</Label>
+                        <p className="text-white/40 text-xs mb-2">Enter what you are paying now. We will calculate your next year rate with the 6% annual adjustment.</p>
+                        <div className="flex gap-3">
+                          <Select onValueChange={setTuitionCurrency} value={tuitionCurrency}>
+                            <SelectTrigger className="w-28 bg-white/10 border-emerald-500/30 text-white shrink-0">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="MXN">MX$ MXN</SelectItem>
+                              <SelectItem value="USD">$ USD</SelectItem>
+                              <SelectItem value="EUR">€ EUR</SelectItem>
+                              <SelectItem value="GBP">£ GBP</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Input
+                            type="text"
+                            inputMode="numeric"
+                            value={currentTuition}
+                            onChange={e => setCurrentTuition(e.target.value.replace(/[^0-9.]/g, ""))}
+                            placeholder="e.g. 15000"
+                            className="flex-1 bg-white/10 border-emerald-500/30 text-white placeholder:text-white/30"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Live 6% calculator */}
+                      {tuitionNum > 0 && (
+                        <div className="bg-gradient-to-br from-teal-900/40 to-emerald-900/30 border border-teal-500/30 rounded-2xl p-5">
+                          <div className="flex items-center gap-2 mb-4">
+                            <TrendingUp className="w-5 h-5 text-teal-400" />
+                            <span className="text-teal-300 font-bold text-sm">Annual Tuition Projection (6% increase per year)</span>
+                          </div>
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between py-2 border-b border-white/10">
+                              <span className="text-white/60 text-sm">Current year (what you pay now)</span>
+                              <span className="text-white font-bold">{currencySymbol[tuitionCurrency]}{tuitionNum.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
+                            </div>
+                            {(() => {
+                              const baseYear = enrollmentYear ? parseInt(enrollmentYear) : new Date().getFullYear();
+                              const ny = baseYear + 1;
+                              return (
+                                <>
+                                  <div className="flex items-center justify-between py-2 border-b border-teal-500/20 bg-teal-500/10 px-3 rounded-xl">
+                                    <div>
+                                      <span className="text-teal-300 font-bold text-sm">Next year ({ny}–{ny + 1})</span>
+                                      <span className="ml-2 text-xs bg-teal-500/20 text-teal-400 border border-teal-500/30 px-1.5 py-0.5 rounded font-bold">+6%</span>
+                                    </div>
+                                    <span className="text-teal-300 font-black text-lg">{currencySymbol[tuitionCurrency]}{nextYearTuition.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
+                                  </div>
+                                  <div className="flex items-center justify-between py-1.5 px-1">
+                                    <span className="text-white/40 text-xs">Year after ({ny + 1}–{ny + 2})</span>
+                                    <span className="text-white/60 text-sm font-semibold">{currencySymbol[tuitionCurrency]}{year2Tuition.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
+                                  </div>
+                                  <div className="flex items-center justify-between py-1.5 px-1">
+                                    <span className="text-white/40 text-xs">3 years from now ({ny + 2}–{ny + 3})</span>
+                                    <span className="text-white/60 text-sm font-semibold">{currencySymbol[tuitionCurrency]}{year3Tuition.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
+                                  </div>
+                                </>
+                              );
+                            })()}
+                          </div>
+                          <p className="text-white/30 text-xs mt-4 leading-relaxed">
+                            The 6% annual adjustment reflects cost-of-living increases and program enhancements. Your Admissions Advisor will confirm the exact figure for your program and location.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 {/* Student Info */}
                 <div>
                   <h3 className="text-white font-bold mb-4 flex items-center gap-2">
                     <span className="w-6 h-6 bg-teal-600 rounded-full flex items-center justify-center text-xs text-white font-black">1</span>
-                    Student Information
+                    Student Information {isReturning && <span className="text-white/40 text-xs font-normal">(confirm or update)</span>}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>

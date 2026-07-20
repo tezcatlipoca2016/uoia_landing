@@ -443,6 +443,14 @@ export const appRouter = router({
         scholarshipEssay: z.string().optional(),
         gradesDescription: z.string().optional(),
         extracurriculars: z.string().optional(),
+        // Returning student fields
+        isReturning: z.boolean().optional(),
+        existingStudentId: z.string().optional(),
+        currentTuition: z.string().optional(),
+        tuitionCurrency: z.string().optional(),
+        enrollmentYear: z.number().optional(),
+        yearsEnrolled: z.number().optional(),
+        nextYearTuition: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
         const db = await getDb();
@@ -452,9 +460,12 @@ export const appRouter = router({
         const scholarshipNote = input.scholarshipRequest
           ? ` | Scholarship requested — monthly budget: ${input.monthlyBudget || "not stated"}`
           : "";
+        const returningNote = input.isReturning
+          ? ` | RETURNING FAMILY — Student ID: ${input.existingStudentId || "not provided"}, Current tuition: ${input.tuitionCurrency || ""}${input.currentTuition || "?"}, Next year (6% increase): ${input.tuitionCurrency || ""}${input.nextYearTuition || "?"}`
+          : "";
         await notifyOwner({
-          title: "New Admissions Inquiry",
-          content: `New application from ${input.parentName} for student ${input.studentFirstName} ${input.studentLastName}. Lead ID: ${leadId}. Country: ${input.country || "Unknown"}.${scholarshipNote}`,
+          title: input.isReturning ? "Re-Enrollment Request" : "New Admissions Inquiry",
+          content: `${input.isReturning ? "Re-enrollment" : "New application"} from ${input.parentName} for student ${input.studentFirstName} ${input.studentLastName}. Lead ID: ${leadId}. Country: ${input.country || "Unknown"}.${scholarshipNote}${returningNote}`,
         });
         return { leadId, success: true };
       }),

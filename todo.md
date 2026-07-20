@@ -186,3 +186,12 @@
 - [x] Add Staff Management tab to Admin Dashboard (create/edit/deactivate staff accounts)
 - [x] Role-based access: admin sees all tabs, teacher sees only Journal Review tab
 - [x] Logout button in Admin Dashboard header for staff sessions
+
+## Sprint: Returning Students Re-Enrollment
+- [x] Add returning student fields to applications schema: isReturning, studentId (existing), currentTuition, enrollmentYear, yearsEnrolled
+- [x] Run pnpm db:push for returning student schema changes
+- [x] Update admissions.submit tRPC procedure to accept returning student fields
+- [x] Build Returning Student toggle at top of Apply form (new vs returning family)
+- [x] Returning family path: pre-fill skip notice, Student ID lookup field, current tuition input
+- [x] Live 6% annual increase calculator showing next year tuition and multi-year projection table
+- [x] Admin Dashboard: show isReturning badge and tuition history in application detail view

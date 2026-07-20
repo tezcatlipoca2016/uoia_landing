@@ -302,7 +302,10 @@ export default function AdminDashboard() {
                       <div className="text-white/50 text-sm">Student ID: <span className="font-mono text-amber-400">{detail.application.studentId}</span></div>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                    {detail.application.isReturning && (
+                      <Badge className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs px-2 py-1">↩ Returning Family</Badge>
+                    )}
                     <Badge className={`${STATUS_COLORS[detail.application.status]} text-sm px-3 py-1`}>{STATUS_LABELS[detail.application.status]}</Badge>
                     {detail.application.isArchived ? (
                       <Button
@@ -357,6 +360,33 @@ export default function AdminDashboard() {
                     <div className="bg-white/5 rounded-xl p-4">
                       <div className="text-white/40 text-xs uppercase tracking-wider mb-2">Message</div>
                       <p className="text-white/80 text-sm leading-relaxed">{detail.application.message}</p>
+                    </div>
+                  )}
+
+                  {/* Returning Student Tuition History */}
+                  {detail.application.isReturning && (
+                    <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4">
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className="text-emerald-400 text-lg">↩</span>
+                        <span className="text-emerald-300 font-bold">Returning Family — Tuition History</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        {detail.application.existingStudentId && (
+                          <div className="col-span-2"><div className="text-white/40 text-xs">Existing Student ID</div><div className="text-white font-mono font-bold">{detail.application.existingStudentId}</div></div>
+                        )}
+                        {detail.application.enrollmentYear && (
+                          <div><div className="text-white/40 text-xs">First Enrolled</div><div className="text-white font-bold">{detail.application.enrollmentYear}</div></div>
+                        )}
+                        {detail.application.yearsEnrolled && (
+                          <div><div className="text-white/40 text-xs">Years with Academy</div><div className="text-white font-bold">{detail.application.yearsEnrolled} {detail.application.yearsEnrolled === 1 ? "year" : "years"}</div></div>
+                        )}
+                        {detail.application.currentTuition && (
+                          <div><div className="text-white/40 text-xs">Current Tuition</div><div className="text-white font-bold">{detail.application.tuitionCurrency || ""} {parseFloat(detail.application.currentTuition).toLocaleString()}</div></div>
+                        )}
+                        {detail.application.nextYearTuition && (
+                          <div><div className="text-white/40 text-xs">Next Year (+6%)</div><div className="text-emerald-400 font-black">{detail.application.tuitionCurrency || ""} {parseFloat(detail.application.nextYearTuition).toLocaleString()}</div></div>
+                        )}
+                      </div>
                     </div>
                   )}
 
