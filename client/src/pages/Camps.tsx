@@ -208,6 +208,59 @@ export default function Camps() {
         </div>
       </section>
 
+      {/* First Day Video */}
+      <section className="py-12 px-6">
+        <div className="max-w-6xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="bg-gradient-to-br from-yellow-500/10 to-orange-500/10 border border-yellow-400/20 rounded-3xl p-8"
+          >
+            <div className="flex flex-col lg:flex-row gap-8 items-center">
+              {/* Text */}
+              <div className="lg:w-1/2">
+                <span className="inline-flex items-center gap-2 px-3 py-1.5 bg-red-500/20 border border-red-500/30 text-red-300 rounded-full text-xs font-bold mb-4">
+                  <span className="w-2 h-2 bg-red-400 rounded-full animate-pulse" />
+                  🎬 Now Live on YouTube
+                </span>
+                <h3 className="text-3xl font-black text-white mb-3">
+                  Our First Day! ☀️🚀
+                </h3>
+                <p className="text-white/70 text-lg leading-relaxed mb-4">
+                  We kicked off Summer STEAM Camp 2026 and it was incredible! Watch the highlights from our very first day — students diving into coding, game development, and making new friends.
+                </p>
+                <a
+                  href="https://www.youtube.com/shorts/YdtJ_gPRXW0"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl transition-colors text-sm"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                  Watch on YouTube Shorts
+                </a>
+              </div>
+              {/* Embedded Short */}
+              <div className="lg:w-1/2 w-full flex justify-center">
+                <div className="relative w-full max-w-xs">
+                  <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/20 to-red-500/20 rounded-2xl blur-xl" />
+                  <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10" style={{ aspectRatio: '9/16', maxHeight: '480px' }}>
+                    <iframe
+                      src="https://www.youtube.com/embed/YdtJ_gPRXW0"
+                      title="First Day of Summer STEAM Camp 2026"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="w-full h-full"
+                      style={{ border: 'none' }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* All Sessions */}
       <section className="py-20 px-6">
         <div className="max-w-6xl mx-auto">

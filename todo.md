@@ -211,3 +211,8 @@
 ## Sprint: Liota Camps Integration
 - [x] Add "Camps" nav item to NavBar with dropdown listing camp types linking to liotacamps.com
 - [x] Add Liota Camps feature card/button on the homepage
+
+## Sprint: Careers / Recruitment Page
+- [ ] Create /careers page with Lead Learning Guide job posting (bilingual ES/EN)
+- [ ] Add Careers link to Academy dropdown in NavBar
+- [ ] Register /careers route in App.tsx
