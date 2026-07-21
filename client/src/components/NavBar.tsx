@@ -48,8 +48,14 @@ const NAV_LINKS = [
       { label: "TikTok", href: "https://www.tiktok.com/@universaloneacademy", icon: Music2, desc: "Short-form highlights & reels", external: true },
     ],
   },
-  { label: "Blog", href: "/blog" },
-  { label: "About", href: "/about" },
+  {
+    label: "About",
+    href: "/about",
+    children: [
+      { label: "About Us", href: "/about", icon: Users, desc: "Our mission, team & story" },
+      { label: "Blog", href: "/blog", icon: BookOpen, desc: "News, updates & insights from the academy" },
+    ],
+  },
   { label: "Contact", href: "/contact" },
   { label: "Track Application", href: "/portal" },
 ];
