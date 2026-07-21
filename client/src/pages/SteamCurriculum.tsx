@@ -143,7 +143,7 @@ export default function SteamCurriculum() {
       <NavBar />
 
       {/* Hero */}
-      <section className="relative pt-32 pb-24 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 overflow-hidden">
+      <section className="relative pt-24 lg:pt-32 pb-24 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0" style={{
             backgroundImage: "radial-gradient(circle at 1px 1px, rgba(99,179,237,0.4) 1px, transparent 0)",

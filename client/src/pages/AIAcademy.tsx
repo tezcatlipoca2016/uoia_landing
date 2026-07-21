@@ -122,7 +122,7 @@ export default function AIAcademy() {
       <NavBar />
 
       {/* Hero */}
-      <section className="relative pt-32 pb-20 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-900 overflow-hidden">
+      <section className="relative pt-24 lg:pt-32 pb-20 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-900 overflow-hidden">
         {/* Animated grid background */}
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0" style={{

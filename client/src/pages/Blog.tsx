@@ -38,7 +38,7 @@ export default function Blog() {
       <NavBar />
 
       {/* Hero */}
-      <section className="relative bg-gradient-to-br from-slate-900 via-teal-900 to-emerald-900 pt-28 pb-16 overflow-hidden">
+      <section className="relative bg-gradient-to-br from-slate-900 via-teal-900 to-emerald-900 pt-24 lg:pt-32 pb-16 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-10 left-10 w-64 h-64 bg-teal-400 rounded-full blur-3xl" />
           <div className="absolute bottom-10 right-10 w-48 h-48 bg-emerald-400 rounded-full blur-3xl" />

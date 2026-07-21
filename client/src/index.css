@@ -160,6 +160,21 @@
     min-width: 0;
   }
 
+  /*
+   * .page-hero — standard top padding for first sections on pages with a fixed navbar.
+   * Mobile navbar: 64px (h-16). Desktop navbar: 80px (h-20).
+   * Use pt-20 (80px) on mobile + pt-24 (96px) on desktop as safe minimum clearance.
+   */
+  .page-hero {
+    padding-top: 5rem;   /* 80px — clears 64px mobile navbar + 16px breathing room */
+  }
+
+  @media (min-width: 1024px) {
+    .page-hero {
+      padding-top: 6rem; /* 96px — clears 80px desktop navbar + 16px breathing room */
+    }
+  }
+
   @media (min-width: 640px) {
     .container {
       padding-left: 1.5rem; /* 24px - tablet padding */

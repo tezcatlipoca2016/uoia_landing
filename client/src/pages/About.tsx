@@ -35,7 +35,7 @@ export default function About() {
       <NavBar />
 
       {/* Hero */}
-      <section className="relative pt-32 pb-24 px-4 overflow-hidden">
+      <section className="relative pt-24 lg:pt-32 pb-24 px-4 overflow-hidden">
         <div className="absolute inset-0 opacity-20">
           <div className="absolute top-20 left-1/3 w-96 h-96 bg-teal-500 rounded-full blur-3xl" />
           <div className="absolute bottom-10 right-1/4 w-80 h-80 bg-purple-500 rounded-full blur-3xl" />

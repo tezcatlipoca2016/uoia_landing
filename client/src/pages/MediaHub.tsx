@@ -127,7 +127,7 @@ export default function MediaHub() {
       <NavBar />
 
       {/* Hero */}
-      <section className="relative pt-28 pb-16 overflow-hidden">
+      <section className="relative pt-24 lg:pt-32 pb-16 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-teal-900/30 via-slate-950 to-purple-900/20" />
         <div className="absolute top-20 left-1/4 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-orange-500/10 rounded-full blur-3xl" />
@@ -178,7 +178,7 @@ export default function MediaHub() {
       </section>
 
       {/* Tab Navigation */}
-      <div className="sticky top-16 z-40 bg-slate-950/95 backdrop-blur border-b border-white/10">
+      <div className="sticky top-16 lg:top-20 z-40 bg-slate-950/95 backdrop-blur border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex gap-1 py-3">
             {[

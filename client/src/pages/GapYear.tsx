@@ -166,7 +166,7 @@ export default function GapYear() {
       <NavBar />
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <section className="relative pt-32 pb-24 bg-gradient-to-br from-[#0d1b3e] via-[#1a3a6e] to-[#0a2a5e] overflow-hidden">
+      <section className="relative pt-24 lg:pt-32 pb-24 bg-gradient-to-br from-[#0d1b3e] via-[#1a3a6e] to-[#0a2a5e] overflow-hidden">
         <div
           className="absolute inset-0 opacity-10"
           style={{
