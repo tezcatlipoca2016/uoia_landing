@@ -294,6 +294,26 @@ export const journalReviews = mysqlTable("journal_reviews", {
 export type JournalReview = typeof journalReviews.$inferSelect;
 export type InsertJournalReview = typeof journalReviews.$inferInsert;
 
+// ─── Staff / Job Applications (submitted via /apply Work With Us section) ─────────
+export const staffApplications = mysqlTable("staff_applications", {
+  id: int("id").autoincrement().primaryKey(),
+  appId: varchar("appId", { length: 32 }).notNull().unique(), // e.g. STAFF-XXXXXX
+  fullName: varchar("fullName", { length: 200 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  phone: varchar("phone", { length: 50 }),
+  positionInterest: varchar("positionInterest", { length: 200 }).notNull(),
+  cvKey: varchar("cvKey", { length: 500 }), // S3 key for uploaded CV/resume PDF
+  cvUrl: varchar("cvUrl", { length: 1000 }),
+  coverLetter: text("coverLetter"),
+  status: mysqlEnum("staffAppStatus", ["new", "reviewing", "interview", "hired", "declined"]).default("new").notNull(),
+  adminNotes: text("adminNotes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type StaffApplication = typeof staffApplications.$inferSelect;
+export type InsertStaffApplication = typeof staffApplications.$inferInsert;
+
 // ─── Staff Accounts (independent email+password login for admin/teacher access) ─
 export const staffAccounts = mysqlTable("staff_accounts", {
   id: int("id").autoincrement().primaryKey(),

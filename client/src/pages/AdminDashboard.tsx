@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -49,7 +49,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
 };
 
-type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff";
+type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps";
 
 export default function AdminDashboard() {
   const { user, loading } = useAuth();
@@ -203,7 +203,7 @@ export default function AdminDashboard() {
       {/* Tabs */}
       <div className="px-6 mb-6">
         <div className="flex gap-2 bg-white/5 rounded-xl p-1 w-fit flex-wrap">
-          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff"] : ["journals"]).map(tab => (
+          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps"] : ["journals"]).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as TabType)}
@@ -213,7 +213,8 @@ export default function AdminDashboard() {
                 : tab === "programs" ? "Program Pricing"
                 : tab === "scholarships" ? "Scholarship Types"
                 : tab === "journals" ? "📓 Journal Review"
-                : "👥 Staff Management"}
+                : tab === "staff" ? "👥 Staff Management"
+                : "💼 Staff Applications"}
             </button>
           ))}
         </div>
@@ -627,6 +628,10 @@ export default function AdminDashboard() {
 
       {activeTab === "staff" && currentRole === "admin" && (
         <StaffManagementPanel />
+      )}
+
+      {activeTab === "staffApps" && currentRole === "admin" && (
+        <StaffApplicationsPanel />
       )}
 
       {/* Scholarship Assignment Modal */}
@@ -1387,6 +1392,199 @@ function StaffManagementPanel() {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+// ─── Staff Applications Panel ────────────────────────────────────────────────
+function StaffApplicationsPanel() {
+  const utils = trpc.useUtils();
+  const [statusFilter, setStatusFilter] = useState("");
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [notesInput, setNotesInput] = useState("");
+
+  const { data: apps, isLoading } = trpc.staffApplications.adminList.useQuery(
+    { status: statusFilter || undefined },
+    { staleTime: 30_000 }
+  );
+
+  const updateStatus = trpc.staffApplications.updateStatus.useMutation({
+    onSuccess: () => {
+      utils.staffApplications.adminList.invalidate();
+      toast.success("Status updated.");
+    },
+    onError: () => toast.error("Failed to update status."),
+  });
+
+  const selected = apps?.find(a => a.id === selectedId);
+
+  const STATUS_COLORS: Record<string, string> = {
+    new: "bg-blue-500/20 text-blue-300 border-blue-500/30",
+    reviewing: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+    interview: "bg-purple-500/20 text-purple-300 border-purple-500/30",
+    hired: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+    declined: "bg-red-500/20 text-red-300 border-red-500/30",
+  };
+
+  return (
+    <div className="px-6 pb-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
+      {/* List */}
+      <div className="lg:col-span-2">
+        <div className="flex gap-3 mb-4 flex-wrap">
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-40 bg-white/5 border-white/10 text-white">
+              <SelectValue placeholder="All Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All</SelectItem>
+              <SelectItem value="new">New</SelectItem>
+              <SelectItem value="reviewing">Reviewing</SelectItem>
+              <SelectItem value="interview">Interview</SelectItem>
+              <SelectItem value="hired">Hired</SelectItem>
+              <SelectItem value="declined">Declined</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {isLoading ? (
+          <div className="text-white/40 text-sm py-8 text-center">Loading applications...</div>
+        ) : !apps?.length ? (
+          <div className="text-white/40 text-sm py-8 text-center">No staff applications yet.</div>
+        ) : (
+          <div className="space-y-3">
+            {apps.map(app => (
+              <Card
+                key={app.id}
+                onClick={() => { setSelectedId(app.id); setNotesInput(app.adminNotes ?? ""); }}
+                className={`cursor-pointer transition-all border ${selectedId === app.id ? "bg-purple-600/20 border-purple-500/50" : "bg-white/5 border-white/10 hover:border-white/30"}`}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between mb-1">
+                    <div className="font-bold text-white text-sm">{app.fullName}</div>
+                    <Badge className={`text-xs border ${STATUS_COLORS[app.status] ?? "bg-white/10 text-white/50 border-white/20"}`}>
+                      {app.status}
+                    </Badge>
+                  </div>
+                  <div className="text-white/50 text-xs mb-1">{app.email}</div>
+                  <div className="text-purple-300 text-xs font-medium">{app.positionInterest}</div>
+                  <div className="text-white/30 text-xs mt-1">{app.appId} · {new Date(app.createdAt).toLocaleDateString()}</div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Detail */}
+      <div className="lg:col-span-3">
+        {!selected ? (
+          <div className="flex items-center justify-center h-64 text-white/30 text-sm">
+            Select an application to review
+          </div>
+        ) : (
+          <Card className="bg-white/5 border-white/10">
+            <CardHeader>
+              <div className="flex items-start justify-between">
+                <div>
+                  <CardTitle className="text-white text-xl font-black">{selected.fullName}</CardTitle>
+                  <CardDescription className="text-white/50">{selected.appId}</CardDescription>
+                </div>
+                <Badge className={`text-xs border ${STATUS_COLORS[selected.status] ?? "bg-white/10 text-white/50 border-white/20"}`}>
+                  {selected.status}
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              {/* Contact info */}
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <div className="text-white/40 text-xs mb-1">Email</div>
+                  <div className="text-white font-medium">{selected.email}</div>
+                </div>
+                {selected.phone && (
+                  <div>
+                    <div className="text-white/40 text-xs mb-1">Phone</div>
+                    <div className="text-white font-medium">{selected.phone}</div>
+                  </div>
+                )}
+                <div>
+                  <div className="text-white/40 text-xs mb-1">Position of Interest</div>
+                  <div className="text-purple-300 font-semibold">{selected.positionInterest}</div>
+                </div>
+                <div>
+                  <div className="text-white/40 text-xs mb-1">Applied</div>
+                  <div className="text-white">{new Date(selected.createdAt).toLocaleString()}</div>
+                </div>
+              </div>
+
+              {/* CV */}
+              {selected.cvUrl && (
+                <div className="bg-purple-500/10 border border-purple-500/20 rounded-xl p-4">
+                  <div className="text-white/60 text-xs mb-2 font-semibold uppercase tracking-wide">CV / Resume</div>
+                  <a
+                    href={selected.cvUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-purple-300 hover:text-purple-200 text-sm font-medium"
+                  >
+                    <FileText className="w-4 h-4" /> View CV / Resume ↗
+                  </a>
+                </div>
+              )}
+
+              {/* Cover Letter */}
+              {selected.coverLetter && (
+                <div>
+                  <div className="text-white/40 text-xs mb-2 font-semibold uppercase tracking-wide">Cover Letter</div>
+                  <div className="bg-white/5 rounded-xl p-4 text-white/70 text-sm leading-relaxed whitespace-pre-wrap">
+                    {selected.coverLetter}
+                  </div>
+                </div>
+              )}
+
+              {/* Status Update */}
+              <div className="border-t border-white/10 pt-4">
+                <div className="text-white/60 text-xs mb-3 font-semibold uppercase tracking-wide">Update Status</div>
+                <div className="flex gap-2 flex-wrap mb-4">
+                  {(["new", "reviewing", "interview", "hired", "declined"] as const).map(s => (
+                    <button
+                      key={s}
+                      onClick={() => updateStatus.mutate({ id: selected.id, status: s })}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border capitalize ${
+                        selected.status === s
+                          ? (STATUS_COLORS[s] ?? "bg-white/20 text-white border-white/30")
+                          : "bg-white/5 text-white/40 border-white/10 hover:border-white/30 hover:text-white/70"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Admin Notes */}
+                <div>
+                  <Label className="text-white/60 text-xs mb-2 block font-semibold uppercase tracking-wide">Admin Notes</Label>
+                  <Textarea
+                    value={notesInput}
+                    onChange={e => setNotesInput(e.target.value)}
+                    placeholder="Internal notes about this candidate..."
+                    rows={3}
+                    className="bg-white/10 border-white/20 text-white placeholder:text-white/30 resize-none text-sm mb-2"
+                  />
+                  <Button
+                    size="sm"
+                    onClick={() => updateStatus.mutate({ id: selected.id, adminNotes: notesInput })}
+                    disabled={updateStatus.isPending}
+                    className="bg-purple-600 hover:bg-purple-700 text-white text-xs"
+                  >
+                    Save Notes
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
     </div>
   );
 }

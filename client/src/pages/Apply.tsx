@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, Loader2, RefreshCw, TrendingUp, ChevronDown, ChevronUp, Plus, Trash2, Upload, Info, AlertTriangle, X } from "lucide-react";
+import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, Loader2, RefreshCw, TrendingUp, ChevronDown, ChevronUp, Plus, Trash2, Upload, Info, AlertTriangle, X, Briefcase, GraduationCap, FileText, User } from "lucide-react";
 import { useState as useLocalState } from "react";
 
 const STRIPE_PROGRAMS = [
@@ -197,6 +197,70 @@ export default function Apply() {
   const [attendanceViolationDetails, setAttendanceViolationDetails] = useState("");
   // Tooltip visibility
   const [showProjectionTooltip, setShowProjectionTooltip] = useState(false);
+
+  // Apply mode: student enrollment vs staff/work-with-us
+  const [applyMode, setApplyMode] = useState<"student" | "staff">("student");
+
+  // Staff application form state
+  const [staffForm, setStaffForm] = useState({
+    fullName: "", email: "", phone: "", positionInterest: "", coverLetter: "",
+  });
+  const [staffCvKey, setStaffCvKey] = useState("");
+  const [staffCvUrl, setStaffCvUrl] = useState("");
+  const [staffCvFileName, setStaffCvFileName] = useState("");
+  const [staffCvUploading, setStaffCvUploading] = useState(false);
+  const [staffSubmitted, setStaffSubmitted] = useState(false);
+  const [staffAppId, setStaffAppId] = useState("");
+
+  const staffSubmitMutation = trpc.staffApplications.submit.useMutation({
+    onSuccess: (data) => {
+      setStaffAppId(data.appId);
+      setStaffSubmitted(true);
+      toast.success("Application submitted! We will be in touch shortly.");
+    },
+    onError: () => toast.error("Something went wrong. Please try again."),
+  });
+
+  const handleStaffCvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 16 * 1024 * 1024) { toast.error("File must be under 16 MB."); return; }
+    setStaffCvUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("label", "CV");
+      const res = await fetch("/api/upload-returning-doc", { method: "POST", body: formData, credentials: "include" });
+      if (!res.ok) throw new Error("Upload failed");
+      const data = await res.json() as { key: string; url: string; label: string };
+      setStaffCvKey(data.key);
+      setStaffCvUrl(data.url);
+      setStaffCvFileName(file.name);
+      toast.success(`${file.name} uploaded successfully.`);
+    } catch {
+      toast.error("Upload failed. Please try again.");
+    } finally {
+      setStaffCvUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleStaffSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!staffForm.fullName || !staffForm.email || !staffForm.positionInterest) {
+      toast.error("Please fill in your name, email, and position of interest.");
+      return;
+    }
+    staffSubmitMutation.mutate({
+      fullName: staffForm.fullName,
+      email: staffForm.email,
+      phone: staffForm.phone || undefined,
+      positionInterest: staffForm.positionInterest,
+      cvKey: staffCvKey || undefined,
+      cvUrl: staffCvUrl || undefined,
+      coverLetter: staffForm.coverLetter || undefined,
+    });
+  };
 
   // Compute 6% annual increase projections
   const tuitionNum = parseFloat(currentTuition.replace(/,/g, "")) || 0;
@@ -642,6 +706,198 @@ export default function Apply() {
 
         {/* Application Form */}
         <div className="lg:col-span-2">
+          {/* Mode Toggle: Student Enrollment vs Work With Us */}
+          <div className="flex rounded-2xl overflow-hidden border border-white/10 mb-6 bg-white/5">
+            <button
+              type="button"
+              onClick={() => setApplyMode("student")}
+              className={`flex-1 flex items-center justify-center gap-2 py-4 font-bold text-sm transition-all ${
+                applyMode === "student"
+                  ? "bg-teal-600 text-white shadow-lg"
+                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
+              }`}
+            >
+              <GraduationCap className="w-5 h-5" />
+              Student Enrollment
+            </button>
+            <button
+              type="button"
+              onClick={() => setApplyMode("staff")}
+              className={`flex-1 flex items-center justify-center gap-2 py-4 font-bold text-sm transition-all ${
+                applyMode === "staff"
+                  ? "bg-purple-600 text-white shadow-lg"
+                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
+              }`}
+            >
+              <Briefcase className="w-5 h-5" />
+              Work With Us
+            </button>
+          </div>
+
+          {/* Staff Application Form */}
+          {applyMode === "staff" && (
+            <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
+              <CardHeader>
+                <div className="flex items-center gap-3 mb-1">
+                  <div className="w-10 h-10 rounded-xl bg-purple-600 flex items-center justify-center">
+                    <Briefcase className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-white text-2xl font-black">Join Our Team</CardTitle>
+                    <CardDescription className="text-white/60">
+                      Apply to work at Universal One International Academy
+                    </CardDescription>
+                  </div>
+                </div>
+                <div className="bg-purple-500/10 border border-purple-500/20 rounded-xl p-4 mt-2">
+                  <p className="text-purple-200 text-sm leading-relaxed">
+                    We are always looking for passionate educators, coaches, and support staff who share our vision of transformative, STEAM-driven education. Submit your details and we will reach out about current and upcoming openings.
+                  </p>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {staffSubmitted ? (
+                  <div className="text-center py-10">
+                    <div className="text-7xl mb-4">🎉</div>
+                    <h2 className="text-2xl font-black text-white mb-3">Application Received!</h2>
+                    <p className="text-white/60 mb-4">Your reference ID is:</p>
+                    <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-2xl font-black py-4 px-8 rounded-2xl mb-6 tracking-widest inline-block">
+                      {staffAppId}
+                    </div>
+                    <p className="text-white/50 text-sm mb-8">Our team will review your application and be in touch within 5–7 business days.</p>
+                    <Button
+                      onClick={() => { setStaffSubmitted(false); setStaffForm({ fullName: "", email: "", phone: "", positionInterest: "", coverLetter: "" }); setStaffCvKey(""); setStaffCvUrl(""); setStaffCvFileName(""); }}
+                      variant="outline"
+                      className="border-purple-400 text-purple-300 hover:bg-purple-500/10"
+                    >
+                      Submit Another Application
+                    </Button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleStaffSubmit} className="space-y-5">
+                    {/* Full Name */}
+                    <div>
+                      <Label className="text-white/80 text-sm font-semibold mb-2 flex items-center gap-1">
+                        <User className="w-4 h-4" /> Full Name *
+                      </Label>
+                      <Input
+                        value={staffForm.fullName}
+                        onChange={e => setStaffForm(f => ({ ...f, fullName: e.target.value }))}
+                        placeholder="Your full name"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/30 focus:border-purple-400"
+                        required
+                      />
+                    </div>
+                    {/* Email */}
+                    <div>
+                      <Label className="text-white/80 text-sm font-semibold mb-2 flex items-center gap-1">
+                        Email Address *
+                      </Label>
+                      <Input
+                        type="email"
+                        value={staffForm.email}
+                        onChange={e => setStaffForm(f => ({ ...f, email: e.target.value }))}
+                        placeholder="your@email.com"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/30 focus:border-purple-400"
+                        required
+                      />
+                    </div>
+                    {/* Phone */}
+                    <div>
+                      <Label className="text-white/80 text-sm font-semibold mb-2">Phone Number (optional)</Label>
+                      <Input
+                        value={staffForm.phone}
+                        onChange={e => setStaffForm(f => ({ ...f, phone: e.target.value }))}
+                        placeholder="+1 555 000 0000"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/30 focus:border-purple-400"
+                      />
+                    </div>
+                    {/* Position of Interest */}
+                    <div>
+                      <Label className="text-white/80 text-sm font-semibold mb-2 flex items-center gap-1">
+                        <Briefcase className="w-4 h-4" /> Position of Interest *
+                      </Label>
+                      <Select
+                        value={staffForm.positionInterest}
+                        onValueChange={v => setStaffForm(f => ({ ...f, positionInterest: v }))}
+                      >
+                        <SelectTrigger className="bg-white/10 border-white/20 text-white focus:border-purple-400">
+                          <SelectValue placeholder="Select a role..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Lead Learning Guide (AI & High-Performance Coach)">Lead Learning Guide (AI & High-Performance Coach)</SelectItem>
+                          <SelectItem value="STEAM Educator">STEAM Educator</SelectItem>
+                          <SelectItem value="Athletic Coach">Athletic Coach</SelectItem>
+                          <SelectItem value="Language Teacher (Polyglot Program)">Language Teacher (Polyglot Program)</SelectItem>
+                          <SelectItem value="Admissions Advisor">Admissions Advisor</SelectItem>
+                          <SelectItem value="Campus Support Staff">Campus Support Staff</SelectItem>
+                          <SelectItem value="Administrative / Operations">Administrative / Operations</SelectItem>
+                          <SelectItem value="Other / General Interest">Other / General Interest</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {/* CV Upload */}
+                    <div>
+                      <Label className="text-white/80 text-sm font-semibold mb-2 flex items-center gap-1">
+                        <FileText className="w-4 h-4" /> CV / Resume (PDF, optional)
+                      </Label>
+                      {staffCvFileName ? (
+                        <div className="flex items-center gap-3 bg-purple-500/10 border border-purple-500/30 rounded-xl p-3">
+                          <FileText className="w-5 h-5 text-purple-400 flex-shrink-0" />
+                          <span className="text-white/80 text-sm truncate flex-1">{staffCvFileName}</span>
+                          <button type="button" onClick={() => { setStaffCvKey(""); setStaffCvUrl(""); setStaffCvFileName(""); }} className="text-white/40 hover:text-red-400 transition-colors">
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <label className={`flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-xl p-6 cursor-pointer transition-all ${
+                          staffCvUploading ? "border-purple-400/50 bg-purple-500/5" : "border-white/20 hover:border-purple-400/50 hover:bg-purple-500/5"
+                        }`}>
+                          {staffCvUploading ? (
+                            <><Loader2 className="w-6 h-6 text-purple-400 animate-spin" /><span className="text-white/50 text-sm">Uploading...</span></>
+                          ) : (
+                            <><Upload className="w-6 h-6 text-white/30" /><span className="text-white/50 text-sm">Click to upload CV (PDF, max 16 MB)</span></>
+                          )}
+                          <input type="file" accept=".pdf" onChange={handleStaffCvUpload} className="hidden" disabled={staffCvUploading} />
+                        </label>
+                      )}
+                    </div>
+                    {/* Cover Letter */}
+                    <div>
+                      <Label className="text-white/80 text-sm font-semibold mb-2">Cover Letter / Message (optional)</Label>
+                      <Textarea
+                        value={staffForm.coverLetter}
+                        onChange={e => setStaffForm(f => ({ ...f, coverLetter: e.target.value }))}
+                        placeholder="Tell us about yourself, your experience, and why you want to join Universal One..."
+                        rows={5}
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/30 focus:border-purple-400 resize-none"
+                      />
+                    </div>
+                    {/* Submit */}
+                    <div className="pt-4 border-t border-white/10">
+                      <Button
+                        type="submit"
+                        disabled={staffSubmitMutation.isPending}
+                        className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-lg py-6 rounded-xl shadow-xl transition-all"
+                      >
+                        {staffSubmitMutation.isPending ? (
+                          <span className="flex items-center gap-2"><Loader2 className="w-5 h-5 animate-spin" /> Submitting...</span>
+                        ) : (
+                          <span className="flex items-center gap-2"><Briefcase className="w-5 h-5" /> Submit Staff Application <ArrowRight className="w-5 h-5" /></span>
+                        )}
+                      </Button>
+                      <p className="text-white/40 text-xs text-center mt-3">
+                        Your information is kept strictly confidential and only shared with our hiring team.
+                      </p>
+                    </div>
+                  </form>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Student Enrollment Form (existing) */}
+          {applyMode === "student" && (
           <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-white text-2xl font-black">Student Interest Form</CardTitle>
@@ -1301,6 +1557,7 @@ export default function Apply() {
               </form>
             </CardContent>
           </Card>
+          )} {/* end applyMode === "student" */}
         </div>
       </div>
       <Footer />

@@ -216,3 +216,12 @@
 - [ ] Create /careers page with Lead Learning Guide job posting (bilingual ES/EN)
 - [ ] Add Careers link to Academy dropdown in NavBar
 - [ ] Register /careers route in App.tsx
+
+## Sprint: Staff / Work With Us Application on /apply
+- [x] Add staffApplications table to DB schema (name, email, phone, positionInterest, cvKey, coverLetter, status, createdAt)
+- [x] Run pnpm db:push for staffApplications table
+- [x] Add staffApplications tRPC procedures: submit, list (admin), updateStatus
+- [x] Add "Work With Us" tab/section toggle to /apply page (Student Enrollment vs Staff Application)
+- [x] Staff application form: full name, email, phone, position interest dropdown, CV upload (PDF), cover letter textarea
+- [x] Notify admin on new staff application submission
+- [x] Show staff applications in Admin Dashboard (💼 Staff Applications tab)

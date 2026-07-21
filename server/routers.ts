@@ -5,7 +5,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { cmsRouter } from "./cmsRouter";
 import { z } from "zod";
 import { getDb } from "./db";
-import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts } from "../drizzle/schema";
+import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts, staffApplications } from "../drizzle/schema";
 import { eq, desc, and } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
@@ -971,6 +971,69 @@ export const appRouter = router({
 
   cms: cmsRouter,
   staffAuth: staffAuthRouter,
+
+  staffApplications: router({
+    // Public: submit a new staff/job application
+    submit: publicProcedure
+      .input(z.object({
+        fullName: z.string().min(2),
+        email: z.string().email(),
+        phone: z.string().optional(),
+        positionInterest: z.string().min(2),
+        cvKey: z.string().optional(),
+        cvUrl: z.string().optional(),
+        coverLetter: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const appId = "STAFF-" + nanoid(8).toUpperCase();
+        await db.insert(staffApplications).values({
+          appId,
+          fullName: input.fullName,
+          email: input.email,
+          phone: input.phone || null,
+          positionInterest: input.positionInterest,
+          cvKey: input.cvKey || null,
+          cvUrl: input.cvUrl || null,
+          coverLetter: input.coverLetter || null,
+          status: "new",
+        });
+        await notifyOwner({
+          title: `New Staff Application — ${input.positionInterest}`,
+          content: `${input.fullName} (${input.email}) applied for: ${input.positionInterest}.${input.phone ? ` Phone: ${input.phone}.` : ""} Application ID: ${appId}.${input.coverLetter ? ` Cover letter submitted.` : ""} ${input.cvUrl ? `CV uploaded.` : "No CV uploaded."}`,
+        });
+        return { success: true, appId };
+      }),
+
+    // Admin: list all staff applications
+    adminList: adminProcedure
+      .input(z.object({ status: z.string().optional() }).optional())
+      .query(async ({ input }) => {
+        const db = await getDb();
+        if (!db) return [];
+        const all = await db.select().from(staffApplications).orderBy(desc(staffApplications.createdAt));
+        if (input?.status && input.status !== "all") return all.filter(a => a.status === input.status);
+        return all;
+      }),
+
+    // Admin: update status / add notes
+    updateStatus: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        status: z.enum(["new", "reviewing", "interview", "hired", "declined"]).optional(),
+        adminNotes: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        await db.update(staffApplications).set({
+          ...(input.status && { status: input.status }),
+          ...(input.adminNotes !== undefined && { adminNotes: input.adminNotes }),
+        }).where(eq(staffApplications.id, input.id));
+        return { success: true };
+      }),
+  }),
 });
 export type AppRouter = typeof appRouter;
 
