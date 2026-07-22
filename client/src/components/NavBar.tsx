@@ -92,7 +92,7 @@ export default function NavBar() {
           <Link href="/">
             <div className="flex items-center gap-3 cursor-pointer group">
               <img
-                src="/manus-storage/universal1logo_718c55ac.png"
+                src="/manus-storage/uoia_logo_full_e7bcd73a.webp"
                 alt="Universal One International Academy Logo"
                 className="w-10 h-10 rounded-xl object-contain shadow-lg group-hover:shadow-teal-500/30 transition-all"
               />
