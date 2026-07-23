@@ -5,7 +5,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { cmsRouter } from "./cmsRouter";
 import { z } from "zod";
 import { getDb } from "./db";
-import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts, staffApplications } from "../drizzle/schema";
+import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts, staffApplications, adminGoogleAccounts } from "../drizzle/schema";
 import { eq, desc, and } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
@@ -1031,6 +1031,74 @@ export const appRouter = router({
           ...(input.status && { status: input.status }),
           ...(input.adminNotes !== undefined && { adminNotes: input.adminNotes }),
         }).where(eq(staffApplications.id, input.id));
+        return { success: true };
+      }),
+  }),
+
+  // Google Admin Accounts (whitelist management for Gmail login)
+  googleAdmins: router({
+    list: publicProcedure.query(async ({ ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+      const db = await getDb();
+      if (!db) return [];
+      return db.select().from(adminGoogleAccounts).orderBy(adminGoogleAccounts.createdAt);
+    }),
+    add: publicProcedure
+      .input(z.object({ email: z.string().email(), name: z.string().optional(), role: z.enum(["admin", "teacher"]).default("teacher") }))
+      .mutation(async ({ input, ctx }) => {
+        const cookieHeader = ctx.req.headers.cookie || "";
+        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+        if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const existing = await db.select().from(adminGoogleAccounts).where(eq(adminGoogleAccounts.email, input.email.toLowerCase())).limit(1);
+        if (existing.length > 0) throw new TRPCError({ code: "CONFLICT", message: "This email is already whitelisted." });
+        await db.insert(adminGoogleAccounts).values({ email: input.email.toLowerCase(), name: input.name ?? null, role: input.role, isActive: true, addedBy: payload.email as string ?? "admin" });
+        return { success: true };
+      }),
+    toggleActive: publicProcedure
+      .input(z.object({ id: z.number(), isActive: z.boolean() }))
+      .mutation(async ({ input, ctx }) => {
+        const cookieHeader = ctx.req.headers.cookie || "";
+        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+        if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        await db.update(adminGoogleAccounts).set({ isActive: input.isActive }).where(eq(adminGoogleAccounts.id, input.id));
+        return { success: true };
+      }),
+    updateRole: publicProcedure
+      .input(z.object({ id: z.number(), role: z.enum(["admin", "teacher"]) }))
+      .mutation(async ({ input, ctx }) => {
+        const cookieHeader = ctx.req.headers.cookie || "";
+        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+        if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        await db.update(adminGoogleAccounts).set({ role: input.role }).where(eq(adminGoogleAccounts.id, input.id));
+        return { success: true };
+      }),
+    remove: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const cookieHeader = ctx.req.headers.cookie || "";
+        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+        if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        await db.delete(adminGoogleAccounts).where(eq(adminGoogleAccounts.id, input.id));
         return { success: true };
       }),
   }),

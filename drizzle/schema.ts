@@ -315,6 +315,23 @@ export type StaffApplication = typeof staffApplications.$inferSelect;
 export type InsertStaffApplication = typeof staffApplications.$inferInsert;
 
 // ─── Staff Accounts (independent email+password login for admin/teacher access) ─
+// ─── Google OAuth Admin Accounts (Gmail login for admin team) ───────────────────
+export const adminGoogleAccounts = mysqlTable("admin_google_accounts", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  name: varchar("name", { length: 200 }),
+  googleId: varchar("googleId", { length: 128 }).unique(), // populated on first login
+  role: mysqlEnum("googleAdminRole", ["admin", "teacher"]).default("teacher").notNull(),
+  isActive: boolean("isActive").default(true).notNull(),
+  addedBy: varchar("addedBy", { length: 200 }),
+  lastLoginAt: timestamp("lastLoginAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type AdminGoogleAccount = typeof adminGoogleAccounts.$inferSelect;
+export type InsertAdminGoogleAccount = typeof adminGoogleAccounts.$inferInsert;
+
 export const staffAccounts = mysqlTable("staff_accounts", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 128 }).notNull(),

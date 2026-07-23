@@ -49,7 +49,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
 };
 
-type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps";
+type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps" | "googleAdmins";
 
 export default function AdminDashboard() {
   const { user, loading } = useAuth();
@@ -203,7 +203,7 @@ export default function AdminDashboard() {
       {/* Tabs */}
       <div className="px-6 mb-6">
         <div className="flex gap-2 bg-white/5 rounded-xl p-1 w-fit flex-wrap">
-          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps"] : ["journals"]).map(tab => (
+          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps", "googleAdmins"] : ["journals"]).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as TabType)}
@@ -214,7 +214,8 @@ export default function AdminDashboard() {
                 : tab === "scholarships" ? "Scholarship Types"
                 : tab === "journals" ? "📓 Journal Review"
                 : tab === "staff" ? "👥 Staff Management"
-                : "💼 Staff Applications"}
+                : tab === "staffApps" ? "💼 Staff Applications"
+                : "🔑 Google Admins"}
             </button>
           ))}
         </div>
@@ -632,6 +633,9 @@ export default function AdminDashboard() {
 
       {activeTab === "staffApps" && currentRole === "admin" && (
         <StaffApplicationsPanel />
+      )}
+      {activeTab === "googleAdmins" && currentRole === "admin" && (
+        <GoogleAdminsPanel />
       )}
 
       {/* Scholarship Assignment Modal */}
@@ -1585,6 +1589,174 @@ function StaffApplicationsPanel() {
           </Card>
         )}
       </div>
+    </div>
+  );
+}
+
+// ─── Google Admins Panel ─────────────────────────────────────────────────────
+function GoogleAdminsPanel() {
+  const [newEmail, setNewEmail] = useState("");
+  const [newName, setNewName] = useState("");
+  const [newRole, setNewRole] = useState<"admin" | "teacher">("teacher");
+  const utils = trpc.useUtils();
+
+  const { data: accounts, isLoading } = trpc.googleAdmins.list.useQuery(undefined, { retry: false });
+
+  const addMutation = trpc.googleAdmins.add.useMutation({
+    onSuccess: () => {
+      utils.googleAdmins.list.invalidate();
+      setNewEmail(""); setNewName(""); setNewRole("teacher");
+      toast.success("Gmail address added to whitelist!");
+    },
+    onError: (err) => toast.error(err.message || "Failed to add account"),
+  });
+
+  const toggleMutation = trpc.googleAdmins.toggleActive.useMutation({
+    onSuccess: () => { utils.googleAdmins.list.invalidate(); toast.success("Account status updated"); },
+    onError: () => toast.error("Failed to update account"),
+  });
+
+  const updateRoleMutation = trpc.googleAdmins.updateRole.useMutation({
+    onSuccess: () => { utils.googleAdmins.list.invalidate(); toast.success("Role updated"); },
+    onError: () => toast.error("Failed to update role"),
+  });
+
+  const removeMutation = trpc.googleAdmins.remove.useMutation({
+    onSuccess: () => { utils.googleAdmins.list.invalidate(); toast.success("Account removed from whitelist"); },
+    onError: () => toast.error("Failed to remove account"),
+  });
+
+  return (
+    <div className="px-6 pb-6 max-w-3xl">
+      <Card className="bg-white/5 border-white/10 mb-6">
+        <CardHeader>
+          <CardTitle className="text-white flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-blue-400" />
+            Google Admin Whitelist
+          </CardTitle>
+          <CardDescription className="text-white/50">
+            Add Gmail addresses that are allowed to sign in with Google. Only whitelisted accounts can access the admin dashboard via Google login.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {/* Add new account form */}
+          <div className="bg-white/5 rounded-xl p-4 mb-6 border border-white/10">
+            <h3 className="text-white font-semibold mb-3 text-sm">Add Gmail Address</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+              <div className="sm:col-span-2">
+                <Label className="text-white/60 text-xs mb-1 block">Gmail Address *</Label>
+                <Input
+                  type="email"
+                  placeholder="colleague@gmail.com"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
+                />
+              </div>
+              <div>
+                <Label className="text-white/60 text-xs mb-1 block">Role</Label>
+                <Select value={newRole} onValueChange={(v) => setNewRole(v as "admin" | "teacher")}>
+                  <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="teacher">Teacher</SelectItem>
+                    <SelectItem value="admin">Admin</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="mb-3">
+              <Label className="text-white/60 text-xs mb-1 block">Display Name (optional)</Label>
+              <Input
+                placeholder="Full name"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
+              />
+            </div>
+            <Button
+              onClick={() => addMutation.mutate({ email: newEmail, name: newName || undefined, role: newRole })}
+              disabled={!newEmail || addMutation.isPending}
+              className="bg-blue-600 hover:bg-blue-700 text-white gap-2"
+              size="sm"
+            >
+              <Plus className="w-4 h-4" />
+              {addMutation.isPending ? "Adding…" : "Add to Whitelist"}
+            </Button>
+          </div>
+
+          {/* Accounts list */}
+          {isLoading && <div className="text-white/40 text-center py-6">Loading accounts…</div>}
+          {!isLoading && (!accounts || accounts.length === 0) && (
+            <div className="text-center py-8 text-white/40">
+              <ShieldCheck className="w-10 h-10 mx-auto mb-2 opacity-30" />
+              <p className="text-sm">No Gmail accounts whitelisted yet.</p>
+              <p className="text-xs mt-1">Add a Gmail address above to allow Google login.</p>
+            </div>
+          )}
+          {accounts && accounts.length > 0 && (
+            <div className="space-y-3">
+              {accounts.map((acct) => (
+                <div key={acct.id} className={`flex items-center justify-between p-3 rounded-xl border ${acct.isActive ? "bg-white/5 border-white/10" : "bg-red-900/10 border-red-500/20 opacity-60"}`}>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${acct.role === "admin" ? "bg-blue-600/30 text-blue-300" : "bg-teal-600/30 text-teal-300"}`}>
+                      {(acct.name ?? acct.email)[0].toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-white font-medium text-sm truncate">{acct.name ?? acct.email}</div>
+                      <div className="text-white/40 text-xs truncate">{acct.email}</div>
+                      {acct.lastLoginAt && (
+                        <div className="text-white/30 text-xs">Last login: {new Date(acct.lastLoginAt).toLocaleDateString()}</div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 ml-3">
+                    <Select
+                      value={acct.role}
+                      onValueChange={(v) => updateRoleMutation.mutate({ id: acct.id, role: v as "admin" | "teacher" })}
+                    >
+                      <SelectTrigger className="w-24 h-7 text-xs bg-white/10 border-white/20 text-white">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="teacher">Teacher</SelectItem>
+                        <SelectItem value="admin">Admin</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => toggleMutation.mutate({ id: acct.id, isActive: !acct.isActive })}
+                      className={`h-7 px-2 text-xs border ${acct.isActive ? "border-green-500/30 text-green-400 hover:bg-green-500/10 bg-transparent" : "border-red-500/30 text-red-400 hover:bg-red-500/10 bg-transparent"}`}
+                    >
+                      {acct.isActive ? <ToggleRight className="w-3.5 h-3.5" /> : <ToggleLeft className="w-3.5 h-3.5" />}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => { if (confirm(`Remove ${acct.email} from whitelist?`)) removeMutation.mutate({ id: acct.id }); }}
+                      className="h-7 px-2 text-xs border-red-500/30 text-red-400 hover:bg-red-500/10 bg-transparent"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-4 p-3 bg-blue-900/20 border border-blue-500/20 rounded-lg">
+            <p className="text-blue-300 text-xs font-medium mb-1">📋 How Google Login Works</p>
+            <p className="text-blue-200/60 text-xs">
+              1. Add a Gmail address here to whitelist it.<br />
+              2. The team member visits <strong>/admin/login</strong> and clicks "Sign in with Google".<br />
+              3. They select their Gmail account — if it matches the whitelist, they are logged in automatically.<br />
+              4. Deactivate an account instantly to revoke access without deleting it.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

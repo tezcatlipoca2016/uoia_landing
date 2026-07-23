@@ -225,3 +225,13 @@
 - [x] Staff application form: full name, email, phone, position interest dropdown, CV upload (PDF), cover letter textarea
 - [x] Notify admin on new staff application submission
 - [x] Show staff applications in Admin Dashboard (💼 Staff Applications tab)
+
+## Sprint: Google (Gmail) OAuth for Admin Login
+- [x] Add adminGoogleAccounts table to DB schema (id, email, name, googleId, role: admin|teacher, isActive, addedBy, lastLoginAt, createdAt)
+- [x] Run pnpm db:push for adminGoogleAccounts table
+- [x] Build Google OAuth backend: /api/admin/auth/google (initiate), /api/admin/auth/google/callback (exchange code, set staff JWT cookie)
+- [x] Whitelist logic: only pre-approved Google emails can log in (managed in Admin Dashboard)
+- [x] Add "Sign in with Google" button to /admin/login page (Google-branded blue button)
+- [x] Add 🔑 Google Admins tab to Admin Dashboard (add/remove/toggle/role-change whitelisted Gmail accounts)
+- [x] How-it-works instructions panel in Google Admins tab
+- [ ] Activate with real credentials: add GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET in Settings → Secrets
