@@ -235,3 +235,15 @@
 - [x] Add 🔑 Google Admins tab to Admin Dashboard (add/remove/toggle/role-change whitelisted Gmail accounts)
 - [x] How-it-works instructions panel in Google Admins tab
 - [ ] Activate with real credentials: add GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET in Settings → Secrets
+
+## Sprint: Email Reply System with Templates
+- [x] Add emailTemplates table to DB schema (id, name, subject, body, category, createdAt, updatedAt)
+- [x] Add emailLogs table to DB schema (id, toEmail, toName, subject, body, templateId, applicationId, staffAppId, sentBy, sentAt)
+- [x] Run pnpm db:push for new tables
+- [x] Add emailTemplates tRPC procedures: list, create, update, delete
+- [x] Add email.send tRPC procedure using Resend API (from Contact@universaloneacademy.com)
+- [x] Build Email Templates management tab in Admin Dashboard (create/edit/delete templates with category filter)
+- [x] Add Reply Email panel to Admissions detail view: template dropdown, editable subject/body with {name} {email} placeholders auto-filled, send button
+- [x] Add Reply Email panel to Staff Applications detail view: same template system
+- [x] Show sent email history in each application detail view
+- [x] Seed 3 default templates: Interview Invitation, Acceptance Letter, Staff Application Received (manual seeding via Email Templates tab)

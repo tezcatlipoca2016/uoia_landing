@@ -49,7 +49,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
 };
 
-type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps" | "googleAdmins";
+type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps" | "googleAdmins" | "emailTemplates";
 
 export default function AdminDashboard() {
   const { user, loading } = useAuth();
@@ -203,7 +203,7 @@ export default function AdminDashboard() {
       {/* Tabs */}
       <div className="px-6 mb-6">
         <div className="flex gap-2 bg-white/5 rounded-xl p-1 w-fit flex-wrap">
-          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps", "googleAdmins"] : ["journals"]).map(tab => (
+          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps", "googleAdmins", "emailTemplates"] : ["journals"]).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as TabType)}
@@ -215,7 +215,8 @@ export default function AdminDashboard() {
                 : tab === "journals" ? "📓 Journal Review"
                 : tab === "staff" ? "👥 Staff Management"
                 : tab === "staffApps" ? "💼 Staff Applications"
-                : "🔑 Google Admins"}
+                : tab === "googleAdmins" ? "🔑 Google Admins"
+                : "✉️ Email Templates"}
             </button>
           ))}
         </div>
@@ -522,6 +523,18 @@ export default function AdminDashboard() {
                     </Button>
                   </div>
 
+                  {/* Reply Email */}
+                  <ReplyEmailPanel
+                    toEmail={detail.application.parentEmail}
+                    toName={detail.application.parentName}
+                    applicationId={detail.application.id}
+                    placeholders={{
+                      name: detail.application.parentName,
+                      email: detail.application.parentEmail,
+                      leadId: detail.application.leadId,
+                    }}
+                  />
+
                   {/* Activity Log */}
                   {detail.logs.length > 0 && (
                     <div>
@@ -636,6 +649,10 @@ export default function AdminDashboard() {
       )}
       {activeTab === "googleAdmins" && currentRole === "admin" && (
         <GoogleAdminsPanel />
+      )}
+
+      {activeTab === "emailTemplates" && currentRole === "admin" && (
+        <EmailTemplatesPanel />
       )}
 
       {/* Scholarship Assignment Modal */}
@@ -1546,6 +1563,19 @@ function StaffApplicationsPanel() {
                 </div>
               )}
 
+              {/* Reply Email */}
+              <ReplyEmailPanel
+                toEmail={selected.email}
+                toName={selected.fullName}
+                staffAppId={selected.id}
+                placeholders={{
+                  name: selected.fullName,
+                  email: selected.email,
+                  position: selected.positionInterest,
+                  appId: selected.appId,
+                }}
+              />
+
               {/* Status Update */}
               <div className="border-t border-white/10 pt-4">
                 <div className="text-white/60 text-xs mb-3 font-semibold uppercase tracking-wide">Update Status</div>
@@ -1757,6 +1787,345 @@ function GoogleAdminsPanel() {
           </div>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+
+// ─── Email Templates Panel ───────────────────────────────────────────────────
+function EmailTemplatesPanel() {
+  const utils = trpc.useUtils();
+  const { data: templates = [], isLoading } = trpc.emailTemplates.list.all.useQuery();
+  const createMutation = trpc.emailTemplates.create.useMutation({
+    onSuccess: () => { utils.emailTemplates.list.invalidate(); toast.success("Template created"); setShowForm(false); resetForm(); },
+    onError: (e) => toast.error(e.message),
+  });
+  const updateMutation = trpc.emailTemplates.update.useMutation({
+    onSuccess: () => { utils.emailTemplates.list.invalidate(); toast.success("Template updated"); setEditingId(null); resetForm(); },
+    onError: (e) => toast.error(e.message),
+  });
+  const deleteMutation = trpc.emailTemplates.delete.useMutation({
+    onSuccess: () => { utils.emailTemplates.list.invalidate(); toast.success("Template deleted"); },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [name, setName] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [category, setCategory] = useState<"admissions" | "staff" | "general">("admissions");
+  const [filterCategory, setFilterCategory] = useState<"all" | "admissions" | "staff" | "general">("all");
+
+  function resetForm() { setName(""); setSubject(""); setBody(""); setCategory("admissions"); }
+
+  type TplRow = { id: number; name: string; subject: string; body: string; category: "admissions" | "staff" | "general"; createdAt: Date; updatedAt: Date; createdBy: string | null };
+  function startEdit(t: TplRow) {
+    setEditingId(t.id); setName(t.name); setSubject(t.subject); setBody(t.body); setCategory(t.category); setShowForm(true);
+  }
+
+  function handleSubmit() {
+    if (!name.trim() || !subject.trim() || !body.trim()) { toast.error("All fields are required"); return; }
+    if (editingId !== null) {
+      updateMutation.mutate({ id: editingId, name, subject, body, category });
+    } else {
+      createMutation.mutate({ name, subject, body, category });
+    }
+  }
+
+  const CATEGORY_COLORS: Record<string, string> = {
+    admissions: "bg-teal-100 text-teal-700",
+    staff: "bg-purple-100 text-purple-700",
+    general: "bg-gray-100 text-gray-600",
+  };
+
+  return (
+    <div className="px-6 pb-6 space-y-6">
+      <Card className="bg-white/5 border-white/10">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-white text-xl">✉️ Email Templates</CardTitle>
+              <CardDescription className="text-white/50">
+                Create reusable templates for replying to applicants. Supports placeholders: <code className="bg-white/10 px-1 rounded text-teal-300">{"{name}"}</code>, <code className="bg-white/10 px-1 rounded text-teal-300">{"{email}"}</code>, <code className="bg-white/10 px-1 rounded text-teal-300">{"{leadId}"}</code>, <code className="bg-white/10 px-1 rounded text-teal-300">{"{position}"}</code>, <code className="bg-white/10 px-1 rounded text-teal-300">{"{appId}"}</code>
+              </CardDescription>
+            </div>
+            <Button
+              onClick={() => { setShowForm(true); setEditingId(null); resetForm(); }}
+              className="bg-teal-600 hover:bg-teal-500 text-white"
+            >
+              <Plus className="w-4 h-4 mr-2" /> New Template
+            </Button>
+          </div>
+        </CardHeader>
+
+        {showForm && (
+          <CardContent className="border-t border-white/10 pt-6">
+            <div className="space-y-4 max-w-2xl">
+              <h3 className="text-white font-semibold">{editingId !== null ? "Edit Template" : "Create Template"}</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <Label className="text-white/70 text-sm">Template Name</Label>
+                  <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Acceptance Letter" className="bg-white/10 border-white/20 text-white placeholder:text-white/30" />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-white/70 text-sm">Category</Label>
+                  <Select value={category} onValueChange={v => setCategory(v as "admissions" | "staff" | "general")}>
+                    <SelectTrigger className="bg-white/10 border-white/20 text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="admissions">Admissions</SelectItem>
+                      <SelectItem value="staff">Staff</SelectItem>
+                      <SelectItem value="general">General</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-white/70 text-sm">Subject Line</Label>
+                <Input value={subject} onChange={e => setSubject(e.target.value)} placeholder="e.g. Your Application to Universal One Academy — {name}" className="bg-white/10 border-white/20 text-white placeholder:text-white/30" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-white/70 text-sm">Body</Label>
+                <Textarea value={body} onChange={e => setBody(e.target.value)} rows={8} placeholder={"Dear {name},\n\nWe are pleased to inform you...\n\nBest regards,\nUniversal One International Academy"} className="bg-white/10 border-white/20 text-white placeholder:text-white/30 font-mono text-sm" />
+              </div>
+              <div className="flex gap-2">
+                <Button onClick={handleSubmit} disabled={createMutation.isPending || updateMutation.isPending} className="bg-teal-600 hover:bg-teal-500 text-white">
+                  {createMutation.isPending || updateMutation.isPending ? "Saving…" : editingId !== null ? "Update Template" : "Create Template"}
+                </Button>
+                <Button variant="outline" onClick={() => { setShowForm(false); setEditingId(null); resetForm(); }} className="border-white/20 text-white/70 hover:text-white">
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        )}
+
+        <CardContent className={showForm ? "border-t border-white/10 pt-4" : ""}>
+          {/* Category filter */}
+          {!isLoading && templates.length > 0 && (
+            <div className="flex gap-2 mb-4 flex-wrap">
+              {(["all", "admissions", "staff", "general"] as const).map(f => (
+                <button
+                  key={f}
+                  onClick={() => setFilterCategory(f)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all border ${
+                    filterCategory === f
+                      ? "bg-teal-600 text-white border-teal-600"
+                      : "bg-white/5 text-white/50 border-white/10 hover:border-white/30 hover:text-white/80"
+                  }`}
+                >
+                  {f === "all" ? "All" : f}
+                </button>
+              ))}
+            </div>
+          )}
+          {isLoading ? (
+            <p className="text-white/40 text-sm py-4">Loading templates…</p>
+          ) : templates.filter(t => filterCategory === "all" || t.category === filterCategory).length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-white/40 text-sm">{templates.length === 0 ? "No templates yet. Create your first template above." : "No templates in this category."}</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {templates.filter(t => filterCategory === "all" || t.category === filterCategory).map(t => (
+                <div key={t.id} className="flex items-start justify-between bg-white/5 rounded-xl p-4 gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-white font-semibold truncate">{t.name}</span>
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium capitalize ${CATEGORY_COLORS[t.category]}`}>{t.category}</span>
+                    </div>
+                    <p className="text-white/60 text-sm truncate">{t.subject}</p>
+                    <p className="text-white/40 text-xs mt-1 line-clamp-2 whitespace-pre-wrap">{t.body}</p>
+                    <p className="text-white/30 text-xs mt-1">Created {new Date(t.createdAt).toLocaleDateString()}</p>
+                  </div>
+                  <div className="flex gap-2 shrink-0">
+                    <Button size="sm" variant="outline" onClick={() => startEdit(t)} className="border-white/20 text-white/70 hover:text-white">
+                      <Edit className="w-3 h-3 mr-1" /> Edit
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => deleteMutation.mutate({ id: t.id })} disabled={deleteMutation.isPending} className="border-red-400/30 text-red-400 hover:text-red-300 hover:border-red-400/60">
+                      <Trash2 className="w-3 h-3 mr-1" /> Delete
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+
+// ─── Reply Email Panel ────────────────────────────────────────────────────────
+interface ReplyEmailPanelProps {
+  toEmail: string;
+  toName: string;
+  applicationId?: number;
+  staffAppId?: number;
+  placeholders?: {
+    name?: string;
+    email?: string;
+    leadId?: string;
+    position?: string;
+    appId?: string;
+  };
+}
+
+function ReplyEmailPanel({ toEmail, toName, applicationId, staffAppId, placeholders }: ReplyEmailPanelProps) {
+  const utils = trpc.useUtils();
+  const { data: templates = [] } = trpc.emailTemplates.list.all.useQuery();
+  const { data: logs = [] } = trpc.email.logs.useQuery(
+    { applicationId, staffAppId },
+    { enabled: !!(applicationId || staffAppId) }
+  );
+  const sendMutation = trpc.email.send.useMutation({
+    onSuccess: () => {
+      toast.success("Email sent successfully!");
+      setSubject("");
+      setBody("");
+      setSelectedTemplateId("");
+      setShowCompose(false);
+      // Invalidate logs to refresh history
+      if (applicationId) utils.email.logs.invalidate({ applicationId });
+      if (staffAppId) utils.email.logs.invalidate({ staffAppId });
+    },
+    onError: (e) => toast.error(`Failed to send: ${e.message}`),
+  });
+
+  const [showCompose, setShowCompose] = useState(false);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+
+  function fillPlaceholders(text: string): string {
+    return text
+      .replace(/\{name\}/g, placeholders?.name ?? "")
+      .replace(/\{email\}/g, placeholders?.email ?? "")
+      .replace(/\{leadId\}/g, placeholders?.leadId ?? "")
+      .replace(/\{position\}/g, placeholders?.position ?? "")
+      .replace(/\{appId\}/g, placeholders?.appId ?? "");
+  }
+
+  function handleTemplateSelect(id: string) {
+    setSelectedTemplateId(id);
+    if (!id || id === "custom") {
+      setSubject("");
+      setBody("");
+      return;
+    }
+    const tpl = templates.find(t => t.id === Number(id));
+    if (tpl) {
+      setSubject(fillPlaceholders(tpl.subject));
+      setBody(fillPlaceholders(tpl.body));
+    }
+  }
+
+  function handleSend() {
+    if (!subject.trim() || !body.trim()) { toast.error("Subject and body are required"); return; }
+    sendMutation.mutate({
+      toEmail,
+      toName,
+      subject,
+      body,
+      templateId: selectedTemplateId && selectedTemplateId !== "custom" ? Number(selectedTemplateId) : undefined,
+      templateName: selectedTemplateId && selectedTemplateId !== "custom"
+        ? templates.find(t => t.id === Number(selectedTemplateId))?.name
+        : undefined,
+      applicationId,
+      staffAppId,
+      sentBy: "admin",
+    });
+  }
+
+  return (
+    <div className="border-t border-white/10 pt-4">
+      <div className="flex items-center justify-between mb-3">
+        <div className="text-white/60 text-xs font-semibold uppercase tracking-wide">✉️ Email Correspondence</div>
+        <Button
+          size="sm"
+          onClick={() => setShowCompose(v => !v)}
+          className="bg-teal-600 hover:bg-teal-500 text-white text-xs h-7 px-3"
+        >
+          {showCompose ? "Cancel" : "+ Compose Reply"}
+        </Button>
+      </div>
+
+      {showCompose && (
+        <div className="bg-white/5 rounded-xl p-4 space-y-3 mb-4">
+          <div className="text-white/50 text-xs">To: <span className="text-white font-medium">{toName}</span> &lt;{toEmail}&gt;</div>
+
+          {/* Template picker */}
+          <div className="space-y-1">
+            <Label className="text-white/60 text-xs">Use Template (optional)</Label>
+            <Select value={selectedTemplateId} onValueChange={handleTemplateSelect}>
+              <SelectTrigger className="bg-white/10 border-white/20 text-white h-8 text-sm">
+                <SelectValue placeholder="— Write custom email —" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="custom">— Write custom email —</SelectItem>
+                {templates.map(t => (
+                  <SelectItem key={t.id} value={String(t.id)}>
+                    {t.name} <span className="text-xs opacity-50 ml-1">({t.category})</span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Subject */}
+          <div className="space-y-1">
+            <Label className="text-white/60 text-xs">Subject</Label>
+            <Input
+              value={subject}
+              onChange={e => setSubject(e.target.value)}
+              placeholder="Email subject…"
+              className="bg-white/10 border-white/20 text-white placeholder:text-white/30 h-8 text-sm"
+            />
+          </div>
+
+          {/* Body */}
+          <div className="space-y-1">
+            <Label className="text-white/60 text-xs">Message</Label>
+            <Textarea
+              value={body}
+              onChange={e => setBody(e.target.value)}
+              rows={6}
+              placeholder="Write your message here…"
+              className="bg-white/10 border-white/20 text-white placeholder:text-white/30 text-sm font-mono resize-none"
+            />
+          </div>
+
+          <Button
+            onClick={handleSend}
+            disabled={sendMutation.isPending}
+            className="bg-teal-600 hover:bg-teal-500 text-white text-sm"
+          >
+            {sendMutation.isPending ? "Sending…" : "Send Email"}
+          </Button>
+        </div>
+      )}
+
+      {/* Email history */}
+      {logs.length > 0 && (
+        <div className="space-y-2">
+          <div className="text-white/30 text-xs uppercase tracking-wider">Sent Emails</div>
+          {logs.map(log => (
+            <div key={log.id} className="bg-white/5 rounded-lg p-3 text-sm">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-white/80 font-medium truncate">{log.subject}</span>
+                <span className={`text-xs px-2 py-0.5 rounded-full ml-2 shrink-0 ${log.status === "sent" ? "bg-green-500/20 text-green-300" : "bg-red-500/20 text-red-300"}`}>
+                  {log.status}
+                </span>
+              </div>
+              {log.templateName && <div className="text-teal-400/60 text-xs">Template: {log.templateName}</div>}
+              <div className="text-white/30 text-xs mt-1">{new Date(log.sentAt).toLocaleString()} · by {log.sentBy}</div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
