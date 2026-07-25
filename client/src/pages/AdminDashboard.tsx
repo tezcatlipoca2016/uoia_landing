@@ -1403,7 +1403,7 @@ function StaffManagementPanel() {
 // ─── Staff Applications Panel ────────────────────────────────────────────────
 function StaffApplicationsPanel() {
   const utils = trpc.useUtils();
-  const [statusFilter, setStatusFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [notesInput, setNotesInput] = useState("");
 
@@ -1440,7 +1440,7 @@ function StaffApplicationsPanel() {
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All</SelectItem>
+              <SelectItem value="all">All</SelectItem>
               <SelectItem value="new">New</SelectItem>
               <SelectItem value="reviewing">Reviewing</SelectItem>
               <SelectItem value="interview">Interview</SelectItem>
