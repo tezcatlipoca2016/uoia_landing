@@ -238,7 +238,7 @@ export default function VideoCarousel() {
         {/* View all CTA */}
         <div className="text-center mt-10">
           <a
-            href="https://www.youtube.com/@universaloneacademy"
+            href="https://www.youtube.com/@universalonemerida"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-sm font-semibold text-teal-600 hover:text-teal-700 underline-offset-4 hover:underline transition-colors"
