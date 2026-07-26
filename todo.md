@@ -235,3 +235,18 @@
 - [x] Add 🔑 Google Admins tab to Admin Dashboard (add/remove/toggle/role-change whitelisted Gmail accounts)
 - [x] How-it-works instructions panel in Google Admins tab
 - [ ] Activate with real credentials: add GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET in Settings → Secrets
+
+## Sprint: Email Compose Enhancements (Rich Text, CC/BCC, Preview)
+- [x] Install TipTap rich text editor packages (@tiptap/react, @tiptap/starter-kit, @tiptap/extension-link, @tiptap/extension-underline, @tiptap/extension-text-align)
+- [x] Build RichTextEditor component with toolbar: Bold, Italic, Underline, Link, Bullet List, Ordered List, Text Align, Clear Formatting
+- [x] Wire RichTextEditor into EmailTemplatesPanel (replace Textarea body field)
+- [x] Wire RichTextEditor into ReplyEmailPanel compose area (replace Textarea body field)
+- [x] Add CC field (comma-separated emails) to ReplyEmailPanel compose panel
+- [x] Add BCC field (comma-separated emails) to ReplyEmailPanel compose panel
+- [x] Update email.send tRPC procedure to accept cc and bcc arrays and pass them to Resend
+- [x] Update emailLogs schema to store cc and bcc fields (pnpm db:push)
+- [x] Build EmailPreviewModal component: renders full branded HTML (header + body + footer) with all placeholders replaced, shown in an iframe or safe HTML div
+- [x] Add "Preview" button to ReplyEmailPanel compose panel that opens EmailPreviewModal
+- [x] Add "Preview" button to EmailTemplatesPanel create/edit form
+- [x] Run TypeScript check (0 errors) and tests (17/17 passing)
+- [x] Save checkpoint

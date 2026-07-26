@@ -5,7 +5,8 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { cmsRouter } from "./cmsRouter";
 import { z } from "zod";
 import { getDb } from "./db";
-import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts, staffApplications, adminGoogleAccounts } from "../drizzle/schema";
+import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts, staffApplications, adminGoogleAccounts, emailTemplates, emailLogs } from "../drizzle/schema";
+import { sendEmail, buildHtmlEmail } from "./emailService";
 import { eq, desc, and } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
@@ -1101,6 +1102,133 @@ export const appRouter = router({
         await db.delete(adminGoogleAccounts).where(eq(adminGoogleAccounts.id, input.id));
         return { success: true };
       }),
+  }),
+  // ─── Email Templates (CRUD, staff-auth required) ───────────────────────────
+  emailTemplates: router({
+    list: router({
+      all: publicProcedure.query(async ({ ctx }) => {
+        const cookieHeader = ctx.req.headers.cookie || "";
+        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+        const db = await getDb();
+        if (!db) return [];
+        return db.select().from(emailTemplates).orderBy(desc(emailTemplates.createdAt));
+      }),
+    }),
+    create: publicProcedure.input(z.object({
+      name: z.string().min(1),
+      subject: z.string().min(1),
+      body: z.string().min(1),
+      category: z.enum(["admissions", "staff", "general"]).default("general"),
+    })).mutation(async ({ input, ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const createdBy = (payload.name as string) ?? (payload.email as string) ?? "admin";
+      await db.insert(emailTemplates).values({ ...input, createdBy });
+      return { success: true };
+    }),
+    update: publicProcedure.input(z.object({
+      id: z.number(),
+      name: z.string().min(1),
+      subject: z.string().min(1),
+      body: z.string().min(1),
+      category: z.enum(["admissions", "staff", "general"]),
+    })).mutation(async ({ input, ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const { id, ...rest } = input;
+      await db.update(emailTemplates).set({ ...rest, updatedAt: new Date() }).where(eq(emailTemplates.id, id));
+      return { success: true };
+    }),
+    delete: publicProcedure.input(z.object({ id: z.number() })).mutation(async ({ input, ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      await db.delete(emailTemplates).where(eq(emailTemplates.id, input.id));
+      return { success: true };
+    }),
+  }),
+
+  // ─── Email Send + Logs (staff-auth required) ─────────────────────────────────
+  email: router({
+    send: publicProcedure.input(z.object({
+      toEmail: z.string().email(),
+      toName: z.string().optional(),
+      cc: z.array(z.string().email()).optional(),
+      bcc: z.array(z.string().email()).optional(),
+      subject: z.string().min(1),
+      body: z.string().min(1),
+      templateId: z.number().optional(),
+      templateName: z.string().optional(),
+      applicationId: z.number().optional(),
+      staffAppId: z.number().optional(),
+    })).mutation(async ({ input, ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      const sentBy = (payload.name as string) ?? (payload.email as string) ?? "admin";
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const html = buildHtmlEmail(input.body, input.subject);
+      const result = await sendEmail({
+        to: input.toEmail,
+        toName: input.toName,
+        cc: input.cc,
+        bcc: input.bcc,
+        subject: input.subject,
+        html,
+      });
+      await db.insert(emailLogs).values({
+        toEmail: input.toEmail,
+        toName: input.toName ?? null,
+        cc: input.cc ? input.cc.join(", ") : null,
+        bcc: input.bcc ? input.bcc.join(", ") : null,
+        subject: input.subject,
+        body: input.body,
+        templateId: input.templateId ?? null,
+        templateName: input.templateName ?? null,
+        applicationId: input.applicationId ?? null,
+        staffAppId: input.staffAppId ?? null,
+        sentBy,
+        status: result.success ? "sent" : "failed",
+        errorMessage: result.error ?? null,
+      });
+      if (!result.success) {
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: result.error ?? "Failed to send email" });
+      }
+      return { success: true, messageId: result.messageId };
+    }),
+
+    logs: publicProcedure.input(z.object({
+      applicationId: z.number().optional(),
+      staffAppId: z.number().optional(),
+    })).query(async ({ input, ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      const db = await getDb();
+      if (!db) return [];
+      const conditions = [];
+      if (input.applicationId) conditions.push(eq(emailLogs.applicationId, input.applicationId));
+      if (input.staffAppId) conditions.push(eq(emailLogs.staffAppId, input.staffAppId));
+      if (conditions.length === 0) return [];
+      return db.select().from(emailLogs).where(and(...conditions)).orderBy(desc(emailLogs.sentAt));
+    }),
   }),
 });
 export type AppRouter = typeof appRouter;

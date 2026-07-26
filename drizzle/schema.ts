@@ -343,3 +343,40 @@ export const staffAccounts = mysqlTable("staff_accounts", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
+
+// ─── Email Templates ──────────────────────────────────────────────────────────
+export const emailTemplates = mysqlTable("email_templates", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 128 }).notNull(),
+  subject: varchar("subject", { length: 256 }).notNull(),
+  body: text("body").notNull(),
+  category: mysqlEnum("category", ["admissions", "staff", "general"]).default("general").notNull(),
+  createdBy: varchar("createdBy", { length: 128 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type EmailTemplate = typeof emailTemplates.$inferSelect;
+export type InsertEmailTemplate = typeof emailTemplates.$inferInsert;
+
+// ─── Email Logs ───────────────────────────────────────────────────────────────
+export const emailLogs = mysqlTable("email_logs", {
+  id: int("id").autoincrement().primaryKey(),
+  toEmail: varchar("toEmail", { length: 320 }).notNull(),
+  toName: varchar("toName", { length: 128 }),
+  cc: text("cc"),
+  bcc: text("bcc"),
+  subject: varchar("subject", { length: 256 }).notNull(),
+  body: text("body").notNull(),
+  templateId: int("templateId"),
+  templateName: varchar("templateName", { length: 128 }),
+  applicationId: int("applicationId"),
+  staffAppId: int("staffAppId"),
+  sentBy: varchar("sentBy", { length: 128 }).notNull(),
+  status: mysqlEnum("status", ["sent", "failed"]).default("sent").notNull(),
+  errorMessage: text("errorMessage"),
+  sentAt: timestamp("sentAt").defaultNow().notNull(),
+});
+
+export type EmailLog = typeof emailLogs.$inferSelect;
+export type InsertEmailLog = typeof emailLogs.$inferInsert;
