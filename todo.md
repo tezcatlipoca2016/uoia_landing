@@ -258,3 +258,12 @@
 - [x] Preserve existing sections below (stats bar, testimonials, newsletter) with updated styling to match new visual language
 - [x] TypeScript check (0 errors) and tests (17/17 passing)
 - [x] Save checkpoint
+
+## Sprint: Home Page Light Theme + Video Carousel
+- [x] Switch Home.tsx from dark (#0a0f1a) to light/warm background (white, teal-50, purple-50 gradients)
+- [x] Update all text colors, card backgrounds, borders, and section dividers to match light theme
+- [x] Build VideoCarousel component: YouTube Shorts embed (portrait 9:16), auto-play on hover, prev/next arrows, dot indicators
+- [x] Add 4 videos: 3 student testimonials + 1 director video (80K9XKw1y0M)
+- [x] Insert VideoCarousel section on Home page between hero stats and philosophy section
+- [x] TypeScript check (0 errors) and tests (17/17 passing)
+- [x] Save checkpoint
