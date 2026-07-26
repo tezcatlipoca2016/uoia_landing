@@ -250,3 +250,11 @@
 - [x] Add "Preview" button to EmailTemplatesPanel create/edit form
 - [x] Run TypeScript check (0 errors) and tests (17/17 passing)
 - [x] Save checkpoint
+
+## Sprint: Home Page Redesign (AI Academy Visual Language)
+- [x] Redesign hero section: dark gradient background, tighter headline, animated stat badges, stronger CTA pair
+- [x] Add "Day in the Life" preview section: condensed Pomodoro-style morning schedule grid (5 blocks)
+- [x] Build program cards section: AI Academy, Polyglot Institute, Gap Year, Athletics, Summer Camps — vivid gradient cards with icon, tag, skills list, and CTA
+- [x] Preserve existing sections below (stats bar, testimonials, newsletter) with updated styling to match new visual language
+- [x] TypeScript check (0 errors) and tests (17/17 passing)
+- [x] Save checkpoint

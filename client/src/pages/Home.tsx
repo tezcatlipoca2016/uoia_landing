@@ -3,64 +3,202 @@ import Footer from "@/components/Footer";
 import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Check, Globe, Zap, Leaf, Users, Award, BookOpen, Tent, Sun, Snowflake, Dumbbell, ExternalLink } from "lucide-react";
+import {
+  ArrowRight, Globe, Zap, Leaf, Users, Tent, Sun, Snowflake, Dumbbell,
+  ExternalLink, Calculator, BookOpen, PenTool, Keyboard, Languages,
+  Cpu, Music, ChevronRight, Star, Award,
+} from "lucide-react";
 import { motion } from "framer-motion";
 
 const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6 }
+  initial: { opacity: 0, y: 30 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.6 } },
 };
 
 const staggerContainer = {
-  animate: {
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    }
-  }
+  animate: { transition: { staggerChildren: 0.1 } },
 };
+
+// ─── Day in the Life schedule blocks ─────────────────────────────────────────
+const daySchedule = [
+  {
+    time: "8:00 – 8:20",
+    type: "focus" as const,
+    subject: "Mathematics",
+    icon: Calculator,
+    color: "from-blue-500 to-indigo-600",
+    desc: "Adaptive AI math — arithmetic, algebra, geometry, problem-solving",
+  },
+  {
+    time: "8:25 – 8:45",
+    type: "focus" as const,
+    subject: "Reading & Comprehension",
+    icon: BookOpen,
+    color: "from-purple-500 to-pink-600",
+    desc: "AI-guided reading at your Lexile level with comprehension checks",
+  },
+  {
+    time: "8:50 – 9:10",
+    type: "focus" as const,
+    subject: "Typing & Keyboarding",
+    icon: Keyboard,
+    color: "from-orange-500 to-red-600",
+    desc: "Touch-typing mastery — from 20 WPM to 60+ WPM with accuracy drills",
+  },
+  {
+    time: "9:15 – 9:35",
+    type: "focus" as const,
+    subject: "Writing & Expression",
+    icon: PenTool,
+    color: "from-teal-500 to-emerald-600",
+    desc: "Creative writing, essays, journaling — AI feedback on structure & style",
+  },
+  {
+    time: "9:40 – 10:00",
+    type: "focus" as const,
+    subject: "Languages (Polyglot)",
+    icon: Languages,
+    color: "from-yellow-500 to-orange-600",
+    desc: "Spanish, English, or a 3rd language — powered by LIOTA Institute curriculum",
+  },
+];
+
+// ─── Program cards ────────────────────────────────────────────────────────────
+const programs = [
+  {
+    icon: Cpu,
+    emoji: "🤖",
+    title: "AI Academy",
+    tag: "Flagship Program",
+    tagColor: "bg-blue-500/20 text-blue-300",
+    color: "from-blue-600 to-indigo-700",
+    border: "border-blue-500/30",
+    desc: "Pomodoro-based AI-powered learning for ages 5–18. Adaptive curriculum, real-world projects, and a 5-hour structured school day.",
+    skills: ["Adaptive AI Curriculum", "Pomodoro Method", "STEAM Projects", "Coding & Robotics"],
+    href: "/ai-academy",
+  },
+  {
+    icon: Languages,
+    emoji: "🌍",
+    title: "Polyglot Institute",
+    tag: "LIOTA Partner",
+    tagColor: "bg-yellow-500/20 text-yellow-300",
+    color: "from-yellow-500 to-orange-600",
+    border: "border-yellow-500/30",
+    desc: "Master Spanish, English, French, or Mandarin using the Polyglot Magic curriculum. Become truly multilingual in 12 months.",
+    skills: ["Spanish", "English", "French", "Magic Languages Key"],
+    href: "/polyglot",
+  },
+  {
+    icon: Globe,
+    emoji: "✈️",
+    title: "Gap Year Program",
+    tag: "Ages 16–22",
+    tagColor: "bg-emerald-500/20 text-emerald-300",
+    color: "from-emerald-500 to-teal-600",
+    border: "border-emerald-500/30",
+    desc: "A structured international gap year combining academics, travel, entrepreneurship, and community service across 3 continents.",
+    skills: ["International Travel", "Entrepreneurship", "Community Service", "Leadership"],
+    href: "/gap-year",
+  },
+  {
+    icon: Dumbbell,
+    emoji: "🏆",
+    title: "Athletics & Leadership",
+    tag: "Elite Sports",
+    tagColor: "bg-red-500/20 text-red-300",
+    color: "from-red-500 to-rose-600",
+    border: "border-red-500/30",
+    desc: "Football, basketball, track & field, and martial arts combined with leadership development and academic excellence.",
+    skills: ["Football", "Basketball", "Track & Field", "Leadership"],
+    href: "/athletics",
+  },
+  {
+    icon: Music,
+    emoji: "🎸",
+    title: "Arts & Music",
+    tag: "Creative Studio",
+    tagColor: "bg-pink-500/20 text-pink-300",
+    color: "from-pink-500 to-purple-600",
+    border: "border-pink-500/30",
+    desc: "Learn guitar, keyboard, drums, or vocals. Students form real bands, write original songs, and perform at school events.",
+    skills: ["Guitar", "Keyboard", "Drums", "Songwriting"],
+    href: "/ai-academy",
+  },
+  {
+    icon: Tent,
+    emoji: "⛺",
+    title: "Liota Camps",
+    tag: "Partner Program",
+    tagColor: "bg-amber-500/20 text-amber-300",
+    color: "from-amber-500 to-orange-500",
+    border: "border-amber-500/30",
+    desc: "Summer & winter camps in Mérida, Yucatán. Art, STEM, sports, gaming & languages for ages 4–18. 10 years of unforgettable experiences.",
+    skills: ["Summer Camp", "Winter Camp", "FTI Football Bowl", "Ages 4–18"],
+    href: "https://liotacamps.com",
+    external: true,
+  },
+];
 
 export default function Home() {
   const { t } = useLanguage();
-  // The userAuth hooks provides authentication state
-  // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
-  let { user, loading, error, isAuthenticated, logout } = useAuth();
+  const { user } = useAuth();
 
   return (
-    <div className="w-full overflow-hidden">
+    <div className="w-full overflow-hidden bg-[#0a0f1a]">
       <NavBar />
-      {/* Hero Section */}
-      <section className="relative pt-36 pb-24 lg:pt-48 lg:pb-40 bg-gradient-to-br from-teal-50 via-white to-purple-50 overflow-hidden">
-        {/* Animated background elements */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-teal-200 to-transparent rounded-full opacity-20 blur-3xl -mr-48 -mt-48 animate-pulse"></div>
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-purple-200 to-transparent rounded-full opacity-20 blur-3xl -ml-48 -mb-48 animate-pulse" style={{ animationDelay: "1s" }}></div>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          HERO — dark gradient, asymmetric layout
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative min-h-screen flex items-center pt-24 pb-20 overflow-hidden">
+        {/* Background mesh */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0a0f1a] via-[#0d1a2e] to-[#0a1628]" />
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-teal-600/20 to-transparent rounded-full blur-3xl -mr-64 -mt-64" />
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-gradient-to-tr from-purple-600/15 to-transparent rounded-full blur-3xl -ml-48 -mb-48" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-radial from-teal-900/10 to-transparent rounded-full blur-3xl" />
+
+        {/* Floating grid dots */}
+        <div className="absolute inset-0 opacity-[0.03]"
+          style={{ backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)", backgroundSize: "40px 40px" }} />
 
         <div className="container relative z-10">
-          <motion.div 
-            className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center"
+          <motion.div
+            className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center"
             variants={staggerContainer}
             initial="initial"
             animate="animate"
           >
-            {/* Left Content */}
+            {/* Left — copy */}
             <motion.div variants={fadeInUp}>
-              <motion.div 
-                className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-100 to-emerald-100 text-teal-700 rounded-full text-sm font-semibold mb-6 border border-teal-200 shadow-sm"
-                whileHover={{ scale: 1.05 }}
-              >
-                <span className="text-lg">✨</span>
-                <span>{t("home.badge")}</span>
-              </motion.div>
+              {/* Badge row */}
+              <div className="flex flex-wrap gap-2 mb-8">
+                {[
+                  { icon: "🤖", label: "AI-Powered Learning" },
+                  { icon: "🌍", label: "50+ Countries" },
+                  { icon: "🏆", label: "10 Years Strong" },
+                ].map((b) => (
+                  <motion.span
+                    key={b.label}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-white/80 border border-white/10 backdrop-blur-sm"
+                    whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.15)" }}
+                  >
+                    <span>{b.icon}</span> {b.label}
+                  </motion.span>
+                ))}
+              </div>
 
-              <h1 className="text-5xl lg:text-7xl font-black mb-6 leading-tight tracking-tight">
-                {t("home.hero.title1")} <br />
-                <span className="bg-gradient-to-r from-teal-600 via-emerald-500 to-purple-600 bg-clip-text text-transparent">
-                  {t("home.hero.title2")} {t("home.hero.title3")}
+              <h1 className="text-5xl lg:text-7xl font-black mb-6 leading-[1.05] tracking-tight text-white">
+                {t("home.hero.title1")}{" "}
+                <span className="bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent block">
+                  {t("home.hero.title2")}
+                </span>
+                <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                  {t("home.hero.title3")}
                 </span>
               </h1>
 
-              <p className="text-lg lg:text-xl text-gray-700 mb-8 max-w-lg leading-relaxed font-medium">
+              <p className="text-lg lg:text-xl text-white/70 mb-10 max-w-lg leading-relaxed">
                 {t("home.hero.subtitle")}
               </p>
 
@@ -69,7 +207,7 @@ export default function Home() {
                   <Button
                     asChild
                     size="lg"
-                    className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg hover:shadow-2xl transition-all font-semibold text-base"
+                    className="bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-white shadow-lg shadow-teal-500/25 hover:shadow-teal-500/40 font-bold text-base px-8"
                   >
                     <a href="/apply">
                       {t("home.hero.cta1")} <ArrowRight className="w-5 h-5 ml-2" />
@@ -80,7 +218,8 @@ export default function Home() {
                   <Button
                     asChild
                     size="lg"
-                    className="border-2 border-teal-600 text-teal-600 hover:bg-teal-50 font-semibold text-base"
+                    variant="outline"
+                    className="border-white/20 text-white hover:bg-white/10 font-semibold text-base px-8 bg-white/5"
                   >
                     <a href="/apply">
                       {t("home.hero.cta2")}
@@ -89,49 +228,71 @@ export default function Home() {
                 </motion.div>
               </div>
 
-              {/* Stats */}
-              <motion.div variants={fadeInUp} className="flex flex-wrap gap-8 pt-8 border-t border-gray-200">
+              {/* Stat row */}
+              <motion.div variants={fadeInUp} className="flex flex-wrap gap-8 pt-8 border-t border-white/10">
                 {[
                   { number: "150k+", label: t("home.stats.scholarships") },
                   { number: "50+", label: t("home.stats.countries") },
                   { number: "100%", label: t("home.stats.steam") },
-                  { number: "4", label: t("home.stats.campuses") }
+                  { number: "4", label: t("home.stats.campuses") },
                 ].map((stat, idx) => (
                   <motion.div key={idx} whileHover={{ scale: 1.1 }}>
-                    <div className="text-3xl lg:text-4xl font-black bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">{stat.number}</div>
-                    <div className="text-xs text-gray-600 uppercase tracking-widest font-bold">{stat.label}</div>
+                    <div className="text-3xl lg:text-4xl font-black bg-gradient-to-r from-teal-400 to-cyan-400 bg-clip-text text-transparent">
+                      {stat.number}
+                    </div>
+                    <div className="text-xs text-white/50 uppercase tracking-widest font-bold mt-0.5">
+                      {stat.label}
+                    </div>
                   </motion.div>
                 ))}
               </motion.div>
             </motion.div>
 
-            {/* Right Image */}
-            <motion.div 
+            {/* Right — hero image with floating card */}
+            <motion.div
               variants={fadeInUp}
               className="relative"
               whileHover={{ scale: 1.02 }}
               transition={{ duration: 0.3 }}
             >
-              <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white">
+              <div className="rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/10">
                 <img
                   src="/manus-storage/uoia_beach_group_1d5b2854.webp"
-                  alt="UOIA Global Citizens beach outing — students and families at the Yucatán coast"
+                  alt="UOIA Global Citizens — students and families at the Yucatán coast"
                   className="w-full h-auto"
                 />
+                {/* Gradient overlay at bottom */}
+                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0a0f1a]/80 to-transparent" />
               </div>
-              <motion.div 
-                className="absolute -bottom-6 -left-6 bg-white rounded-2xl p-4 shadow-2xl border-2 border-teal-100 max-w-xs"
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 3, repeat: Infinity }}
+
+              {/* Floating badge */}
+              <motion.div
+                className="absolute -bottom-6 -left-6 bg-[#111827] rounded-2xl p-4 shadow-2xl ring-1 ring-white/10 max-w-xs"
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center text-white font-bold">
+                  <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center text-xl shadow-lg">
                     🌍
                   </div>
                   <div>
-                    <div className="text-xs text-gray-600 uppercase tracking-widest font-bold">{t("home.hero.badge")}</div>
-                    <div className="text-sm font-bold text-gray-900">{t("home.hero.badgeSub")}</div>
+                    <div className="text-xs text-white/50 uppercase tracking-widest font-bold">
+                      {t("home.hero.badge")}
+                    </div>
+                    <div className="text-sm font-bold text-white">{t("home.hero.badgeSub")}</div>
                   </div>
+                </div>
+              </motion.div>
+
+              {/* Second floating badge — AI */}
+              <motion.div
+                className="absolute -top-4 -right-4 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-2xl p-3 shadow-2xl"
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+              >
+                <div className="text-white text-center">
+                  <div className="text-2xl font-black">AI</div>
+                  <div className="text-xs font-bold opacity-90">Powered</div>
                 </div>
               </motion.div>
             </motion.div>
@@ -139,10 +300,227 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Philosophy Section */}
-      <section className="relative py-24 lg:py-40 bg-gradient-to-b from-white to-teal-50 overflow-hidden">
+      {/* ═══════════════════════════════════════════════════════════════════════
+          DAY IN THE LIFE — Pomodoro schedule preview
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative py-24 lg:py-36 bg-[#0d1117] overflow-hidden">
+        {/* Subtle top border glow */}
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-teal-500/50 to-transparent" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-teal-600/10 rounded-full blur-3xl -mr-48 -mt-48" />
+
         <div className="container relative z-10">
-          <motion.div 
+          {/* Header */}
+          <motion.div
+            className="text-center mb-16"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-sm font-semibold mb-6">
+              <Zap className="w-4 h-4" />
+              A Day in the Life at UOIA
+            </div>
+            <h2 className="text-4xl lg:text-5xl font-black text-white mb-4">
+              Your Child's Morning,{" "}
+              <span className="bg-gradient-to-r from-teal-400 to-cyan-400 bg-clip-text text-transparent">
+                Reimagined
+              </span>
+            </h2>
+            <p className="text-xl text-white/60 max-w-2xl mx-auto">
+              Our Pomodoro-based AI Academy runs five focused 20-minute sessions every morning — each one adaptive, engaging, and purposeful.
+            </p>
+          </motion.div>
+
+          {/* Schedule grid */}
+          <motion.div
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-12"
+            variants={staggerContainer}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            {daySchedule.map((block, idx) => (
+              <motion.div
+                key={idx}
+                variants={fadeInUp}
+                whileHover={{ y: -6, scale: 1.02 }}
+                className="relative rounded-2xl overflow-hidden bg-white/5 border border-white/10 p-5 group cursor-default"
+              >
+                {/* Gradient top bar */}
+                <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${block.color}`} />
+
+                {/* Session number */}
+                <div className="text-xs text-white/30 font-bold uppercase tracking-widest mb-3">
+                  Session {idx + 1}
+                </div>
+
+                {/* Icon */}
+                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${block.color} flex items-center justify-center mb-3 shadow-lg`}>
+                  <block.icon className="w-5 h-5 text-white" />
+                </div>
+
+                <div className="text-xs font-mono text-white/40 mb-1">{block.time}</div>
+                <h3 className="text-sm font-black text-white mb-2 leading-tight">{block.subject}</h3>
+                <p className="text-xs text-white/50 leading-relaxed">{block.desc}</p>
+
+                {/* Hover glow */}
+                <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-br ${block.color} opacity-0 group-hover:opacity-5`} />
+              </motion.div>
+            ))}
+          </motion.div>
+
+          {/* Afternoon teaser */}
+          <motion.div
+            className="rounded-2xl bg-gradient-to-r from-teal-900/40 to-emerald-900/40 border border-teal-500/20 p-6 flex flex-col md:flex-row items-center justify-between gap-6"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <div>
+              <div className="text-xs text-teal-400 font-bold uppercase tracking-widest mb-1">10:00 AM – 1:00 PM</div>
+              <h3 className="text-lg font-black text-white mb-1">STEAM Workshop Electives</h3>
+              <p className="text-white/60 text-sm">
+                Business & Finance · Music & Band · Chess · Robotics · Athletics · Visual Arts — students choose their passion.
+              </p>
+            </div>
+            <Button
+              asChild
+              className="bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-white font-bold shrink-0 shadow-lg shadow-teal-500/25"
+            >
+              <a href="/ai-academy">
+                See Full Schedule <ArrowRight className="w-4 h-4 ml-2" />
+              </a>
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          PROGRAM CARDS — vivid gradient cards
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative py-24 lg:py-36 bg-[#0a0f1a] overflow-hidden">
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-purple-500/50 to-transparent" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl -ml-48 -mb-48" />
+
+        <div className="container relative z-10">
+          <motion.div
+            className="text-center mb-16"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-sm font-semibold mb-6">
+              <Star className="w-4 h-4" />
+              Our Programs
+            </div>
+            <h2 className="text-4xl lg:text-5xl font-black text-white mb-4">
+              Find Your{" "}
+              <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                Perfect Path
+              </span>
+            </h2>
+            <p className="text-xl text-white/60 max-w-2xl mx-auto">
+              Six distinct programs built around your child's strengths, passions, and goals — all under one roof.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            variants={staggerContainer}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            {programs.map((prog, idx) => (
+              <motion.a
+                key={idx}
+                href={prog.href}
+                target={prog.external ? "_blank" : undefined}
+                rel={prog.external ? "noopener noreferrer" : undefined}
+                variants={fadeInUp}
+                whileHover={{ y: -8, scale: 1.01 }}
+                className={`group block rounded-2xl bg-white/5 border ${prog.border} border-opacity-50 p-6 hover:bg-white/8 transition-all duration-300 cursor-pointer relative overflow-hidden`}
+              >
+                {/* Top gradient accent */}
+                <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${prog.color} opacity-80 group-hover:opacity-100 transition-opacity`} />
+
+                {/* Icon + tag row */}
+                <div className="flex items-start justify-between mb-4">
+                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${prog.color} flex items-center justify-center shadow-lg text-xl`}>
+                    {prog.emoji}
+                  </div>
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${prog.tagColor} border border-white/10`}>
+                    {prog.tag}
+                  </span>
+                </div>
+
+                <h3 className="text-xl font-black text-white mb-2">{prog.title}</h3>
+                <p className="text-white/60 text-sm leading-relaxed mb-5">{prog.desc}</p>
+
+                {/* Skills chips */}
+                <div className="flex flex-wrap gap-2 mb-5">
+                  {prog.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="text-xs px-2.5 py-1 rounded-full bg-white/10 text-white/70 font-medium"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+
+                {/* CTA link */}
+                <div className="flex items-center gap-1.5 text-sm font-bold text-white/60 group-hover:text-white transition-colors">
+                  {prog.external ? (
+                    <>Visit liotacamps.com <ExternalLink className="w-4 h-4" /></>
+                  ) : (
+                    <>Learn more <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></>
+                  )}
+                </div>
+
+                {/* Hover glow */}
+                <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br ${prog.color} pointer-events-none`}
+                  style={{ opacity: 0 }}
+                  onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.04")}
+                  onMouseLeave={(e) => (e.currentTarget.style.opacity = "0")}
+                />
+              </motion.a>
+            ))}
+          </motion.div>
+
+          {/* Bottom CTA */}
+          <motion.div
+            className="text-center mt-12"
+            variants={fadeInUp}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+          >
+            <Button
+              asChild
+              size="lg"
+              className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-bold px-10 shadow-lg shadow-purple-500/25"
+            >
+              <a href="/apply">
+                Apply to Any Program <ArrowRight className="w-5 h-5 ml-2" />
+              </a>
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          PHILOSOPHY — kept, restyled for dark theme
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative py-24 lg:py-36 bg-[#0d1117] overflow-hidden">
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl -mr-48 -mt-48" />
+
+        <div className="container relative z-10">
+          <motion.div
             className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center"
             variants={staggerContainer}
             initial="initial"
@@ -151,7 +529,7 @@ export default function Home() {
           >
             {/* Image */}
             <motion.div variants={fadeInUp} className="order-2 lg:order-1">
-              <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
+              <div className="rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/10">
                 <img
                   src="/manus-storage/uoia_playground_nature_b2a3c2ae.webp"
                   alt="Students learning outdoors in the campus garden"
@@ -162,39 +540,37 @@ export default function Home() {
 
             {/* Content */}
             <motion.div variants={fadeInUp} className="order-1 lg:order-2">
-              <div className="text-teal-600 uppercase text-sm font-bold tracking-widest mb-4 flex items-center gap-2">
+              <div className="text-emerald-400 uppercase text-sm font-bold tracking-widest mb-4 flex items-center gap-2">
                 <Leaf className="w-5 h-5" />
                 {t("home.philosophy.label")}
               </div>
-              <h2 className="text-4xl lg:text-5xl font-black mb-6 leading-tight">
+              <h2 className="text-4xl lg:text-5xl font-black mb-6 leading-tight text-white">
                 {t("home.philosophy.title")}
               </h2>
-              <p className="text-lg text-gray-700 mb-8 leading-relaxed font-medium">
+              <p className="text-lg text-white/70 mb-8 leading-relaxed">
                 {t("home.philosophy.body")}
               </p>
 
-              <ul className="space-y-5 mb-8">
+              <ul className="space-y-4 mb-8">
                 {[
                   { icon: Zap, text: t("home.philosophy.item1") },
                   { icon: Leaf, text: t("home.philosophy.item2") },
-                  { icon: Globe, text: t("home.philosophy.item3") }
+                  { icon: Globe, text: t("home.philosophy.item3") },
                 ].map((item, idx) => (
-                  <motion.li 
+                  <motion.li
                     key={idx}
-                    className="flex items-start gap-4 p-4 rounded-xl bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-100"
-                    whileHover={{ scale: 1.02, x: 10 }}
+                    className="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/10"
+                    whileHover={{ scale: 1.02, x: 6 }}
                   >
-                    <item.icon className="w-6 h-6 text-orange-500 flex-shrink-0 mt-1" />
-                    <div>
-                      <span className="text-gray-900 font-semibold">{item.text}</span>
-                    </div>
+                    <item.icon className="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" />
+                    <span className="text-white/80 font-medium">{item.text}</span>
                   </motion.li>
                 ))}
               </ul>
 
               <Button
                 asChild
-                className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-base"
+                className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold"
               >
                 <a href="https://universaloneacademy.com/about" target="_blank" rel="noopener noreferrer">
                   {t("home.philosophy.cta")} <ArrowRight className="w-5 h-5 ml-2" />
@@ -205,144 +581,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* STEAM Section */}
-      <section className="relative py-24 lg:py-40 bg-white overflow-hidden">
-        <div className="container relative z-10">
-          <motion.div 
-            className="text-center mb-16"
-            variants={fadeInUp}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-          >
-            <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              {t("home.steam.title")}
-            </h2>
-            <p className="text-xl text-gray-600 font-medium">{t("home.steam.subtitle")}</p>
-          </motion.div>
-
-          <motion.div
-            className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white"
-            whileHover={{ scale: 1.02 }}
-            transition={{ duration: 0.3 }}
-          >
-            <img
-              src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_steam_students-cqWQdNwuojwQCAQyQfVrCL.webp"
-              alt="STEAM Education Integration"
-              className="w-full h-auto"
-            />
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Pathways Section */}
-      <section className="relative py-24 lg:py-40 bg-gradient-to-b from-teal-50 to-white overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-purple-200 to-transparent rounded-full opacity-20 blur-3xl -mr-48 -mt-48"></div>
-
-        <div className="container relative z-10">
-          <motion.div 
-            className="text-center mb-16"
-            variants={fadeInUp}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-          >
-            <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              {t("home.journey.title")}
-            </h2>
-            <p className="text-xl text-gray-600 font-medium">{t("home.journey.subtitle")}</p>
-          </motion.div>
-
-          <motion.div 
-            className="grid grid-cols-1 md:grid-cols-3 gap-8"
-            variants={staggerContainer}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-          >
-            {[
-              { 
-                age: t("home.journey.early.age"), 
-                title: t("home.journey.early.title"), 
-                icon: "👶",
-                desc: t("home.journey.early.desc") 
-              },
-              { 
-                age: t("home.journey.primary.age"), 
-                title: t("home.journey.primary.title"), 
-                icon: "📚",
-                desc: t("home.journey.primary.desc") 
-              },
-              { 
-                age: t("home.journey.secondary.age"), 
-                title: t("home.journey.secondary.title"), 
-                icon: "🎓",
-                desc: t("home.journey.secondary.desc") 
-              }
-            ].map((pathway, idx) => (
-              <motion.div 
-                key={idx}
-                variants={fadeInUp}
-                className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all border-2 border-transparent hover:border-teal-200"
-                whileHover={{ y: -10 }}
-              >
-                <div className="relative h-64 overflow-hidden bg-gradient-to-br from-teal-100 to-purple-100 flex items-center justify-center">
-                  <span className="text-7xl">{pathway.icon}</span>
-                  <div className="absolute top-4 right-4 bg-white text-teal-600 px-3 py-1 rounded-full text-xs font-bold shadow-md">
-                    {pathway.age}
-                  </div>
-                </div>
-                <div className="p-6">
-                  <h3 className="text-2xl font-bold mb-3 text-gray-900">{pathway.title}</h3>
-                  <p className="text-gray-700 mb-4 leading-relaxed">
-                    {pathway.desc}
-                  </p>
-                  <a href="https://universaloneacademy.com/registration-2026" className="text-orange-500 font-bold hover:text-orange-600 flex items-center gap-2 group">
-                    {t("home.journey.learnMore")} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </a>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Athletics Section */}
-      <section className="relative py-24 lg:py-40 bg-white overflow-hidden">
-        <div className="container relative z-10">
-          <motion.div 
-            className="text-center mb-16"
-            variants={fadeInUp}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-          >
-            <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              {t("home.athletics.title")}
-            </h2>
-            <p className="text-xl text-gray-600 font-medium">{t("home.athletics.subtitle")}</p>
-          </motion.div>
-
-          <motion.div
-            className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white"
-            whileHover={{ scale: 1.02 }}
-            transition={{ duration: 0.3 }}
-          >
-            <img
-              src="https://d2xsxph8kpxj0f.cloudfront.net/310419663029268014/kyH38nq6Wr9xQ6ZwAYWidG/uoia_athletics_students-ZtgNysgggVEa738RdMHmS4.webp"
-              alt="Athletic Excellence"
-              className="w-full h-auto"
-            />
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Liota Camps Section */}
-      <section className="relative py-24 lg:py-32 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 overflow-hidden">
-        {/* Decorative blobs */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-br from-amber-200 to-transparent rounded-full opacity-30 blur-3xl -mr-40 -mt-40"></div>
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-gradient-to-tr from-orange-200 to-transparent rounded-full opacity-30 blur-3xl -ml-40 -mb-40"></div>
-
+      {/* ═══════════════════════════════════════════════════════════════════════
+          COMMUNITY IMAGE
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative py-24 lg:py-32 bg-[#0a0f1a] overflow-hidden">
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
         <div className="container relative z-10">
           <motion.div
             className="text-center mb-12"
@@ -351,116 +594,14 @@ export default function Home() {
             whileInView="animate"
             viewport={{ once: true }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-amber-100 text-amber-700 rounded-full text-sm font-semibold mb-4 border border-amber-200">
-              <Tent className="w-4 h-4" />
-              <span>Partner Program</span>
-            </div>
-            <h2 className="text-4xl lg:text-5xl font-black mb-4 text-gray-900">
-              Summer & Winter <span className="bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent">Camps</span>
-            </h2>
-            <p className="text-xl text-gray-600 font-medium max-w-2xl mx-auto">
-              Liota Camps — 10 years of unforgettable experiences in Mérida, Yucatán. Art, STEM, sports, gaming & languages for ages 4–18.
-            </p>
-          </motion.div>
-
-          {/* Camp cards */}
-          <motion.div
-            className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10"
-            variants={staggerContainer}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-          >
-            {[
-              {
-                icon: Sun,
-                color: "from-amber-400 to-orange-400",
-                bg: "bg-amber-50 border-amber-200",
-                label: "Summer Camp",
-                desc: "2 or 5 weeks · Ages 4–18 · Art, STEM, Sports & Gaming",
-                detail: "Starting July 20, 2026 · From MX$3,000",
-                href: "https://liotacamps.com/#precios",
-              },
-              {
-                icon: Snowflake,
-                color: "from-sky-400 to-blue-400",
-                bg: "bg-sky-50 border-sky-200",
-                label: "Winter Camp 2026",
-                desc: "Dec 17 – Jan 4 · 4 weeks of holiday creativity",
-                detail: "Early bird MX$3,200 · Save MX$800",
-                href: "https://liotacamps.com/#invierno",
-              },
-              {
-                icon: Dumbbell,
-                color: "from-emerald-400 to-teal-400",
-                bg: "bg-emerald-50 border-emerald-200",
-                label: "FTI Football Bowl",
-                desc: "Dec 18–21 · USA vs México · 10U, 12U, 14U",
-                detail: "MX$5,000/player · Kit included",
-                href: "https://liotacamps.com/#futbol-americano",
-              },
-            ].map(({ icon: Icon, color, bg, label, desc, detail, href }) => (
-              <motion.a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                variants={fadeInUp}
-                whileHover={{ y: -4, scale: 1.02 }}
-                className={`block rounded-2xl border-2 p-6 ${bg} transition-all duration-300 shadow-sm hover:shadow-lg cursor-pointer`}
-              >
-                <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${color} mb-4 shadow-md`}>
-                  <Icon className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="text-lg font-black text-gray-900 mb-1">{label}</h3>
-                <p className="text-sm text-gray-600 mb-2 leading-relaxed">{desc}</p>
-                <p className="text-xs font-semibold text-gray-500">{detail}</p>
-              </motion.a>
-            ))}
-          </motion.div>
-
-          {/* CTA button */}
-          <motion.div
-            className="text-center"
-            variants={fadeInUp}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-          >
-            <a href="https://liotacamps.com" target="_blank" rel="noopener noreferrer">
-              <Button
-                size="lg"
-                className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold px-10 py-6 text-lg rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 gap-3"
-              >
-                <Tent className="w-5 h-5" />
-                Explore All Camps at liotacamps.com
-                <ExternalLink className="w-4 h-4 opacity-70" />
-              </Button>
-            </a>
-            <p className="text-sm text-gray-500 mt-3">Opens in a new tab · Bilingual (EN/ES) · In-person &amp; Online</p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Community Section */}
-      <section className="relative py-24 lg:py-40 bg-gradient-to-b from-white to-purple-50 overflow-hidden">
-        <div className="container relative z-10">
-          <motion.div 
-            className="text-center mb-16"
-            variants={fadeInUp}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-          >
-            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+            <h2 className="text-4xl lg:text-5xl font-black text-white mb-4">
               {t("home.community.title")}
             </h2>
-            <p className="text-xl text-gray-600 font-medium">{t("home.community.subtitle")}</p>
+            <p className="text-xl text-white/60">{t("home.community.subtitle")}</p>
           </motion.div>
-
           <motion.div
-            className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white"
-            whileHover={{ scale: 1.02 }}
+            className="rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/10"
+            whileHover={{ scale: 1.01 }}
             transition={{ duration: 0.3 }}
           >
             <img
@@ -472,24 +613,27 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section className="relative py-24 lg:py-40 bg-white overflow-hidden">
+      {/* ═══════════════════════════════════════════════════════════════════════
+          TESTIMONIALS — dark cards
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative py-24 lg:py-36 bg-[#0d1117] overflow-hidden">
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
         <div className="container relative z-10">
-          <motion.div 
+          <motion.div
             className="text-center mb-16"
             variants={fadeInUp}
             initial="initial"
             whileInView="animate"
             viewport={{ once: true }}
           >
-            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+            <h2 className="text-4xl lg:text-5xl font-black text-white mb-4">
               {t("home.testimonials.title")}
             </h2>
-            <p className="text-xl text-gray-600 font-medium">{t("home.testimonials.subtitle")}</p>
+            <p className="text-xl text-white/60">{t("home.testimonials.subtitle")}</p>
           </motion.div>
 
-          <motion.div 
-            className="grid grid-cols-1 md:grid-cols-3 gap-8"
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-3 gap-6"
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
@@ -499,36 +643,42 @@ export default function Home() {
               {
                 text: "UOIA has completely transformed how my daughter views learning. She wakes up excited for school every single day.",
                 author: "Sarah J.",
-                role: "Parent of Year 4 Student"
+                role: "Parent of Year 4 Student",
+                color: "from-teal-500/20 to-emerald-500/10",
+                border: "border-teal-500/20",
               },
               {
                 text: "The robotics program is amazing! I learned how to code and build my own solar-powered car. It's the best school ever.",
                 author: "Michael T.",
-                role: "Year 6 Student"
+                role: "Year 6 Student",
+                color: "from-purple-500/20 to-pink-500/10",
+                border: "border-purple-500/20",
               },
               {
                 text: "I enjoy participating in physical education and studying botany. There are so many incredible things we can do here at Universal One.",
                 author: "Valentina Simón",
-                role: "Student"
-              }
-            ].map((testimonial, idx) => (
-              <motion.div 
+                role: "Student",
+                color: "from-orange-500/20 to-amber-500/10",
+                border: "border-orange-500/20",
+              },
+            ].map((t2, idx) => (
+              <motion.div
                 key={idx}
                 variants={fadeInUp}
-                className="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all border-2 border-teal-100"
-                whileHover={{ y: -5 }}
+                className={`rounded-2xl p-8 bg-gradient-to-br ${t2.color} border ${t2.border} hover:scale-[1.02] transition-transform duration-300`}
+                whileHover={{ y: -4 }}
               >
                 <div className="flex gap-1 mb-4">
                   {[...Array(5)].map((_, i) => (
-                    <span key={i} className="text-yellow-400">⭐</span>
+                    <span key={i} className="text-yellow-400 text-sm">⭐</span>
                   ))}
                 </div>
-                <p className="text-gray-700 mb-6 italic text-lg leading-relaxed">
-                  "{testimonial.text}"
+                <p className="text-white/80 mb-6 italic text-base leading-relaxed">
+                  "{t2.text}"
                 </p>
                 <div>
-                  <p className="font-bold text-gray-900 text-lg">{testimonial.author}</p>
-                  <p className="text-teal-600 font-semibold text-sm">{testimonial.role}</p>
+                  <p className="font-bold text-white">{t2.author}</p>
+                  <p className="text-white/50 text-sm font-medium">{t2.role}</p>
                 </div>
               </motion.div>
             ))}
@@ -536,24 +686,30 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="relative py-24 lg:py-40 bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-700 overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl -mr-48 -mt-48"></div>
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl -ml-48 -mb-48"></div>
-        </div>
+      {/* ═══════════════════════════════════════════════════════════════════════
+          FINAL CTA
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative py-24 lg:py-36 overflow-hidden bg-gradient-to-br from-teal-900 via-emerald-900 to-teal-800">
+        <div className="absolute inset-0 opacity-20"
+          style={{ backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -mr-48 -mt-48" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -ml-48 -mb-48" />
 
-        <motion.div 
+        <motion.div
           className="container relative z-10 text-center"
           variants={fadeInUp}
           initial="initial"
           whileInView="animate"
           viewport={{ once: true }}
         >
-          <h2 className="text-4xl lg:text-5xl font-black mb-4 text-white">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-white/80 text-sm font-semibold mb-8">
+            <Award className="w-4 h-4" />
+            Enrolment Open for 2026
+          </div>
+          <h2 className="text-4xl lg:text-6xl font-black mb-4 text-white">
             {t("home.cta.title")}
           </h2>
-          <p className="text-xl text-white/90 mb-8 font-medium max-w-2xl mx-auto">
+          <p className="text-xl text-white/80 mb-10 font-medium max-w-2xl mx-auto">
             {t("home.cta.subtitle")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -561,27 +717,28 @@ export default function Home() {
               <Button
                 asChild
                 size="lg"
-                className="bg-white text-teal-600 hover:bg-gray-100 font-bold text-base shadow-lg"
+                className="bg-white text-teal-700 hover:bg-gray-100 font-bold text-base shadow-xl px-10"
               >
-                    <a href="/apply">
-                      {t("home.cta.apply")} <ArrowRight className="w-5 h-5 ml-2" />
-                    </a>
+                <a href="/apply">
+                  {t("home.cta.apply")} <ArrowRight className="w-5 h-5 ml-2" />
+                </a>
               </Button>
             </motion.div>
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Button
                 asChild
                 size="lg"
-                className="bg-white/20 text-white hover:bg-white/30 border-2 border-white font-bold text-base"
+                className="bg-white/15 text-white hover:bg-white/25 border-2 border-white/30 font-bold text-base px-10"
               >
-                    <a href="/apply">
-                      {t("home.cta.contact")}
-                    </a>
+                <a href="/apply">
+                  {t("home.cta.contact")}
+                </a>
               </Button>
             </motion.div>
           </div>
         </motion.div>
       </section>
+
       <Footer />
     </div>
   );
