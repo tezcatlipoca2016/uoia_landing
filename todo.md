@@ -267,3 +267,14 @@
 - [x] Insert VideoCarousel section on Home page between hero stats and philosophy section
 - [x] TypeScript check (0 errors) and tests (17/17 passing)
 - [x] Save checkpoint
+
+## Sprint: Program Stats Credibility Section
+- [ ] Upload 4 stat infographic images to webdev storage
+- [ ] Build ProgramStats component: animated number counters (40,538 learning minutes, 3,843 lessons, 1,316 skills mastered, 73,496 math questions, 75.54% accuracy, 17,724 reading passages)
+- [ ] Add subject icons row: Mathematics, Science, Biology, Physics, World History, Reading, Writing, Grammar, Economics, Computer Science
+- [ ] Add Duolingo English score bar chart (inline SVG/CSS bars): 6 Upper Intermediate students (90-160), 7 Intermediate (60-89), rest Basic — with color-coded legend
+- [ ] Add Reading Growth chart: Sep-Dec baseline 1,200/mo → Jan-June +12% monthly compounding → 17,724 total
+- [ ] Insert ProgramStats section on Home page between video carousel and Day in the Life
+- [ ] Insert condensed version on AI Academy page
+- [ ] TypeScript check (0 errors) and tests (17/17 passing)
+- [ ] Save checkpoint
