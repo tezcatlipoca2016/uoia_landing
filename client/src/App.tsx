@@ -76,14 +76,28 @@ function Router() {
       {/* Public Blog */}
       <Route path={"/blog"} component={Blog} />
       <Route path={"/blog/:slug"} component={BlogPost} />
-      {/* CMS Admin routes */}
-      <Route path={"/cms"} component={CMSDashboard} />
-      <Route path={"/cms/blog"} component={CMSBlogList} />
-      <Route path={"/cms/blog/new"} component={CMSBlogEditor} />
-      <Route path={"/cms/blog/:id"} component={CMSBlogEditor} />
-      <Route path={"/cms/pages"} component={CMSPageContent} />
-      <Route path={"/cms/staff"} component={CMSStaff} />
-      <Route path={"/cms/settings"} component={CMSSiteSettings} />
+      {/* CMS Admin routes — protected by staff login */}
+      <Route path={"/cms"}>
+        {() => <StaffGuard><CMSDashboard /></StaffGuard>}
+      </Route>
+      <Route path={"/cms/blog"}>
+        {() => <StaffGuard><CMSBlogList /></StaffGuard>}
+      </Route>
+      <Route path={"/cms/blog/new"}>
+        {() => <StaffGuard><CMSBlogEditor /></StaffGuard>}
+      </Route>
+      <Route path={"/cms/blog/:id"}>
+        {() => <StaffGuard><CMSBlogEditor /></StaffGuard>}
+      </Route>
+      <Route path={"/cms/pages"}>
+        {() => <StaffGuard><CMSPageContent /></StaffGuard>}
+      </Route>
+      <Route path={"/cms/staff"}>
+        {() => <StaffGuard><CMSStaff /></StaffGuard>}
+      </Route>
+      <Route path={"/cms/settings"}>
+        {() => <StaffGuard><CMSSiteSettings /></StaffGuard>}
+      </Route>
       {/* Fallback */}
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />

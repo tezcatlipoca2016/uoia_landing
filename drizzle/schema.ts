@@ -332,6 +332,41 @@ export const adminGoogleAccounts = mysqlTable("admin_google_accounts", {
 export type AdminGoogleAccount = typeof adminGoogleAccounts.$inferSelect;
 export type InsertAdminGoogleAccount = typeof adminGoogleAccounts.$inferInsert;
 
+// ─── Email Templates (saved templates for replying to applicants) ───────────────
+export const emailTemplates = mysqlTable("email_templates", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 200 }).notNull(),
+  subject: varchar("subject", { length: 500 }).notNull(),
+  body: text("body").notNull(), // HTML/plain text with {name}, {email}, {leadId} placeholders
+  category: mysqlEnum("emailTemplateCategory", ["admissions", "staff", "general"]).default("general").notNull(),
+  createdBy: varchar("createdBy", { length: 200 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type EmailTemplate = typeof emailTemplates.$inferSelect;
+export type InsertEmailTemplate = typeof emailTemplates.$inferInsert;
+
+// ─── Email Logs (record of all emails sent from the admin backend) ───────────────
+export const emailLogs = mysqlTable("email_logs", {
+  id: int("id").autoincrement().primaryKey(),
+  toEmail: varchar("toEmail", { length: 320 }).notNull(),
+  toName: varchar("toName", { length: 200 }),
+  subject: varchar("subject", { length: 500 }).notNull(),
+  body: text("body").notNull(),
+  templateId: int("templateId"), // FK → email_templates.id (nullable if custom)
+  templateName: varchar("templateName", { length: 200 }),
+  applicationId: int("applicationId"), // FK → applications.id (nullable)
+  staffAppId: int("staffAppId"), // FK → staff_applications.id (nullable)
+  sentBy: varchar("sentBy", { length: 200 }).notNull(),
+  status: mysqlEnum("emailLogStatus", ["sent", "failed"]).default("sent").notNull(),
+  errorMessage: text("errorMessage"),
+  sentAt: timestamp("sentAt").defaultNow().notNull(),
+});
+
+export type EmailLog = typeof emailLogs.$inferSelect;
+export type InsertEmailLog = typeof emailLogs.$inferInsert;
+
 export const staffAccounts = mysqlTable("staff_accounts", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 128 }).notNull(),
