@@ -1457,7 +1457,7 @@ function StaffApplicationsPanel() {
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All</SelectItem>
+              <SelectItem value="all">All</SelectItem>
               <SelectItem value="new">New</SelectItem>
               <SelectItem value="reviewing">Reviewing</SelectItem>
               <SelectItem value="interview">Interview</SelectItem>

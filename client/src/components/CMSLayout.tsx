@@ -1,5 +1,4 @@
-import { useAuth } from "@/_core/hooks/useAuth";
-import { getLoginUrl } from "@/const";
+import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -33,13 +32,21 @@ const CMS_NAV = [
 ];
 
 export default function CMSLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading, logout } = useAuth();
+  // Use staff JWT session — NOT Manus OAuth. Staff log in at /admin/login with email+password.
+  const { data: staff, isLoading } = trpc.staffAuth.me.useQuery(undefined, {
+    retry: false,
+    staleTime: 60_000,
+  });
+  const logoutMutation = trpc.staffAuth.logout.useMutation({
+    onSuccess: () => { window.location.href = "/admin/login"; },
+  });
   const [location] = useLocation();
   const [collapsed, setCollapsed] = useState(false);
 
-  if (loading) return <DashboardLayoutSkeleton />;
+  if (isLoading) return <DashboardLayoutSkeleton />;
 
-  if (!user) {
+  // Not logged in — redirect to staff login page
+  if (!staff) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-slate-50">
         <div className="flex flex-col items-center gap-6 p-8 max-w-md w-full bg-white rounded-2xl shadow-lg border">
@@ -48,10 +55,10 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
           </div>
           <div className="text-center">
             <h1 className="text-xl font-bold text-slate-900 mb-2">CMS Access Required</h1>
-            <p className="text-sm text-slate-500">Sign in with your admin account to access the CMS dashboard.</p>
+            <p className="text-sm text-slate-500">Sign in with your staff account to access the CMS dashboard.</p>
           </div>
           <Button
-            onClick={() => { window.location.href = getLoginUrl(); }}
+            onClick={() => { window.location.href = "/admin/login"; }}
             className="w-full bg-teal-600 hover:bg-teal-700 text-white"
           >
             Sign in to continue
@@ -61,7 +68,8 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (user.role !== "admin") {
+  // Logged in but not admin — access denied
+  if (staff.role !== "admin") {
     return (
       <div className="flex items-center justify-center min-h-screen bg-slate-50">
         <div className="flex flex-col items-center gap-4 p-8 max-w-md w-full bg-white rounded-2xl shadow-lg border text-center">
@@ -143,26 +151,29 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
 
-        {/* Footer */}
+        {/* Footer — shows logged-in staff name */}
         <div className="p-3 border-t border-slate-100">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className="flex items-center gap-3 w-full px-2 py-2 rounded-xl hover:bg-slate-50 transition-colors text-left">
                 <Avatar className="h-8 w-8 border border-slate-200 shrink-0">
                   <AvatarFallback className="text-xs font-semibold bg-teal-100 text-teal-700">
-                    {user.name?.charAt(0).toUpperCase() || "A"}
+                    {staff.name?.charAt(0).toUpperCase() || "A"}
                   </AvatarFallback>
                 </Avatar>
                 {!collapsed && (
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-slate-900 truncate">{user.name || "Admin"}</p>
-                    <p className="text-xs text-slate-400 truncate">{user.email || ""}</p>
+                    <p className="text-xs font-semibold text-slate-900 truncate">{staff.name || "Admin"}</p>
+                    <p className="text-xs text-slate-400 truncate">{staff.email || ""}</p>
                   </div>
                 )}
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={logout} className="cursor-pointer text-red-600 focus:text-red-600">
+              <DropdownMenuItem
+                onClick={() => logoutMutation.mutate()}
+                className="cursor-pointer text-red-600 focus:text-red-600"
+              >
                 <LogOut className="mr-2 h-4 w-4" />
                 Sign out
               </DropdownMenuItem>
