@@ -27,39 +27,72 @@ const morningSchedule = [
   { time: "9:40 – 10:00", type: "focus", subject: "Languages (Polyglot)", icon: Languages, color: "from-yellow-500 to-orange-600", desc: "Spanish, English, or a 3rd language — powered by LIOTA Institute curriculum" },
 ];
 
-// STEAM Workshop electives
-const steamElectives = [
+// Elementary 6-week rotation wheel subjects
+const elementaryElectives = [
+  { icon: "🎨", title: "Graphic Design", tag: "Arts + Tech", color: "from-pink-500 to-rose-600" },
+  { icon: "🎬", title: "Video Production", tag: "Media", color: "from-red-500 to-orange-600" },
+  { icon: "📸", title: "Photography", tag: "Arts", color: "from-amber-500 to-yellow-600" },
+  { icon: "🎵", title: "Music & Band", tag: "Arts", color: "from-pink-500 to-purple-600" },
+  { icon: "♟️", title: "Chess", tag: "Critical Thinking", color: "from-slate-600 to-gray-800" },
+  { icon: "💻", title: "Coding (Scratch)", tag: "Technology", color: "from-blue-500 to-cyan-600" },
+  { icon: "🤖", title: "Robotics", tag: "Engineering", color: "from-teal-600 to-blue-600" },
+  { icon: "🌿", title: "Botany & Nature", tag: "Science", color: "from-green-600 to-lime-600" },
+  { icon: "🎭", title: "Public Speaking", tag: "Leadership", color: "from-indigo-500 to-violet-600" },
+  { icon: "🍳", title: "Cooking & Nutrition", tag: "Life Skills", color: "from-orange-400 to-amber-500" },
+  { icon: "🧘", title: "Mindfulness", tag: "Wellness", color: "from-teal-400 to-emerald-500" },
+  { icon: "🏦", title: "Business Basics", tag: "Entrepreneurship", color: "from-green-500 to-emerald-600" },
+];
+
+// Middle School student-selected electives
+const middleElectives = [
   {
-    icon: "🏦",
-    title: "Business & Financial Literacy",
-    tag: "Entrepreneurship",
-    color: "from-green-500 to-emerald-600",
-    desc: "Learn to build a business plan, manage a budget, understand investing, and pitch ideas. Real-world simulations with virtual companies.",
-    skills: ["Budgeting", "Entrepreneurship", "Investing", "Pitch Decks"],
+    icon: "🎨",
+    title: "Graphic Design",
+    tag: "Arts + Technology",
+    color: "from-pink-500 to-rose-600",
+    desc: "From Canva to Adobe Illustrator — logo design, posters, brand identity, and social media graphics. Build a real design portfolio.",
+    skills: ["Canva", "Illustrator", "Typography", "Brand Identity"],
   },
   {
-    icon: "🌍",
-    title: "Polyglot Multi-Language Studies",
-    tag: "Languages",
-    color: "from-yellow-500 to-orange-500",
-    desc: "Dive deep into Spanish, English, French, or Mandarin using the LIOTA Institute's Polyglot Magic curriculum. Become a true polyglot.",
-    skills: ["Spanish", "English", "French", "Magic Languages Key"],
+    icon: "🎬",
+    title: "Video Production & Editing",
+    tag: "Media + Technology",
+    color: "from-red-500 to-orange-600",
+    desc: "Shoot, script, and edit short films, YouTube Shorts, and school documentaries using DaVinci Resolve or CapCut.",
+    skills: ["Scripting", "Filming", "DaVinci Resolve", "Storytelling"],
   },
   {
-    icon: "🎸",
-    title: "Music — Learn to Play in a Band",
-    tag: "Arts",
-    color: "from-pink-500 to-purple-600",
-    desc: "Learn guitar, keyboard, drums, or vocals. Students form real bands, write original songs, and perform at school events.",
-    skills: ["Guitar", "Keyboard", "Drums", "Songwriting"],
+    icon: "📺",
+    title: "YouTube Channel Management",
+    tag: "Media + Entrepreneurship",
+    color: "from-red-600 to-rose-700",
+    desc: "Build and run a real school YouTube channel — thumbnails, SEO, analytics, scripting, and presenting on camera.",
+    skills: ["SEO", "Thumbnails", "Analytics", "On-Camera Presence"],
   },
   {
-    icon: "♟️",
-    title: "Chess & Strategic Thinking",
-    tag: "Critical Thinking",
-    color: "from-slate-600 to-gray-800",
-    desc: "From beginner to tournament level. Chess builds patience, pattern recognition, and deep strategic thinking across all subjects.",
-    skills: ["Openings", "Tactics", "Endgames", "Tournament Play"],
+    icon: "🎙️",
+    title: "Podcast & Blog Studio",
+    tag: "Media + Writing",
+    color: "from-violet-500 to-purple-700",
+    desc: "Write blog posts, record podcast episodes, learn audio editing, and build a personal brand online.",
+    skills: ["Audio Editing", "Blog Writing", "Personal Branding", "Publishing"],
+  },
+  {
+    icon: "✨",
+    title: "Vibe Coding",
+    tag: "Technology + Creativity",
+    color: "from-cyan-500 to-blue-600",
+    desc: "Build real apps and websites using AI tools and natural language prompts. Code by feel — describe what you want and make it happen.",
+    skills: ["AI Prompting", "App Building", "No-Code Tools", "Prototyping"],
+    featured: true,
+  },
+  {
+    icon: "🤖",
+    title: "AI & Prompt Engineering",
+    tag: "Technology",
+    color: "from-indigo-500 to-violet-600",
+    desc: "Learn how AI tools work, write effective prompts, and build simple AI-powered projects. The skill of the next decade.",
+    skills: ["Prompt Design", "ChatGPT", "AI Tools", "Ethics"],
   },
   {
     icon: "💻",
@@ -78,29 +111,137 @@ const steamElectives = [
     skills: ["Unity", "Godot", "Game Design", "Level Building"],
   },
   {
-    icon: "🌿",
-    title: "Botany & Environmental Science",
-    tag: "Science",
-    color: "from-green-600 to-lime-600",
-    desc: "Grow real plants, study ecosystems, and explore sustainable agriculture. Solarpunk principles applied in the school garden.",
-    skills: ["Plant Biology", "Ecosystems", "Hydroponics", "Sustainability"],
+    icon: "🎸",
+    title: "Music — Learn to Play in a Band",
+    tag: "Arts",
+    color: "from-pink-500 to-purple-600",
+    desc: "Learn guitar, keyboard, drums, or vocals. Students form real bands, write original songs, and perform at school events.",
+    skills: ["Guitar", "Keyboard", "Drums", "Songwriting"],
   },
   {
-    icon: "⚽",
-    title: "Sports Engineering",
-    tag: "Engineering + Athletics",
-    color: "from-orange-500 to-red-600",
-    desc: "The science behind sport — biomechanics, nutrition, equipment design, and performance analytics. Build and test your own sports gear.",
-    skills: ["Biomechanics", "Nutrition", "Equipment Design", "Analytics"],
+    icon: "♟️",
+    title: "Chess & Strategic Thinking",
+    tag: "Critical Thinking",
+    color: "from-slate-600 to-gray-800",
+    desc: "From beginner to tournament level. Chess builds patience, pattern recognition, and deep strategic thinking across all subjects.",
+    skills: ["Openings", "Tactics", "Endgames", "Tournament Play"],
+  },
+  {
+    icon: "🎭",
+    title: "Public Speaking & Debate",
+    tag: "Leadership",
+    color: "from-indigo-500 to-violet-600",
+    desc: "TED-style talks, Oxford debates, and Model UN. Builds confidence, critical thinking, and the ability to persuade any audience.",
+    skills: ["Debate", "TED Talks", "Model UN", "Persuasion"],
+  },
+  {
+    icon: "🏦",
+    title: "Business & Financial Literacy",
+    tag: "Entrepreneurship",
+    color: "from-green-500 to-emerald-600",
+    desc: "Build a business plan, manage a budget, understand investing, and pitch ideas. Real-world simulations with virtual companies.",
+    skills: ["Budgeting", "Entrepreneurship", "Investing", "Pitch Decks"],
+  },
+];
+
+// High School student-selected electives
+const highSchoolElectives = [
+  {
+    icon: "🎬",
+    title: "Video Production & Film",
+    tag: "Media + Technology",
+    color: "from-red-500 to-orange-600",
+    desc: "Professional-level filmmaking: cinematography, color grading, sound design, and documentary production. Build a reel for college applications.",
+    skills: ["Cinematography", "Color Grading", "Sound Design", "Documentary"],
+  },
+  {
+    icon: "📺",
+    title: "YouTube Channel & Creator Economy",
+    tag: "Media + Entrepreneurship",
+    color: "from-red-600 to-rose-700",
+    desc: "Monetize a real channel. Learn the creator economy — sponsorships, memberships, merchandise, and brand deals.",
+    skills: ["Monetization", "Brand Deals", "Analytics", "Audience Growth"],
+  },
+  {
+    icon: "✨",
+    title: "Vibe Coding — Advanced",
+    tag: "Technology + Creativity",
+    color: "from-cyan-500 to-blue-600",
+    desc: "Ship real products using AI-assisted development. Build full-stack apps, automate workflows, and launch to real users.",
+    skills: ["Full-Stack", "AI Dev Tools", "Product Launch", "Automation"],
+    featured: true,
+  },
+  {
+    icon: "🤖",
+    title: "AI & Machine Learning",
+    tag: "Technology",
+    color: "from-indigo-500 to-violet-600",
+    desc: "Train models, work with datasets, and build AI-powered tools. Introduction to machine learning concepts with real Python projects.",
+    skills: ["Python", "ML Basics", "Datasets", "Model Training"],
+  },
+  {
+    icon: "🎨",
+    title: "Graphic Design & Branding",
+    tag: "Arts + Technology",
+    color: "from-pink-500 to-rose-600",
+    desc: "Professional brand identity, UI/UX design, and portfolio development. Students graduate with a real design portfolio.",
+    skills: ["Adobe Suite", "UI/UX", "Brand Identity", "Portfolio"],
+  },
+  {
+    icon: "🖨️",
+    title: "3D Printing & Engineering Design",
+    tag: "Engineering",
+    color: "from-orange-500 to-amber-600",
+    desc: "Design and print real objects in Tinkercad and Fusion 360. Bridges, prosthetics, architecture models, and functional prototypes.",
+    skills: ["Tinkercad", "Fusion 360", "Prototyping", "Engineering Design"],
+  },
+  {
+    icon: "🚁",
+    title: "Drone Piloting & Aerial Photography",
+    tag: "Technology + Engineering",
+    color: "from-sky-500 to-blue-600",
+    desc: "FAA Part 107 concepts, flight physics, and aerial video capture and editing. Students earn a drone pilot certification.",
+    skills: ["Flight Physics", "FAA Concepts", "Aerial Video", "Certification"],
   },
   {
     icon: "🤖",
     title: "Robotics & Arduino",
     tag: "Engineering",
     color: "from-teal-600 to-blue-600",
-    desc: "Students LOVE this class. Build and program real robots using Arduino microcontrollers. Sensors, motors, and autonomous systems.",
-    skills: ["Arduino", "Sensors", "Motors", "Autonomous Systems"],
-    featured: true,
+    desc: "Build and program real robots using Arduino microcontrollers. Sensors, motors, autonomous systems, and competition prep.",
+    skills: ["Arduino", "Sensors", "Autonomous Systems", "Competition"],
+  },
+  {
+    icon: "🎙️",
+    title: "Podcast & Blog Studio",
+    tag: "Media + Writing",
+    color: "from-violet-500 to-purple-700",
+    desc: "Launch a real podcast or blog. Audio production, content strategy, SEO, and building an audience from zero.",
+    skills: ["Audio Production", "Content Strategy", "SEO", "Audience Building"],
+  },
+  {
+    icon: "🎭",
+    title: "Public Speaking & Debate",
+    tag: "Leadership",
+    color: "from-indigo-500 to-violet-600",
+    desc: "Competitive debate, Model UN, and TEDx-style presentations. Prepares students for college interviews and leadership roles.",
+    skills: ["Competitive Debate", "Model UN", "TEDx", "Leadership"],
+  },
+  {
+    icon: "🏦",
+    title: "Business & Entrepreneurship",
+    tag: "Entrepreneurship",
+    color: "from-green-500 to-emerald-600",
+    desc: "Launch a real micro-business. Business plans, investor pitches, market research, and financial modeling with real money simulations.",
+    skills: ["Business Plan", "Investor Pitch", "Market Research", "Financial Modeling"],
+  },
+  {
+    icon: "🌍",
+    title: "Polyglot Multi-Language Studies",
+    tag: "Languages",
+    color: "from-yellow-500 to-orange-500",
+    desc: "Reach B2 or C1 fluency in Spanish, French, or Mandarin using the LIOTA Institute's Polyglot Magic curriculum.",
+    skills: ["Spanish", "French", "Mandarin", "Fluency Certification"],
   },
 ];
 
@@ -275,6 +416,7 @@ export default function AIAcademy() {
       </section>
 
       {/* STEAM Workshops */}
+      {/* ===== THREE-TRACK ELECTIVES SECTION ===== */}
       <section className="py-24 bg-gradient-to-b from-white to-slate-50">
         <div className="container">
           <motion.div
@@ -289,62 +431,155 @@ export default function AIAcademy() {
               Afternoon Block
             </div>
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              4 Hours of{" "}
+              4 Hours of{" "}
               <span className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">STEAM Workshops</span>
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Students choose the electives they are passionate about. No forced curriculum — just deep, joyful learning in areas they love.
+              Every student chooses what they love. No forced curriculum — just deep, joyful learning that builds real-world skills.
             </p>
           </motion.div>
 
+          {/* ---- ELEMENTARY: 6-Week Rotation Wheel ---- */}
           <motion.div
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-            variants={staggerContainer}
-            initial="initial"
-            whileInView="animate"
+            className="mb-20"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            {steamElectives.map((elective, idx) => (
-              <motion.div
-                key={idx}
-                variants={fadeInUp}
-                className={`relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all border-2 ${
-                  elective.featured ? "border-teal-400 ring-2 ring-teal-200" : "border-transparent hover:border-gray-200"
-                }`}
-                whileHover={{ y: -6 }}
-              >
-                {elective.featured && (
-                  <div className="absolute top-3 right-3 bg-gradient-to-r from-teal-500 to-blue-500 text-white text-xs font-black px-3 py-1 rounded-full flex items-center gap-1">
-                    <Star className="w-3 h-3" /> STUDENTS LOVE THIS
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-white font-black text-sm shadow-lg">K–5</div>
+              <div>
+                <h3 className="text-2xl font-black text-gray-900">Elementary — 6-Week Rotation Wheel</h3>
+                <p className="text-gray-500 text-sm">Every 6 weeks students rotate to a new elective, getting broad exposure to all subjects before choosing a focus.</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+              {elementaryElectives.map((el, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white rounded-2xl shadow-md hover:shadow-lg transition-all p-4 text-center border border-gray-100 hover:border-gray-200 cursor-default"
+                >
+                  <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${el.color} flex items-center justify-center text-xl mx-auto mb-2 shadow-sm`}>
+                    {el.icon}
                   </div>
-                )}
-                <div className={`h-3 bg-gradient-to-r ${elective.color}`} />
-                <div className="p-6">
-                  <div className="flex items-start gap-4 mb-4">
-                    <span className="text-4xl">{elective.icon}</span>
-                    <div>
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full bg-gradient-to-r ${elective.color} text-white`}>
-                        {elective.tag}
-                      </span>
-                      <h3 className="text-xl font-black text-gray-900 mt-1 leading-tight">{elective.title}</h3>
+                  <div className="text-xs font-bold text-gray-800 leading-tight">{el.title}</div>
+                  <div className={`text-xs mt-1 px-1.5 py-0.5 rounded-full bg-gradient-to-r ${el.color} text-white font-semibold inline-block`}>{el.tag}</div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 flex items-center gap-2 text-sm text-gray-500 bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-3">
+              <span className="text-xl">🔄</span>
+              <span><strong>Rotation model:</strong> Elementary students experience every subject over the school year, discovering what sparks their passion before committing to a track.</span>
+            </div>
+          </motion.div>
+
+          {/* ---- MIDDLE SCHOOL: Student-Selected ---- */}
+          <motion.div
+            className="mb-20"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-teal-500 to-blue-600 flex items-center justify-center text-white font-black text-sm shadow-lg">6–8</div>
+              <div>
+                <h3 className="text-2xl font-black text-gray-900">Middle School — Student-Selected Electives</h3>
+                <p className="text-gray-500 text-sm">Students choose 2–3 electives per semester based on their interests. Deep dives, not surface exposure.</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {middleElectives.map((elective, idx) => (
+                <div
+                  key={idx}
+                  className={`relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all border-2 ${
+                    elective.featured ? "border-cyan-400 ring-2 ring-cyan-200" : "border-transparent hover:border-gray-200"
+                  }`}
+                >
+                  {elective.featured && (
+                    <div className="absolute top-3 right-3 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-xs font-black px-3 py-1 rounded-full flex items-center gap-1">
+                      <Star className="w-3 h-3" /> NEW
+                    </div>
+                  )}
+                  <div className={`h-2 bg-gradient-to-r ${elective.color}`} />
+                  <div className="p-5">
+                    <div className="flex items-start gap-3 mb-3">
+                      <span className="text-3xl">{elective.icon}</span>
+                      <div>
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full bg-gradient-to-r ${elective.color} text-white`}>
+                          {elective.tag}
+                        </span>
+                        <h3 className="text-lg font-black text-gray-900 mt-1 leading-tight">{elective.title}</h3>
+                      </div>
+                    </div>
+                    <p className="text-gray-600 text-sm leading-relaxed mb-3">{elective.desc}</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {elective.skills.map((skill: string) => (
+                        <span key={skill} className="bg-gray-100 text-gray-700 text-xs font-semibold px-2 py-0.5 rounded-lg">
+                          {skill}
+                        </span>
+                      ))}
                     </div>
                   </div>
-                  <p className="text-gray-600 text-sm leading-relaxed mb-4">{elective.desc}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {elective.skills.map(skill => (
-                      <span key={skill} className="bg-gray-100 text-gray-700 text-xs font-semibold px-2 py-1 rounded-lg">
-                        {skill}
-                      </span>
-                    ))}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* ---- HIGH SCHOOL: Student-Selected ---- */}
+          <motion.div
+            className="mb-16"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center text-white font-black text-sm shadow-lg">9–12</div>
+              <div>
+                <h3 className="text-2xl font-black text-gray-900">High School — Student-Selected Electives</h3>
+                <p className="text-gray-500 text-sm">Advanced tracks with real portfolio outcomes. Students graduate with work that speaks for itself.</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {highSchoolElectives.map((elective, idx) => (
+                <div
+                  key={idx}
+                  className={`relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all border-2 ${
+                    elective.featured ? "border-violet-400 ring-2 ring-violet-200" : "border-transparent hover:border-gray-200"
+                  }`}
+                >
+                  {elective.featured && (
+                    <div className="absolute top-3 right-3 bg-gradient-to-r from-violet-500 to-purple-600 text-white text-xs font-black px-3 py-1 rounded-full flex items-center gap-1">
+                      <Star className="w-3 h-3" /> NEW
+                    </div>
+                  )}
+                  <div className={`h-2 bg-gradient-to-r ${elective.color}`} />
+                  <div className="p-5">
+                    <div className="flex items-start gap-3 mb-3">
+                      <span className="text-3xl">{elective.icon}</span>
+                      <div>
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full bg-gradient-to-r ${elective.color} text-white`}>
+                          {elective.tag}
+                        </span>
+                        <h3 className="text-lg font-black text-gray-900 mt-1 leading-tight">{elective.title}</h3>
+                      </div>
+                    </div>
+                    <p className="text-gray-600 text-sm leading-relaxed mb-3">{elective.desc}</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {elective.skills.map((skill: string) => (
+                        <span key={skill} className="bg-gray-100 text-gray-700 text-xs font-semibold px-2 py-0.5 rounded-lg">
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </motion.div>
-            ))}
+              ))}
+            </div>
           </motion.div>
 
           {/* Rule #1 callout */}
           <motion.div
-            className="mt-16 bg-gradient-to-r from-teal-600 to-emerald-600 rounded-3xl p-10 text-white text-center shadow-2xl"
+            className="bg-gradient-to-r from-teal-600 to-emerald-600 rounded-3xl p-10 text-white text-center shadow-2xl"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
