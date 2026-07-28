@@ -136,7 +136,7 @@ const staffAuthRouter = router({
   }),
 
   create: publicProcedure
-    .input(z.object({ name: z.string().min(1), email: z.string().email(), password: z.string().min(8), role: z.enum(["admin", "teacher"]) }))
+    .input(z.object({ name: z.string().min(1), email: z.string().email(), password: z.string().min(8), role: z.enum(["admin", "teacher", "admissions"]) }))
     .mutation(async ({ input, ctx }) => {
       const cookieHeader = ctx.req.headers.cookie || "";
       const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
@@ -1231,6 +1231,33 @@ export const appRouter = router({
     }),
   }),
 
+  visitRequests: router({
+    list: publicProcedure.query(async ({ ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN" });
+      const db = await getDb();
+      if (!db) return [];
+      return db.select().from(visitRequests).orderBy(desc(visitRequests.createdAt));
+    }),
+    updateStatus: publicProcedure
+      .input(z.object({ id: z.number(), status: z.string(), notes: z.string().optional() }))
+      .mutation(async ({ input, ctx }) => {
+        const cookieHeader = ctx.req.headers.cookie || "";
+        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+        if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN" });
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const updateData: Record<string, unknown> = { status: input.status };
+        if (input.notes !== undefined) updateData.questions = input.notes;
+        await db.update(visitRequests).set(updateData).where(eq(visitRequests.id, input.id));
+        return { success: true };
+      }),
+  }),
   trackSelections: router({
     submit: publicProcedure.input(z.object({
       studentName: z.string().min(2),

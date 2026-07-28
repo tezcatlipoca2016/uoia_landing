@@ -50,7 +50,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
 };
 
-type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps" | "googleAdmins" | "emailTemplates" | "trackSelections";
+type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps" | "googleAdmins" | "emailTemplates" | "trackSelections" | "visitRequests";
 
 export default function AdminDashboard() {
   const { user, loading } = useAuth();
@@ -168,8 +168,8 @@ export default function AdminDashboard() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Badge className={`border ${currentRole === "admin" ? "bg-teal-600/20 text-teal-300 border-teal-500/30" : "bg-blue-600/20 text-blue-300 border-blue-500/30"}`}>
-            {currentRole === "admin" ? "Admin" : "Teacher"}
+          <Badge className={`border ${currentRole === "admin" ? "bg-teal-600/20 text-teal-300 border-teal-500/30" : currentRole === "admissions" ? "bg-purple-600/20 text-purple-300 border-purple-500/30" : "bg-blue-600/20 text-blue-300 border-blue-500/30"}`}>
+            {currentRole === "admin" ? "Admin" : currentRole === "admissions" ? "Admissions" : "Teacher"}
           </Badge>
           <span className="text-white/60 text-sm">{currentName}</span>
           <Button variant="outline" size="sm" onClick={() => window.location.href = "/"} className="border-white/20 text-white/70 hover:text-white bg-transparent">← Site</Button>
@@ -204,7 +204,7 @@ export default function AdminDashboard() {
       {/* Tabs */}
       <div className="px-6 mb-6">
         <div className="flex gap-2 bg-white/5 rounded-xl p-1 w-fit flex-wrap">
-          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps", "googleAdmins", "emailTemplates", "trackSelections"] : ["journals"]).map(tab => (
+          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps", "googleAdmins", "emailTemplates", "trackSelections", "visitRequests"] : currentRole === "admissions" ? ["pipeline", "trackSelections", "visitRequests", "staffApps"] : ["journals"]).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as TabType)}
@@ -218,6 +218,7 @@ export default function AdminDashboard() {
                 : tab === "staffApps" ? "💼 Staff Applications"
                 : tab === "googleAdmins" ? "🔑 Google Admins"
                 : tab === "emailTemplates" ? "✉️ Email Templates"
+                : tab === "visitRequests" ? "🗓️ Tour Requests"
                 : "📋 Track Selections"}
             </button>
           ))}
@@ -655,8 +656,11 @@ export default function AdminDashboard() {
       {activeTab === "emailTemplates" && currentRole === "admin" && (
         <EmailTemplatesPanel />
       )}
-      {activeTab === "trackSelections" && currentRole === "admin" && (
+      {activeTab === "trackSelections" && (currentRole === "admin" || currentRole === "admissions") && (
         <TrackSelectionsPanel />
+      )}
+      {activeTab === "visitRequests" && (currentRole === "admin" || currentRole === "admissions") && (
+        <TourRequestsPanel />
       )}
 
       {/* Scholarship Assignment Modal */}
@@ -2454,6 +2458,155 @@ function TrackSelectionsPanel() {
           <div className="px-4 py-3 bg-white/2 border-t border-white/10 text-white/40 text-xs">
             {selections.length} submission{selections.length !== 1 ? "s" : ""} total
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+// ─── Tour Requests Panel ──────────────────────────────────────────────────────
+function TourRequestsPanel() {
+  const { data: tours, isLoading, refetch } = trpc.visitRequests.list.useQuery(undefined, { retry: false });
+  const updateStatus = trpc.visitRequests.updateStatus.useMutation({
+    onSuccess: () => { refetch(); toast.success("Tour request updated"); },
+    onError: () => toast.error("Failed to update tour request"),
+  });
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [editNotes, setEditNotes] = useState<Record<number, string>>({});
+
+  const TOUR_STATUS_COLORS: Record<string, string> = {
+    pending: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
+    confirmed: "bg-teal-500/20 text-teal-300 border-teal-500/30",
+    completed: "bg-green-500/20 text-green-300 border-green-500/30",
+    cancelled: "bg-red-500/20 text-red-300 border-red-500/30",
+  };
+
+  const exportCSV = () => {
+    if (!tours?.length) return;
+    const headers = ["ID", "Parent Name", "Email", "Phone", "Student", "Age", "Preferred Date", "Time", "Visit Type", "Status", "Notes", "Lead ID", "Submitted"];
+    const rows = tours.map(t => [
+      t.id, t.parentName, t.email, t.phone ?? "", t.studentName ?? "", t.studentAge ?? "",
+      t.preferredDate, t.preferredTime ?? "", t.visitType ?? "campus_tour",
+      t.status ?? "pending", (t.questions ?? "").replace(/,/g, ";"), t.leadId ?? "",
+      new Date(t.createdAt).toLocaleDateString(),
+    ]);
+    const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "tour_requests.csv"; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="px-6 pb-6">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h2 className="text-white text-xl font-black">🗓️ Tour & Visit Requests</h2>
+          <p className="text-white/50 text-sm mt-0.5">Campus tour and visit bookings from prospective families</p>
+        </div>
+        <Button size="sm" variant="outline" onClick={exportCSV} className="border-white/20 text-white/70 hover:text-white bg-transparent gap-1.5">
+          ⬇ Export CSV
+        </Button>
+      </div>
+
+      {isLoading && <div className="text-white/50 text-center py-12">Loading tour requests...</div>}
+      {!isLoading && (!tours || tours.length === 0) && (
+        <div className="text-center py-16 text-white/40">
+          <div className="text-5xl mb-3">🗓️</div>
+          <div className="text-lg font-semibold">No tour requests yet</div>
+          <div className="text-sm mt-1">Families can schedule visits from the Apply page or /schedule-visit</div>
+        </div>
+      )}
+
+      {tours && tours.length > 0 && (
+        <div className="space-y-3">
+          {tours.map(tour => (
+            <div key={tour.id} className="bg-white/5 border border-white/10 rounded-xl overflow-hidden">
+              {/* Row header */}
+              <div
+                className="flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-white/5 transition-colors"
+                onClick={() => setExpandedId(expandedId === tour.id ? null : tour.id)}
+              >
+                <div className="flex items-center gap-4 flex-1 min-w-0">
+                  <div className="min-w-0">
+                    <div className="font-bold text-white truncate">{tour.parentName}</div>
+                    <div className="text-white/50 text-xs">{tour.email}{tour.phone ? ` · ${tour.phone}` : ""}</div>
+                  </div>
+                  {tour.studentName && (
+                    <div className="hidden sm:block text-white/60 text-sm">
+                      Student: <span className="text-white font-medium">{tour.studentName}</span>{tour.studentAge ? `, age ${tour.studentAge}` : ""}
+                    </div>
+                  )}
+                  <div className="hidden md:block text-white/60 text-sm">
+                    📅 <span className="text-white font-medium">{tour.preferredDate}</span>
+                    {tour.preferredTime ? ` at ${tour.preferredTime}` : ""}
+                  </div>
+                  <Badge className={`text-xs border shrink-0 ${TOUR_STATUS_COLORS[tour.status ?? "pending"] ?? TOUR_STATUS_COLORS.pending}`}>
+                    {(tour.status ?? "pending").charAt(0).toUpperCase() + (tour.status ?? "pending").slice(1)}
+                  </Badge>
+                </div>
+                <ChevronDown className={`w-4 h-4 text-white/40 shrink-0 ml-3 transition-transform ${expandedId === tour.id ? "rotate-180" : ""}`} />
+              </div>
+
+              {/* Expanded detail */}
+              {expandedId === tour.id && (
+                <div className="border-t border-white/10 px-5 py-4 bg-white/3 space-y-4">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                    <div><div className="text-white/40 text-xs mb-1">Visit Type</div><div className="text-white capitalize">{(tour.visitType ?? "campus_tour").replace("_", " ")}</div></div>
+                    <div><div className="text-white/40 text-xs mb-1">Preferred Date</div><div className="text-white">{tour.preferredDate}</div></div>
+                    <div><div className="text-white/40 text-xs mb-1">Preferred Time</div><div className="text-white">{tour.preferredTime ?? "Not specified"}</div></div>
+                    <div><div className="text-white/40 text-xs mb-1">Lead ID</div><div className="text-white font-mono text-xs">{tour.leadId ?? "—"}</div></div>
+                  </div>
+                  {tour.questions && (
+                    <div>
+                      <div className="text-white/40 text-xs mb-1">Questions / Notes</div>
+                      <div className="text-white/80 text-sm bg-white/5 rounded-lg p-3">{tour.questions}</div>
+                    </div>
+                  )}
+                  {/* Status update */}
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <div className="text-white/50 text-sm font-medium">Update Status:</div>
+                    {["pending", "confirmed", "completed", "cancelled"].map(s => (
+                      <button
+                        key={s}
+                        onClick={() => updateStatus.mutate({ id: tour.id, status: s })}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                          (tour.status ?? "pending") === s
+                            ? (TOUR_STATUS_COLORS[s] ?? "bg-white/10 text-white border-white/20")
+                            : "bg-white/5 text-white/50 border-white/10 hover:text-white hover:border-white/30"
+                        }`}
+                      >
+                        {s.charAt(0).toUpperCase() + s.slice(1)}
+                      </button>
+                    ))}
+                  </div>
+                  {/* Add/edit notes */}
+                  <div className="flex gap-2">
+                    <Input
+                      value={editNotes[tour.id] ?? ""}
+                      onChange={e => setEditNotes(prev => ({ ...prev, [tour.id]: e.target.value }))}
+                      placeholder="Add internal notes..."
+                      className="bg-white/5 border-white/10 text-white placeholder:text-white/30 text-sm flex-1"
+                    />
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        if (editNotes[tour.id]) {
+                          updateStatus.mutate({ id: tour.id, status: tour.status ?? "pending", notes: editNotes[tour.id] });
+                          setEditNotes(prev => ({ ...prev, [tour.id]: "" }));
+                        }
+                      }}
+                      className="bg-teal-600 hover:bg-teal-700 text-white"
+                    >
+                      Save Note
+                    </Button>
+                  </div>
+                  <div className="text-white/30 text-xs">Submitted {new Date(tour.createdAt).toLocaleString()}</div>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       )}
     </div>

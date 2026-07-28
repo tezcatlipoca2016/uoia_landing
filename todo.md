@@ -306,3 +306,16 @@
 - [ ] Add "Select Your Tracks" link to Apply page and NavBar Apply dropdown
 - [x] TypeScript check (0 errors) and tests passing
 - [x] Save checkpoint
+
+## Sprint: Admissions Role + Tour Scheduling Admin View
+- [x] Add 'admissions' role to staffAccounts schema enum (admin | teacher | admissions)
+- [x] Run pnpm db:push to migrate staffAccounts role enum
+- [x] Update staffAuth tRPC procedures to accept 'admissions' role in create/resetPassword/toggleActive
+- [x] Update Elizabeth's account role from 'teacher' to 'admissions' via seedAdmin or resetPassword procedure
+- [x] Update AdminDashboard tab visibility: admissions role sees pipeline, trackSelections, visitRequests, staffApps tabs (not programs/scholarships/staff/googleAdmins/emailTemplates)
+- [x] Update role badge in AdminDashboard header to show "Admissions" for admissions role
+- [x] Add visitRequests.list tRPC procedure (admin + admissions can access)
+- [x] Add visitRequests.updateStatus tRPC procedure (admin + admissions)
+- [x] Add 🗓️ Tour Requests tab to AdminDashboard: table with parent name, email, phone, student, preferred date/time, visit type, status, notes; status workflow (pending → confirmed → completed → cancelled)
+- [x] TypeScript check (0 errors) and tests passing
+- [x] Save checkpoint
