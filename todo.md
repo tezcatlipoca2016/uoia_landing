@@ -293,3 +293,16 @@
 - [ ] Fix Elizabeth's CMS access — ensure staffRole column maps correctly through JWT so role-based guards work
 - [ ] TypeScript check (0 errors) and tests (17/17 passing)
 - [ ] Save checkpoint
+
+## Sprint: Track Selection Form
+- [x] Add trackSelections table to drizzle/schema.ts (studentName, gradeLevel, parentName, contactEmail, whatsapp, choice1, choice2, choice3, intensiveBlock, priorExperience, deviceConfirmed, parentSignature, submittedAt)
+- [x] Run pnpm db:push for trackSelections table
+- [x] Add trackSelections.submit public tRPC procedure (validates no duplicate choices, saves to DB, notifies owner)
+- [x] Add trackSelections.list admin-only tRPC procedure (returns all submissions sorted by date)
+- [x] Build multi-step TrackSelection page (/track-selection): Step 1 Student & Parent Details, Step 2 Track Choices (3 dropdowns, no duplicates), Step 3 Time Block Preference, Step 4 Experience & Confirmation, Step 5 Success screen
+- [x] Track choices: 7 STEAM tracks with emoji icons and descriptions, validation prevents selecting same track twice
+- [x] Add /track-selection route to App.tsx
+- [x] Add Track Selections tab to Admin Dashboard with table (name, grade, choices, date) and CSV export
+- [ ] Add "Select Your Tracks" link to Apply page and NavBar Apply dropdown
+- [x] TypeScript check (0 errors) and tests passing
+- [x] Save checkpoint

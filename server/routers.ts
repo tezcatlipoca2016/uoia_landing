@@ -5,7 +5,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { cmsRouter } from "./cmsRouter";
 import { z } from "zod";
 import { getDb } from "./db";
-import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts, staffApplications, adminGoogleAccounts, emailTemplates, emailLogs } from "../drizzle/schema";
+import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts, staffApplications, adminGoogleAccounts, emailTemplates, emailLogs, trackSelections } from "../drizzle/schema";
 import { sendEmail, buildHtmlEmail } from "./emailService";
 import { eq, desc, and } from "drizzle-orm";
 import bcrypt from "bcryptjs";
@@ -1228,6 +1228,58 @@ export const appRouter = router({
       if (input.staffAppId) conditions.push(eq(emailLogs.staffAppId, input.staffAppId));
       if (conditions.length === 0) return [];
       return db.select().from(emailLogs).where(and(...conditions)).orderBy(desc(emailLogs.sentAt));
+    }),
+  }),
+
+  trackSelections: router({
+    submit: publicProcedure.input(z.object({
+      studentName: z.string().min(2),
+      gradeLevel: z.string().min(1),
+      parentName: z.string().min(2),
+      contactEmail: z.string().email(),
+      whatsapp: z.string().optional(),
+      choice1: z.string().min(1),
+      choice2: z.string().min(1),
+      choice3: z.string().min(1),
+      intensiveBlock: z.string().min(1),
+      priorExperience: z.string().optional(),
+      deviceConfirmed: z.boolean(),
+      parentSignature: z.string().min(2),
+    })).mutation(async ({ input }) => {
+      if (input.choice1 === input.choice2 || input.choice1 === input.choice3 || input.choice2 === input.choice3) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Each track choice must be different." });
+      }
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      await db.insert(trackSelections).values({
+        studentName: input.studentName,
+        gradeLevel: input.gradeLevel,
+        parentName: input.parentName,
+        contactEmail: input.contactEmail,
+        whatsapp: input.whatsapp ?? null,
+        choice1: input.choice1,
+        choice2: input.choice2,
+        choice3: input.choice3,
+        intensiveBlock: input.intensiveBlock,
+        priorExperience: input.priorExperience ?? null,
+        deviceConfirmed: input.deviceConfirmed,
+        parentSignature: input.parentSignature,
+      });
+      await notifyOwner({
+        title: `New Track Selection: ${input.studentName}`,
+        content: `${input.parentName} submitted track selections for ${input.studentName} (${input.gradeLevel}).\n1st: ${input.choice1}\n2nd: ${input.choice2}\n3rd: ${input.choice3}\nIntensive: ${input.intensiveBlock}`,
+      });
+      return { success: true };
+    }),
+
+    list: publicProcedure.query(async ({ ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      const db = await getDb();
+      if (!db) return [];
+      return db.select().from(trackSelections).orderBy(desc(trackSelections.submittedAt));
     }),
   }),
 });

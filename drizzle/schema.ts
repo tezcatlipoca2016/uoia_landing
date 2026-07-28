@@ -380,3 +380,23 @@ export const emailLogs = mysqlTable("email_logs", {
 
 export type EmailLog = typeof emailLogs.$inferSelect;
 export type InsertEmailLog = typeof emailLogs.$inferInsert;
+
+// ─── Track Selections ─────────────────────────────────────────────────────────
+export const trackSelections = mysqlTable("track_selections", {
+  id: int("id").autoincrement().primaryKey(),
+  studentName: varchar("studentName", { length: 128 }).notNull(),
+  gradeLevel: varchar("gradeLevel", { length: 64 }).notNull(),
+  parentName: varchar("parentName", { length: 128 }).notNull(),
+  contactEmail: varchar("contactEmail", { length: 320 }).notNull(),
+  whatsapp: varchar("whatsapp", { length: 64 }),
+  choice1: varchar("choice1", { length: 128 }).notNull(),
+  choice2: varchar("choice2", { length: 128 }).notNull(),
+  choice3: varchar("choice3", { length: 128 }).notNull(),
+  intensiveBlock: varchar("intensiveBlock", { length: 64 }).notNull(),
+  priorExperience: text("priorExperience"),
+  deviceConfirmed: boolean("deviceConfirmed").default(false).notNull(),
+  parentSignature: varchar("parentSignature", { length: 128 }).notNull(),
+  submittedAt: timestamp("submittedAt").defaultNow().notNull(),
+});
+export type TrackSelection = typeof trackSelections.$inferSelect;
+export type InsertTrackSelection = typeof trackSelections.$inferInsert;

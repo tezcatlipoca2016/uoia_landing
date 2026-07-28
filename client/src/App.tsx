@@ -34,6 +34,7 @@ import CMSSiteSettings from "./pages/cms/CMSSiteSettings";
 import NewsletterPopup from "./components/NewsletterPopup";
 import AdminLogin from "./pages/AdminLogin";
 import AdminSetup from "./pages/AdminSetup";
+import TrackSelection from "./pages/TrackSelection";
 import StaffGuard from "./components/StaffGuard";
 
 function Router() {
@@ -70,6 +71,9 @@ function Router() {
       <Route path={"/polyglot-program"} component={Polyglot} />
       <Route path={"/gap-year"} component={GapYear} />
       <Route path={"/gap-year-program"} component={GapYear} />
+      {/* Track Selection Form */}
+      <Route path={"/track-selection"} component={TrackSelection} />
+      <Route path={"/select-tracks"} component={TrackSelection} />
       {/* Student Journal */}
       <Route path={"/journal"} component={StudentJournal} />
       <Route path={"/journal/:id"} component={JournalEntry} />

@@ -50,7 +50,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
 };
 
-type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps" | "googleAdmins" | "emailTemplates";
+type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps" | "googleAdmins" | "emailTemplates" | "trackSelections";
 
 export default function AdminDashboard() {
   const { user, loading } = useAuth();
@@ -204,7 +204,7 @@ export default function AdminDashboard() {
       {/* Tabs */}
       <div className="px-6 mb-6">
         <div className="flex gap-2 bg-white/5 rounded-xl p-1 w-fit flex-wrap">
-          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps", "googleAdmins", "emailTemplates"] : ["journals"]).map(tab => (
+          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps", "googleAdmins", "emailTemplates", "trackSelections"] : ["journals"]).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as TabType)}
@@ -217,7 +217,8 @@ export default function AdminDashboard() {
                 : tab === "staff" ? "👥 Staff Management"
                 : tab === "staffApps" ? "💼 Staff Applications"
                 : tab === "googleAdmins" ? "🔑 Google Admins"
-                : "✉️ Email Templates"}
+                : tab === "emailTemplates" ? "✉️ Email Templates"
+                : "📋 Track Selections"}
             </button>
           ))}
         </div>
@@ -653,6 +654,9 @@ export default function AdminDashboard() {
       )}
       {activeTab === "emailTemplates" && currentRole === "admin" && (
         <EmailTemplatesPanel />
+      )}
+      {activeTab === "trackSelections" && currentRole === "admin" && (
+        <TrackSelectionsPanel />
       )}
 
       {/* Scholarship Assignment Modal */}
@@ -2337,6 +2341,120 @@ function EmailTemplatesPanel() {
           toEmail="preview@example.com"
           onClose={() => setShowPreview(null)}
         />
+      )}
+    </div>
+  );
+}
+
+// ─── Track Selections Panel ────────────────────────────────────────────────
+function TrackSelectionsPanel() {
+  const { data: selections, isLoading } = trpc.trackSelections.list.useQuery(undefined, { retry: false });
+
+  const handleExportCSV = () => {
+    if (!selections || selections.length === 0) {
+      toast.error("No data to export");
+      return;
+    }
+    const headers = ["ID", "Student Name", "Parent Name", "Parent Email", "Grade Level", "Tracks Selected", "Submitted At"];
+    const rows = selections.map(s => [
+      s.id,
+      s.studentName,
+      s.parentName,
+      s.contactEmail,
+      s.gradeLevel,
+      [s.choice1, s.choice2, s.choice3].filter(Boolean).join("; "),
+      new Date(s.submittedAt).toLocaleString(),
+    ]);
+    const csv = [headers, ...rows].map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `track-selections-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("CSV exported");
+  };
+
+  return (
+    <div className="px-6 pb-6">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h2 className="text-white text-xl font-black">📋 Track Selections</h2>
+          <p className="text-white/50 text-sm mt-0.5">Student & parent subject preference submissions</p>
+        </div>
+        <Button
+          onClick={handleExportCSV}
+          className="bg-teal-600 hover:bg-teal-700 text-white gap-2 text-sm"
+          disabled={!selections || selections.length === 0}
+        >
+          <FileText className="w-4 h-4" /> Export CSV
+        </Button>
+      </div>
+
+      {isLoading && (
+        <div className="text-white/50 text-center py-12">Loading submissions...</div>
+      )}
+
+      {!isLoading && (!selections || selections.length === 0) && (
+        <div className="text-center py-16 text-white/40">
+          <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-30" />
+          <div className="text-lg font-semibold">No submissions yet</div>
+          <div className="text-sm mt-1">Share the Track Selection form link with families to get started.</div>
+          <div className="mt-4">
+            <a
+              href="/track-selection"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-teal-400 hover:text-teal-300 text-sm underline underline-offset-2"
+            >
+              Open Track Selection Form ↗
+            </a>
+          </div>
+        </div>
+      )}
+
+      {!isLoading && selections && selections.length > 0 && (
+        <div className="overflow-x-auto rounded-xl border border-white/10">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-white/5 border-b border-white/10">
+                <th className="text-left px-4 py-3 text-white/60 font-semibold">Student</th>
+                <th className="text-left px-4 py-3 text-white/60 font-semibold">Parent</th>
+                <th className="text-left px-4 py-3 text-white/60 font-semibold">Grade</th>
+                <th className="text-left px-4 py-3 text-white/60 font-semibold">Tracks Selected</th>
+                <th className="text-left px-4 py-3 text-white/60 font-semibold">Submitted</th>
+              </tr>
+            </thead>
+            <tbody>
+              {selections.map((s, i) => (
+                <tr key={s.id} className={`border-b border-white/5 ${i % 2 === 0 ? "bg-white/2" : "bg-transparent"} hover:bg-white/5 transition-colors`}>
+                  <td className="px-4 py-3 text-white font-medium">{s.studentName}</td>
+                  <td className="px-4 py-3">
+                    <div className="text-white">{s.parentName}</div>
+                    <div className="text-white/40 text-xs">{s.contactEmail}</div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge className="bg-teal-600/20 text-teal-300 border-teal-500/30 text-xs">{s.gradeLevel}</Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap gap-1">
+                      {[s.choice1, s.choice2, s.choice3].filter(Boolean).map((track, ti) => (
+                        <Badge key={ti} className="bg-purple-600/20 text-purple-300 border-purple-500/30 text-xs">{track}</Badge>
+                      ))}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-white/50 text-xs whitespace-nowrap">
+                    {new Date(s.submittedAt).toLocaleDateString()} {new Date(s.submittedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="px-4 py-3 bg-white/2 border-t border-white/10 text-white/40 text-xs">
+            {selections.length} submission{selections.length !== 1 ? "s" : ""} total
+          </div>
+        </div>
       )}
     </div>
   );
