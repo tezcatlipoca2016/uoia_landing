@@ -350,7 +350,7 @@ export const emailTemplates = mysqlTable("email_templates", {
   name: varchar("name", { length: 128 }).notNull(),
   subject: varchar("subject", { length: 256 }).notNull(),
   body: text("body").notNull(),
-  category: mysqlEnum("category", ["admissions", "staff", "general"]).default("general").notNull(),
+  category: mysqlEnum("emailTemplateCategory", ["admissions", "staff", "general"]).default("general").notNull(),
   createdBy: varchar("createdBy", { length: 128 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
