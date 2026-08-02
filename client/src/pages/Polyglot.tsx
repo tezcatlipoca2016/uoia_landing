@@ -2,19 +2,17 @@ import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { ArrowRight, Bot, Users, BookOpen, Globe, Mic, Zap, Video, Star, Check } from "lucide-react";
+import { ArrowRight, Bot, Users, BookOpen, Globe, Mic, Zap, Video, Star, Check, ExternalLink, GraduationCap, Languages, Award, Heart } from "lucide-react";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 28 },
   animate: { opacity: 1, y: 0, transition: { duration: 0.55 } },
 };
-
 const stagger = {
   animate: { transition: { staggerChildren: 0.1 } },
 };
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
-
 const languages = [
   {
     flag: "🇺🇸",
@@ -208,6 +206,29 @@ const pricingTiers = [
   },
 ];
 
+// ─── LIOTA LOGO SVG (inline, matches LIOTA's globe + people brand mark) ──────
+function LiotaLogoMark({ size = 40, className = "" }: { size?: number; className?: string }) {
+  return (
+    <div
+      className={`rounded-xl flex items-center justify-center font-black text-white bg-gradient-to-br from-[#e63946] to-[#c1121f] shadow-lg ${className}`}
+      style={{ width: size, height: size, fontSize: size * 0.38 }}
+    >
+      L
+    </div>
+  );
+}
+
+function UoiaLogoMark({ size = 40, className = "" }: { size?: number; className?: string }) {
+  return (
+    <div
+      className={`rounded-xl flex items-center justify-center font-black text-white bg-gradient-to-br from-teal-500 to-emerald-600 shadow-lg ${className}`}
+      style={{ width: size, height: size, fontSize: size * 0.38 }}
+    >
+      U
+    </div>
+  );
+}
+
 // ─── COMPONENT ───────────────────────────────────────────────────────────────
 
 export default function Polyglot() {
@@ -215,8 +236,18 @@ export default function Polyglot() {
     <div className="min-h-screen bg-white">
       <NavBar />
 
+      {/* ── PARTNERSHIP ANNOUNCEMENT BANNER ──────────────────────────────── */}
+      <div className="bg-gradient-to-r from-[#e63946] via-[#c1121f] to-[#9d0208] text-white py-3 px-4 text-center text-sm font-semibold">
+        <span className="opacity-80">Official Partnership:</span>{" "}
+        <a href="https://universaloneacademy.com" className="underline underline-offset-2 hover:opacity-90">Universal One International Academy</a>
+        {" "}×{" "}
+        <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-90">Language Institute of the Americas (LIOTA)</a>
+        {" "}·{" "}
+        <a href="https://liota.institute" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-90">liota.institute</a>
+      </div>
+
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <section className="relative pt-24 lg:pt-32 pb-24 bg-gradient-to-br from-[#0d1b3e] via-[#1a3a6e] to-[#0a2a5e] overflow-hidden">
+      <section className="relative pt-20 lg:pt-28 pb-24 bg-gradient-to-br from-[#0d1b3e] via-[#1a3a6e] to-[#0a2a5e] overflow-hidden">
         {/* grid texture */}
         <div
           className="absolute inset-0 opacity-10"
@@ -227,9 +258,40 @@ export default function Polyglot() {
           }}
         />
         <div className="absolute top-24 right-20 w-96 h-96 bg-cyan-400 rounded-full opacity-10 blur-3xl" />
-        <div className="absolute bottom-12 left-12 w-72 h-72 bg-yellow-400 rounded-full opacity-10 blur-3xl" />
+        <div className="absolute bottom-12 left-12 w-72 h-72 bg-red-400 rounded-full opacity-10 blur-3xl" />
 
         <div className="container relative z-10">
+          {/* Co-brand badge row */}
+          <motion.div
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0, transition: { duration: 0.5 } }}
+            className="flex flex-wrap items-center gap-3 mb-8"
+          >
+            {/* UOIA badge */}
+            <div className="flex items-center gap-2.5 bg-white/10 border border-white/20 rounded-2xl px-4 py-2.5">
+              <UoiaLogoMark size={32} />
+              <div>
+                <div className="text-white font-black text-xs leading-tight">Universal One</div>
+                <div className="text-white/60 text-xs">International Academy</div>
+              </div>
+            </div>
+            {/* × */}
+            <div className="text-white/40 text-2xl font-light">×</div>
+            {/* LIOTA badge */}
+            <div className="flex items-center gap-2.5 bg-white/10 border border-white/20 rounded-2xl px-4 py-2.5">
+              <LiotaLogoMark size={32} />
+              <div>
+                <div className="text-white font-black text-xs leading-tight">LIOTA Institute</div>
+                <div className="text-white/60 text-xs">Language Institute of the Americas</div>
+              </div>
+            </div>
+            {/* Partnership pill */}
+            <div className="flex items-center gap-1.5 bg-[#e63946]/20 border border-[#e63946]/40 text-red-300 px-3 py-1.5 rounded-full text-xs font-bold">
+              <Heart className="w-3 h-3" />
+              Official Partnership
+            </div>
+          </motion.div>
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Left */}
             <motion.div variants={stagger} initial="initial" animate="animate">
@@ -238,7 +300,7 @@ export default function Polyglot() {
                 className="inline-flex items-center gap-2 bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 px-4 py-2 rounded-full text-sm font-semibold mb-6"
               >
                 <Globe className="w-4 h-4" />
-                LIOTA Polyglot AI System
+                LIOTA Polyglot AI System · Powered by Language Institute of the Americas
               </motion.div>
 
               <motion.h1
@@ -253,9 +315,19 @@ export default function Polyglot() {
 
               <motion.p
                 variants={fadeInUp}
-                className="text-lg text-white/75 leading-relaxed mb-8 max-w-lg"
+                className="text-lg text-white/75 leading-relaxed mb-4 max-w-lg"
               >
-                The world's most advanced blended language learning system — combining AI personalization, real-time tutors, communicative teaching, and a global peer community. Designed for students, professionals, and young learners.
+                The Polyglot Program at Universal One Academy is delivered in partnership with the{" "}
+                <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="text-red-300 font-bold hover:text-red-200 underline underline-offset-2">
+                  Language Institute of the Americas (LIOTA)
+                </a>{" "}
+                — the #1 ESL & Polyglot resource in Latin America with 15+ years of proven results.
+              </motion.p>
+              <motion.p
+                variants={fadeInUp}
+                className="text-base text-white/60 leading-relaxed mb-8 max-w-lg"
+              >
+                LIOTA's AI-powered blended learning system combines real-time tutors, communicative teaching, and a global peer community — fully integrated into the UOIA STEAM curriculum.
               </motion.p>
 
               {/* Language pills */}
@@ -272,15 +344,15 @@ export default function Polyglot() {
 
               {/* CTAs */}
               <motion.div variants={fadeInUp} className="flex flex-wrap gap-4 mb-10">
-                <Button asChild size="lg" className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold shadow-lg shadow-cyan-500/30">
+                <Button asChild size="lg" className="bg-gradient-to-r from-[#e63946] to-[#c1121f] hover:from-[#c1121f] hover:to-[#9d0208] text-white font-bold shadow-lg shadow-red-500/30">
                   <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer">
-                    Start Your Journey — $29 USD <ArrowRight className="w-5 h-5 ml-2" />
+                    Enroll at LIOTA <ArrowRight className="w-5 h-5 ml-2" />
                   </a>
                 </Button>
                 <Button asChild size="lg" className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white font-bold">
-                  <a href="https://languageinstituteoftheamericas.com/books" target="_blank" rel="noopener noreferrer">
+                  <a href="https://liota.institute" target="_blank" rel="noopener noreferrer">
                     <BookOpen className="w-5 h-5 mr-2" />
-                    Explore Books
+                    LIOTA Book Library
                   </a>
                 </Button>
               </motion.div>
@@ -289,9 +361,9 @@ export default function Polyglot() {
               <motion.div variants={fadeInUp} className="flex flex-wrap gap-8">
                 {[
                   { num: "6", label: "Languages" },
-                  { num: "3", label: "Learner Tracks" },
-                  { num: "24/7", label: "AI Tutors" },
-                  { num: "∞", label: "Community" },
+                  { num: "500+", label: "LIOTA Students" },
+                  { num: "15+", label: "Years Experience" },
+                  { num: "95%", label: "Satisfaction" },
                 ].map((s) => (
                   <div key={s.label} className="text-center">
                     <div className="text-3xl font-black text-cyan-400 leading-none">{s.num}</div>
@@ -301,18 +373,121 @@ export default function Polyglot() {
               </motion.div>
             </motion.div>
 
-            {/* Right — visual placeholder (replace with real image via CDN) */}
+            {/* Right — Partnership visual card */}
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1, transition: { duration: 0.7 } }}
               className="hidden lg:flex items-center justify-center"
             >
-              <div className="w-full max-w-[520px] aspect-[4/3] rounded-3xl bg-gradient-to-br from-cyan-600/30 to-indigo-700/40 border border-white/10 flex flex-col items-center justify-center gap-4 shadow-2xl">
-                <Globe className="w-20 h-20 text-cyan-300 opacity-60" />
-                <p className="text-white/40 text-sm font-semibold uppercase tracking-widest">Polyglot AI Platform</p>
+              <div className="w-full max-w-[480px] rounded-3xl bg-white/5 border border-white/10 shadow-2xl overflow-hidden">
+                {/* Top: dual brand header */}
+                <div className="bg-white/10 border-b border-white/10 px-8 py-6 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <UoiaLogoMark size={44} />
+                    <div>
+                      <div className="text-white font-black text-sm">Universal One</div>
+                      <div className="text-white/50 text-xs">International Academy</div>
+                    </div>
+                  </div>
+                  <div className="text-white/30 text-3xl font-thin">×</div>
+                  <div className="flex items-center gap-3">
+                    <LiotaLogoMark size={44} />
+                    <div>
+                      <div className="text-white font-black text-sm">LIOTA</div>
+                      <div className="text-white/50 text-xs">Language Institute</div>
+                    </div>
+                  </div>
+                </div>
+                {/* Body: what LIOTA provides */}
+                <div className="px-8 py-6 space-y-4">
+                  {[
+                    { icon: "🤖", label: "AI Polyglot System", sub: "Personalized daily lessons" },
+                    { icon: "👩‍🏫", label: "Certified Native Tutors", sub: "Live 1-on-1 sessions" },
+                    { icon: "📚", label: "LIOTA Book Library", sub: "liota.institute resources" },
+                    { icon: "🏆", label: "CEFR Certification Prep", sub: "A1 → C2 all levels" },
+                    { icon: "🌎", label: "6 Languages", sub: "English, Spanish, Português, Maya, 中文, Français" },
+                  ].map((item) => (
+                    <div key={item.label} className="flex items-center gap-4">
+                      <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl flex-shrink-0">{item.icon}</div>
+                      <div>
+                        <div className="text-white text-sm font-bold">{item.label}</div>
+                        <div className="text-white/50 text-xs">{item.sub}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {/* Footer links */}
+                <div className="border-t border-white/10 px-8 py-4 flex gap-4">
+                  <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-red-300 text-xs font-bold hover:text-red-200 transition-colors">
+                    <ExternalLink className="w-3 h-3" /> languageinstituteoftheamericas.com
+                  </a>
+                  <a href="https://liota.institute" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-cyan-300 text-xs font-bold hover:text-cyan-200 transition-colors">
+                    <ExternalLink className="w-3 h-3" /> liota.institute
+                  </a>
+                </div>
               </div>
             </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* ── PARTNERSHIP EXPLAINER BAND ────────────────────────────────────── */}
+      <section className="py-16 bg-gradient-to-r from-[#e63946]/8 via-white to-teal-50 border-y border-gray-100">
+        <div className="container">
+          <motion.div
+            className="flex flex-col lg:flex-row items-center gap-10"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            {/* UOIA side */}
+            <div className="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left gap-4">
+              <div className="flex items-center gap-3">
+                <UoiaLogoMark size={48} />
+                <div>
+                  <div className="font-black text-slate-900 text-lg">Universal One International Academy</div>
+                  <div className="text-slate-500 text-sm">Conkal, Mérida · universaloneacademy.com</div>
+                </div>
+              </div>
+              <p className="text-slate-600 text-sm leading-relaxed max-w-sm">
+                UOIA provides the STEAM curriculum, campus environment, and academic framework. Students enrolled at UOIA receive automatic access to the full LIOTA Polyglot Program as part of their education.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {["STEAM Curriculum", "Campus Life", "Academic Framework", "Enrollment"].map(tag => (
+                  <span key={tag} className="bg-teal-50 text-teal-700 border border-teal-200 text-xs font-semibold px-3 py-1 rounded-full">{tag}</span>
+                ))}
+              </div>
+            </div>
+
+            {/* Center arrow */}
+            <div className="flex flex-col items-center gap-2 text-slate-300">
+              <div className="w-px h-12 bg-gradient-to-b from-teal-300 to-red-300 hidden lg:block" />
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-teal-500 to-[#e63946] flex items-center justify-center shadow-lg">
+                <Heart className="w-5 h-5 text-white" />
+              </div>
+              <div className="w-px h-12 bg-gradient-to-b from-red-300 to-teal-300 hidden lg:block" />
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Partnership</span>
+            </div>
+
+            {/* LIOTA side */}
+            <div className="flex-1 flex flex-col items-center lg:items-end text-center lg:text-right gap-4">
+              <div className="flex items-center gap-3 flex-row-reverse lg:flex-row">
+                <LiotaLogoMark size={48} />
+                <div className="text-right">
+                  <div className="font-black text-slate-900 text-lg">Language Institute of the Americas</div>
+                  <div className="text-slate-500 text-sm">LIOTA · languageinstituteoftheamericas.com · liota.institute</div>
+                </div>
+              </div>
+              <p className="text-slate-600 text-sm leading-relaxed max-w-sm">
+                LIOTA delivers the language instruction — AI-powered lessons, certified native tutors, the Polyglot Magic curriculum, and the full digital book library at liota.institute. 15+ years, 500+ students, 95% satisfaction.
+              </p>
+              <div className="flex flex-wrap gap-2 justify-center lg:justify-end">
+                {["AI Language System", "Native Tutors", "Book Library", "CEFR Certs"].map(tag => (
+                  <span key={tag} className="bg-red-50 text-red-700 border border-red-200 text-xs font-semibold px-3 py-1 rounded-full">{tag}</span>
+                ))}
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
@@ -320,14 +495,54 @@ export default function Polyglot() {
       <section className="py-24 bg-slate-50">
         <div className="container">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            {/* Image placeholder */}
+            {/* LIOTA visual card */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="rounded-3xl bg-gradient-to-br from-cyan-100 to-blue-200 aspect-[4/3] flex items-center justify-center shadow-xl"
+              className="rounded-3xl overflow-hidden shadow-xl"
             >
-              <Bot className="w-24 h-24 text-cyan-600 opacity-50" />
+              <div className="bg-gradient-to-br from-[#e63946] to-[#9d0208] p-8 text-white">
+                <div className="flex items-center gap-3 mb-6">
+                  <LiotaLogoMark size={40} />
+                  <div>
+                    <div className="font-black text-lg">LIOTA Polyglot Magic</div>
+                    <div className="text-red-200 text-sm">The Methodology Behind Fluency</div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  {[
+                    { n: "500+", l: "Happy Students" },
+                    { n: "95%", l: "Satisfaction Rate" },
+                    { n: "15+", l: "Years Experience" },
+                    { n: "2 yrs", l: "To Fluency" },
+                  ].map(s => (
+                    <div key={s.l} className="bg-white/10 rounded-2xl p-4 text-center">
+                      <div className="text-2xl font-black">{s.n}</div>
+                      <div className="text-red-200 text-xs mt-1">{s.l}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="bg-white p-6 flex flex-col gap-3">
+                <div className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">LIOTA Locations</div>
+                {[
+                  { icon: "📍", label: "Main Campus", sub: "Conkal, Mérida, Yucatán" },
+                  { icon: "🏢", label: "Dallas, Texas", sub: "1001 Wenk Ct, Dallas TX" },
+                  { icon: "🌐", label: "Online / Worldwide", sub: "languageinstituteoftheamericas.com" },
+                ].map(loc => (
+                  <div key={loc.label} className="flex items-center gap-3">
+                    <span className="text-lg">{loc.icon}</span>
+                    <div>
+                      <div className="text-slate-800 text-sm font-bold">{loc.label}</div>
+                      <div className="text-slate-400 text-xs">{loc.sub}</div>
+                    </div>
+                  </div>
+                ))}
+                <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center gap-1.5 text-[#e63946] text-sm font-bold hover:underline">
+                  Visit LIOTA Website <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </motion.div>
 
             {/* Steps */}
@@ -339,11 +554,11 @@ export default function Polyglot() {
             >
               <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 text-cyan-600 uppercase text-sm font-bold tracking-widest mb-4">
                 <Zap className="w-4 h-4" />
-                Our Methodology
+                LIOTA's Methodology
               </motion.div>
               <motion.h2 variants={fadeInUp} className="text-4xl lg:text-5xl font-black text-slate-900 mb-10 leading-tight">
                 The Science Behind{" "}
-                <span className="bg-gradient-to-r from-cyan-600 to-blue-700 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#e63946] to-cyan-600 bg-clip-text text-transparent">
                   Fluency
                 </span>
               </motion.h2>
@@ -378,7 +593,7 @@ export default function Polyglot() {
           >
             <div className="inline-flex items-center gap-2 text-cyan-600 uppercase text-sm font-bold tracking-widest mb-4">
               <Globe className="w-4 h-4" />
-              6 Languages
+              6 Languages · Powered by LIOTA
             </div>
             <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mb-4">
               One Platform.{" "}
@@ -387,7 +602,7 @@ export default function Polyglot() {
               </span>
             </h2>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">
-              From the ancient Maya language to Mandarin Chinese — every language is taught with the same rigorous, communicative methodology.
+              From the ancient Maya language to Mandarin Chinese — every language is taught with LIOTA's rigorous, communicative methodology.
             </p>
           </motion.div>
 
@@ -412,7 +627,7 @@ export default function Polyglot() {
                   {lang.levels}
                 </span>
                 <br />
-                <span className="inline-block bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full tracking-wide">
+                <span className="inline-block bg-gradient-to-r from-[#e63946] to-[#c1121f] text-white text-xs font-bold px-3 py-1 rounded-full tracking-wide">
                   {lang.tag}
                 </span>
               </motion.div>
@@ -442,7 +657,7 @@ export default function Polyglot() {
               </span>
             </h2>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">
-              Whether you're a child, a professional, or an institution — we have a dedicated track built for your specific goals.
+              Whether you're a child, a professional, or an institution — LIOTA has a dedicated track built for your specific goals.
             </p>
           </motion.div>
 
@@ -459,9 +674,13 @@ export default function Polyglot() {
               >
                 {/* Gradient visual */}
                 <div
-                  className={`bg-gradient-to-br ${track.gradient} min-h-[260px] flex items-center justify-center ${i % 2 === 1 ? "lg:order-2" : ""}`}
+                  className={`bg-gradient-to-br ${track.gradient} min-h-[260px] flex flex-col items-center justify-center gap-4 ${i % 2 === 1 ? "lg:order-2" : ""}`}
                 >
-                  <Users className="w-24 h-24 text-white opacity-30" />
+                  <GraduationCap className="w-20 h-20 text-white opacity-30" />
+                  <div className="flex items-center gap-2 bg-white/20 rounded-xl px-4 py-2">
+                    <LiotaLogoMark size={24} />
+                    <span className="text-white text-xs font-bold">Delivered by LIOTA</span>
+                  </div>
                 </div>
                 {/* Content */}
                 <div className={`p-10 flex flex-col justify-center ${i % 2 === 1 ? "lg:order-1" : ""}`}>
@@ -478,6 +697,94 @@ export default function Polyglot() {
                 </div>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── LIOTA INSTITUTE BOOK LIBRARY SPOTLIGHT ───────────────────────── */}
+      <section className="py-20 bg-gradient-to-br from-[#0d1b3e] to-[#1a3a6e]">
+        <div className="container">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <LiotaLogoMark size={48} />
+                <div>
+                  <div className="text-white font-black text-xl">LIOTA Institute</div>
+                  <div className="text-white/50 text-sm">#1 ESL & Polyglot Resource in Latin America</div>
+                </div>
+              </div>
+              <h2 className="text-4xl font-black text-white mb-5 leading-tight">
+                The Academic Side:{" "}
+                <span className="bg-gradient-to-r from-yellow-400 to-orange-400 bg-clip-text text-transparent">
+                  Books & Resources
+                </span>
+              </h2>
+              <p className="text-white/70 text-base leading-relaxed mb-6">
+                <a href="https://liota.institute" target="_blank" rel="noopener noreferrer" className="text-yellow-300 font-bold hover:text-yellow-200 underline underline-offset-2">liota.institute</a>{" "}
+                is the academic hub for LIOTA's complete library of professional workbooks, fluency drills, grammar guides, and supplementary readers — crafted for learners across the Americas.
+              </p>
+              <div className="grid grid-cols-2 gap-4 mb-8">
+                {[
+                  { icon: "📖", label: "ESL Workbooks", sub: "Starter → C2" },
+                  { icon: "✍️", label: "Grammar Guides", sub: "300+ page deep dives" },
+                  { icon: "🌎", label: "Spanish / Português", sub: "Native language tracks" },
+                  { icon: "🏛️", label: "Maya Yucateco", sub: "Cultural heritage series" },
+                ].map(item => (
+                  <div key={item.label} className="bg-white/10 rounded-2xl p-4 flex items-start gap-3">
+                    <span className="text-2xl">{item.icon}</span>
+                    <div>
+                      <div className="text-white text-sm font-bold">{item.label}</div>
+                      <div className="text-white/50 text-xs">{item.sub}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Button asChild size="lg" className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white font-bold">
+                  <a href="https://liota.institute" target="_blank" rel="noopener noreferrer">
+                    <BookOpen className="w-5 h-5 mr-2" />
+                    Browse LIOTA Library
+                  </a>
+                </Button>
+                <Button asChild size="lg" className="bg-white/10 border border-white/20 text-white hover:bg-white/20 font-semibold">
+                  <a href="https://liota.institute" target="_blank" rel="noopener noreferrer">
+                    Get Free Starter Book
+                  </a>
+                </Button>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              className="grid grid-cols-2 gap-4"
+            >
+              {[
+                { title: "LIOTA Grammar Book Pt. 2", level: "B2 · English", price: "$14.99", color: "from-red-500 to-red-700" },
+                { title: "LIOTA Grammar Book Pt. 1", level: "B1 · English", price: "$14.99", color: "from-orange-500 to-red-600" },
+                { title: "ESL Starter Book", level: "Starter · Free", price: "FREE", color: "from-teal-500 to-emerald-600" },
+                { title: "ABC Book for Kinder", level: "Starter · English", price: "$4.99", color: "from-blue-500 to-indigo-600" },
+              ].map((book, i) => (
+                <motion.a
+                  key={i}
+                  href="https://liota.institute"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileHover={{ y: -4, scale: 1.02 }}
+                  className={`bg-gradient-to-br ${book.color} rounded-2xl p-5 text-white shadow-lg cursor-pointer transition-all`}
+                >
+                  <div className="text-3xl mb-3">📚</div>
+                  <div className="font-black text-sm leading-tight mb-1">{book.title}</div>
+                  <div className="text-white/70 text-xs mb-3">{book.level}</div>
+                  <div className="bg-white/20 rounded-lg px-3 py-1 text-xs font-bold w-fit">{book.price}</div>
+                </motion.a>
+              ))}
+            </motion.div>
           </div>
         </div>
       </section>
@@ -502,6 +809,9 @@ export default function Polyglot() {
                 Become Fluent
               </span>
             </h2>
+            <p className="text-xl text-slate-500 max-w-2xl mx-auto">
+              All features are delivered through the LIOTA platform — included with every UOIA enrollment.
+            </p>
           </motion.div>
 
           <motion.div
@@ -515,7 +825,7 @@ export default function Polyglot() {
               <motion.div
                 key={i}
                 variants={fadeInUp}
-                whileHover={{ y: -6, borderColor: "#00b4d8" }}
+                whileHover={{ y: -6, borderColor: "#e63946" }}
                 className="bg-white border-2 border-gray-100 rounded-2xl p-7 transition-all cursor-default"
               >
                 <span className="text-4xl block mb-4">{feat.icon}</span>
@@ -547,19 +857,19 @@ export default function Polyglot() {
                 </span>
               </h2>
               <p className="text-white/75 text-lg leading-relaxed mb-5">
-                Join a global community of language learners, native speakers, and cultural ambassadors. Practice with real people, share your progress, and celebrate milestones together.
+                Join the LIOTA global community of language learners, native speakers, and cultural ambassadors. Practice with real people, share your progress, and celebrate milestones together.
               </p>
               <p className="text-white/75 text-lg leading-relaxed mb-8">
-                From weekly conversation clubs to language exchange partnerships and cultural events — our community makes language learning a social, joyful experience.
+                From weekly conversation clubs to language exchange partnerships and cultural events — LIOTA makes language learning a social, joyful experience.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Button asChild size="lg" className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold">
+                <Button asChild size="lg" className="bg-gradient-to-r from-[#e63946] to-[#c1121f] hover:from-[#c1121f] hover:to-[#9d0208] text-white font-bold">
                   <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer">
-                    Join the Community <ArrowRight className="w-5 h-5 ml-2" />
+                    Join LIOTA Community <ArrowRight className="w-5 h-5 ml-2" />
                   </a>
                 </Button>
                 <Button asChild size="lg" className="bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 font-semibold">
-                  <a href="/about">Learn About LIOTA</a>
+                  <a href="/about">About UOIA + LIOTA</a>
                 </Button>
               </div>
             </motion.div>
@@ -568,9 +878,27 @@ export default function Polyglot() {
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
-              className="rounded-3xl bg-white/5 border border-white/10 aspect-[4/3] flex items-center justify-center shadow-2xl"
+              className="rounded-3xl bg-white/5 border border-white/10 p-8 shadow-2xl"
             >
-              <Video className="w-24 h-24 text-cyan-300 opacity-40" />
+              <div className="text-white/50 text-xs font-bold uppercase tracking-widest mb-6">What LIOTA Students Say</div>
+              <div className="space-y-5">
+                {[
+                  { quote: "My kid loves going to LIOTA! ALWAYS comes home with the biggest smile and the coolest facts he learned that day.", name: "Lorena", role: "Parent" },
+                  { quote: "Both our kids benefit from and very much enjoy their private Spanish classes. Their teachers are knowledgeable and engaging.", name: "Vanessa", role: "Parent" },
+                  { quote: "Amazing school — the staff's personal attention is very attentive! Very effective at increasing children's knowledge.", name: "Paola Morales", role: "Parent" },
+                ].map((t, i) => (
+                  <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-5">
+                    <div className="text-yellow-400 text-sm mb-2">★★★★★</div>
+                    <p className="text-white/80 text-sm leading-relaxed italic mb-3">"{t.quote}"</p>
+                    <div className="text-white font-bold text-xs">{t.name} <span className="text-white/40 font-normal">· {t.role}</span></div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-5 text-center">
+                <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="text-red-300 text-xs font-bold hover:text-red-200 underline underline-offset-2">
+                  Read all reviews at languageinstituteoftheamericas.com →
+                </a>
+              </div>
             </motion.div>
           </div>
         </div>
@@ -588,7 +916,7 @@ export default function Polyglot() {
           >
             <div className="inline-flex items-center gap-2 text-emerald-600 uppercase text-sm font-bold tracking-widest mb-4">
               <Mic className="w-4 h-4" />
-              Pricing
+              Pricing · via LIOTA
             </div>
             <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mb-4">
               Choose Your{" "}
@@ -597,7 +925,7 @@ export default function Polyglot() {
               </span>
             </h2>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">
-              Flexible plans for individual learners, families, and institutions. All plans include AI-powered tools and access to the LIOTA book library.
+              Flexible plans for individual learners, families, and institutions — managed through the LIOTA platform. UOIA students receive special access as part of enrollment.
             </p>
           </motion.div>
 
@@ -615,18 +943,18 @@ export default function Polyglot() {
                 whileHover={{ y: -8 }}
                 className={`bg-white rounded-3xl shadow-lg p-8 flex flex-col text-center transition-all ${
                   tier.highlight
-                    ? "ring-4 ring-cyan-400 shadow-cyan-200/50 shadow-2xl"
+                    ? "ring-4 ring-[#e63946] shadow-red-200/50 shadow-2xl"
                     : ""
                 }`}
               >
                 {tier.highlight && (
-                  <div className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-black uppercase tracking-widest px-4 py-1.5 rounded-full mb-4 mx-auto">
+                  <div className="bg-gradient-to-r from-[#e63946] to-[#c1121f] text-white text-xs font-black uppercase tracking-widest px-4 py-1.5 rounded-full mb-4 mx-auto">
                     Most Popular
                   </div>
                 )}
                 <span className="text-5xl mb-4 block">{tier.icon}</span>
                 <h3 className="text-xl font-black text-slate-900 mb-2">{tier.name}</h3>
-                <div className="text-4xl font-black text-cyan-600 mb-1">{tier.price}</div>
+                <div className="text-4xl font-black text-[#e63946] mb-1">{tier.price}</div>
                 <div className="text-sm text-slate-400 mb-4">{tier.period}</div>
                 <p className="text-sm text-slate-500 leading-relaxed mb-6 flex-grow">{tier.desc}</p>
                 <ul className="flex flex-col gap-2 mb-8 text-left">
@@ -637,7 +965,7 @@ export default function Polyglot() {
                     </li>
                   ))}
                 </ul>
-                <Button asChild size="lg" className={`w-full font-bold ${tier.highlight ? "bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white" : "bg-slate-900 hover:bg-slate-800 text-white"}`}>
+                <Button asChild size="lg" className={`w-full font-bold ${tier.highlight ? "bg-gradient-to-r from-[#e63946] to-[#c1121f] hover:from-[#c1121f] hover:to-[#9d0208] text-white" : "bg-slate-900 hover:bg-slate-800 text-white"}`}>
                   <a href={tier.href} target={tier.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">
                     {tier.cta}
                   </a>
@@ -652,11 +980,30 @@ export default function Polyglot() {
       <section className="py-24 bg-white">
         <div className="container">
           <motion.div
-            className="bg-gradient-to-br from-[#0d1b3e] via-[#1a3a6e] to-[#0a2a5e] rounded-3xl p-16 text-center shadow-2xl"
+            className="bg-gradient-to-br from-[#0d1b3e] via-[#1a3a6e] to-[#0a2a5e] rounded-3xl p-12 lg:p-16 text-center shadow-2xl overflow-hidden relative"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
+            {/* Co-brand logos at top */}
+            <div className="flex items-center justify-center gap-4 mb-8">
+              <div className="flex items-center gap-2.5 bg-white/10 border border-white/20 rounded-2xl px-4 py-2.5">
+                <UoiaLogoMark size={32} />
+                <div className="text-left">
+                  <div className="text-white font-black text-xs">Universal One</div>
+                  <div className="text-white/50 text-xs">Academy</div>
+                </div>
+              </div>
+              <div className="text-white/30 text-2xl">×</div>
+              <div className="flex items-center gap-2.5 bg-white/10 border border-white/20 rounded-2xl px-4 py-2.5">
+                <LiotaLogoMark size={32} />
+                <div className="text-left">
+                  <div className="text-white font-black text-xs">LIOTA</div>
+                  <div className="text-white/50 text-xs">Language Institute</div>
+                </div>
+              </div>
+            </div>
+
             <h2 className="text-4xl lg:text-5xl font-black text-white mb-5 leading-tight">
               Your Multilingual Future{" "}
               <span className="bg-gradient-to-r from-cyan-400 to-yellow-400 bg-clip-text text-transparent">
@@ -664,7 +1011,7 @@ export default function Polyglot() {
               </span>
             </h2>
             <p className="text-white/75 text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
-              Join thousands of learners who are already mastering new languages with the LIOTA Polyglot AI System. Start your free trial today — no credit card required.
+              Join thousands of learners who are already mastering new languages through the UOIA × LIOTA Polyglot Partnership. Enroll at Universal One Academy and get full access to the LIOTA language platform.
             </p>
 
             {/* Language flags */}
@@ -675,19 +1022,28 @@ export default function Polyglot() {
             </div>
 
             <div className="flex flex-wrap justify-center gap-5 mb-6">
-              <Button asChild size="lg" className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold text-base shadow-lg shadow-cyan-500/30 px-8">
+              <Button asChild size="lg" className="bg-gradient-to-r from-[#e63946] to-[#c1121f] hover:from-[#c1121f] hover:to-[#9d0208] text-white font-bold text-base shadow-lg shadow-red-500/30 px-8">
                 <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer">
-                  Start Free Trial — $29/month <ArrowRight className="w-5 h-5 ml-2" />
+                  Enroll at LIOTA <ArrowRight className="w-5 h-5 ml-2" />
+                </a>
+              </Button>
+              <Button asChild size="lg" className="bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white font-bold text-base px-8">
+                <a href="/apply">
+                  Apply to UOIA
                 </a>
               </Button>
               <Button asChild size="lg" className="bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 font-bold text-base px-8">
-                <a href="https://languageinstituteoftheamericas.com/books" target="_blank" rel="noopener noreferrer">
+                <a href="https://liota.institute" target="_blank" rel="noopener noreferrer">
                   <BookOpen className="w-5 h-5 mr-2" />
-                  Explore LIOTA Books
+                  LIOTA Book Library
                 </a>
               </Button>
             </div>
-            <p className="text-white/40 text-sm">No credit card required · Cancel anytime · 7-day free trial</p>
+            <p className="text-white/40 text-sm">
+              Questions? Email{" "}
+              <a href="mailto:info@liota.institute" className="text-white/60 hover:text-white underline">info@liota.institute</a>
+              {" "}· Conkal, Mérida, Yucatán · Dallas, Texas
+            </p>
           </motion.div>
         </div>
       </section>
