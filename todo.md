@@ -369,3 +369,16 @@
 - [x] Add a light, homepage AI Academy featured section with programs, key learning elements, and a clear call to action
 - [x] Create and validate a reusable skill documenting the AI Academy promotion workflow for future program campaigns
 - [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Gap Year Campus Visuals
+- [x] Review the Gap Year page and identify campus visual placements and supporting copy
+- [x] Generate original visual assets for the Dallas and Denver campus experiences
+- [x] Upload campus visuals to project storage and integrate them into the Gap Year page
+- [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Full-Site Spanish Language Toggle
+- [x] Audit public pages and shared components for hard-coded English copy outside the language context
+- [x] Ensure the global language control persists and re-renders all public components consistently
+- [x] Translate all public navigation, shared interface controls, and public-page copy into Spanish
+- [x] Verify Spanish toggle behavior across primary public routes and mobile navigation
+- [x] Run tests and production build, then save a checkpoint

@@ -578,12 +578,19 @@ export const translations: Record<Language, Record<string, string>> = {
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() => {
     const stored = localStorage.getItem("uoia_language");
-    return (stored === "es" || stored === "en") ? stored : "en";
+    if (stored === "es" || stored === "en") return stored;
+    return navigator.language.toLowerCase().startsWith("es") ? "es" : "en";
   });
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
     localStorage.setItem("uoia_language", lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dataset.language = lang;
+    if (lang === "en" && document.documentElement.classList.contains("translated-ltr")) {
+      document.cookie = "googtrans=/en/en; path=/; SameSite=Lax";
+      window.setTimeout(() => window.location.reload(), 0);
+    }
   };
 
   const t = (key: string): string => {

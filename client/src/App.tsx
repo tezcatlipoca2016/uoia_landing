@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
+import { useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
@@ -34,6 +35,7 @@ import CMSStaff from "./pages/cms/CMSStaff";
 import CMSSiteSettings from "./pages/cms/CMSSiteSettings";
 import NewsletterPopup from "./components/NewsletterPopup";
 import CompanyChat from "./components/CompanyChat";
+import SiteTranslationBridge from "./components/SiteTranslationBridge";
 import AdminLogin from "./pages/AdminLogin";
 import AdminSetup from "./pages/AdminSetup";
 import TrackSelection from "./pages/TrackSelection";
@@ -114,13 +116,15 @@ function Router() {
 }
 
 function App() {
+  const [location] = useLocation();
+  const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms");
+
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
-          <NewsletterPopup />
-          <CompanyChat />
+          {!isPrivateRoute && <><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
           <Router />
         </TooltipProvider>
       </ThemeProvider>

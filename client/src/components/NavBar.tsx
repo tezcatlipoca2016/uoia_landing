@@ -69,6 +69,13 @@ export default function NavBar() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [location] = useLocation();
   const { language, setLanguage, t } = useLanguage();
+  const togglePublicLanguage = () => {
+    const nextLanguage = language === "en" ? "es" : "en";
+    localStorage.setItem("uoia_language", nextLanguage);
+    document.cookie = `googtrans=/en/${nextLanguage}; path=/; SameSite=Lax`;
+    setLanguage(nextLanguage);
+    window.location.reload();
+  };
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 20);
@@ -199,7 +206,7 @@ export default function NavBar() {
           <div className="flex items-center gap-3">
             {/* Language Toggle */}
             <button
-              onClick={() => setLanguage(language === "en" ? "es" : "en")}
+              onClick={togglePublicLanguage}
               className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 text-white/80 hover:text-white hover:bg-white/10 text-xs font-bold transition-all"
               title={language === "en" ? "Cambiar a Español" : "Switch to English"}
             >

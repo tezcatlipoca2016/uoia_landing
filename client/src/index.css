@@ -1,6 +1,41 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* The UOIA navigation is the language control; keep the fallback translator UI invisible. */
+#uoia-google-translate-element,
+.goog-te-banner-frame.skiptranslate {
+  display: none !important;
+}
+
+/* Google Translate renders a separate toolbar iframe after a page is translated. */
+iframe.VIpgJd-ZVi9od-ORHb-OEVmcd.skiptranslate {
+  position: fixed !important;
+  left: -10000px !important;
+  top: -10000px !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#uoia-google-translate-element {
+  position: fixed;
+  left: -10000px;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body {
+  top: 0 !important;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

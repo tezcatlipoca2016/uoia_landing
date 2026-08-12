@@ -35,6 +35,8 @@ const destinations = [
     country: "United States",
     flag: "🇺🇸",
     gradient: "from-blue-600 to-indigo-700",
+    image: "/manus-storage/uoia-gap-year-dallas-urban-innovation_1c189d70.jpg",
+    imagePosition: "center",
     badge: "USA Track",
     tagline: "Urban Innovation & Business",
     desc: "Immerse yourself in one of America's fastest-growing cities. Dallas offers a dynamic blend of tech, finance, arts, and international culture — the perfect environment for students seeking real-world professional experience in the United States.",
@@ -54,6 +56,8 @@ const destinations = [
     country: "United States",
     flag: "🇺🇸",
     gradient: "from-emerald-500 to-teal-700",
+    image: "/manus-storage/uoia-gap-year-denver-nature-science_a8396e4e.jpg",
+    imagePosition: "center",
     badge: "USA Track",
     tagline: "Nature, Science & Sustainability",
     desc: "Nestled at the foot of the Rocky Mountains, Denver is a hub for environmental science, outdoor education, and innovation. Students gain hands-on experience in sustainability, STEAM fields, and outdoor leadership in one of the most livable cities in the US.",
@@ -73,6 +77,8 @@ const destinations = [
     country: "México",
     flag: "🇲🇽",
     gradient: "from-yellow-500 to-orange-600",
+    image: "/manus-storage/uoia-gap-year-merida-culture-language_73bf3d5d.jpg",
+    imagePosition: "center",
     badge: "México Track",
     tagline: "Culture, Language & Heritage",
     desc: "The cultural capital of southeastern Mexico, Mérida is a UNESCO Creative City and one of the safest cities in Latin America. Students live and study on our campus in Conkal, just minutes from Mérida's historic center — immersed in Maya heritage, bilingual education, and a vibrant international community.",
@@ -356,14 +362,19 @@ export default function GapYear() {
               >
                 {/* Visual panel */}
                 <div
-                  className={`bg-gradient-to-br ${dest.gradient} min-h-[320px] flex flex-col items-center justify-center p-10 ${i % 2 === 1 ? "lg:order-2" : ""}`}
+                  className={`relative min-h-[360px] overflow-hidden bg-cover bg-center flex flex-col items-center justify-center p-10 ${i % 2 === 1 ? "lg:order-2" : ""}`}
+                  style={{ backgroundImage: `url(${dest.image})`, backgroundPosition: dest.imagePosition }}
                 >
-                  <span className="text-7xl mb-4">{dest.flag}</span>
-                  <div className="text-white/60 text-xs font-bold uppercase tracking-widest mb-2">{dest.badge}</div>
-                  <h3 className="text-4xl font-black text-white text-center mb-1">{dest.city}</h3>
-                  <p className="text-white/80 text-base font-semibold">{dest.country}</p>
-                  <div className="mt-6 bg-white/15 border border-white/20 rounded-2xl px-6 py-3 text-center">
-                    <div className="text-white font-bold text-sm">{dest.tagline}</div>
+                  <div className={`absolute inset-0 bg-gradient-to-br ${dest.gradient} opacity-75 mix-blend-multiply`} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/15 to-transparent" />
+                  <div className="relative z-10 flex flex-col items-center text-center">
+                    <span className="text-7xl mb-4 drop-shadow-lg">{dest.flag}</span>
+                    <div className="text-white/75 text-xs font-bold uppercase tracking-widest mb-2">{dest.badge}</div>
+                    <h3 className="text-4xl font-black text-white text-center mb-1 drop-shadow-md">{dest.city}</h3>
+                    <p className="text-white/90 text-base font-semibold">{dest.country}</p>
+                    <div className="mt-6 bg-slate-950/35 backdrop-blur-sm border border-white/25 rounded-2xl px-6 py-3 text-center shadow-lg">
+                      <div className="text-white font-bold text-sm">{dest.tagline}</div>
+                    </div>
                   </div>
                 </div>
 
