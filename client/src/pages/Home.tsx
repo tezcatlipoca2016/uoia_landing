@@ -293,6 +293,39 @@ export default function Home() {
       <VideoCarousel />
 
       {/* ═══════════════════════════════════════════════════════════════════════
+          FEATURED AI ACADEMY
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950 py-24 lg:py-32">
+        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.35)_1px,transparent_0)] [background-size:26px_26px]" />
+        <div className="absolute -right-20 top-0 h-80 w-80 rounded-full bg-teal-400/20 blur-3xl" />
+        <div className="absolute -bottom-28 left-1/3 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
+        <div className="container relative z-10">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
+            <motion.div initial={{ opacity: 0, x: -24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.55 }}>
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-sm font-bold text-amber-200"><Star className="h-4 w-4 fill-current" /> Featured Program</div>
+              <h2 className="max-w-2xl text-4xl font-black leading-tight text-white lg:text-6xl">Meet the <span className="bg-gradient-to-r from-teal-300 via-cyan-300 to-indigo-300 bg-clip-text text-transparent">AI Academy</span></h2>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">A focused learning pathway that combines adaptive core practice, coaching, and hands-on STEAM exploration—so students build durable skills and follow their curiosity.</p>
+              <div className="mt-8 grid gap-3 sm:grid-cols-3">
+                {[
+                  { icon: Cpu, title: "Adaptive Core", text: "Responsive practice in math, reading, writing, typing, and languages." },
+                  { icon: Zap, title: "STEAM Studio", text: "Afternoons shaped by coding, robotics, design, media, and more." },
+                  { icon: Users, title: "Guided Growth", text: "Educators support reflection, collaboration, and real-world projects." },
+                ].map((item) => <div key={item.title} className="rounded-2xl border border-white/10 bg-white/8 p-4 backdrop-blur-sm"><item.icon className="h-5 w-5 text-teal-300" /><h3 className="mt-3 text-sm font-black text-white">{item.title}</h3><p className="mt-1 text-xs leading-relaxed text-slate-400">{item.text}</p></div>)}
+              </div>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button asChild size="lg" className="bg-teal-400 px-7 font-black text-slate-950 hover:bg-teal-300"><a href="/ai-academy">Explore AI Academy <ArrowRight className="ml-2 h-4 w-4" /></a></Button><Button asChild size="lg" variant="outline" className="border-white/30 bg-white/5 px-7 font-bold text-white hover:bg-white/15 hover:text-white"><a href="/apply">Apply for Admission</a></Button></div>
+            </motion.div>
+            <motion.div initial={{ opacity: 0, scale: 0.94 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.55, delay: 0.1 }} className="relative">
+              <div className="rounded-[2rem] border border-teal-300/25 bg-gradient-to-br from-teal-300/15 via-slate-900 to-indigo-500/20 p-6 shadow-2xl shadow-black/30 backdrop-blur-sm sm:p-8">
+                <div className="flex items-center justify-between border-b border-white/10 pb-5"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">AI Academy</p><p className="mt-1 text-xl font-black text-white">Your learning rhythm</p></div><div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 shadow-lg shadow-teal-500/20"><Cpu className="h-6 w-6 text-slate-950" /></div></div>
+                <div className="mt-6 space-y-3">{["Focused 20-minute learning blocks", "Feedback that adapts to student progress", "Creative STEAM electives and project time", "A balanced path for ages 5–18"].map((point, index) => <div key={point} className="flex items-center gap-3 rounded-xl border border-white/10 bg-slate-950/30 px-4 py-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-teal-400/15 text-xs font-black text-teal-200">{index + 1}</span><span className="text-sm font-medium text-slate-200">{point}</span></div>)}</div>
+                <a href="/ai-academy" className="mt-6 flex items-center justify-between rounded-xl bg-white px-4 py-3 text-sm font-black text-slate-900 transition hover:bg-teal-50">See the full AI Academy experience <ChevronRight className="h-4 w-4" /></a>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
           DAY IN THE LIFE — Pomodoro schedule preview
       ═══════════════════════════════════════════════════════════════════════ */}
       <section className="relative py-24 lg:py-36 bg-white overflow-hidden">

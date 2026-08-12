@@ -362,3 +362,10 @@
 ## Sprint: Academy Navigation Order
 - [x] Move AI Academy ahead of STEAM Curriculum in the Academy navigation menu
 - [x] Validate the navigation build and save a checkpoint
+
+## Sprint: AI Academy Promotion & Reusable Skill
+- [x] Add a visible Featured badge to the AI Academy navigation entry
+- [x] Add a dedicated “Tell me about the AI Academy” UOIA Guide quick reply in both English and Spanish
+- [x] Add a light, homepage AI Academy featured section with programs, key learning elements, and a clear call to action
+- [x] Create and validate a reusable skill documenting the AI Academy promotion workflow for future program campaigns
+- [x] Run tests and production build, then save a checkpoint

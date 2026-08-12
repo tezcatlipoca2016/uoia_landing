@@ -53,6 +53,7 @@ describe("companyChat.ask", () => {
     expect(COMPANY_CHAT_SYSTEM_PROMPT).toContain("voluntarily");
     expect(COMPANY_CHAT_SYSTEM_PROMPT).toContain("not stored by this chat");
     expect(COMPANY_CHAT_SUGGESTED_QUESTIONS).toContain("How do I schedule a campus visit?");
+    expect(COMPANY_CHAT_SUGGESTED_QUESTIONS).toContain("Tell me about the AI Academy.");
   });
 
   it("builds a tour booking handoff only for a valid email and preserves date and time", () => {

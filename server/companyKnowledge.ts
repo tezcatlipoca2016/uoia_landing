@@ -50,6 +50,7 @@ Admissions and privacy
 `;
 
 export const COMPANY_CHAT_SUGGESTED_QUESTIONS = [
+  "Tell me about the AI Academy.",
   "What programs does UOIA offer?",
   "How do I schedule a campus visit?",
   "How does the Coach Training residency work?",
