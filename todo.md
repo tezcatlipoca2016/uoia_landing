@@ -344,3 +344,10 @@
 - [x] Update agent instructions to invite a visitor requesting a tour to share an email address voluntarily so Admissions can coordinate follow-up
 - [x] Add privacy-preserving unit tests for tour email guidance and quick-reply UI behavior
 - [x] Run tests and production build, then save a checkpoint
+
+## Sprint: UOIA Guide Tour Scheduling Enhancements
+- [x] Add a direct Apply Now button to the UOIA Guide welcome popup
+- [x] Add a persistent minimize control so visitors can hide the chat widget while reading
+- [x] Show tour date and time inputs only after a visitor enters a valid email address
+- [x] Prefill email, preferred date, and preferred time in the existing Schedule a Visit form without storing these fields in chat
+- [x] Run tests and production build, then save a checkpoint

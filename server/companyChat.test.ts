@@ -8,6 +8,7 @@ vi.mock("./_core/notification", () => ({ notifyOwner: vi.fn().mockResolvedValue(
 
 import { appRouter } from "./routers";
 import { COMPANY_CHAT_SYSTEM_PROMPT, COMPANY_CHAT_SUGGESTED_QUESTIONS } from "./companyKnowledge";
+import { buildTourBookingUrl, isValidTourEmail } from "../shared/chatTour";
 
 function createPublicContext(): TrpcContext {
   return { user: null, req: { protocol: "https", headers: {} } as TrpcContext["req"], res: { clearCookie: vi.fn() } as unknown as TrpcContext["res"] };
@@ -40,5 +41,11 @@ describe("companyChat.ask", () => {
     expect(COMPANY_CHAT_SYSTEM_PROMPT).toContain("voluntarily");
     expect(COMPANY_CHAT_SYSTEM_PROMPT).toContain("not stored by this chat");
     expect(COMPANY_CHAT_SUGGESTED_QUESTIONS).toContain("How do I schedule a campus visit?");
+  });
+
+  it("builds a tour booking handoff only for a valid email and preserves date and time", () => {
+    expect(isValidTourEmail("family@example.com")).toBe(true);
+    expect(isValidTourEmail("not-an-email")).toBe(false);
+    expect(buildTourBookingUrl({ email: "family@example.com", date: "2026-09-14", time: "10:30" })).toBe("/schedule-visit?email=family%40example.com&date=2026-09-14&time=10%3A30");
   });
 });
