@@ -337,3 +337,10 @@
 - [x] Add a concise privacy notice and prohibit the chat from collecting sensitive documents, passwords, payment details, or immigration advice
 - [x] Add Vitest coverage for the chat procedure’s access and response contract
 - [x] Run TypeScript checks and tests, then save a checkpoint
+
+## Sprint: UOIA Guide Welcome & Tour Prompts
+- [x] Add visible quick-reply buttons for application guidance and the ESL & STEAM International Program
+- [x] Add a one-time UOIA Guide welcome popup that highlights the ESL & STEAM International Program
+- [x] Update agent instructions to invite a visitor requesting a tour to share an email address voluntarily so Admissions can coordinate follow-up
+- [x] Add privacy-preserving unit tests for tour email guidance and quick-reply UI behavior
+- [x] Run tests and production build, then save a checkpoint

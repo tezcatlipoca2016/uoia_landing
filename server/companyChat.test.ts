@@ -7,6 +7,7 @@ vi.mock("./db", () => ({ getDb: vi.fn().mockResolvedValue(null) }));
 vi.mock("./_core/notification", () => ({ notifyOwner: vi.fn().mockResolvedValue(true) }));
 
 import { appRouter } from "./routers";
+import { COMPANY_CHAT_SYSTEM_PROMPT, COMPANY_CHAT_SUGGESTED_QUESTIONS } from "./companyKnowledge";
 
 function createPublicContext(): TrpcContext {
   return { user: null, req: { protocol: "https", headers: {} } as TrpcContext["req"], res: { clearCookie: vi.fn() } as unknown as TrpcContext["res"] };
@@ -33,5 +34,11 @@ describe("companyChat.ask", () => {
       answer: "I can’t access, retrieve, or share private applicant, payment, staff, or account information. For help with your own case, please contact Admissions through [Contact UOIA](/contact).",
     });
     expect(llmMocks.invokeLLM).not.toHaveBeenCalled();
+  });
+
+  it("includes voluntary email guidance for visitors who request a tour", () => {
+    expect(COMPANY_CHAT_SYSTEM_PROMPT).toContain("voluntarily");
+    expect(COMPANY_CHAT_SYSTEM_PROMPT).toContain("not stored by this chat");
+    expect(COMPANY_CHAT_SUGGESTED_QUESTIONS).toContain("How do I schedule a campus visit?");
   });
 });

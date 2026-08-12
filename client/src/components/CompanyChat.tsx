@@ -1,19 +1,32 @@
 import { AIChatBox, type Message } from "@/components/AIChatBox";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
-import { Bot, ChevronDown, MessageCircle, ShieldCheck, X } from "lucide-react";
-import { useState } from "react";
+import { Bot, Calendar, ChevronDown, Mail, MessageCircle, ShieldCheck, Sparkles, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
-const SUGGESTED_QUESTIONS = [
-  "What programs does UOIA offer?",
-  "How do I schedule a campus visit?",
-  "How does the Coach Training residency work?",
+export const UOIA_GUIDE_QUICK_REPLIES = [
+  "How do I apply?",
+  "Tell me about the ESL & STEAM International Program.",
+  "How do I schedule a campus tour?",
   "Tell me about the LIOTA Polyglot Program.",
 ];
 
 export default function CompanyChat() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [tourEmail, setTourEmail] = useState("");
+  const [showWelcome, setShowWelcome] = useState(false);
+
+  useEffect(() => {
+    const dismissed = window.localStorage.getItem("uoia-guide-esl-welcome-dismissed");
+    setShowWelcome(!dismissed);
+  }, []);
+
+  const dismissWelcome = () => {
+    window.localStorage.setItem("uoia-guide-esl-welcome-dismissed", "true");
+    setShowWelcome(false);
+  };
   const chat = trpc.companyChat.ask.useMutation({
     onSuccess: ({ answer }) => setMessages((current) => [...current, { role: "assistant", content: answer }]),
     onError: () => setMessages((current) => [...current, { role: "assistant", content: "I’m temporarily unavailable. Please use [Contact UOIA](/contact) to reach Admissions directly." }]),
@@ -26,8 +39,25 @@ export default function CompanyChat() {
     chat.mutate({ messages: nextMessages.slice(-8).map(({ role, content: messageContent }) => ({ role: role as "user" | "assistant", content: messageContent })) });
   };
 
+  const wantsTour = messages.some((message) => message.role === "user" && /\b(tour|visit|campus)\b/i.test(message.content));
+  const startTourBooking = () => {
+    const normalizedEmail = tourEmail.trim();
+    if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) return;
+    window.location.href = `/schedule-visit?email=${encodeURIComponent(normalizedEmail)}`;
+  };
+
   return (
     <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+      {showWelcome && !isOpen && (
+        <aside className="w-[calc(100vw-3rem)] max-w-sm rounded-2xl border border-teal-100 bg-white p-4 shadow-xl shadow-slate-950/15" aria-label="New program announcement">
+          <div className="flex items-start gap-3">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-[#c1121f] text-white"><Sparkles className="h-4 w-4" /></div>
+            <div className="min-w-0 flex-1"><p className="text-sm font-black text-slate-900">New: ESL & STEAM International Program</p><p className="mt-1 text-xs leading-relaxed text-slate-600">Explore five months of coach training in Mérida and an eligibility-gated U.S. residency.</p></div>
+            <button onClick={dismissWelcome} className="text-slate-400 transition hover:text-slate-700" aria-label="Dismiss program announcement"><X className="h-4 w-4" /></button>
+          </div>
+          <button onClick={() => { dismissWelcome(); setIsOpen(true); sendMessage("Tell me about the ESL & STEAM International Program."); }} className="mt-3 text-xs font-bold text-teal-700 hover:text-teal-900">Ask about the program →</button>
+        </aside>
+      )}
       {isOpen && (
         <section className="w-[calc(100vw-2.5rem)] max-w-[25rem] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/25">
           <header className="flex items-start justify-between gap-3 bg-gradient-to-r from-[#083344] via-teal-700 to-[#c1121f] px-5 py-4 text-white">
@@ -35,7 +65,13 @@ export default function CompanyChat() {
             <Button aria-label="Close chat" variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="h-8 w-8 text-white hover:bg-white/15 hover:text-white"><X className="h-4 w-4" /></Button>
           </header>
           <div className="px-4 pt-3 text-xs leading-relaxed text-slate-500">General public information only. Please do not share private documents, passwords, payment details, or application records.</div>
-          <AIChatBox messages={messages} onSendMessage={sendMessage} isLoading={chat.isPending} height="31rem" className="border-0 shadow-none" placeholder="Ask about UOIA..." emptyStateMessage="How can UOIA help you today?" suggestedPrompts={SUGGESTED_QUESTIONS} />
+          <AIChatBox messages={messages} onSendMessage={sendMessage} isLoading={chat.isPending} height={wantsTour ? "23rem" : "31rem"} className="border-0 shadow-none" placeholder="Ask about UOIA..." emptyStateMessage="How can UOIA help you today?" suggestedPrompts={UOIA_GUIDE_QUICK_REPLIES} />
+          {wantsTour && (
+            <div className="border-t border-teal-100 bg-teal-50/70 p-4">
+              <div className="flex gap-2"><Calendar className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" /><div><p className="text-xs font-black text-slate-800">Ready to request a visit?</p><p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">Optionally enter your email to prefill the booking form. It is not stored by this chat.</p></div></div>
+              <div className="mt-3 flex gap-2"><Input type="email" value={tourEmail} onChange={(event) => setTourEmail(event.target.value)} placeholder="you@example.com" aria-label="Email for visit booking" className="h-9 bg-white text-sm" /><Button size="sm" onClick={startTourBooking} disabled={!/^\S+@\S+\.\S+$/.test(tourEmail.trim())} className="h-9 shrink-0 bg-teal-700 px-3 hover:bg-teal-800"><Mail className="mr-1 h-3.5 w-3.5" />Continue</Button></div>
+            </div>
+          )}
           <div className="flex items-center gap-1.5 border-t bg-slate-50 px-4 py-2 text-[11px] text-slate-500"><ShieldCheck className="h-3.5 w-3.5 text-teal-700" /> The guide cannot access private student or staff records.</div>
         </section>
       )}
