@@ -358,3 +358,7 @@
 - [x] Add an accessible animated typing indicator while the agent generates a response
 - [x] Add automated coverage for language preference forwarding and typing-state behavior
 - [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Academy Navigation Order
+- [x] Move AI Academy ahead of STEAM Curriculum in the Academy navigation menu
+- [x] Validate the navigation build and save a checkpoint
