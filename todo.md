@@ -319,3 +319,13 @@
 - [x] Add 🗓️ Tour Requests tab to AdminDashboard: table with parent name, email, phone, student, preferred date/time, visit type, status, notes; status workflow (pending → confirmed → completed → cancelled)
 - [x] TypeScript check (0 errors) and tests passing
 - [x] Save checkpoint
+
+## Sprint: ESL & STEAM International Coach Training
+- [x] Produce a current report of every user with admin access, including staff and Google-admin records
+- [x] Inspect the supplied LIOTA marketing kit and prepare approved web assets for upload
+- [x] Build a co-branded ESL & STEAM International Coach Training page with the five-month Mexico study phase and one-month U.S. campus residency
+- [x] Explain Dallas or Denver residency benefits: campus room and board included; participants arrange and pay for their own flights
+- [x] Add clear eligibility language: participant must independently obtain appropriate U.S. travel authorization and remain current on five monthly payments before a residency placement is confirmed
+- [x] Include coach-training expectations, professional conduct, attendance, equipment responsibility, and student confidentiality requirements
+- [x] Add the program route and a clear navigation entry
+- [x] Run TypeScript checks and tests, then save a checkpoint

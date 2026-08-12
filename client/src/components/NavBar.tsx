@@ -3,7 +3,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings, Star, Trophy, Tent, Snowflake, Sun, Dumbbell } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings, Star, Trophy, Tent, Snowflake, Sun, Dumbbell, GraduationCap } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const NAV_LINKS = [
@@ -15,6 +15,7 @@ const NAV_LINKS = [
       { label: "STEAM Curriculum", href: "/steam-curriculum", icon: Zap, desc: "Science, Technology, Engineering, Arts & Math" },
       { label: "AI Academy", href: "/ai-academy", icon: BookOpen, desc: "Pomodoro learning blocks + 9 STEAM electives" },
       { label: "Polyglot Program", href: "/polyglot", icon: Globe, desc: "Multilingual education powered by LIOTA Institute" },
+      { label: "ESL & STEAM Coach Training", href: "/international-coach-training", icon: GraduationCap, desc: "5 months in Mérida + eligible U.S. campus residency" },
     ],
   },
   {

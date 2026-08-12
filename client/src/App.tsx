@@ -21,6 +21,7 @@ import AIAcademy from "./pages/AIAcademy";
 import SteamCurriculum from "./pages/SteamCurriculum";
 import Polyglot from "./pages/Polyglot";
 import GapYear from "./pages/GapYear";
+import CoachTraining from "./pages/CoachTraining";
 import ScheduleVisit from "./pages/ScheduleVisit";
 import StudentJournal from "./pages/StudentJournal";
 import JournalEntry from "./pages/JournalEntry";
@@ -71,6 +72,8 @@ function Router() {
       <Route path={"/polyglot-program"} component={Polyglot} />
       <Route path={"/gap-year"} component={GapYear} />
       <Route path={"/gap-year-program"} component={GapYear} />
+      <Route path={"/international-coach-training"} component={CoachTraining} />
+      <Route path={"/coach-training"} component={CoachTraining} />
       {/* Track Selection Form */}
       <Route path={"/track-selection"} component={TrackSelection} />
       <Route path={"/select-tracks"} component={TrackSelection} />
