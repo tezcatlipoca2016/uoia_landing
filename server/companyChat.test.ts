@@ -9,6 +9,7 @@ vi.mock("./_core/notification", () => ({ notifyOwner: vi.fn().mockResolvedValue(
 import { appRouter } from "./routers";
 import { COMPANY_CHAT_SYSTEM_PROMPT, COMPANY_CHAT_SUGGESTED_QUESTIONS } from "./companyKnowledge";
 import { buildTourBookingUrl, isValidTourEmail } from "../shared/chatTour";
+import { getChatLanguageInstruction } from "../shared/chatLanguage";
 
 function createPublicContext(): TrpcContext {
   return { user: null, req: { protocol: "https", headers: {} } as TrpcContext["req"], res: { clearCookie: vi.fn() } as unknown as TrpcContext["res"] };
@@ -22,6 +23,17 @@ describe("companyChat.ask", () => {
     const caller = appRouter.createCaller(createPublicContext());
     await expect(caller.companyChat.ask({ messages: [{ role: "user", content: "What programs do you offer?" }] })).resolves.toEqual({ answer: "UOIA offers [AI Academy](/ai-academy)." });
     expect(llmMocks.invokeLLM).toHaveBeenCalledWith(expect.objectContaining({ model: "gpt-5-mini", maxTokens: 700 }));
+  });
+
+  it("forwards the selected Spanish preference to the agent instructions", async () => {
+    llmMocks.invokeLLM.mockResolvedValue({ choices: [{ message: { content: "UOIA ofrece información de programas." } }] });
+    const caller = appRouter.createCaller(createPublicContext());
+    await caller.companyChat.ask({ language: "es", messages: [{ role: "user", content: "¿Qué programas ofrecen?" }] });
+    expect(llmMocks.invokeLLM).toHaveBeenCalledWith(expect.objectContaining({
+      messages: expect.arrayContaining([
+        expect.objectContaining({ role: "system", content: expect.stringContaining(getChatLanguageInstruction("es").trim()) }),
+      ]),
+    }));
   });
 
   it("rejects overlong messages before invoking the model", async () => {

@@ -351,3 +351,10 @@
 - [x] Show tour date and time inputs only after a visitor enters a valid email address
 - [x] Prefill email, preferred date, and preferred time in the existing Schedule a Visit form without storing these fields in chat
 - [x] Run tests and production build, then save a checkpoint
+
+## Sprint: UOIA Guide Language & Response Feedback
+- [x] Add an in-widget English/Spanish language toggle with translated chat interface labels and prompts
+- [x] Send the selected language preference to the agent so its replies consistently match the widget language
+- [x] Add an accessible animated typing indicator while the agent generates a response
+- [x] Add automated coverage for language preference forwarding and typing-state behavior
+- [x] Run tests and production build, then save a checkpoint

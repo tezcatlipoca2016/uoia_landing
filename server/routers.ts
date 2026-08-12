@@ -18,6 +18,7 @@ import { payments } from "../drizzle/schema";
 import { PROGRAMS, getProgramById, getPriceForCurrency, type ProgramCurrency } from "./stripeProducts";
 import { invokeLLM } from "./_core/llm";
 import { COMPANY_CHAT_SYSTEM_PROMPT } from "./companyKnowledge";
+import { getChatLanguageInstruction } from "@shared/chatLanguage";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -205,6 +206,7 @@ export const appRouter = router({
           role: z.enum(["user", "assistant"]),
           content: z.string().trim().min(1).max(1200),
         })).min(1).max(8),
+        language: z.enum(["en", "es"]).default("en"),
       }))
       .mutation(async ({ input }) => {
         const latestQuestion = input.messages.filter((message) => message.role === "user").at(-1)?.content ?? "";
@@ -228,7 +230,7 @@ export const appRouter = router({
             model: "gpt-5-mini",
             maxTokens: 700,
             messages: [
-              { role: "system", content: `${COMPANY_CHAT_SYSTEM_PROMPT}${pricingContext}` },
+              { role: "system", content: `${COMPANY_CHAT_SYSTEM_PROMPT}${pricingContext}${getChatLanguageInstruction(input.language)}` },
               ...input.messages,
             ],
           });
