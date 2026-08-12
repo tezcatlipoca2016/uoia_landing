@@ -382,3 +382,10 @@
 - [x] Translate all public navigation, shared interface controls, and public-page copy into Spanish
 - [x] Verify Spanish toggle behavior across primary public routes and mobile navigation
 - [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Bilingual Chat, Gap Year Gallery & Language Transition
+- [x] Ensure UOIA Guide sends the active website language to the agent for every response
+- [x] Add an interactive, accessible student-life gallery below the Gap Year destination visuals
+- [x] Add a smooth language-switch fade transition that does not obstruct navigation or form interaction
+- [x] Add or update automated coverage for language forwarding and gallery data
+- [x] Run tests and production build, then save a checkpoint

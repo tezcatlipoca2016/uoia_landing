@@ -68,13 +68,10 @@ export default function NavBar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [location] = useLocation();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, switchLanguage, t } = useLanguage();
   const togglePublicLanguage = () => {
     const nextLanguage = language === "en" ? "es" : "en";
-    localStorage.setItem("uoia_language", nextLanguage);
-    document.cookie = `googtrans=/en/${nextLanguage}; path=/; SameSite=Lax`;
-    setLanguage(nextLanguage);
-    window.location.reload();
+    switchLanguage(nextLanguage);
   };
 
   useEffect(() => {
@@ -332,7 +329,7 @@ export default function NavBar() {
               <div className="pt-3 border-t border-white/10 space-y-2">
                 {/* Language toggle in mobile menu */}
                 <button
-                  onClick={() => setLanguage(language === "en" ? "es" : "en")}
+                  onClick={() => switchLanguage(language === "en" ? "es" : "en")}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-white/20 text-white/80 hover:text-white hover:bg-white/5 text-sm font-semibold transition-all"
                 >
                   <Globe className="w-4 h-4" />

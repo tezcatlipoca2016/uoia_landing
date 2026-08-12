@@ -2,6 +2,7 @@ import { AIChatBox, type Message } from "@/components/AIChatBox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
+import { useLanguage } from "@/contexts/LanguageContext";
 import type { ChatLanguage } from "@shared/chatLanguage";
 import { buildTourBookingUrl, isValidTourEmail } from "@shared/chatTour";
 import { Bot, Calendar, ChevronDown, Languages, Mail, MessageCircle, Minus, ShieldCheck, Sparkles, X } from "lucide-react";
@@ -19,6 +20,7 @@ const CHAT_COPY = {
 } as const;
 
 export default function CompanyChat() {
+  const { language, switchLanguage } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [tourEmail, setTourEmail] = useState("");
@@ -26,12 +28,10 @@ export default function CompanyChat() {
   const [tourTime, setTourTime] = useState("10:00");
   const [showWelcome, setShowWelcome] = useState(false);
   const [isWidgetHidden, setIsWidgetHidden] = useState(false);
-  const [chatLanguage, setChatLanguage] = useState<ChatLanguage>("en");
+  const chatLanguage = language as ChatLanguage;
 
   useEffect(() => {
     const dismissed = window.localStorage.getItem("uoia-guide-esl-welcome-dismissed");
-    const storedLanguage = window.localStorage.getItem("uoia-guide-language");
-    setChatLanguage(storedLanguage === "es" || storedLanguage === "en" ? storedLanguage : navigator.language.toLowerCase().startsWith("es") ? "es" : "en");
     setShowWelcome(!dismissed);
   }, []);
 
@@ -60,8 +60,7 @@ export default function CompanyChat() {
   const hideWidget = () => { setIsOpen(false); setIsWidgetHidden(true); };
   const toggleLanguage = () => {
     const nextLanguage: ChatLanguage = chatLanguage === "en" ? "es" : "en";
-    setChatLanguage(nextLanguage);
-    window.localStorage.setItem("uoia-guide-language", nextLanguage);
+    switchLanguage(nextLanguage);
   };
   const copy = CHAT_COPY[chatLanguage];
 

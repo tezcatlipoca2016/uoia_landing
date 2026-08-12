@@ -1,7 +1,9 @@
 import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
+import { gapYearGallery } from "@shared/gapYearGallery";
 import {
   ArrowRight,
   MapPin,
@@ -16,7 +18,10 @@ import {
   Building2,
   GraduationCap,
   Heart,
+  Images,
+  Maximize2,
 } from "lucide-react";
+import { useState } from "react";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 28 },
@@ -167,6 +172,8 @@ const timeline = [
 // ─── COMPONENT ───────────────────────────────────────────────────────────────
 
 export default function GapYear() {
+  const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null);
+
   return (
     <div className="min-h-screen bg-white">
       <NavBar />
@@ -425,6 +432,30 @@ export default function GapYear() {
           </div>
         </div>
       </section>
+
+      {/* ── STUDENT LIFE GALLERY ─────────────────────────────────────────── */}
+      <section className="border-y border-slate-100 bg-slate-50 py-24">
+        <div className="container">
+          <motion.div className="mx-auto mb-12 max-w-3xl text-center" variants={fadeInUp} initial="initial" whileInView="animate" viewport={{ once: true }}>
+            <div className="mb-4 inline-flex items-center gap-2 text-indigo-600"><Images className="h-4 w-4" /><span className="text-sm font-bold uppercase tracking-widest">Student Life</span></div>
+            <h2 className="text-4xl font-black text-slate-900 lg:text-5xl">A Gap Year You Can <span className="bg-gradient-to-r from-indigo-600 to-teal-600 bg-clip-text text-transparent">Feel</span></h2>
+            <p className="mt-4 text-lg leading-relaxed text-slate-500">Explore moments of discovery, creativity, movement, and community. Select any image to view it in detail.</p>
+          </motion.div>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
+            {gapYearGallery.map((photo, index) => (
+              <motion.button key={photo.src} type="button" onClick={() => setActivePhotoIndex(index)} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.06 }} whileHover={{ y: -4 }} className={`group relative overflow-hidden rounded-2xl bg-slate-900 text-left shadow-sm transition-shadow hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/40 ${index === 0 || index === 3 ? "md:col-span-2" : ""}`} aria-label={`View ${photo.caption} photo`}>
+                <img src={photo.src} alt={photo.alt} className="h-48 w-full object-cover transition duration-500 group-hover:scale-105 md:h-60" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white md:p-5"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-white/65">UOIA Experience</p><p className="mt-1 font-black">{photo.caption}</p></div><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur-sm"><Maximize2 className="h-4 w-4" /></span></div>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <Dialog open={activePhotoIndex !== null} onOpenChange={(open) => !open && setActivePhotoIndex(null)}>
+        {activePhotoIndex !== null && <DialogContent className="max-w-4xl overflow-hidden border-0 bg-slate-950 p-0 text-white"><img src={gapYearGallery[activePhotoIndex].src} alt={gapYearGallery[activePhotoIndex].alt} className="max-h-[70vh] w-full object-cover" /><DialogHeader className="p-6 text-left"><DialogTitle className="text-2xl font-black">{gapYearGallery[activePhotoIndex].caption}</DialogTitle><DialogDescription className="text-sm leading-relaxed text-slate-300">{gapYearGallery[activePhotoIndex].detail}</DialogDescription></DialogHeader></DialogContent>}
+      </Dialog>
 
       {/* ── WHAT'S INCLUDED ──────────────────────────────────────────────── */}
       <section className="py-24 bg-slate-50">

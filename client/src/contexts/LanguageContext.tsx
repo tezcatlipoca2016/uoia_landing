@@ -5,12 +5,14 @@ export type Language = "en" | "es";
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
+  switchLanguage: (lang: Language) => void;
   t: (key: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType>({
   language: "en",
   setLanguage: () => {},
+  switchLanguage: () => {},
   t: (key) => key,
 });
 
@@ -587,10 +589,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("uoia_language", lang);
     document.documentElement.lang = lang;
     document.documentElement.dataset.language = lang;
-    if (lang === "en" && document.documentElement.classList.contains("translated-ltr")) {
-      document.cookie = "googtrans=/en/en; path=/; SameSite=Lax";
-      window.setTimeout(() => window.location.reload(), 0);
-    }
+  };
+
+  const switchLanguage = (lang: Language) => {
+    if (lang === language) return;
+    localStorage.setItem("uoia_language", lang);
+    document.cookie = `googtrans=/en/${lang}; path=/; SameSite=Lax`;
+    document.documentElement.lang = lang;
+    document.documentElement.dataset.language = lang;
+    document.body.classList.add("uoia-language-switching");
+    window.setTimeout(() => window.location.reload(), 220);
   };
 
   const t = (key: string): string => {
@@ -598,7 +606,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, switchLanguage, t }}>
       {children}
     </LanguageContext.Provider>
   );

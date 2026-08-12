@@ -36,6 +36,21 @@ body {
   top: 0 !important;
 }
 
+#root {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+body.uoia-language-switching #root {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root { transition: none; }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
