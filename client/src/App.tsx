@@ -33,6 +33,7 @@ import CMSPageContent from "./pages/cms/CMSPageContent";
 import CMSStaff from "./pages/cms/CMSStaff";
 import CMSSiteSettings from "./pages/cms/CMSSiteSettings";
 import NewsletterPopup from "./components/NewsletterPopup";
+import CompanyChat from "./components/CompanyChat";
 import AdminLogin from "./pages/AdminLogin";
 import AdminSetup from "./pages/AdminSetup";
 import TrackSelection from "./pages/TrackSelection";
@@ -119,6 +120,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <NewsletterPopup />
+          <CompanyChat />
           <Router />
         </TooltipProvider>
       </ThemeProvider>

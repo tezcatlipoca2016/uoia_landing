@@ -329,3 +329,11 @@
 - [x] Include coach-training expectations, professional conduct, attendance, equipment responsibility, and student confidentiality requirements
 - [x] Add the program route and a clear navigation entry
 - [x] Run TypeScript checks and tests, then save a checkpoint
+
+## Sprint: Public UOIA Company Information Chat
+- [x] Inventory approved UOIA, LIOTA, program, admissions, visit, and contact content for the chat agent knowledge base
+- [x] Add a server-side AI chat procedure that only answers from approved company information and clearly escalates unsupported questions to Admissions
+- [x] Build a public floating chat interface with conversation history, suggested questions, loading state, and links to relevant site pages
+- [x] Add a concise privacy notice and prohibit the chat from collecting sensitive documents, passwords, payment details, or immigration advice
+- [x] Add Vitest coverage for the chat procedure’s access and response contract
+- [x] Run TypeScript checks and tests, then save a checkpoint

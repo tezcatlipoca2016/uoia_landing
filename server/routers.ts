@@ -16,6 +16,8 @@ import { TRPCError } from "@trpc/server";
 import Stripe from "stripe";
 import { payments } from "../drizzle/schema";
 import { PROGRAMS, getProgramById, getPriceForCurrency, type ProgramCurrency } from "./stripeProducts";
+import { invokeLLM } from "./_core/llm";
+import { COMPANY_CHAT_SYSTEM_PROMPT } from "./companyKnowledge";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -195,6 +197,55 @@ const staffAuthRouter = router({
 // ─── Main App Router ─────────────────────────────────────────────────────────
 export const appRouter = router({
   system: systemRouter,
+
+  companyChat: router({
+    ask: publicProcedure
+      .input(z.object({
+        messages: z.array(z.object({
+          role: z.enum(["user", "assistant"]),
+          content: z.string().trim().min(1).max(1200),
+        })).min(1).max(8),
+      }))
+      .mutation(async ({ input }) => {
+        const latestQuestion = input.messages.filter((message) => message.role === "user").at(-1)?.content ?? "";
+        const privateDataRequest = /\b(applicant records?|application status|payment details?|credit card|card number|password|passport|medical records?|staff accounts?|private messages?)\b/i.test(latestQuestion);
+        if (privateDataRequest) {
+          return {
+            answer: "I can’t access, retrieve, or share private applicant, payment, staff, or account information. For help with your own case, please contact Admissions through [Contact UOIA](/contact).",
+          };
+        }
+        await seedPrograms();
+        const db = await getDb();
+        const publicPrograms = db
+          ? await db.select({ name: programs.name, currency: programs.currency, baseTuition: programs.baseTuition, description: programs.description }).from(programs).where(eq(programs.active, true))
+          : [];
+        const pricingContext = publicPrograms.length
+          ? `\nCURRENT PUBLIC PROGRAM PRICING (use only when directly relevant):\n${publicPrograms.map((program) => `- ${program.name}: ${program.currency} ${program.baseTuition}. ${program.description ?? ""}`).join("\n")}`
+          : "\nCurrent public pricing was unavailable. Do not quote a price; direct the visitor to Admissions.";
+
+        try {
+          const result = await invokeLLM({
+            model: "gpt-5-mini",
+            maxTokens: 700,
+            messages: [
+              { role: "system", content: `${COMPANY_CHAT_SYSTEM_PROMPT}${pricingContext}` },
+              ...input.messages,
+            ],
+          });
+          const content = result.choices[0]?.message.content;
+          const answer = typeof content === "string"
+            ? content.trim()
+            : Array.isArray(content)
+              ? content.filter((part) => part.type === "text").map((part) => part.text).join("\n").trim()
+              : "";
+          if (!answer) throw new Error("The company information assistant returned no answer.");
+          return { answer };
+        } catch (error) {
+          console.error("[companyChat.ask]", error);
+          throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "The UOIA Guide is unavailable right now. Please contact Admissions or try again shortly." });
+        }
+      }),
+  }),
 
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -1311,5 +1362,3 @@ export const appRouter = router({
   }),
 });
 export type AppRouter = typeof appRouter;
-
-
