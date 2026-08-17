@@ -412,3 +412,10 @@
 - [x] Generate and upload cohesive illustrated avatars for the named team members
 - [x] Build and validate the responsive About-page team section
 - [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Expand About Page to Nine Educators
+- [x] Add title-only Capoeira and Mathematics & Robotics instructor profiles with illustrated avatars
+- [x] Add Miss Felecia as Botany Instructor with an illustrated avatar
+- [x] Add Alex as Physical Education Instructor with an illustrated avatar
+- [x] Validate the responsive nine-person About-page team layout
+- [x] Run tests and production build, then save a checkpoint

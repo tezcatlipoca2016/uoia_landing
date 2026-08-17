@@ -21,6 +21,10 @@ const TEAM = [
   { name: "Jessica Castillo", role: "Capoeira, Mathematics & Robotics Teacher", desc: "Bringing movement, problem-solving, and hands-on invention together through capoeira, mathematics, and robotics learning.", image: "/manus-storage/uoia-team-jessica-castillo_ff113179.jpg", accent: "from-amber-300 to-teal-300" },
   { name: "Andrea Gamboa", role: "Coach & LIOTA Teacher", desc: "Coaching students with energy and care while supporting language learning through the LIOTA partnership.", image: "/manus-storage/uoia-team-andrea-gamboa_2bd17447.jpg", accent: "from-emerald-300 to-cyan-300" },
   { name: "Fernando", role: "Music Teacher", desc: "Guiding students to explore rhythm, performance, collaboration, and creative expression through music.", image: "/manus-storage/uoia-team-fernando_35d7ba5f.jpg", accent: "from-violet-300 to-fuchsia-300" },
+  { name: "Capoeira Instructor", role: "Movement & Cultural Arts", desc: "Helping students build coordination, confidence, rhythm, and community through capoeira practice and cultural learning.", image: "/manus-storage/uoia-team-capoiera-instructor_cdd625b6.jpg", accent: "from-emerald-300 to-amber-300" },
+  { name: "Mathematics & Robotics Instructor", role: "Mathematics & Robotics", desc: "Guiding students through mathematical thinking, creative engineering challenges, and hands-on robotics exploration.", image: "/manus-storage/uoia-team-math-robotics-instructor_7c3b898d.jpg", accent: "from-violet-300 to-teal-300" },
+  { name: "Miss Felecia", role: "Botany Instructor", desc: "Helping students investigate plants, ecosystems, and the living systems that connect science with everyday life.", image: "/manus-storage/uoia-team-miss-felecia-botany_2fb0fe23.jpg", accent: "from-lime-300 to-emerald-300" },
+  { name: "Alex", role: "Physical Education Instructor", desc: "Supporting healthy movement, teamwork, athletic confidence, and lifelong habits of well-being.", image: "/manus-storage/uoia-team-alex-physical-education_f5e01f0b.jpg", accent: "from-cyan-300 to-amber-300" },
 ];
 
 const STATS = [
