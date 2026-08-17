@@ -25,6 +25,14 @@ const TEAM = [
   { name: "Mathematics & Robotics Instructor", role: "Mathematics & Robotics", desc: "Guiding students through mathematical thinking, creative engineering challenges, and hands-on robotics exploration.", image: "/manus-storage/uoia-team-math-robotics-instructor_7c3b898d.jpg", accent: "from-violet-300 to-teal-300" },
   { name: "Miss Felecia", role: "Botany Instructor", desc: "Helping students investigate plants, ecosystems, and the living systems that connect science with everyday life.", image: "/manus-storage/uoia-team-miss-felecia-botany_2fb0fe23.jpg", accent: "from-lime-300 to-emerald-300" },
   { name: "Alex", role: "Physical Education Instructor", desc: "Supporting healthy movement, teamwork, athletic confidence, and lifelong habits of well-being.", image: "/manus-storage/uoia-team-alex-physical-education_f5e01f0b.jpg", accent: "from-cyan-300 to-amber-300" },
+  { name: "Dixie Aragon", role: "International Director", location: "Dallas, Texas, USA", desc: "Coordinating international opportunities and supporting the academy's cross-campus learning community.", image: "/manus-storage/uoia-team-dixie-aragon_f0c8be85.jpg", accent: "from-teal-300 to-violet-300" },
+  { name: "Bob Davis", role: "Director of Human Resources", desc: "Supporting the people, systems, and professional culture that help the UOIA community thrive.", image: "/manus-storage/uoia-team-bob-davis_ef444c1f.jpg", accent: "from-coral-300 to-amber-300" },
+  { name: "Earl Garland", role: "Denver Director of Administration", location: "Denver, Colorado, USA", desc: "Leading administrative coordination for UOIA's Denver operations and student-support experience.", image: "/manus-storage/uoia-team-earl-garland_d9222920.jpg", accent: "from-cyan-300 to-blue-300" },
+  { name: "Yosef Bennett", role: "Youth Programs Director", desc: "Developing youth experiences that build leadership, curiosity, belonging, and practical confidence.", image: "/manus-storage/uoia-team-yosef-bennett_88c75405.jpg", accent: "from-emerald-300 to-amber-300" },
+  { name: "Adan Aviles", role: "Director of Latin American Operations", location: "Baja California, Mexico", desc: "Supporting UOIA's programs, partnerships, and operations across Latin America.", image: "/manus-storage/uoia-team-adan-aviles_5aa0c893.jpg", accent: "from-coral-300 to-teal-300" },
+  { name: "Wynton Bernard", role: "Director of Baseball International Camps", location: "USA & Mexico", desc: "Leading international baseball camp experiences that combine athletic development, discipline, and cultural exchange.", image: "/manus-storage/uoia-team-wynton-bernard_af30ae3e.jpg", accent: "from-blue-300 to-amber-300" },
+  { name: "Walter Bernard", role: "Legal Counsel · North American Operations", location: "North America", desc: "Supporting legal coordination and operational guidance for UOIA's North American programs.", image: "/manus-storage/uoia-team-walter-bernard_0865292e.jpg", accent: "from-violet-300 to-slate-300" },
+  { name: "Tonatiuh Xail Davis", role: "First Editor · Media & Video", desc: "Shaping visual stories, video editing, and media production across the UOIA community.", image: "/manus-storage/uoia-team-tonatiuh-xail-davis_335e675f.jpg", accent: "from-fuchsia-300 to-teal-300" },
 ];
 
 const STATS = [
@@ -208,11 +216,12 @@ export default function About() {
                   <img src={member.image} alt={`Illustrated avatar for ${member.name}`} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                   <div className={`absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t ${member.accent} opacity-45 mix-blend-overlay`} />
                 </div>
-                <div className="p-6">
-                  <div className="text-white font-black text-xl">{member.name}</div>
-                  <div className="mt-1 text-teal-400 text-xs font-semibold uppercase tracking-wider mb-3">{member.role}</div>
-                  <p className="text-white/55 text-sm leading-relaxed">{member.desc}</p>
-                </div>
+                  <div className="p-6">
+                    <div className="text-white font-black text-xl">{member.name}</div>
+                    <div className="mt-1 text-teal-400 text-xs font-semibold uppercase tracking-wider mb-3">{member.role}</div>
+                    {member.location && <div className="mb-3 inline-flex rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/60">{member.location}</div>}
+                    <p className="text-white/55 text-sm leading-relaxed">{member.desc}</p>
+                  </div>
               </motion.div>
             ))}
           </div>

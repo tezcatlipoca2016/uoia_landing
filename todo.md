@@ -423,3 +423,15 @@
 ## Sprint: Verify New Team Profiles
 - [x] Verify the Capoeira, Mathematics & Robotics, Miss Felecia, and Alex profiles plus their avatar references in the current About page
 - [x] Deliver the current checkpoint containing the expanded team roster
+
+## Sprint: Leadership & Program Directors
+- [x] Add Dixie Aragon, Bob Davis, Earl Garland, Yosef Bennett, Adan Aviles, Wynton Bernard, Walter Bernard, and Tonatiuh Xail Davis to the About-page leadership roster
+- [x] Generate matching illustrated avatars for the eight leadership and program-director profiles
+- [x] Include Dallas, Denver, Baja California, USA/Mexico, and North American Operations location labels where provided
+- [x] Validate the responsive expanded leadership roster and save a checkpoint
+
+## Sprint: Professional Domain Email Configuration
+- [ ] Identify the active mailbox provider and source of the domain-not-authorized sending error
+- [ ] Provide the Namecheap DNS records and provider-side settings required for professional outbound and inbound mail
+- [ ] Document safe coexistence between the mailbox provider, Manus website hosting, and Resend website sending
+- [ ] Provide a live test checklist for buba@universaloneacademy.com and new staff addresses
