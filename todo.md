@@ -419,3 +419,7 @@
 - [x] Add Alex as Physical Education Instructor with an illustrated avatar
 - [x] Validate the responsive nine-person About-page team layout
 - [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Verify New Team Profiles
+- [x] Verify the Capoeira, Mathematics & Robotics, Miss Felecia, and Alex profiles plus their avatar references in the current About page
+- [x] Deliver the current checkpoint containing the expanded team roster
