@@ -389,3 +389,15 @@
 - [x] Add a smooth language-switch fade transition that does not obstruct navigation or form interaction
 - [x] Add or update automated coverage for language forwarding and gallery data
 - [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Live-Site Evaluation
+- [x] Review the main public visitor journey and primary program, admissions, and bilingual routes
+- [x] Score visual quality, clarity, conversion readiness, navigation, accessibility, and trust signals
+- [x] Deliver a prioritized evaluation with practical next improvements
+
+## Sprint: Core Conversion & Trust Improvements
+- [x] Replace machine-translated core-page content with native Spanish copy on the AI Academy, Gap Year, Apply, homepage, and shared navigation/footer
+- [x] Add a guided admissions pathway step before pricing and form fields, with clear program-fit summaries
+- [x] Present only selected-program pricing and explain cadence, inclusions, and next steps before personal-data collection
+- [x] Add evidence and scope notes to high-impact academic, placement, residency, and visa-related claims
+- [x] Test the English and Spanish admissions flow and save a checkpoint

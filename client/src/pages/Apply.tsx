@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, Loader2, RefreshCw, TrendingUp, ChevronDown, ChevronUp, Plus, Trash2, Upload, Info, AlertTriangle, X, Briefcase, GraduationCap, FileText, User } from "lucide-react";
 import { useState as useLocalState } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const STRIPE_PROGRAMS = [
   { id: "early-years-residency", name: "Early Years Residency (Ages 3–6)", type: "residency" },
@@ -46,6 +47,39 @@ const STATUS_STEPS = [
   { key: "accepted", label: "Accepted", icon: "✅" },
   { key: "enrolled", label: "Enrolled", icon: "🎓" },
 ];
+
+const ADMISSIONS_COPY = {
+  en: {
+    badge: "Admissions · Find your pathway first",
+    title: "Choose the program that fits your student",
+    subtitle: "Select a pathway first. We will then show only the relevant tuition, what is included, and the next step—before you share family information.",
+    step: "Step 1 of 2 · Choose a pathway",
+    priceLater: "Select to view tuition, cadence, and inclusions",
+    selected: "Selected pathway",
+    tuition: "Starting tuition",
+    tuitionNote: "The displayed amount is the program's starting tuition. Final tuition, housing, payment cadence, scholarships, and availability are confirmed individually by Admissions.",
+    formGateTitle: "Choose a pathway to continue",
+    formGateBody: "Select the program that best fits your student. You will see the relevant tuition and program details before entering contact information.",
+    changePath: "Change pathway",
+    scholarshipNote: "Scholarships are considered through an individual review. Availability, award amount, and eligibility vary by program and family circumstances; awards are not guaranteed.",
+    responseNote: "Admissions reviews each inquiry individually. Response timing and available places vary by program and season.",
+  },
+  es: {
+    badge: "Admisiones · Primero encuentra tu ruta",
+    title: "Elige el programa ideal para tu estudiante",
+    subtitle: "Primero selecciona una ruta. Después verás solamente la colegiatura relevante, qué incluye y el siguiente paso, antes de compartir información familiar.",
+    step: "Paso 1 de 2 · Elige una ruta",
+    priceLater: "Selecciona para ver colegiatura, modalidad de pago e inclusiones",
+    selected: "Ruta seleccionada",
+    tuition: "Colegiatura inicial",
+    tuitionNote: "El monto mostrado es la colegiatura inicial del programa. Admisiones confirma individualmente la colegiatura final, alojamiento, modalidad de pago, becas y disponibilidad.",
+    formGateTitle: "Elige una ruta para continuar",
+    formGateBody: "Selecciona el programa que mejor se adapte a tu estudiante. Verás los detalles y la colegiatura relevantes antes de ingresar información de contacto.",
+    changePath: "Cambiar de ruta",
+    scholarshipNote: "Las becas se consideran mediante una revisión individual. La disponibilidad, el monto y la elegibilidad varían según el programa y las circunstancias familiares; no están garantizadas.",
+    responseNote: "Admisiones revisa cada consulta individualmente. Los tiempos de respuesta y los lugares disponibles varían por programa y temporada.",
+  },
+} as const;
 
 function AssessmentFeeCard({ leadId, parentEmail, parentName, studentName, compact = false }: {
   leadId: string;
@@ -163,6 +197,8 @@ function AssessmentFeeCard({ leadId, parentEmail, parentName, studentName, compa
 }
 
 export default function Apply() {
+  const { language } = useLanguage();
+  const copy = ADMISSIONS_COPY[language];
   const [submitted, setSubmitted] = useState(false);
   const [leadId, setLeadId] = useState("");
   const [selectedProgramId, setSelectedProgramId] = useState<number | undefined>();
@@ -347,6 +383,10 @@ export default function Apply() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedProgramId) {
+      toast.error(language === "es" ? "Elige primero una ruta de programa." : "Please choose a program pathway first.");
+      return;
+    }
     // Returning families only need parent email + student first name to re-enroll
     if (isReturning) {
       if (!form.parentEmail) {
@@ -589,16 +629,16 @@ export default function Apply() {
         </div>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative z-10">
           <Badge className="bg-teal-500/20 text-teal-300 border-teal-500/30 text-sm px-4 py-2 mb-6">
-            ✨ Elite Admissions — Limited Cohort Spaces
+            ✨ {copy.badge}
           </Badge>
           <h1 className="text-5xl lg:text-6xl font-black text-white mb-4">
-            Begin Your <span className="bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">Selection</span>
+            {copy.title}
           </h1>
           <p className="text-xl text-white/70 max-w-2xl mx-auto mb-8">
-            You are not signing up. You are being considered for one of the most transformative educational experiences in the world.
+            {copy.subtitle}
           </p>
           <div className="flex flex-wrap justify-center gap-6 text-white/80 text-sm">
-            {["150k+ Scholarships Available", "50+ Countries Represented", "4 Global Campuses", "72-Hour Response"].map(item => (
+            {[language === "es" ? "Educación bilingüe" : "Bilingual education", language === "es" ? "Rutas internacionales" : "International pathways", language === "es" ? "Opciones presenciales y en línea" : "In-person and online options", language === "es" ? "Revisión individual" : "Individual review"].map(item => (
               <div key={item} className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-teal-400" />
                 {item}
@@ -611,9 +651,10 @@ export default function Apply() {
       <div className="max-w-6xl mx-auto px-6 pb-20 grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Program Cards */}
         <div className="lg:col-span-1 space-y-4">
-          <h2 className="text-white font-bold text-xl mb-4 flex items-center gap-2">
-            <Globe className="w-5 h-5 text-teal-400" /> Select Your Program
+          <h2 className="text-white font-bold text-xl mb-2 flex items-center gap-2">
+            <Globe className="w-5 h-5 text-teal-400" /> {copy.step}
           </h2>
+          <p className="mb-4 text-sm leading-relaxed text-white/55">{language === "es" ? "Sin información personal ni pago en este paso." : "No personal information or payment is requested at this step."}</p>
           {programsList?.map(prog => (
             <motion.div
               key={prog.id}
@@ -634,16 +675,17 @@ export default function Apply() {
               </div>
               <div className="font-bold text-white text-sm mb-1">{prog.name}</div>
               <div className="text-white/60 text-xs mb-3">{prog.description}</div>
-              <div className="flex items-center gap-1 text-teal-300 font-black text-lg">
-                <DollarSign className="w-4 h-4" />
-                {CURRENCY_SYMBOLS[prog.currency]}{parseFloat(prog.baseTuition).toLocaleString()} {prog.currency}
-              </div>
-              <div className="text-white/40 text-xs mt-1">Base tuition · Scholarship may apply</div>
+              {selectedProgramId === prog.id ? (
+                <>
+                  <div className="flex items-center gap-1 text-teal-300 font-black text-lg"><DollarSign className="w-4 h-4" />{CURRENCY_SYMBOLS[prog.currency]}{parseFloat(prog.baseTuition).toLocaleString()} {prog.currency}</div>
+                  <div className="mt-1 text-xs text-teal-100/80">{copy.tuitionNote}</div>
+                </>
+              ) : <div className="text-xs font-semibold text-white/45">{copy.priceLater}</div>}
             </motion.div>
           ))}
 
           {/* Mérida School Year Tuition Card */}
-          <div className="bg-gradient-to-br from-orange-500/20 to-yellow-500/20 border border-orange-400/40 rounded-2xl p-5 mt-6">
+          {selectedProgram?.location === "merida" && <div className="bg-gradient-to-br from-orange-500/20 to-yellow-500/20 border border-orange-400/40 rounded-2xl p-5 mt-6">
             <div className="flex items-center gap-2 mb-3">
               <span className="text-2xl">🇲🇽</span>
               <span className="text-orange-300 font-bold text-sm">Mérida School Year — 2026/2027</span>
@@ -687,21 +729,19 @@ export default function Apply() {
                 ))}
               </ul>
             </div>
-            <p className="text-white/40 text-xs">
-              Scholarships are awarded at time of acceptance. Indicate financial need or merit in your application message.
-            </p>
+            <p className="text-white/50 text-xs">{copy.scholarshipNote}</p>
           </div>
+          }
 
           {/* Scholarship Preview */}
-          <div className="bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 rounded-2xl p-5 mt-6">
+          {selectedProgram && <div className="bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 rounded-2xl p-5 mt-6">
             <div className="flex items-center gap-2 mb-3">
               <Award className="w-5 h-5 text-amber-400" />
               <span className="text-amber-300 font-bold text-sm">Scholarship Available</span>
             </div>
-            <p className="text-white/70 text-xs leading-relaxed">
-              Every accepted student receives a named scholarship award. Our committee reviews each application individually — you are never just a number.
-            </p>
+            <p className="text-white/70 text-xs leading-relaxed">{copy.scholarshipNote}</p>
           </div>
+          }
         </div>
 
         {/* Application Form */}
@@ -733,6 +773,17 @@ export default function Apply() {
               Work With Us
             </button>
           </div>
+
+          {applyMode === "student" && !selectedProgram && (
+            <Card className="border-teal-400/30 bg-gradient-to-br from-teal-500/15 to-emerald-500/10 backdrop-blur-sm">
+              <CardContent className="p-8 text-center">
+                <GraduationCap className="mx-auto h-10 w-10 text-teal-300" />
+                <h2 className="mt-4 text-2xl font-black text-white">{copy.formGateTitle}</h2>
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/70">{copy.formGateBody}</p>
+                <p className="mt-5 text-xs text-teal-200/80">{copy.responseNote}</p>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Staff Application Form */}
           {applyMode === "staff" && (
@@ -897,7 +948,7 @@ export default function Apply() {
           )}
 
           {/* Student Enrollment Form (existing) */}
-          {applyMode === "student" && (
+          {applyMode === "student" && selectedProgram && (
           <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-white text-2xl font-black">Student Interest Form</CardTitle>
@@ -907,9 +958,9 @@ export default function Apply() {
               {selectedProgram && (
                 <div className="bg-teal-600/20 border border-teal-500/30 rounded-xl p-3 mt-2">
                   <div className="text-teal-300 text-sm font-semibold">
-                    {LOCATION_FLAGS[selectedProgram.location]} Selected: {selectedProgram.name}
+                    {LOCATION_FLAGS[selectedProgram.location]} {copy.selected}: {selectedProgram.name}
                     <span className="ml-2 text-teal-400 font-black">
-                      {CURRENCY_SYMBOLS[selectedProgram.currency]}{parseFloat(selectedProgram.baseTuition).toLocaleString()} {selectedProgram.currency}
+                      {copy.tuition}: {CURRENCY_SYMBOLS[selectedProgram.currency]}{parseFloat(selectedProgram.baseTuition).toLocaleString()} {selectedProgram.currency}
                     </span>
                   </div>
                 </div>

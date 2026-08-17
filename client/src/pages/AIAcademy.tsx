@@ -200,8 +200,8 @@ const highSchoolElectives = [
     title: "Drone Piloting & Aerial Photography",
     tag: "Technology + Engineering",
     color: "from-sky-500 to-blue-600",
-    desc: "FAA Part 107 concepts, flight physics, and aerial video capture and editing. Students earn a drone pilot certification.",
-    skills: ["Flight Physics", "FAA Concepts", "Aerial Video", "Certification"],
+    desc: "FAA Part 107 concepts, flight physics, and aerial video capture and editing. The course builds foundational knowledge; external certification requirements, eligibility, testing, and outcomes are separate and are not guaranteed by UOIA.",
+    skills: ["Flight Physics", "FAA Concepts", "Aerial Video", "Certification Concepts"],
   },
   {
     icon: "🤖",
@@ -240,8 +240,8 @@ const highSchoolElectives = [
     title: "Polyglot Multi-Language Studies",
     tag: "Languages",
     color: "from-yellow-500 to-orange-500",
-    desc: "Reach B2 or C1 fluency in Spanish, French, or Mandarin using the LIOTA Institute's Polyglot Magic curriculum.",
-    skills: ["Spanish", "French", "Mandarin", "Fluency Certification"],
+    desc: "Build Spanish, French, or Mandarin skills using the LIOTA Institute's Polyglot Magic curriculum. Progress and assessment outcomes vary with starting level, attendance, practice, and course pathway.",
+    skills: ["Spanish", "French", "Mandarin", "Progress Assessment"],
   },
 ];
 
@@ -256,7 +256,19 @@ const onlineFeatures = [
 ];
 
 export default function AIAcademy() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const isSpanish = language === "es";
+  const nativeSchedule = isSpanish ? [
+    ["Matemáticas", "Matemáticas adaptativas con IA: aritmética, álgebra, geometría y resolución de problemas."],
+    ["Pausa de movimiento", "Estírate, respira y vuelve a enfocarte."],
+    ["Lectura y comprensión", "Lectura guiada y actividades de comprensión adaptadas al nivel del estudiante."],
+    ["Pausa para hidratarse", "Agua, refrigerio y recarga."],
+    ["Mecanografía y teclado", "Práctica de mecanografía al tacto con ejercicios de precisión y velocidad."],
+    ["Pausa mental", "Un minuto de atención plena o una actividad breve."],
+    ["Escritura y expresión", "Escritura creativa y académica con retroalimentación sobre estructura y estilo."],
+    ["Pausa de transición", "Prepárate para la siguiente sesión."],
+    ["Idiomas (Políglota)", "Español, inglés o un tercer idioma con el apoyo del currículo LIOTA."],
+  ] : morningSchedule.map((session) => [session.subject, session.desc]);
 
   return (
     <div className="min-h-screen bg-white">
@@ -283,34 +295,34 @@ export default function AIAcademy() {
           >
             <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 bg-blue-500/20 border border-blue-400/30 text-blue-300 px-4 py-2 rounded-full text-sm font-semibold mb-6">
               <Cpu className="w-4 h-4" />
-              Powered by AI · Driven by Curiosity
+              {isSpanish ? "Impulsado por IA · Motivado por la curiosidad" : "Powered by AI · Driven by Curiosity"}
             </motion.div>
 
             <motion.h1 variants={fadeInUp} className="text-5xl lg:text-7xl font-black mb-6 text-white leading-tight">
-              The{" "}
-              <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">AI Academy</span>
+              {isSpanish ? "La " : "The "}
+              <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">{isSpanish ? "Academia de IA" : "AI Academy"}</span>
             </motion.h1>
 
             <motion.p variants={fadeInUp} className="text-xl lg:text-2xl text-blue-100/80 mb-8 max-w-3xl mx-auto leading-relaxed">
-              A revolutionary daily learning structure — 2 hours of AI-powered core skills in the morning, 4 hours of hands-on STEAM workshops in the afternoon. Every day is an adventure.
+              {isSpanish ? "Una estructura diaria de aprendizaje: dos horas de habilidades fundamentales con apoyo de IA por la mañana y talleres STEAM prácticos por la tarde. Cada estudiante avanza con objetivos y acompañamiento." : "A daily learning structure: two hours of AI-supported core skills in the morning and hands-on STEAM workshops in the afternoon. Each student progresses with goals and support."}
             </motion.p>
 
             <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-bold shadow-lg shadow-blue-500/30">
-                <a href="/apply">Enroll in AI Academy <ArrowRight className="w-5 h-5 ml-2" /></a>
+                <a href="/apply">{isSpanish ? "Inscríbete en la Academia de IA" : "Enroll in AI Academy"} <ArrowRight className="w-5 h-5 ml-2" /></a>
               </Button>
               <Button asChild size="lg" className="bg-white/10 border border-white/20 text-white hover:bg-white/20 font-semibold">
-                <a href="#schedule">View Daily Schedule</a>
+                <a href="#schedule">{isSpanish ? "Ver horario diario" : "View Daily Schedule"}</a>
               </Button>
             </motion.div>
 
             {/* Quick stats */}
             <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16">
               {[
-                { num: "6", label: "Pomodoro Sessions / Day" },
-                { num: "9", label: "STEAM Electives" },
-                { num: "20min", label: "Focus Blocks" },
-                { num: "100%", label: "Available Online" },
+                { num: "6", label: isSpanish ? "Sesiones de enfoque / día" : "Focus Sessions / Day" },
+                { num: "9", label: isSpanish ? "Áreas optativas STEAM" : "STEAM Elective Areas" },
+                { num: "20 min", label: isSpanish ? "Bloques de enfoque" : "Focus Blocks" },
+                { num: "En línea", label: isSpanish ? "Ruta disponible" : "Pathway available" },
               ].map((s, i) => (
                 <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-4 text-center">
                   <div className="text-3xl font-black text-blue-300">{s.num}</div>
@@ -334,14 +346,14 @@ export default function AIAcademy() {
           >
             <div className="inline-flex items-center gap-2 text-blue-600 uppercase text-sm font-bold tracking-widest mb-4">
               <Clock className="w-5 h-5" />
-              The Pomodoro Method
+              {isSpanish ? "El método de enfoque" : "The Focus Method"}
             </div>
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              Morning Block:{" "}
-              <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">2 Hours of Focus</span>
+              {isSpanish ? "Bloque matutino: " : "Morning Block: "}
+              <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">{isSpanish ? "2 horas de enfoque" : "2 Hours of Focus"}</span>
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Science-backed 20-minute focus sprints with 5-minute breaks. Students learn more in 2 hours than a traditional 6-hour school day.
+              {isSpanish ? "Ciclos de 20 minutos de enfoque con pausas breves. El equipo docente revisa el progreso individual y ajusta el apoyo; el tiempo para dominar cada habilidad varía según el estudiante." : "20-minute focus cycles with short breaks. Teachers review individual progress and adjust support; time to master each skill varies by student."}
             </p>
           </motion.div>
 
@@ -357,18 +369,18 @@ export default function AIAcademy() {
                 <div className="w-32 h-32 rounded-full border-4 border-white/30 flex items-center justify-center bg-white/10 mx-auto">
                   <div className="text-center">
                     <div className="text-4xl font-black">20</div>
-                    <div className="text-xs font-bold opacity-80">MIN FOCUS</div>
+                    <div className="text-xs font-bold opacity-80">{isSpanish ? "MIN DE ENFOQUE" : "MIN FOCUS"}</div>
                   </div>
                 </div>
-                <div className="mt-3 text-sm font-semibold opacity-80">+ 5 min break</div>
+                <div className="mt-3 text-sm font-semibold opacity-80">{isSpanish ? "+ pausa breve" : "+ short break"}</div>
               </div>
               <div>
-                <h3 className="text-2xl font-black mb-3">Why Pomodoro Works</h3>
+                <h3 className="text-2xl font-black mb-3">{isSpanish ? "Cómo usamos los ciclos de enfoque" : "How We Use Focus Cycles"}</h3>
                 <p className="text-blue-100 leading-relaxed mb-4">
-                  The Pomodoro Technique was developed by Francesco Cirillo and is backed by decades of neuroscience research. Short, intense focus sessions followed by brief breaks maximize retention, reduce mental fatigue, and keep students genuinely engaged.
+                  {isSpanish ? "Usamos ciclos de atención y pausas como una estructura práctica para organizar el trabajo diario. No sustituyen la enseñanza ni garantizan un resultado: el progreso se revisa de forma individual con docentes y familias." : "We use attention cycles and breaks as a practical structure for daily work. They do not replace teaching or guarantee an outcome: progress is reviewed individually with teachers and families."}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {["Better Retention", "Less Burnout", "More Focus", "Higher Motivation"].map(tag => (
+                  {(isSpanish ? ["Metas claras", "Pausas intencionales", "Seguimiento docente", "Progreso individual"] : ["Clear goals", "Intentional breaks", "Teacher review", "Individual progress"]).map(tag => (
                     <span key={tag} className="bg-white/20 px-3 py-1 rounded-full text-sm font-semibold">{tag}</span>
                   ))}
                 </div>
@@ -396,15 +408,15 @@ export default function AIAcademy() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <span className="font-black text-gray-900 text-lg">{session.subject}</span>
+                    <span className="font-black text-gray-900 text-lg">{nativeSchedule[idx]?.[0] ?? session.subject}</span>
                     {session.type === "break" && (
-                      <span className="bg-green-100 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full">BREAK</span>
+                      <span className="bg-green-100 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full">{isSpanish ? "PAUSA" : "BREAK"}</span>
                     )}
                     {session.type === "focus" && (
-                      <span className="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full">20 MIN FOCUS</span>
+                      <span className="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full">{isSpanish ? "20 MIN DE ENFOQUE" : "20 MIN FOCUS"}</span>
                     )}
                   </div>
-                  <p className="text-gray-600 text-sm mt-0.5">{session.desc}</p>
+                  <p className="text-gray-600 text-sm mt-0.5">{nativeSchedule[idx]?.[1] ?? session.desc}</p>
                 </div>
                 <div className="text-right flex-shrink-0">
                   <div className="text-sm font-bold text-gray-500 whitespace-nowrap">{session.time}</div>
