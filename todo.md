@@ -401,3 +401,8 @@
 - [x] Present only selected-program pricing and explain cadence, inclusions, and next steps before personal-data collection
 - [x] Add evidence and scope notes to high-impact academic, placement, residency, and visa-related claims
 - [x] Test the English and Spanish admissions flow and save a checkpoint
+
+## Sprint: Chat Language Sync & Admissions Progress
+- [x] Synchronize UOIA Guide welcome, quick replies, and fallback text with the active global website language
+- [x] Add a clear, accessible progress bar to the program-first admissions experience
+- [x] Test language switching and admissions progress states, then save a checkpoint

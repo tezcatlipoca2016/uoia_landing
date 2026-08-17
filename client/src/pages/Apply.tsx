@@ -63,6 +63,8 @@ const ADMISSIONS_COPY = {
     changePath: "Change pathway",
     scholarshipNote: "Scholarships are considered through an individual review. Availability, award amount, and eligibility vary by program and family circumstances; awards are not guaranteed.",
     responseNote: "Admissions reviews each inquiry individually. Response timing and available places vary by program and season.",
+    progress: ["Choose your pathway", "Share student details", "Admissions follow-up"],
+    progressLabel: "Application progress",
   },
   es: {
     badge: "Admisiones · Primero encuentra tu ruta",
@@ -78,6 +80,8 @@ const ADMISSIONS_COPY = {
     changePath: "Cambiar de ruta",
     scholarshipNote: "Las becas se consideran mediante una revisión individual. La disponibilidad, el monto y la elegibilidad varían según el programa y las circunstancias familiares; no están garantizadas.",
     responseNote: "Admisiones revisa cada consulta individualmente. Los tiempos de respuesta y los lugares disponibles varían por programa y temporada.",
+    progress: ["Elige tu ruta", "Comparte datos del estudiante", "Seguimiento de Admisiones"],
+    progressLabel: "Progreso de solicitud",
   },
 } as const;
 
@@ -648,7 +652,18 @@ export default function Apply() {
         </motion.div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 pb-20 grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="max-w-6xl mx-auto px-6 pb-20">
+        <nav className="mb-8 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm" aria-label={copy.progressLabel}>
+          <div className="mb-3 flex items-center justify-between"><span className="text-sm font-black text-white">{copy.progressLabel}</span><span className="text-xs font-bold text-teal-200">{selectedProgram ? "2 / 3" : "1 / 3"}</span></div>
+          <ol className="grid grid-cols-3 gap-2" aria-label={copy.progressLabel}>
+            {copy.progress.map((label, index) => {
+              const complete = selectedProgram ? index === 0 : false;
+              const active = selectedProgram ? index === 1 : index === 0;
+              return <li key={label} className="min-w-0"><div className={`h-1.5 rounded-full ${complete ? "bg-teal-400" : active ? "bg-teal-300" : "bg-white/15"}`} /><p className={`mt-2 text-xs font-semibold ${active || complete ? "text-white" : "text-white/45"}`}>{index + 1}. {label}</p></li>;
+            })}
+          </ol>
+        </nav>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Program Cards */}
         <div className="lg:col-span-1 space-y-4">
           <h2 className="text-white font-bold text-xl mb-2 flex items-center gap-2">
@@ -1609,6 +1624,7 @@ export default function Apply() {
             </CardContent>
           </Card>
           )} {/* end applyMode === "student" */}
+        </div>
         </div>
       </div>
       <Footer />

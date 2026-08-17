@@ -31,17 +31,17 @@ export default function CompanyChat() {
   const chatLanguage = language as ChatLanguage;
 
   useEffect(() => {
-    const dismissed = window.localStorage.getItem("uoia-guide-esl-welcome-dismissed");
+    const dismissed = window.localStorage.getItem(`uoia-guide-esl-welcome-dismissed-${chatLanguage}`);
     setShowWelcome(!dismissed);
-  }, []);
+  }, [chatLanguage]);
 
   const dismissWelcome = () => {
-    window.localStorage.setItem("uoia-guide-esl-welcome-dismissed", "true");
+    window.localStorage.setItem(`uoia-guide-esl-welcome-dismissed-${chatLanguage}`, "true");
     setShowWelcome(false);
   };
   const chat = trpc.companyChat.ask.useMutation({
     onSuccess: ({ answer }) => setMessages((current) => [...current, { role: "assistant", content: answer }]),
-    onError: () => setMessages((current) => [...current, { role: "assistant", content: "I’m temporarily unavailable. Please use [Contact UOIA](/contact) to reach Admissions directly." }]),
+    onError: () => setMessages((current) => [...current, { role: "assistant", content: chatLanguage === "es" ? "Estoy temporalmente fuera de servicio. Usa [Contacta a UOIA](/contact) para comunicarte directamente con Admisiones." : "I’m temporarily unavailable. Please use [Contact UOIA](/contact) to reach Admissions directly." }]),
   });
 
   const sendMessage = (content: string) => {
@@ -79,7 +79,7 @@ export default function CompanyChat() {
           <div className="flex items-start gap-3">
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-[#c1121f] text-white"><Sparkles className="h-4 w-4" /></div>
             <div className="min-w-0 flex-1"><p className="text-sm font-black text-slate-900">{copy.newProgram}</p><p className="mt-1 text-xs leading-relaxed text-slate-600">{copy.welcome}</p></div>
-            <button onClick={dismissWelcome} className="text-slate-400 transition hover:text-slate-700" aria-label="Dismiss program announcement"><X className="h-4 w-4" /></button>
+            <button onClick={dismissWelcome} className="text-slate-400 transition hover:text-slate-700" aria-label={chatLanguage === "es" ? "Cerrar anuncio del programa" : "Dismiss program announcement"}><X className="h-4 w-4" /></button>
           </div>
           <div className="mt-3 flex items-center gap-3"><button onClick={() => { dismissWelcome(); setIsOpen(true); sendMessage(copy.quickReplies[1]); }} className="text-xs font-bold text-teal-700 hover:text-teal-900">{copy.askProgram}</button><a href="/apply" className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-black text-white transition hover:bg-teal-800">{copy.apply}</a></div>
         </aside>
