@@ -406,3 +406,9 @@
 - [x] Synchronize UOIA Guide welcome, quick replies, and fallback text with the active global website language
 - [x] Add a clear, accessible progress bar to the program-first admissions experience
 - [x] Test language switching and admissions progress states, then save a checkpoint
+
+## Sprint: About Page Team Profiles
+- [x] Add the five currently named team members to the About page with role descriptions
+- [x] Generate and upload cohesive illustrated avatars for the named team members
+- [x] Build and validate the responsive About-page team section
+- [x] Run tests and production build, then save a checkpoint

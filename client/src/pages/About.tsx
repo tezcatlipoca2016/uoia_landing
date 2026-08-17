@@ -16,10 +16,11 @@ const VALUES = [
 ];
 
 const TEAM = [
-  { name: "Admissions Team", role: "Global Enrollment Advisors", emoji: "🌍", desc: "Dedicated advisors guiding families through every step of the enrollment journey across all four campuses." },
-  { name: "STEAM Faculty", role: "Certified Educators", emoji: "🔬", desc: "Passionate teachers who integrate science, technology, engineering, arts, and mathematics into every lesson." },
-  { name: "Athletic Coaches", role: "International Trainers", emoji: "⚽", desc: "Professional coaches with international competition experience preparing student-athletes for global stages." },
-  { name: "Language Instructors", role: "Polyglot Educators", emoji: "🗣️", desc: "Native-speaking instructors building multilingual fluency and cross-cultural communication skills." },
+  { name: "Bubba Dabis", role: "UOIA Leadership", desc: "Helping shape an international learning community where AI, STEAM, languages, creativity, and student growth work together.", image: "/manus-storage/uoia-team-buba-dabis_c6fb128f.jpg", accent: "from-teal-400 to-emerald-400" },
+  { name: "Elizabeth Lua", role: "School Administration", desc: "Supporting families and the UOIA community with thoughtful communication, organization, and a welcoming admissions experience.", image: "/manus-storage/uoia-team-elizabeth-lua_a40829fd.jpg", accent: "from-rose-400 to-orange-300" },
+  { name: "Jessica Castillo", role: "Capoeira, Mathematics & Robotics Teacher", desc: "Bringing movement, problem-solving, and hands-on invention together through capoeira, mathematics, and robotics learning.", image: "/manus-storage/uoia-team-jessica-castillo_ff113179.jpg", accent: "from-amber-300 to-teal-300" },
+  { name: "Andrea Gamboa", role: "Coach & LIOTA Teacher", desc: "Coaching students with energy and care while supporting language learning through the LIOTA partnership.", image: "/manus-storage/uoia-team-andrea-gamboa_2bd17447.jpg", accent: "from-emerald-300 to-cyan-300" },
+  { name: "Fernando", role: "Music Teacher", desc: "Guiding students to explore rhythm, performance, collaboration, and creative expression through music.", image: "/manus-storage/uoia-team-fernando_35d7ba5f.jpg", accent: "from-violet-300 to-fuchsia-300" },
 ];
 
 const STATS = [
@@ -185,11 +186,11 @@ export default function About() {
       <section className="py-20 px-4">
         <div className="max-w-5xl mx-auto">
           <motion.div {...fadeInUp} className="text-center mb-12">
-            <div className="text-teal-400 uppercase text-xs font-bold tracking-widest mb-4">Our People</div>
-            <h2 className="text-4xl font-black text-white mb-4">The Team Behind the Vision</h2>
-            <p className="text-white/50 max-w-2xl mx-auto">Passionate educators, coaches, and advisors dedicated to every student's success.</p>
+            <div className="text-teal-400 uppercase text-xs font-bold tracking-widest mb-4">Our Educators</div>
+            <h2 className="text-4xl font-black text-white mb-4">Meet the Team</h2>
+            <p className="text-white/50 max-w-2xl mx-auto">Educators, coaches, and administrators who help bring the UOIA learning experience to life.</p>
           </motion.div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {TEAM.map((member, i) => (
               <motion.div
                 key={member.name}
@@ -197,19 +198,21 @@ export default function About() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="bg-white/5 border border-white/10 rounded-2xl p-6 flex items-start gap-4 hover:bg-white/10 transition-all"
+                className="group overflow-hidden rounded-3xl border border-white/10 bg-white/5 transition-all hover:-translate-y-1 hover:bg-white/10"
               >
-                <div className="w-14 h-14 bg-gradient-to-br from-teal-500/30 to-emerald-500/20 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0">
-                  {member.emoji}
+                <div className="relative aspect-square overflow-hidden bg-slate-800">
+                  <img src={member.image} alt={`Illustrated avatar for ${member.name}`} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <div className={`absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t ${member.accent} opacity-45 mix-blend-overlay`} />
                 </div>
-                <div>
-                  <div className="text-white font-black">{member.name}</div>
-                  <div className="text-teal-400 text-xs font-semibold uppercase tracking-wider mb-2">{member.role}</div>
-                  <p className="text-white/50 text-sm leading-relaxed">{member.desc}</p>
+                <div className="p-6">
+                  <div className="text-white font-black text-xl">{member.name}</div>
+                  <div className="mt-1 text-teal-400 text-xs font-semibold uppercase tracking-wider mb-3">{member.role}</div>
+                  <p className="text-white/55 text-sm leading-relaxed">{member.desc}</p>
                 </div>
               </motion.div>
             ))}
           </div>
+          <p className="mt-8 text-center text-sm text-white/40">More UOIA educator profiles will be added as our team grows.</p>
         </div>
       </section>
 
