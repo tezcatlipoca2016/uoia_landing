@@ -36,9 +36,11 @@ import CMSSiteSettings from "./pages/cms/CMSSiteSettings";
 import NewsletterPopup from "./components/NewsletterPopup";
 import CompanyChat from "./components/CompanyChat";
 import SiteTranslationBridge from "./components/SiteTranslationBridge";
+import MetaPixel from "./components/MetaPixel";
 import AdminLogin from "./pages/AdminLogin";
 import AdminSetup from "./pages/AdminSetup";
 import TrackSelection from "./pages/TrackSelection";
+import EnglishPlacement from "./pages/EnglishPlacement";
 import StaffGuard from "./components/StaffGuard";
 
 function Router() {
@@ -80,6 +82,8 @@ function Router() {
       {/* Track Selection Form */}
       <Route path={"/track-selection"} component={TrackSelection} />
       <Route path={"/select-tracks"} component={TrackSelection} />
+      <Route path={"/english-placement"} component={EnglishPlacement} />
+      <Route path={"/english-level-check"} component={EnglishPlacement} />
       {/* Student Journal */}
       <Route path={"/journal"} component={StudentJournal} />
       <Route path={"/journal/:id"} component={JournalEntry} />
@@ -122,10 +126,10 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
-        <TooltipProvider>
-          <Toaster />
-          {!isPrivateRoute && <><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
-          <Router />
+          <TooltipProvider>
+            <Toaster />
+            {!isPrivateRoute && <><MetaPixel /><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
+            <Router />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

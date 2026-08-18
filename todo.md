@@ -435,3 +435,21 @@
 - [ ] Provide the Namecheap DNS records and provider-side settings required for professional outbound and inbound mail
 - [ ] Document safe coexistence between the mailbox provider, Manus website hosting, and Resend website sending
 - [ ] Provide a live test checklist for buba@universaloneacademy.com and new staff addresses
+
+## Sprint: Live Namecheap Email Setup
+- [ ] Inspect the signed-in Namecheap domain, Advanced DNS, and Private Email subscription state
+- [ ] Produce an exact non-disruptive DNS change set for professional email delivery
+- [ ] Obtain confirmation before applying any external DNS or mailbox changes
+- [ ] Verify the mailbox send/receive setup and Resend domain-sending coexistence
+
+## Sprint: CEFR English Placement Assessments
+- [x] Define original Elementary, Middle School, and High School assessment blueprints aligned to CEFR A1–C2
+- [x] Write age-appropriate original diagnostic questions and scoring bands for each assessment
+- [x] Build a bilingual interactive placement-test page with age-band choice, progress, and CEFR results
+- [x] Add a clear assessment limitation note and admissions follow-up path
+- [x] Test assessment scoring and production build, then save a checkpoint
+
+## Sprint: Meta Pixel Advertising Measurement
+- [x] Add Meta Pixel ID 1626385908570082 to public-page initialization
+- [x] Verify the PageView event initializes on the public site without affecting private admin routes
+- [x] Build and test the project, then save a checkpoint
