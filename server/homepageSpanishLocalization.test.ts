@@ -12,5 +12,10 @@ describe("future-ready homepage Spanish localization", () => {
     expect(homeSource).toContain('programsLabel: "Nuestros programas"');
     expect(homeSource).toContain('fullSchedule: "Ver el horario completo"');
     expect(homeSource).toContain('apply: "Solicita admisión a cualquier programa"');
+    expect(homeSource).toContain('aiLabel: "Academia de IA"');
+    expect(homeSource).toContain('aiCore: "Núcleo académico de tecnología educativa de 2 horas"');
+    expect(homeSource).toContain('pathwayLabel: "Tu familia. Tu ruta."');
+    expect(homeSource).toContain('meridaTitle: "Únete a nosotros en Mérida"');
+    expect(homeSource).toContain('onlineTitle: "Conecta mediante aprendizaje flexible"');
   });
 });

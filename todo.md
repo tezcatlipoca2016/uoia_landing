@@ -487,9 +487,9 @@
 - [x] Validate the repositioned homepage on desktop and mobile, then save a checkpoint
 
 ## Sprint: Spanish Localization of Future-Ready Homepage
-- [ ] Audit the new future-ready homepage sections for English copy that appears in Spanish mode
-- [ ] Add native Spanish copy for all remaining pathway, AI Academy, and daily-learning messages
-- [ ] Validate English and Spanish homepage states, add regression coverage, and save a checkpoint
+- [x] Audit the new future-ready homepage sections for English copy that appears in Spanish mode
+- [x] Add native Spanish copy for all remaining pathway, AI Academy, and daily-learning messages
+- [x] Validate English and Spanish homepage states, add regression coverage, and save a checkpoint
 
 ## Sprint: AI Academy Priority & Real Community Content
 - [x] Review the official UOIA Facebook page for real public posts or reviews suitable for attribution and reuse
