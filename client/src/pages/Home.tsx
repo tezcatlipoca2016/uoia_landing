@@ -153,7 +153,7 @@ export default function Home() {
     badgeLabels: ["Aprendizaje individual", "Idiomas todos los días", "Comunidad internacional"],
     heroLead: "La escuela debe avanzar", heroAccent: "al ritmo de tu hijo.", heroEnd: "No al ritmo de una multitud.",
     heroBody: "Universal One reúne bloques académicos enfocados, orientación humana, idiomas diarios y exploración STEAM práctica. Es una alternativa diseñada para familias que buscan un camino internacional, personal y preparado para el futuro.",
-    tour: "Agenda una visita al campus", explore: "Explora las opciones de aprendizaje",
+    tour: "Agenda una visita al campus", explore: "Explora la Academia de IA", aiLabel: "Academia de IA", aiCore: "Núcleo académico de tecnología educativa de 2 horas",
     differenceLabel: "La diferencia de Universal One", differenceTitle: "De menos tiempo sentado a más aprendizaje con propósito.", differenceBody: "En lugar de tratar a todos los estudiantes de la misma manera, partimos de la pregunta más importante: ¿qué necesita tu hijo para crecer hoy?",
     pillars: [
       { title: "Progreso que puedes comprender", body: "Las familias tienen conversaciones frecuentes sobre fortalezas, prioridades y el siguiente paso de aprendizaje de su hijo." },
@@ -172,7 +172,7 @@ export default function Home() {
     badgeLabels: ["Individual learning", "Daily languages", "International community"],
     heroLead: "School should move", heroAccent: "at your child’s pace.", heroEnd: "Not at the pace of a crowd.",
     heroBody: "Universal One brings together focused academic blocks, human guidance, daily languages, and hands-on STEAM exploration. It is a future-ready alternative for families seeking an international, personal path for their child.",
-    tour: "Schedule a campus tour", explore: "Explore learning options",
+    tour: "Schedule a campus tour", explore: "Explore AI Academy", aiLabel: "AI Academy", aiCore: "Focused 2-hour ed-tech academic core",
     differenceLabel: "The Universal One difference", differenceTitle: "Less time sitting. More time learning with purpose.", differenceBody: "Instead of treating every student the same, we begin with the question that matters most: what does your child need to grow today?",
     pillars: [
       { title: "Progress you can understand", body: "Families have regular conversations about their child’s strengths, priorities, and next learning steps." },
@@ -249,6 +249,20 @@ export default function Home() {
                 ))}
               </div>
 
+              <motion.a
+                href="/ai-academy"
+                className="group mb-6 inline-flex max-w-full items-center gap-3 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 via-white to-cyan-50 px-4 py-3 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-cyan-600 text-sm font-black text-white">AI</span>
+                <span className="min-w-0 text-left">
+                  <span className="block text-[10px] font-black uppercase tracking-[0.14em] text-teal-700">{positioningCopy.aiLabel}</span>
+                  <span className="block text-sm font-bold leading-tight text-slate-800">{positioningCopy.aiCore}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-teal-700 transition-transform group-hover:translate-x-1" />
+              </motion.a>
+
               <h1 className="text-5xl lg:text-7xl font-black mb-6 leading-[1.05] tracking-tight text-gray-900">
                 {positioningCopy.heroLead}{" "}
                 <span className="bg-gradient-to-r from-teal-600 via-emerald-500 to-cyan-600 bg-clip-text text-transparent block">
@@ -282,7 +296,7 @@ export default function Home() {
                     variant="outline"
                     className="border-2 border-teal-600 text-teal-700 hover:bg-teal-50 font-semibold text-base px-8"
                   >
-                    <a href="#family-pathways">
+                    <a href="/ai-academy">
                       {positioningCopy.explore}
                     </a>
                   </Button>

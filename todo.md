@@ -492,11 +492,11 @@
 - [ ] Validate English and Spanish homepage states, add regression coverage, and save a checkpoint
 
 ## Sprint: AI Academy Priority & Real Community Content
-- [ ] Review the official UOIA Facebook page for real public posts or reviews suitable for attribution and reuse
-- [ ] Move the AI Academy and focused two-hour ed-tech learning model into the first public homepage viewport
-- [ ] Explain the academic approach with verified program metrics and precise, non-comparative language
-- [ ] Add usable, attributable public Facebook community content only when permission and source context are clear
-- [ ] Validate desktop and mobile homepage hierarchy, add regression coverage, and save a checkpoint
+- [x] Review the official UOIA Facebook page for real public posts or reviews suitable for attribution and reuse
+- [x] Move the AI Academy and focused two-hour ed-tech learning model into the first public homepage viewport
+- [x] Explain the academic approach with verified program metrics and precise, non-comparative language
+- [x] Add usable, attributable public Facebook community content only when permission and source context are clear
+- [x] Validate desktop and mobile homepage hierarchy, add regression coverage, and save a checkpoint
 
 ## Sprint: Spanish S.T.E.A.M. Terminology
 - [x] Replace Spanish-facing “VAPOR” labels with “S.T.E.A.M.”
