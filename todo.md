@@ -289,10 +289,10 @@
 - [x] Save checkpoint
 
 ## Bug Fixes: Select.Item Crash + Elizabeth CMS Access
-- [ ] Fix all empty string Select.Item value props across AdminDashboard and other pages
-- [ ] Fix Elizabeth's CMS access — ensure staffRole column maps correctly through JWT so role-based guards work
-- [ ] TypeScript check (0 errors) and tests (17/17 passing)
-- [ ] Save checkpoint
+- [x] Fix all empty string Select.Item value props across AdminDashboard and other pages
+- [x] Fix Elizabeth's CMS access — ensure staffRole column maps correctly through JWT so role-based guards work
+- [x] TypeScript check (0 errors) and tests (17/17 passing)
+- [x] Save checkpoint
 
 ## Sprint: Track Selection Form
 - [x] Add trackSelections table to drizzle/schema.ts (studentName, gradeLevel, parentName, contactEmail, whatsapp, choice1, choice2, choice3, intensiveBlock, priorExperience, deviceConfirmed, parentSignature, submittedAt)
