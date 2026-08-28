@@ -440,6 +440,20 @@
 - [x] Include Dallas, Denver, Baja California, USA/Mexico, and North American Operations location labels where provided
 - [x] Validate the responsive expanded leadership roster and save a checkpoint
 
+## Sprint: Representative Educator Avatars
+- [ ] Review the complete About-page roster and existing avatar references
+- [ ] Replace all educator visuals with cohesive illustrated portraits that respectfully reflect the stated identities
+- [ ] Create African American portrait illustrations for Teacher Felecia and Yosef
+- [ ] Create Afro-Latino portrait illustrations for Buba and Tonatiuh
+- [ ] Create Latino portrait illustrations for the remaining named educators
+- [ ] Integrate the revised avatar URLs into the About page and validate the roster at desktop and mobile sizes
+- [ ] Run tests and save a checkpoint
+
+## Sprint: Three Global Campuses
+- [x] Refine the About page campus section to list only Mérida, Mexico; Dallas, USA; and Denver, USA
+- [x] Update the campus descriptions and visual cards so they align with the page’s design language
+- [x] Validate the responsive About page and save a checkpoint
+
 ## Sprint: Professional Domain Email Configuration
 - [ ] Identify the active mailbox provider and source of the domain-not-authorized sending error
 - [ ] Provide the Namecheap DNS records and provider-side settings required for professional outbound and inbound mail

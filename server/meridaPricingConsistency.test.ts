@@ -9,8 +9,7 @@ describe("Mérida tuition consistency", () => {
   it("uses the approved monthly day-student and residential pricing across public pages", () => {
     expect(applySource).toContain("MX$25,000");
     expect(applySource).toContain("MX$15,000");
-    expect(aboutSource).toContain("MX$25,000 per month");
-    expect(aboutSource).toContain("MX$15,000 per month");
+    expect(aboutSource).toContain("MX$15,000–MX$25,000 / month");
     expect(aboutSource).not.toContain("MX$26,000");
     expect(aboutSource).not.toContain("$850 USD");
   });

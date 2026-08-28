@@ -237,11 +237,11 @@ export default function About() {
             <h2 className="text-4xl font-black text-white mb-4">Three Global Campuses</h2>
             <p className="text-white/50 max-w-2xl mx-auto">From the tropical heart of Mexico to the cities of North America.</p>
           </motion.div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {[
-              { flag: "🇲🇽", city: "Mérida", country: "Mexico", desc: "Flagship campus in the cultural heart of the Yucatán Peninsula. Residential program with student housing: MX$25,000 per month. Day-student campus tuition (no housing): MX$15,000 per month.", tuition: "MX$15,000–MX$25,000 / mo" },
-              { flag: "🇺🇸", city: "Dallas", country: "USA", desc: "Athletic residency program in the heart of Texas", tuition: "$1,500 / residency" },
-              { flag: "🇺🇸", city: "Denver", country: "USA", desc: "Gap year residency program in the Rocky Mountain city of Denver, Colorado", tuition: "$1,500 / residency" },
+              { flag: "🇲🇽", city: "Mérida", country: "Mexico", label: "Flagship Campus", desc: "The heart of UOIA in the Yucatán Peninsula, with day-student and residential learning options.", tuition: "MX$15,000–MX$25,000 / month", accent: "from-teal-400 to-emerald-300" },
+              { flag: "🇺🇸", city: "Dallas", country: "USA", label: "U.S. Residency Hub", desc: "A Texas-based setting for athletic development, mentorship, and cross-campus opportunities.", tuition: "U.S. residency opportunities", accent: "from-amber-300 to-orange-400" },
+              { flag: "🇺🇸", city: "Denver", country: "USA", label: "U.S. Residency Hub", desc: "A Colorado setting supporting gap-year learning, leadership development, and international connections.", tuition: "U.S. residency opportunities", accent: "from-sky-300 to-indigo-400" },
             ].map((campus, i) => (
               <motion.div
                 key={campus.city}
@@ -249,13 +249,21 @@ export default function About() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center hover:bg-white/10 transition-all"
+                className="group relative flex min-h-[270px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.055] p-6 text-left transition-all hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.09]"
               >
-                <div className="text-4xl mb-3">{campus.flag}</div>
-                <div className="text-white font-black text-lg">{campus.city}</div>
-                <div className="text-white/40 text-xs uppercase tracking-wider mb-2">{campus.country}</div>
-                <p className="text-white/50 text-xs leading-relaxed mb-3">{campus.desc}</p>
-                <div className="text-teal-400 text-xs font-bold">{campus.tuition}</div>
+                <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${campus.accent}`} />
+                <div className="mb-5 flex items-start justify-between gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-2xl shadow-lg">
+                    {campus.flag}
+                  </div>
+                  <span className="rounded-full border border-white/10 bg-slate-950/30 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/65">
+                    {campus.label}
+                  </span>
+                </div>
+                <h3 className="text-2xl font-black text-white">{campus.city}</h3>
+                <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-teal-300">{campus.country}</p>
+                <p className="text-sm leading-relaxed text-white/60">{campus.desc}</p>
+                <div className="mt-auto border-t border-white/10 pt-4 text-xs font-bold text-white/85">{campus.tuition}</div>
               </motion.div>
             ))}
           </div>
