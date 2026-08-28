@@ -213,9 +213,9 @@
 - [x] Add Liota Camps feature card/button on the homepage
 
 ## Sprint: Careers / Recruitment Page
-- [ ] Create /careers page with Lead Learning Guide job posting (bilingual ES/EN)
-- [ ] Add Careers link to Academy dropdown in NavBar
-- [ ] Register /careers route in App.tsx
+- [x] Create /careers page with Lead Learning Guide job posting (bilingual ES/EN)
+- [x] Add Careers link to Academy dropdown in NavBar (implemented as “Join Our Team” in the streamlined About grouping)
+- [x] Register /careers route in App.tsx
 
 ## Sprint: Staff / Work With Us Application on /apply
 - [x] Add staffApplications table to DB schema (name, email, phone, positionInterest, cvKey, coverLetter, status, createdAt)

@@ -44,6 +44,7 @@ const NAV_LINKS = [
       { label: "Our Academy", href: "/about", icon: Users, desc: "Our mission, team, campuses, and story" },
       { label: "Gallery & Videos", href: "/media", icon: Camera, desc: "A look at UOIA learning and community life" },
       { label: "News & Updates", href: "/blog", icon: BookOpen, desc: "Stories and updates from the academy" },
+      { label: "Join Our Team", href: "/careers", icon: GraduationCap, desc: "Lead Learning Guide and educator opportunities" },
       { label: "Coach Training", href: "/international-coach-training", icon: GraduationCap, desc: "Professional ESL and STEAM development" },
     ],
   },
