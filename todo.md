@@ -468,6 +468,12 @@
 - [x] Add high-intent calls to action for campus tours, admissions, and family conversations
 - [x] Validate the repositioned homepage on desktop and mobile, then save a checkpoint
 
+## Sprint: Public Testimonial Compliance
+- [x] Audit public website copy for hard-coded customer testimonials, names, or ratings
+- [x] Remove fabricated reviews and ratings from all public components
+- [x] Replace removed testimonials with compliant links to recorded community stories or factual school information
+- [x] Add regression coverage and verify the updated public pages
+
 ## Sprint: Professional Domain Email Configuration
 - [ ] Identify the active mailbox provider and source of the domain-not-authorized sending error
 - [ ] Provide the Namecheap DNS records and provider-side settings required for professional outbound and inbound mail

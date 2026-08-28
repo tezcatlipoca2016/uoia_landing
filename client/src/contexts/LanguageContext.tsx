@@ -85,9 +85,9 @@ export const translations: Record<Language, Record<string, string>> = {
     "home.community.title": "Global Community",
     "home.community.subtitle": "Students from 50+ countries learning and growing together.",
 
-    // Home Testimonials
-    "home.testimonials.title": "Voices of the Future",
-    "home.testimonials.subtitle": "Hear from our community of parents and students.",
+    // Home Community Stories
+    "home.testimonials.title": "See UOIA in Motion",
+    "home.testimonials.subtitle": "Explore recorded community stories, campus life, and the next steps for your family.",
 
     // Home CTA
     "home.cta.title": "Begin Your Journey",
@@ -364,9 +364,9 @@ export const translations: Record<Language, Record<string, string>> = {
     "home.community.title": "Comunidad Global",
     "home.community.subtitle": "Estudiantes de más de 50 países aprendiendo y creciendo juntos.",
 
-    // Home Testimonials
-    "home.testimonials.title": "Voces del Futuro",
-    "home.testimonials.subtitle": "Escucha a nuestra comunidad de padres y estudiantes.",
+    // Home Community Stories
+    "home.testimonials.title": "Descubre UOIA en acción",
+    "home.testimonials.subtitle": "Explora historias grabadas de la comunidad, la vida en el campus y los próximos pasos para tu familia.",
 
     // Home CTA
     "home.cta.title": "Comienza Tu Camino",

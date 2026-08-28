@@ -723,7 +723,7 @@ export default function Home() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════════
-          TESTIMONIALS
+          COMMUNITY STORIES & FAMILY PATHWAYS
       ═══════════════════════════════════════════════════════════════════════ */}
       <section className="relative py-24 lg:py-40 bg-gradient-to-b from-white to-purple-50 overflow-hidden">
         <div className="container relative z-10">
@@ -749,39 +749,40 @@ export default function Home() {
           >
             {[
               {
-                text: "UOIA has completely transformed how my daughter views learning. She wakes up excited for school every single day.",
-                author: "Sarah J.",
-                role: "Parent of Year 4 Student",
+                label: isSpanish ? "Historias en video" : "Recorded stories",
+                title: isSpanish ? "Conoce la vida en UOIA desde nuestra comunidad." : "See UOIA life through our community stories.",
+                body: isSpanish ? "Mira las conversaciones grabadas con estudiantes, el consejo estudiantil y el equipo escolar en nuestro canal oficial." : "Watch recorded conversations with students, the student council, and the school team on our official channel.",
+                action: isSpanish ? "Ver historias de la comunidad" : "Watch community stories",
+                href: "https://www.youtube.com/@universalonemerida",
+                external: true,
               },
               {
-                text: "The robotics program is amazing! I learned how to code and build my own solar-powered car. It's the best school ever.",
-                author: "Michael T.",
-                role: "Year 6 Student",
+                label: isSpanish ? "Visita al campus" : "Campus visit",
+                title: isSpanish ? "Observa el ambiente de aprendizaje en Mérida." : "Experience the learning environment in Mérida.",
+                body: isSpanish ? "Programa una visita para conversar sobre las necesidades, intereses y ruta de aprendizaje de tu estudiante con Admisiones." : "Schedule a visit to discuss your student’s needs, interests, and learning path with Admissions.",
+                action: isSpanish ? "Programar una visita" : "Schedule a visit",
+                href: "/schedule-visit",
               },
               {
-                text: "I enjoy participating in physical education and studying botany. There are so many incredible things we can do here at Universal One.",
-                author: "Valentina Simón",
-                role: "Student",
+                label: isSpanish ? "Tu próximo paso" : "Your next step",
+                title: isSpanish ? "Explora una ruta que se adapte a tu familia." : "Explore a pathway that fits your family.",
+                body: isSpanish ? "Revisa opciones de admisión, becas y modalidades de aprendizaje flexible antes de elegir el siguiente paso." : "Review admissions, scholarship, and flexible-learning options before choosing your next step.",
+                action: isSpanish ? "Explorar admisiones" : "Explore admissions",
+                href: "/apply",
               },
-            ].map((testimonial, idx) => (
+            ].map((card, idx) => (
               <motion.div
                 key={idx}
                 variants={fadeInUp}
                 className="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all border-2 border-teal-100"
                 whileHover={{ y: -5 }}
               >
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <span key={i} className="text-yellow-400">⭐</span>
-                  ))}
-                </div>
-                <p className="text-gray-700 mb-6 italic text-lg leading-relaxed">
-                  "{testimonial.text}"
-                </p>
-                <div>
-                  <p className="font-bold text-gray-900 text-lg">{testimonial.author}</p>
-                  <p className="text-teal-600 font-semibold text-sm">{testimonial.role}</p>
-                </div>
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-teal-700">{card.label}</p>
+                <h3 className="mt-3 text-xl font-black leading-tight text-gray-900">{card.title}</h3>
+                <p className="mt-4 text-base leading-relaxed text-gray-700">{card.body}</p>
+                <a href={card.href} {...(card.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="mt-6 inline-flex items-center font-bold text-teal-700 transition-colors hover:text-teal-900">
+                  {card.action} <ArrowRight className="ml-2 h-4 w-4" />
+                </a>
               </motion.div>
             ))}
           </motion.div>
