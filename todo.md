@@ -99,20 +99,21 @@
 - [ ] Wire useLanguage into AdminDashboard (CRM)
 
 ## Polyglot Program (LIOTA / Language Institute of the Americas)
-- [ ] Fix LanguageContext syntax error (stray placeholder key)
-- [ ] Research LIOTA Institute books and Language Institute of the Americas
-- [ ] Build /polyglot public program page
-- [ ] Add Polyglot link to NavBar Academy dropdown
+- [x] Fix LanguageContext syntax error (stray placeholder key)
+- [x] Research LIOTA Institute books and Language Institute of the Americas
+- [x] Build /polyglot public program page
+- [x] Add Polyglot link to NavBar Academy dropdown (implemented in the streamlined Programs grouping)
 - [ ] Add EN/ES translations for Polyglot page
 
 - [x] Fix portal tracking: allow lookup by Lead ID OR email (either one sufficient)
 - [x] Update Contact page with real address (Calle 18 101, 97345 Conkal, Yucatán) and phone (990 101 4135)
 
 ## AI Academy & Polyglot Program Pages
-- [ ] Build /polyglot public program page (LIOTA Institute books + Language Institute of the Americas)
-- [ ] Build /ai-academy program page (morning Pomodoro block + afternoon STEAM electives + online)
-- [ ] Add both pages to NavBar Academy dropdown
+- [x] Build /polyglot public program page (LIOTA Institute books + Language Institute of the Americas)
+- [x] Verify /ai-academy includes morning focused blocks, afternoon S.T.E.A.M. electives, and a clear online-learning pathway
+- [x] Add both pages to NavBar Academy dropdown (implemented in the streamlined Programs grouping)
 - [ ] Add EN/ES translations for both new pages
+- [x] Add regression coverage for the complete AI Academy morning, electives, and online-learning pathway
 
 ## STEAM & Gamer Camps
 - [ ] Upload Summer STEAM Camp flyer image to CDN
