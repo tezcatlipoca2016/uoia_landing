@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Clock, BookOpen, Globe, Music, Code, Leaf, Cpu, ChevronRight, Wifi, Users, Star, Zap, Calculator, PenTool, Keyboard, Languages } from "lucide-react";
 import NavBar from "@/components/NavBar";
+import ProgramStats from "@/components/ProgramStats";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const fadeInUp = {
@@ -341,6 +342,8 @@ export default function AIAcademy() {
           </motion.div>
         </div>
       </section>
+
+      <ProgramStats compact />
 
       {/* Pomodoro Explanation */}
       <section className="py-20 bg-gradient-to-b from-slate-50 to-white">

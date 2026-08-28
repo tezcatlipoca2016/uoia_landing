@@ -274,9 +274,9 @@
 - [ ] Add subject icons row: Mathematics, Science, Biology, Physics, World History, Reading, Writing, Grammar, Economics, Computer Science
 - [ ] Add Duolingo English score bar chart (inline SVG/CSS bars): 6 Upper Intermediate students (90-160), 7 Intermediate (60-89), rest Basic — with color-coded legend
 - [ ] Add Reading Growth chart: Sep-Dec baseline 1,200/mo → Jan-June +12% monthly compounding → 17,724 total
-- [ ] Insert ProgramStats section on Home page between video carousel and Day in the Life
-- [ ] Insert condensed version on AI Academy page
-- [ ] TypeScript check (0 errors) and tests (17/17 passing)
+- [x] Insert ProgramStats section on Home page between video carousel and Day in the Life
+- [x] Insert condensed version on AI Academy page
+- [x] TypeScript check (0 errors) and tests (17/17 passing)
 - [ ] Save checkpoint
 
 ## Sprint: AI Academy Electives Expansion — Three Tracks

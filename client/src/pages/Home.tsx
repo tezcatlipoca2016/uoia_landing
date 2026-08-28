@@ -2,6 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import Footer from "@/components/Footer";
 import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
+import ProgramStats from "@/components/ProgramStats";
 import VideoCarousel from "@/components/VideoCarousel";
 import { Button } from "@/components/ui/button";
 import {
@@ -338,6 +339,8 @@ export default function Home() {
           VIDEO CAROUSEL — student & director testimonials
       ═══════════════════════════════════════════════════════════════════════ */}
       <VideoCarousel />
+
+      <ProgramStats />
 
       {/* Future-ready family positioning */}
       <section id="family-pathways" className="relative overflow-hidden bg-slate-950 py-24 lg:py-32">

@@ -1,0 +1,75 @@
+import { motion } from "framer-motion";
+import { BarChart3, BookOpen, BrainCircuit, Calculator, Clock3, Languages, Users } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
+
+type ProgramStatsProps = {
+  compact?: boolean;
+};
+
+const subjectAreas = [
+  "Mathematics", "Science", "Reading", "Writing", "Languages", "Computer Science", "Arts", "Athletics",
+];
+
+export default function ProgramStats({ compact = false }: ProgramStatsProps) {
+  const { language } = useLanguage();
+  const isSpanish = language === "es";
+  const copy = isSpanish
+    ? {
+        eyebrow: "Una instantánea de aprendizaje UOIA",
+        title: "El progreso se vuelve visible.",
+        body: "Estos datos reflejan una instantánea compartida por el programa UOIA. Las familias pueden conversar sobre avances y metas con el equipo educativo.",
+        students: "Estudiantes en el programa", questions: "Preguntas de matemáticas", accuracy: "Precisión matemática", minutes: "Minutos de aprendizaje", lessons: "Lecciones completadas", score: "Puntaje de inglés alcanzado", 
+        languageTitle: "Progreso en idiomas, con contexto.",
+        languageBody: "Los puntajes y avances dependen del nivel inicial, la asistencia, la práctica y el plan de cada estudiante.",
+        upTo: "Hasta", subjects: "Áreas de aprendizaje integradas", snapshot: "Datos del programa; los resultados individuales varían.",
+      }
+    : {
+        eyebrow: "A UOIA learning snapshot",
+        title: "Progress becomes visible.",
+        body: "These figures reflect a learning snapshot shared by the UOIA program. Families can use them to begin meaningful conversations about progress and goals with the education team.",
+        students: "Students in the program", questions: "Math questions completed", accuracy: "Math accuracy", minutes: "Learning minutes", lessons: "Lessons completed", score: "English score reached",
+        languageTitle: "Language progress, with context.",
+        languageBody: "Scores and progress depend on starting level, attendance, practice, and each student’s learning plan.",
+        upTo: "Up to", subjects: "Integrated learning areas", snapshot: "Program data; individual outcomes vary.",
+      };
+
+  const stats = [
+    { value: "40", label: copy.students, icon: Users, color: "text-teal-700 bg-teal-100" },
+    { value: "73,496", label: copy.questions, icon: Calculator, color: "text-blue-700 bg-blue-100" },
+    { value: "75.54%", label: copy.accuracy, icon: BarChart3, color: "text-violet-700 bg-violet-100" },
+    { value: "40,538", label: copy.minutes, icon: Clock3, color: "text-orange-700 bg-orange-100" },
+    { value: "3,843", label: copy.lessons, icon: BookOpen, color: "text-emerald-700 bg-emerald-100" },
+  ];
+
+  return (
+    <section className={compact ? "py-14" : "relative overflow-hidden bg-gradient-to-br from-teal-50 via-white to-indigo-50 py-24 lg:py-32"}>
+      {!compact && <div className="absolute -left-24 top-8 h-72 w-72 rounded-full bg-teal-200/35 blur-3xl" />}
+      <div className="container relative z-10">
+        <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className={compact ? "max-w-3xl" : "mx-auto max-w-3xl text-center"}>
+          <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-teal-800 shadow-sm"><BrainCircuit className="h-4 w-4" /> {copy.eyebrow}</div>
+          <h2 className="mt-5 text-3xl font-black leading-tight text-slate-900 lg:text-5xl">{copy.title}</h2>
+          <p className="mt-5 text-base leading-relaxed text-slate-600 lg:text-lg">{copy.body}</p>
+        </motion.div>
+
+        <div className={`mt-10 grid gap-4 ${compact ? "sm:grid-cols-3 lg:grid-cols-6" : "sm:grid-cols-2 lg:grid-cols-5"}`}>
+          {stats.map((stat, index) => <motion.div key={stat.label} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.05 }} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className={`grid h-10 w-10 place-items-center rounded-xl ${stat.color}`}><stat.icon className="h-5 w-5" /></div>
+            <p className="mt-4 text-2xl font-black tracking-tight text-slate-900">{stat.value}</p>
+            <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-500">{stat.label}</p>
+          </motion.div>)}
+          <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.25 }} className="rounded-2xl border border-slate-200 bg-slate-950 p-5 shadow-sm">
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-400/15 text-cyan-300"><Languages className="h-5 w-5" /></div>
+            <p className="mt-4 text-xl font-black tracking-tight text-white">{copy.upTo} 110</p>
+            <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-300">{copy.score}</p>
+          </motion.div>
+        </div>
+
+        {!compact && <div className="mt-8 grid gap-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:grid-cols-[1.2fr_0.8fr] lg:p-8">
+          <div><h3 className="text-lg font-black text-slate-900">{copy.subjects}</h3><div className="mt-4 flex flex-wrap gap-2">{subjectAreas.map((subject) => <span key={subject} className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">{subject}</span>)}</div></div>
+          <div className="rounded-2xl bg-gradient-to-br from-slate-950 to-teal-950 p-6"><p className="text-sm font-black text-white">{copy.languageTitle}</p><p className="mt-3 text-sm leading-relaxed text-teal-50/80">{copy.languageBody}</p><div className="mt-5 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full w-[69%] rounded-full bg-gradient-to-r from-teal-300 to-cyan-300" /></div><p className="mt-2 text-xs font-semibold text-teal-200">{copy.upTo} 110</p></div>
+        </div>}
+        <p className="mt-5 text-center text-xs font-medium text-slate-500">{copy.snapshot}</p>
+      </div>
+    </section>
+  );
+}
