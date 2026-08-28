@@ -1,0 +1,32 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const applyPageSource = readFileSync(
+  resolve(process.cwd(), "client/src/pages/Apply.tsx"),
+  "utf8"
+);
+
+describe("Mérida tuition presentation", () => {
+  it("places scholarship information before tuition options", () => {
+    const scholarshipIndex = applyPageSource.indexOf("Scholarships &amp; Becas Available");
+    const residentialIndex = applyPageSource.indexOf("Residential Program — With Housing");
+    const dayStudentIndex = applyPageSource.indexOf("UNI1 Mérida Campus — Day Student");
+
+    expect(scholarshipIndex).toBeGreaterThan(-1);
+    expect(residentialIndex).toBeGreaterThan(-1);
+    expect(dayStudentIndex).toBeGreaterThan(-1);
+    expect(scholarshipIndex).toBeLessThan(residentialIndex);
+    expect(scholarshipIndex).toBeLessThan(dayStudentIndex);
+  });
+
+  it("uses collapsed accordion panels to reveal the two monthly tuition options", () => {
+    expect(applyPageSource).toContain('<Accordion type="single" collapsible');
+    expect(applyPageSource).toContain('<AccordionItem value="residential"');
+    expect(applyPageSource).toContain('<AccordionItem value="day-student"');
+    expect(applyPageSource).toContain("MX$25,000");
+    expect(applyPageSource).toContain("MX$15,000");
+    expect(applyPageSource).toContain("Tuition + student housing included");
+    expect(applyPageSource).toContain("Housing not included");
+  });
+});

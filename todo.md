@@ -319,3 +319,13 @@
 - [x] Add 🗓️ Tour Requests tab to AdminDashboard: table with parent name, email, phone, student, preferred date/time, visit type, status, notes; status workflow (pending → confirmed → completed → cancelled)
 - [x] TypeScript check (0 errors) and tests passing
 - [x] Save checkpoint
+
+## Sprint: Custom Domain Restoration
+- [ ] Restore `universaloneacademy.com` and `www.universaloneacademy.com` custom domain routing
+- [ ] Verify the restored custom domain serves the current published UOIA website
+
+## Sprint: Scholarship-First Mérida Tuition Display
+- [x] Move Scholarships / Becas Available content above all Mérida tuition options
+- [x] Make residency and onsite campus tuition cards expandable so pricing remains hidden until the family clicks an option
+- [x] Preserve clear housing inclusions and scholarship pathways after an option is expanded
+- [x] Add test coverage and verify the interaction at desktop and mobile sizes

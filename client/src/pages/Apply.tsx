@@ -3,6 +3,7 @@ import { useState } from "react";
 import NavBar from "@/components/NavBar";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -614,6 +615,90 @@ export default function Apply() {
           <h2 className="text-white font-bold text-xl mb-4 flex items-center gap-2">
             <Globe className="w-5 h-5 text-teal-400" /> Select Your Program
           </h2>
+
+          {/* Mérida School Year Tuition — scholarship-first, prices revealed on selection */}
+          <section id="tuition" className="bg-gradient-to-br from-orange-500/20 to-yellow-500/20 border border-orange-400/40 rounded-2xl p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <span className="text-2xl">🇲🇽</span>
+              <div>
+                <div className="text-orange-300 font-bold text-sm">UNI1 Mérida School Year — 2026/2027</div>
+                <div className="text-white/45 text-xs">Conkal Campus · Mérida, Yucatán</div>
+              </div>
+            </div>
+
+            {/* Scholarship content intentionally appears before tuition options */}
+            <div id="scholarships" className="bg-amber-400/10 border border-amber-300/30 rounded-xl p-4 mb-4">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg bg-amber-400/15 flex items-center justify-center shrink-0">
+                  <Award className="w-5 h-5 text-amber-300" />
+                </div>
+                <div>
+                  <h3 className="text-amber-200 text-sm font-black">Scholarships &amp; Becas Available</h3>
+                  <p className="text-white/70 text-xs leading-relaxed mt-1.5">
+                    Merit, need-based, athletic, STEAM excellence, and sibling awards are reviewed individually with every application.
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setScholarshipRequest(true);
+                  document.getElementById("application-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="mt-3 w-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs"
+              >
+                Explore Scholarships / Becas <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+              </Button>
+            </div>
+
+            <p className="text-white/65 text-xs leading-relaxed mb-3">
+              Choose an enrollment option to see monthly tuition. Both options include UOIA's bilingual STEAM curriculum, Polyglot language program, and campus activities.
+            </p>
+
+            <Accordion type="single" collapsible className="space-y-3">
+              <AccordionItem value="residential" className="rounded-xl border border-white/15 bg-white/5 px-3 last:border-b">
+                <AccordionTrigger className="py-3 hover:no-underline [&>svg]:text-orange-300">
+                  <div className="pr-3">
+                    <div className="text-white text-sm font-black">🏠 Residential Program — With Housing</div>
+                    <div className="text-white/50 text-xs mt-1 font-normal">For students joining UNI1 from outside the Mérida area</div>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="pb-3">
+                  <div className="rounded-lg bg-black/15 border border-white/10 px-3 py-3">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <span className="text-2xl font-black text-white">MX$25,000</span>
+                      <span className="text-orange-300 text-xs font-semibold">/ month</span>
+                    </div>
+                    <p className="text-white/65 text-xs mt-1.5">Tuition + student housing included. Designed for learners arriving from elsewhere in Mexico, the U.S., Europe, and other regions.</p>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="day-student" className="rounded-xl border border-white/15 bg-white/5 px-3 last:border-b">
+                <AccordionTrigger className="py-3 hover:no-underline [&>svg]:text-orange-300">
+                  <div className="pr-3">
+                    <div className="text-white text-sm font-black">🏫 UNI1 Mérida Campus — Day Student</div>
+                    <div className="text-white/50 text-xs mt-1 font-normal">For students who commute from home · Housing not included</div>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="pb-3">
+                  <div className="rounded-lg bg-black/15 border border-white/10 px-3 py-3">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <span className="text-2xl font-black text-white">MX$15,000</span>
+                      <span className="text-orange-300 text-xs font-semibold">/ month</span>
+                    </div>
+                    <p className="text-white/65 text-xs mt-1.5">Monthly academic tuition. Students attend campus each day and commute from home.</p>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+
+            <p className="text-white/40 text-xs mt-4">
+              Scholarships are awarded at acceptance. Start an application to request a personal scholarship review.
+            </p>
+          </section>
+
           {programsList?.map(prog => (
             <motion.div
               key={prog.id}
@@ -634,63 +719,19 @@ export default function Apply() {
               </div>
               <div className="font-bold text-white text-sm mb-1">{prog.name}</div>
               <div className="text-white/60 text-xs mb-3">{prog.description}</div>
-              <div className="flex items-center gap-1 text-teal-300 font-black text-lg">
-                <DollarSign className="w-4 h-4" />
-                {CURRENCY_SYMBOLS[prog.currency]}{parseFloat(prog.baseTuition).toLocaleString()} {prog.currency}
-              </div>
-              <div className="text-white/40 text-xs mt-1">Base tuition · Scholarship may apply</div>
+              {prog.location === "merida" ? (
+                <div className="text-teal-300 font-bold text-sm">View tuition options above</div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-1 text-teal-300 font-black text-lg">
+                    <DollarSign className="w-4 h-4" />
+                    {CURRENCY_SYMBOLS[prog.currency]}{parseFloat(prog.baseTuition).toLocaleString()} {prog.currency}
+                  </div>
+                  <div className="text-white/40 text-xs mt-1">Base tuition · Scholarship may apply</div>
+                </>
+              )}
             </motion.div>
           ))}
-
-          {/* Mérida School Year Tuition Card */}
-          <div className="bg-gradient-to-br from-orange-500/20 to-yellow-500/20 border border-orange-400/40 rounded-2xl p-5 mt-6">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-2xl">🇲🇽</span>
-              <span className="text-orange-300 font-bold text-sm">Mérida School Year — 2026/2027</span>
-            </div>
-            {/* Tier 1: Residency with housing */}
-            <div className="bg-white/5 rounded-xl p-3 mb-3 border border-white/10">
-              <div className="text-white/50 text-xs uppercase tracking-wider font-bold mb-1">🏠 Residency — With Housing</div>
-              <div className="flex items-baseline gap-2">
-                <div className="text-2xl font-black text-white leading-none">$850 USD</div>
-                <div className="text-orange-300 text-xs font-semibold">/ month</div>
-              </div>
-              <div className="text-white/40 text-xs mt-0.5">or MX$26,000 / month · Housing included on campus</div>
-            </div>
-            {/* Tier 2: Onsite campus, no housing */}
-            <div className="bg-white/5 rounded-xl p-3 mb-3 border border-white/10">
-              <div className="text-white/50 text-xs uppercase tracking-wider font-bold mb-1">🏫 Onsite Campus — No Housing</div>
-              <div className="flex items-baseline gap-2">
-                <div className="text-2xl font-black text-white leading-none">MX$15,000</div>
-                <div className="text-orange-300 text-xs font-semibold">/ month</div>
-              </div>
-              <div className="text-white/40 text-xs mt-0.5">Colegiatura mensual · Student commutes from home</div>
-            </div>
-            <p className="text-white/60 text-xs leading-relaxed mb-4">
-              Full-year enrollment at UOIA's Conkal campus in Mérida, Yucatán. Includes bilingual STEAM curriculum, Polyglot language program, and campus activities.
-            </p>
-            <div className="bg-white/5 rounded-xl p-3 mb-3">
-              <div className="text-white/80 text-xs font-bold mb-2 flex items-center gap-1">
-                <Award className="w-3.5 h-3.5 text-amber-400" /> Scholarships Available
-              </div>
-              <ul className="space-y-1.5">
-                {[
-                  "Merit Scholarship — academic excellence",
-                  "Need-Based Scholarship — financial aid",
-                  "Athletic Scholarship — sports achievement",
-                  "STEAM Excellence Award",
-                  "Sibling Discount (2nd child enrolled)",
-                ].map((s, i) => (
-                  <li key={i} className="text-white/60 text-xs flex items-start gap-1.5">
-                    <span className="text-amber-400 mt-0.5">✓</span>{s}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <p className="text-white/40 text-xs">
-              Scholarships are awarded at time of acceptance. Indicate financial need or merit in your application message.
-            </p>
-          </div>
 
           {/* Scholarship Preview */}
           <div className="bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 rounded-2xl p-5 mt-6">
@@ -916,7 +957,7 @@ export default function Apply() {
               )}
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form id="application-form" onSubmit={handleSubmit} className="space-y-6">
 
                 {/* Returning Family Toggle */}
                 <div className={`rounded-2xl overflow-hidden border-2 transition-all ${
