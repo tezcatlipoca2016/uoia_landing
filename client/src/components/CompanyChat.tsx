@@ -91,7 +91,7 @@ export default function CompanyChat() {
             <div className="flex items-center gap-1"><Button aria-label={chatLanguage === "en" ? "Cambiar a español" : "Switch to English"} title={chatLanguage === "en" ? "Español" : "English"} variant="ghost" size="sm" onClick={toggleLanguage} className="h-8 px-2 text-xs font-black text-white hover:bg-white/15 hover:text-white"><Languages className="mr-1 h-3.5 w-3.5" />{chatLanguage === "en" ? "ES" : "EN"}</Button><Button aria-label={copy.hide} title={copy.minimize} variant="ghost" size="icon" onClick={hideWidget} className="h-8 w-8 text-white hover:bg-white/15 hover:text-white"><Minus className="h-4 w-4" /></Button></div>
           </header>
           <div className="px-4 pt-3 text-xs leading-relaxed text-slate-500">{copy.privacy}</div>
-          <AIChatBox messages={messages} onSendMessage={sendMessage} isLoading={chat.isPending} height={wantsTour ? "19rem" : "31rem"} className="border-0 shadow-none" placeholder={copy.placeholder} emptyStateMessage={copy.empty} suggestedPrompts={copy.quickReplies} typingLabel={copy.typing} />
+          <AIChatBox messages={messages} onSendMessage={sendMessage} isLoading={chat.isPending} height={wantsTour ? "19rem" : "31rem"} className="border-0 shadow-none" placeholder={copy.placeholder} emptyStateMessage={copy.empty} suggestedPrompts={[...copy.quickReplies]} typingLabel={copy.typing} />
           {wantsTour && (
             <div className="border-t border-teal-100 bg-teal-50/70 p-4">
               <div className="flex gap-2"><Calendar className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" /><div><p className="text-xs font-black text-slate-800">{copy.ready}</p><p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">{copy.emailHelp}</p></div></div>

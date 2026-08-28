@@ -11,6 +11,8 @@ declare global {
   }
 }
 
+type FacebookPixel = NonNullable<Window["fbq"]>;
+
 /** Tracks public-page views only. Admin and CMS routes never mount this component. */
 export default function MetaPixel() {
   const [location] = useLocation();
@@ -22,8 +24,7 @@ export default function MetaPixel() {
         const fbq = function (...args: unknown[]) {
           if (fbq.callMethod) fbq.callMethod(...args);
           else (fbq.queue ??= []).push(args);
-        } as Window["fbq"];
-        if (!fbq) return;
+        } as FacebookPixel;
         fbq.push = (...args: unknown[]) => (fbq.queue ??= []).push(args);
         fbq.loaded = true;
         fbq.version = "2.0";
