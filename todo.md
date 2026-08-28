@@ -441,13 +441,13 @@
 - [x] Validate the responsive expanded leadership roster and save a checkpoint
 
 ## Sprint: Representative Educator Avatars
-- [ ] Review the complete About-page roster and existing avatar references
-- [ ] Replace all educator visuals with cohesive illustrated portraits that respectfully reflect the stated identities
-- [ ] Create African American portrait illustrations for Teacher Felecia and Yosef
-- [ ] Create Afro-Latino portrait illustrations for Buba and Tonatiuh
-- [ ] Create Latino portrait illustrations for the remaining named educators
-- [ ] Integrate the revised avatar URLs into the About page and validate the roster at desktop and mobile sizes
-- [ ] Run tests and save a checkpoint
+- [x] Review the complete About-page roster and existing avatar references
+- [x] Replace all educator visuals with cohesive illustrated portraits that respectfully reflect the stated identities
+- [x] Create African American portrait illustrations for Teacher Felecia and Yosef
+- [x] Create Afro-Latino portrait illustrations for Buba and Tonatiuh
+- [x] Create Latino portrait illustrations for the remaining named educators
+- [x] Integrate the revised avatar URLs into the About page and validate the roster at desktop and mobile sizes
+- [x] Run tests and save a checkpoint
 
 ## Sprint: Three Global Campuses
 - [x] Refine the About page campus section to list only Mérida, Mexico; Dallas, USA; and Denver, USA
