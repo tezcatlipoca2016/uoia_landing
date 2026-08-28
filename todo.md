@@ -454,6 +454,12 @@
 - [x] Update the campus descriptions and visual cards so they align with the page’s design language
 - [x] Validate the responsive About page and save a checkpoint
 
+## Sprint: Parent-Friendly Navigation Cleanup
+- [x] Audit current desktop and mobile navigation for redundant or confusing parent-facing entries
+- [x] Consolidate public navigation into clear program, admissions, and about/contact groupings
+- [x] Retain access to all core public pages while reducing visible top-level menu clutter
+- [x] Validate desktop and mobile menu behavior, then save a checkpoint
+
 ## Sprint: Professional Domain Email Configuration
 - [ ] Identify the active mailbox provider and source of the domain-not-authorized sending error
 - [ ] Provide the Namecheap DNS records and provider-side settings required for professional outbound and inbound mail

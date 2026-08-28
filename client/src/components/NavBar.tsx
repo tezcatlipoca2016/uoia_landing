@@ -3,72 +3,51 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings, Star, Trophy, Tent, Snowflake, Sun, Dumbbell, GraduationCap, ClipboardCheck, Calendar } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const NAV_LINKS = [
-  { label: "Home", href: "/" },
   {
-    label: "Academy",
+    label: "Programs",
     href: "#",
     children: [
-      { label: "AI Academy", href: "/ai-academy", icon: BookOpen, desc: "Pomodoro learning blocks + 9 STEAM electives", featured: true },
-      { label: "STEAM Curriculum", href: "/steam-curriculum", icon: Zap, desc: "Science, Technology, Engineering, Arts & Math" },
-      { label: "Polyglot Program", href: "/polyglot", icon: Globe, desc: "Multilingual education powered by LIOTA Institute" },
-      { label: "English Level Check", href: "/english-placement", icon: ClipboardCheck, desc: "Original UOIA placement guidance · A1–C2" },
-      { label: "ESL & STEAM Coach Training", href: "/international-coach-training", icon: GraduationCap, desc: "5 months in Mérida + eligible U.S. campus residency" },
+      { label: "AI Academy", href: "/ai-academy", icon: BookOpen, desc: "AI-supported learning blocks and STEAM electives", featured: true },
+      { label: "STEAM Curriculum", href: "/steam-curriculum", icon: Zap, desc: "Science, technology, engineering, arts, and math" },
+      { label: "Polyglot & LIOTA", href: "/polyglot", icon: Globe, desc: "Multilingual learning with the LIOTA partnership" },
+      { label: "English Placement", href: "/english-placement", icon: ClipboardCheck, desc: "Age-appropriate English level guidance" },
     ],
   },
   {
-    label: "Athletics",
-    href: "/athletics",
+    label: "Student Life",
+    href: "#",
     children: [
-      { label: "Gap Year Program", href: "/gap-year", icon: Award, desc: "Dallas · Denver · Mérida" },
-      { label: "Global Training Hubs", href: "/athletics", icon: Globe, desc: "Dallas, Denver, Vienna, Mérida" },
-      { label: "Residency Sports VIP", href: "https://residencysports.vip/", icon: Trophy, desc: "Elite sports residency & recruitment platform", external: true, featured: true },
+      { label: "Athletics", href: "/athletics", icon: Trophy, desc: "Training, teamwork, and student athletic development" },
+      { label: "Gap Year Program", href: "/gap-year", icon: Award, desc: "Learning experiences in Mérida, Dallas, and Denver" },
+      { label: "LIOTA Camps", href: "https://liotacamps.com", icon: Tent, desc: "Seasonal camps for ages 4–18", external: true },
     ],
   },
   {
-    label: "Camps",
-    href: "https://liotacamps.com",
-    children: [
-      { label: "Summer Camp", href: "https://liotacamps.com/#precios", icon: Sun, desc: "2 or 5 weeks · Ages 4–18 · Art, STEM, Sports & Gaming", external: true },
-      { label: "Winter Camp 2026", href: "https://liotacamps.com/#invierno", icon: Snowflake, desc: "Dec 17 – Jan 4 · 4 weeks of holiday fun", external: true },
-      { label: "FTI Football Bowl", href: "https://liotacamps.com/#futbol-americano", icon: Dumbbell, desc: "Dec 18–21 · USA vs México · 10U, 12U, 14U", external: true },
-      { label: "View All Camps", href: "https://liotacamps.com", icon: Tent, desc: "liotacamps.com — 10 years of unforgettable summers", external: true, featured: true },
-    ],
-  },
-  {
-    label: "Apply",
+    label: "Admissions",
     href: "/apply",
     children: [
-      { label: "Start Application", href: "/apply", icon: GraduationCap, desc: "Begin your UOIA admissions application" },
-      { label: "Scholarships & Becas", href: "/apply#scholarships", icon: Award, desc: "Explore merit, need-based, athletic, and sibling support" },
-      { label: "Choose STEAM Tracks", href: "/track-selection", icon: ClipboardCheck, desc: "Parents and students select their top afternoon learning tracks" },
-      { label: "Schedule a Campus Visit", href: "/schedule-visit", icon: Calendar, desc: "Book a free campus tour with Admissions" },
-    ],
-  },
-  {
-    label: "Media",
-    href: "/media",
-    children: [
-      { label: "Gallery & Videos", href: "/media", icon: Camera, desc: "10 years of photos, videos & memories" },
-      { label: "YouTube Channel", href: "https://www.youtube.com/@universalonemerida", icon: Youtube, desc: "Watch campus life & student stories", external: true },
-      { label: "Instagram", href: "https://www.instagram.com/uone.international.academy/", icon: Instagram, desc: "Daily campus updates & student life", external: true },
-      { label: "Facebook", href: "https://www.facebook.com/universaloneacademy", icon: Facebook, desc: "Community news & events", external: true },
-      { label: "TikTok", href: "https://www.tiktok.com/@universaloneacademy", icon: Music2, desc: "Short-form highlights & reels", external: true },
+      { label: "Start an Application", href: "/apply", icon: GraduationCap, desc: "Begin your family’s UOIA application" },
+      { label: "Scholarships & Becas", href: "/apply#scholarships", icon: Award, desc: "Merit, need-based, athletic, and sibling support" },
+      { label: "Schedule a Visit", href: "/schedule-visit", icon: Calendar, desc: "Book a campus tour with Admissions" },
+      { label: "Choose STEAM Tracks", href: "/track-selection", icon: ClipboardCheck, desc: "Select preferred afternoon learning tracks" },
+      { label: "Track an Application", href: "/portal", icon: ClipboardCheck, desc: "Check your application progress" },
     ],
   },
   {
     label: "About",
-    href: "/about",
+    href: "#",
     children: [
-      { label: "About Us", href: "/about", icon: Users, desc: "Our mission, team & story" },
-      { label: "Blog", href: "/blog", icon: BookOpen, desc: "News, updates & insights from the academy" },
+      { label: "Our Academy", href: "/about", icon: Users, desc: "Our mission, team, campuses, and story" },
+      { label: "Gallery & Videos", href: "/media", icon: Camera, desc: "A look at UOIA learning and community life" },
+      { label: "News & Updates", href: "/blog", icon: BookOpen, desc: "Stories and updates from the academy" },
+      { label: "Coach Training", href: "/international-coach-training", icon: GraduationCap, desc: "Professional ESL and STEAM development" },
     ],
   },
   { label: "Contact", href: "/contact" },
-  { label: "Track Application", href: "/portal" },
 ];
 
 export default function NavBar() {
