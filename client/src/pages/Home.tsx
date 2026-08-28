@@ -146,6 +146,45 @@ export default function Home() {
     badge: "Featured Program", titleLead: "Meet the", titleAccent: "AI Academy", body: "A focused learning pathway that combines adaptive core practice, coaching, and hands-on STEAM exploration—so students build durable skills and follow their curiosity.",
     core: "Adaptive Core", coreText: "Responsive practice in math, reading, writing, typing, and languages.", steam: "STEAM Studio", steamText: "Afternoons shaped by coding, robotics, design, media, and more.", growth: "Guided Growth", growthText: "Educators support reflection, collaboration, and real-world projects.", explore: "Explore AI Academy", apply: "Apply for Admission", rhythm: "Your learning rhythm", points: ["Focused 20-minute learning blocks", "Feedback that adapts to student progress", "Creative STEAM electives and project time", "A balanced path for ages 5–18"], full: "See the full AI Academy experience",
   };
+  const positioningCopy = isSpanish ? {
+    badgeLabels: ["Aprendizaje individual", "Idiomas todos los días", "Comunidad internacional"],
+    heroLead: "La escuela debe avanzar", heroAccent: "al ritmo de tu hijo.", heroEnd: "No al ritmo de una multitud.",
+    heroBody: "Universal One reúne bloques académicos enfocados, orientación humana, idiomas diarios y exploración STEAM práctica. Es una alternativa diseñada para familias que buscan un camino internacional, personal y preparado para el futuro.",
+    tour: "Agenda una visita al campus", explore: "Explora las opciones de aprendizaje",
+    differenceLabel: "La diferencia de Universal One", differenceTitle: "De menos tiempo sentado a más aprendizaje con propósito.", differenceBody: "En lugar de tratar a todos los estudiantes de la misma manera, partimos de la pregunta más importante: ¿qué necesita tu hijo para crecer hoy?",
+    pillars: [
+      { title: "Progreso que puedes comprender", body: "Las familias tienen conversaciones frecuentes sobre fortalezas, prioridades y el siguiente paso de aprendizaje de su hijo." },
+      { title: "Bloques académicos enfocados", body: "La práctica adaptativa, la retroalimentación y el acompañamiento ayudan a los estudiantes a concentrarse y construir bases sólidas." },
+      { title: "Idiomas y comunidad todos los días", body: "Los estudiantes conviven con compañeros internacionales mientras integran idiomas, creatividad, colaboración y proyectos reales." },
+    ],
+    comparison: [
+      { traditional: "Un ritmo único para toda una clase", uoia: "Una ruta que se ajusta al progreso, intereses y necesidades del estudiante" },
+      { traditional: "Los idiomas se limitan a algunas clases", uoia: "La práctica lingüística se integra en la experiencia diaria y la comunidad" },
+      { traditional: "Las familias esperan la siguiente evaluación", uoia: "Las familias conversan de forma continua sobre el desarrollo y los próximos pasos" },
+    ],
+    pathwayLabel: "Tu familia. Tu ruta.", pathwayTitle: "Una comunidad internacional, desde Mérida o donde estés.", pathwayBody: "Ya sea que quieras trasladarte a México para sumarte a la vida del campus o continuar una trayectoria de aprendizaje flexible en línea, UOIA te ayuda a construir un plan con propósito.",
+    meridaTitle: "Únete a nosotros en Mérida", meridaBody: "Vive una experiencia escolar internacional con aprendizaje académico, idiomas diarios, STEAM y comunidad en Yucatán.", meridaCta: "Conoce el campus de Mérida",
+    onlineTitle: "Conecta mediante aprendizaje flexible", onlineBody: "Mantén a tu hijo conectado con una comunidad internacional y una experiencia de aprendizaje guiada, aun cuando tu familia no pueda mudarse ahora.", onlineCta: "Habla con Admisiones",
+  } : {
+    badgeLabels: ["Individual learning", "Daily languages", "International community"],
+    heroLead: "School should move", heroAccent: "at your child’s pace.", heroEnd: "Not at the pace of a crowd.",
+    heroBody: "Universal One brings together focused academic blocks, human guidance, daily languages, and hands-on STEAM exploration. It is a future-ready alternative for families seeking an international, personal path for their child.",
+    tour: "Schedule a campus tour", explore: "Explore learning options",
+    differenceLabel: "The Universal One difference", differenceTitle: "Less time sitting. More time learning with purpose.", differenceBody: "Instead of treating every student the same, we begin with the question that matters most: what does your child need to grow today?",
+    pillars: [
+      { title: "Progress you can understand", body: "Families have regular conversations about their child’s strengths, priorities, and next learning steps." },
+      { title: "Focused academic blocks", body: "Adaptive practice, feedback, and educator guidance help students concentrate and build strong foundations." },
+      { title: "Languages and community every day", body: "Students learn alongside international peers while integrating languages, creativity, collaboration, and real projects." },
+    ],
+    comparison: [
+      { traditional: "One pace for an entire classroom", uoia: "A pathway shaped by a student’s progress, interests, and needs" },
+      { traditional: "Languages limited to occasional classes", uoia: "Language practice woven into daily learning and community" },
+      { traditional: "Families wait for the next report", uoia: "Families have ongoing conversations about growth and next steps" },
+    ],
+    pathwayLabel: "Your family. Your pathway.", pathwayTitle: "An international community—from Mérida or from where you are.", pathwayBody: "Whether you want to relocate to Mexico and join campus life or continue a flexible online learning path, UOIA can help your family build a purposeful plan.",
+    meridaTitle: "Join us in Mérida", meridaBody: "Experience an international school community with focused academics, daily languages, STEAM, and campus life in Yucatán.", meridaCta: "Explore the Mérida campus",
+    onlineTitle: "Connect through flexible learning", onlineBody: "Keep your child connected to an international community and guided learning experience, even when relocation is not the right step yet.", onlineCta: "Talk with Admissions",
+  };
 
   return (
     <div className="w-full overflow-hidden bg-white">
@@ -171,9 +210,9 @@ export default function Home() {
               {/* Badge row */}
               <div className="flex flex-wrap gap-2 mb-8">
                 {[
-                  { icon: "🤖", label: isSpanish ? "Aprendizaje con apoyo de IA" : "AI-Supported Learning" },
-                  { icon: "🌍", label: isSpanish ? "Comunidad internacional" : "International Community" },
-                  { icon: "🏆", label: isSpanish ? "Rutas académicas y creativas" : "Academic & Creative Pathways" },
+                  { icon: "✦", label: positioningCopy.badgeLabels[0] },
+                  { icon: "◌", label: positioningCopy.badgeLabels[1] },
+                  { icon: "◎", label: positioningCopy.badgeLabels[2] },
                 ].map((b) => (
                   <motion.span
                     key={b.label}
@@ -186,17 +225,17 @@ export default function Home() {
               </div>
 
               <h1 className="text-5xl lg:text-7xl font-black mb-6 leading-[1.05] tracking-tight text-gray-900">
-                {t("home.hero.title1")}{" "}
+                {positioningCopy.heroLead}{" "}
                 <span className="bg-gradient-to-r from-teal-600 via-emerald-500 to-cyan-600 bg-clip-text text-transparent block">
-                  {t("home.hero.title2")}
+                  {positioningCopy.heroAccent}
                 </span>
                 <span className="bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent">
-                  {t("home.hero.title3")}
+                  {positioningCopy.heroEnd}
                 </span>
               </h1>
 
               <p className="text-lg lg:text-xl text-gray-600 mb-10 max-w-lg leading-relaxed font-medium">
-                {t("home.hero.subtitle")}
+                {positioningCopy.heroBody}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 mb-12">
@@ -206,8 +245,8 @@ export default function Home() {
                     size="lg"
                     className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg hover:shadow-2xl transition-all font-semibold text-base px-8"
                   >
-                    <a href="/apply">
-                      {t("home.hero.cta1")} <ArrowRight className="w-5 h-5 ml-2" />
+                    <a href="/schedule-visit">
+                      {positioningCopy.tour} <ArrowRight className="w-5 h-5 ml-2" />
                     </a>
                   </Button>
                 </motion.div>
@@ -218,8 +257,8 @@ export default function Home() {
                     variant="outline"
                     className="border-2 border-teal-600 text-teal-700 hover:bg-teal-50 font-semibold text-base px-8"
                   >
-                    <a href="/apply">
-                      {t("home.hero.cta2")}
+                    <a href="#family-pathways">
+                      {positioningCopy.explore}
                     </a>
                   </Button>
                 </motion.div>
@@ -299,6 +338,62 @@ export default function Home() {
           VIDEO CAROUSEL — student & director testimonials
       ═══════════════════════════════════════════════════════════════════════ */}
       <VideoCarousel />
+
+      {/* Future-ready family positioning */}
+      <section id="family-pathways" className="relative overflow-hidden bg-slate-950 py-24 lg:py-32">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(20,184,166,0.22),transparent_30%),radial-gradient(circle_at_88%_75%,rgba(168,85,247,0.18),transparent_28%)]" />
+        <div className="container relative z-10">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.55 }} className="mx-auto max-w-3xl text-center">
+            <p className="text-sm font-bold uppercase tracking-[0.22em] text-teal-300">{positioningCopy.differenceLabel}</p>
+            <h2 className="mt-5 text-4xl font-black leading-tight text-white lg:text-6xl">{positioningCopy.differenceTitle}</h2>
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">{positioningCopy.differenceBody}</p>
+          </motion.div>
+
+          <div className="mt-14 grid gap-5 md:grid-cols-3">
+            {positioningCopy.pillars.map((pillar, index) => {
+              const Icon = [Users, Cpu, Languages][index];
+              return <motion.div key={pillar.title} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.08 }} className="rounded-3xl border border-white/10 bg-white/[0.06] p-7 backdrop-blur-sm">
+                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-400/15 text-teal-200"><Icon className="h-6 w-6" /></div>
+                <h3 className="mt-6 text-xl font-black text-white">{pillar.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-slate-300">{pillar.body}</p>
+              </motion.div>;
+            })}
+          </div>
+
+          <div className="mt-14 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.045]">
+            <div className="grid border-b border-white/10 bg-white/[0.06] px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-300 sm:grid-cols-2 sm:px-8">
+              <span>{isSpanish ? "Modelo escolar tradicional" : "Traditional school model"}</span>
+              <span className="mt-2 text-teal-300 sm:mt-0">{isSpanish ? "El enfoque de Universal One" : "The Universal One approach"}</span>
+            </div>
+            {positioningCopy.comparison.map((row) => <div key={row.traditional} className="grid gap-2 border-b border-white/10 px-6 py-5 last:border-0 sm:grid-cols-2 sm:gap-8 sm:px-8"><p className="text-sm leading-relaxed text-slate-400">{row.traditional}</p><p className="text-sm font-semibold leading-relaxed text-white">{row.uoia}</p></div>)}
+          </div>
+        </div>
+      </section>
+
+      {/* Campus and flexible learning pathways */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-teal-50 via-white to-violet-50 py-24 lg:py-32">
+        <div className="container relative z-10">
+          <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mx-auto max-w-3xl text-center">
+            <p className="text-sm font-bold uppercase tracking-[0.22em] text-teal-700">{positioningCopy.pathwayLabel}</p>
+            <h2 className="mt-5 text-4xl font-black leading-tight text-slate-900 lg:text-5xl">{positioningCopy.pathwayTitle}</h2>
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">{positioningCopy.pathwayBody}</p>
+          </motion.div>
+          <div className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-2">
+            <motion.div initial={{ opacity: 0, x: -18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="rounded-3xl border border-teal-200 bg-white p-8 shadow-xl shadow-teal-950/5">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-100 text-2xl">🌿</div>
+              <h3 className="mt-6 text-2xl font-black text-slate-900">{positioningCopy.meridaTitle}</h3>
+              <p className="mt-3 min-h-20 text-sm leading-relaxed text-slate-600">{positioningCopy.meridaBody}</p>
+              <Button asChild className="mt-7 bg-teal-600 font-bold hover:bg-teal-700"><a href="/schedule-visit">{positioningCopy.meridaCta} <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
+            </motion.div>
+            <motion.div initial={{ opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="rounded-3xl border border-violet-200 bg-white p-8 shadow-xl shadow-violet-950/5">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-violet-100 text-2xl">🌐</div>
+              <h3 className="mt-6 text-2xl font-black text-slate-900">{positioningCopy.onlineTitle}</h3>
+              <p className="mt-3 min-h-20 text-sm leading-relaxed text-slate-600">{positioningCopy.onlineBody}</p>
+              <Button asChild variant="outline" className="mt-7 border-violet-300 text-violet-800 hover:bg-violet-50"><a href="/contact">{positioningCopy.onlineCta} <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
+            </motion.div>
+          </div>
+        </div>
+      </section>
 
       {/* ═══════════════════════════════════════════════════════════════════════
           FEATURED AI ACADEMY

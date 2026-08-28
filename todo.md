@@ -460,6 +460,14 @@
 - [x] Retain access to all core public pages while reducing visible top-level menu clutter
 - [x] Validate desktop and mobile menu behavior, then save a checkpoint
 
+## Sprint: Future-Ready Family Positioning
+- [x] Reframe homepage messaging around individualized mastery rather than traditional seat-time schooling
+- [x] Add an evidence-aware explanation of UOIA’s focused academic blocks, progress visibility, and mastery approach
+- [x] Introduce clear pathways for families seeking a Mérida campus experience or flexible online learning
+- [x] Emphasize daily language learning and an international peer community without unsupported outcome promises
+- [x] Add high-intent calls to action for campus tours, admissions, and family conversations
+- [x] Validate the repositioned homepage on desktop and mobile, then save a checkpoint
+
 ## Sprint: Professional Domain Email Configuration
 - [ ] Identify the active mailbox provider and source of the domain-not-authorized sending error
 - [ ] Provide the Namecheap DNS records and provider-side settings required for professional outbound and inbound mail
