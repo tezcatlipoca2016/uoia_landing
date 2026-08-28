@@ -465,6 +465,48 @@ export default function AdminDashboard() {
                   {/* Scholarship Info — intentional duplicate anchor removed */}
                   {false && null}
 
+                  {/* Scholarship request — submitted family financial-consideration details */}
+                  {detail.application.scholarshipRequest && (
+                    <section className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
+                      <div className="flex items-start gap-3 mb-4">
+                        <div className="w-9 h-9 rounded-lg bg-amber-400/15 flex items-center justify-center shrink-0">
+                          <Award className="w-5 h-5 text-amber-300" />
+                        </div>
+                        <div>
+                          <h3 className="text-amber-200 font-bold">Scholarship / Beca Requested</h3>
+                          <p className="text-white/60 text-xs leading-relaxed mt-0.5">Family-submitted information for the Admissions Committee's individual review. An application does not guarantee an award.</p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        {detail.application.monthlyBudget && (
+                          <div className="bg-black/10 rounded-lg p-3">
+                            <div className="text-white/40 text-xs uppercase tracking-wider">Monthly Budget</div>
+                            <div className="text-white font-semibold mt-1">{detail.application.monthlyBudget}</div>
+                          </div>
+                        )}
+                        {detail.application.gradesDescription && (
+                          <div className="bg-black/10 rounded-lg p-3">
+                            <div className="text-white/40 text-xs uppercase tracking-wider">Academic Record</div>
+                            <div className="text-white font-semibold mt-1 whitespace-pre-wrap">{detail.application.gradesDescription}</div>
+                          </div>
+                        )}
+                        {detail.application.extracurriculars && (
+                          <div className="bg-black/10 rounded-lg p-3 sm:col-span-2">
+                            <div className="text-white/40 text-xs uppercase tracking-wider">Activities &amp; Achievements</div>
+                            <div className="text-white font-semibold mt-1 whitespace-pre-wrap">{detail.application.extracurriculars}</div>
+                          </div>
+                        )}
+                        {detail.application.scholarshipEssay && (
+                          <div className="bg-black/10 rounded-lg p-3 sm:col-span-2">
+                            <div className="text-white/40 text-xs uppercase tracking-wider">Family Statement</div>
+                            <p className="text-white/80 text-sm leading-relaxed mt-1 whitespace-pre-wrap">{detail.application.scholarshipEssay}</p>
+                          </div>
+                        )}
+                      </div>
+                    </section>
+                  )}
+
                   {/* Scholarship Info */}
                   {detail.application.scholarshipName && (
                     <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
