@@ -239,7 +239,7 @@ export default function About() {
           </motion.div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { flag: "🇲🇽", city: "Mérida", country: "Mexico", desc: "Flagship campus in the cultural heart of the Yucatán Peninsula. Residency with housing: $850 USD / MX$26,000 per month. Onsite campus (no housing): MX$15,000 per month.", tuition: "From MX$15,000 / mo" },
+              { flag: "🇲🇽", city: "Mérida", country: "Mexico", desc: "Flagship campus in the cultural heart of the Yucatán Peninsula. Residential program with student housing: MX$25,000 per month. Day-student campus tuition (no housing): MX$15,000 per month.", tuition: "MX$15,000–MX$25,000 / mo" },
               { flag: "🇺🇸", city: "Dallas", country: "USA", desc: "Athletic residency program in the heart of Texas", tuition: "$1,500 / residency" },
               { flag: "🇺🇸", city: "Denver", country: "USA", desc: "Gap year residency program in the Rocky Mountain city of Denver, Colorado", tuition: "$1,500 / residency" },
             ].map((campus, i) => (

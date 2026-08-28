@@ -119,7 +119,7 @@
 - [ ] Build dedicated /camps page with all four seasonal sessions
 - [ ] Show MX$1,500/week pricing, 9AM–1PM Mon–Fri, limited spots
 - [ ] Add Camps link to NavBar Academy dropdown
-- [ ] Update Mérida tuition to MX$15,000/month in all displayed locations
+- [x] Update Mérida tuition to MX$15,000/month in all displayed locations
 
 ## Sprint: 7 New Campus Photos Placed
 - [x] Upload 7 new campus photos to CDN (playground_nature, medal_girl, chess_tournament, taekwondo, botany_garden, mural_art, guitar_music)
