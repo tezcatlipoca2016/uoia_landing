@@ -1,8 +1,10 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import Footer from "@/components/Footer";
+import CommunitySlideshow from "@/components/CommunitySlideshow";
 import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
 import ProgramStats from "@/components/ProgramStats";
+import SocialMediaHub from "@/components/SocialMediaHub";
 import VideoCarousel from "@/components/VideoCarousel";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,7 +24,7 @@ const staggerContainer = {
 };
 
 // ─── Day in the Life schedule blocks ─────────────────────────────────────────
-const daySchedule = [
+const dayScheduleEnglish = [
   {
     time: "8:00 – 8:20",
     subject: "Mathematics",
@@ -66,7 +68,7 @@ const daySchedule = [
 ];
 
 // ─── Program cards ────────────────────────────────────────────────────────────
-const programs = [
+const programsEnglish = [
   {
     emoji: "🤖",
     title: "AI Academy",
@@ -186,6 +188,28 @@ export default function Home() {
     meridaTitle: "Join us in Mérida", meridaBody: "Experience an international school community with focused academics, daily languages, STEAM, and campus life in Yucatán.", meridaCta: "Explore the Mérida campus",
     onlineTitle: "Connect through flexible learning", onlineBody: "Keep your child connected to an international community and guided learning experience, even when relocation is not the right step yet.", onlineCta: "Talk with Admissions",
   };
+  const daySchedule = isSpanish ? [
+    { time: "8:00 – 8:20", subject: "Matemáticas", icon: Calculator, color: "from-blue-500 to-indigo-600", lightBg: "bg-blue-50 border-blue-200", desc: "Matemáticas adaptativas: aritmética, álgebra, geometría y resolución de problemas" },
+    { time: "8:25 – 8:45", subject: "Lectura y comprensión", icon: BookOpen, color: "from-purple-500 to-pink-600", lightBg: "bg-purple-50 border-purple-200", desc: "Lectura guiada con IA, ajustada al nivel del estudiante y con ejercicios de comprensión" },
+    { time: "8:50 – 9:10", subject: "Mecanografía y teclado", icon: Keyboard, color: "from-orange-500 to-red-600", lightBg: "bg-orange-50 border-orange-200", desc: "Práctica de escritura al tacto con precisión y velocidad progresivas" },
+    { time: "8:50 – 9:10", subject: "Escritura y expresión", icon: PenTool, color: "from-teal-500 to-emerald-600", lightBg: "bg-teal-50 border-teal-200", desc: "Escritura creativa, ensayos y diarios, con retroalimentación sobre estructura y estilo" },
+    { time: "9:40 – 10:00", subject: "Idiomas (Políglota)", icon: Languages, color: "from-yellow-500 to-orange-600", lightBg: "bg-yellow-50 border-yellow-200", desc: "Español, inglés o un tercer idioma, con el currículo de LIOTA Institute" },
+  ] : dayScheduleEnglish;
+  const programs = isSpanish ? [
+    { emoji: "🤖", title: "Academia de IA", tag: "Programa insignia", tagColor: "bg-blue-100 text-blue-700 border-blue-200", color: "from-blue-500 to-indigo-600", cardBg: "bg-white border-blue-100 hover:border-blue-300", desc: "Aprendizaje con IA para edades de 5 a 18 años, con currículo adaptativo, proyectos reales y una jornada escolar estructurada.", skills: ["Currículo de IA adaptativa", "Método Pomodoro", "Proyectos STEAM", "Programación y robótica"], href: "/ai-academy" },
+    { emoji: "🌍", title: "Instituto Políglota", tag: "Socio LIOTA", tagColor: "bg-yellow-100 text-yellow-700 border-yellow-200", color: "from-yellow-500 to-orange-500", cardBg: "bg-white border-yellow-100 hover:border-yellow-300", desc: "Explora español, inglés, francés o mandarín con el currículo Polyglot Magic y una práctica lingüística guiada.", skills: ["Español", "Inglés", "Francés", "Magic Languages Key"], href: "/polyglot" },
+    { emoji: "✈️", title: "Programa de año sabático", tag: "Edades 16–22", tagColor: "bg-emerald-100 text-emerald-700 border-emerald-200", color: "from-emerald-500 to-teal-600", cardBg: "bg-white border-emerald-100 hover:border-emerald-300", desc: "Un año sabático internacional que reúne aprendizaje, viajes, emprendimiento y servicio comunitario.", skills: ["Viajes internacionales", "Emprendimiento", "Servicio comunitario", "Liderazgo"], href: "/gap-year" },
+    { emoji: "🏆", title: "Atletismo y liderazgo", tag: "Deportes de alto nivel", tagColor: "bg-red-100 text-red-700 border-red-200", color: "from-red-500 to-rose-600", cardBg: "bg-white border-red-100 hover:border-red-300", desc: "Fútbol americano, baloncesto, atletismo y artes marciales junto con liderazgo y desarrollo académico.", skills: ["Fútbol americano", "Baloncesto", "Atletismo", "Liderazgo"], href: "/athletics" },
+    { emoji: "🎸", title: "Artes y música", tag: "Estudio creativo", tagColor: "bg-pink-100 text-pink-700 border-pink-200", color: "from-pink-500 to-purple-600", cardBg: "bg-white border-pink-100 hover:border-pink-300", desc: "Guitarra, teclado, batería y voz, con oportunidades para formar bandas, escribir música y presentarse en eventos escolares.", skills: ["Guitarra", "Teclado", "Batería", "Composición"], href: "/ai-academy" },
+    { emoji: "⛺", title: "Campamentos LIOTA", tag: "Programa asociado", tagColor: "bg-amber-100 text-amber-700 border-amber-200", color: "from-amber-500 to-orange-500", cardBg: "bg-white border-amber-100 hover:border-amber-300", desc: "Campamentos de verano e invierno en Mérida con arte, STEM, deportes, videojuegos e idiomas para edades de 4 a 18 años.", skills: ["Campamento de verano", "Campamento de invierno", "Copa FTI", "Edades 4–18"], href: "https://liotacamps.com", external: true },
+  ] : programsEnglish;
+  const dayCopy = isSpanish ? {
+    label: "Un día en la vida en UOIA", lead: "La mañana de tu hijo,", accent: "reinventada", body: "La Academia de IA combina cinco sesiones de 20 minutos cada mañana: adaptativas, dinámicas y con propósito.", session: "Sesión", electives: "Optativas de talleres STEAM", electiveBody: "Negocios y finanzas · Música y banda · Ajedrez · Robótica · Atletismo · Artes visuales: los estudiantes eligen sus intereses.", fullSchedule: "Ver el horario completo",
+    programsLabel: "Nuestros programas", programsLead: "Encuentra tu", programsAccent: "camino ideal", programsBody: "Seis programas creados en torno a las fortalezas, intereses y metas de tu hijo, dentro de una misma comunidad.", learnMore: "Conoce más", visitCamps: "Visita liotacamps.com", apply: "Solicita admisión a cualquier programa",
+  } : {
+    label: "A Day in the Life at UOIA", lead: "Your Child's Morning,", accent: "Reimagined", body: "Our Pomodoro-based AI Academy runs five focused 20-minute sessions every morning — each one adaptive, engaging, and purposeful.", session: "Session", electives: "STEAM Workshop Electives", electiveBody: "Business & Finance · Music & Band · Chess · Robotics · Athletics · Visual Arts — students choose their passion.", fullSchedule: "See Full Schedule",
+    programsLabel: "Our Programs", programsLead: "Find Your", programsAccent: "Perfect Path", programsBody: "Six distinct programs built around your child's strengths, passions, and goals — all under one roof.", learnMore: "Learn more", visitCamps: "Visit liotacamps.com", apply: "Apply to Any Program",
+  };
 
   return (
     <div className="w-full overflow-hidden bg-white">
@@ -266,14 +290,14 @@ export default function Home() {
               </div>
 
               {/* Stats */}
-              <motion.div variants={fadeInUp} className="flex flex-wrap gap-8 pt-8 border-t border-gray-200">
+              <motion.div variants={fadeInUp} className="grid grid-cols-2 gap-x-4 gap-y-6 pt-8 sm:grid-cols-4 sm:gap-x-5 border-t border-gray-200">
                 {[
                   { number: "IA", label: isSpanish ? "Apoyo adaptativo" : "Adaptive support" },
                   { number: "ES / EN", label: isSpanish ? "Enfoque bilingüe" : "Bilingual focus" },
                   { number: "STEAM", label: isSpanish ? "Aprendizaje práctico" : "Hands-on learning" },
-                  { number: "1:1", label: isSpanish ? "Revisión de admisiones" : "Admissions review" },
+                  { number: "1:1", label: isSpanish ? "Revisión individual" : "Individual review" },
                 ].map((stat, idx) => (
-                  <motion.div key={idx} whileHover={{ scale: 1.1 }}>
+                  <motion.div key={idx} whileHover={{ scale: 1.06 }}>
                     <div className="text-3xl lg:text-4xl font-black bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">
                       {stat.number}
                     </div>
@@ -292,13 +316,7 @@ export default function Home() {
               whileHover={{ scale: 1.02 }}
               transition={{ duration: 0.3 }}
             >
-              <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-                <img
-                  src="/manus-storage/uoia_beach_group_1d5b2854.webp"
-                  alt="UOIA Global Citizens — students and families at the Yucatán coast"
-                  className="w-full h-auto"
-                />
-              </div>
+              <CommunitySlideshow isSpanish={isSpanish} />
 
               {/* Floating badge — globe */}
               <motion.div
@@ -339,6 +357,8 @@ export default function Home() {
           VIDEO CAROUSEL — student & director testimonials
       ═══════════════════════════════════════════════════════════════════════ */}
       <VideoCarousel />
+
+      <SocialMediaHub isSpanish={isSpanish} />
 
       <ProgramStats />
 
@@ -448,16 +468,16 @@ export default function Home() {
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-100 border border-teal-200 text-teal-700 text-sm font-semibold mb-6">
               <Zap className="w-4 h-4" />
-              A Day in the Life at UOIA
+              {dayCopy.label}
             </div>
             <h2 className="text-4xl lg:text-5xl font-black text-gray-900 mb-4">
-              Your Child's Morning,{" "}
+              {dayCopy.lead}{" "}
               <span className="bg-gradient-to-r from-teal-600 to-emerald-500 bg-clip-text text-transparent">
-                Reimagined
+                {dayCopy.accent}
               </span>
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Our Pomodoro-based AI Academy runs five focused 20-minute sessions every morning — each one adaptive, engaging, and purposeful.
+              {dayCopy.body}
             </p>
           </motion.div>
 
@@ -480,7 +500,7 @@ export default function Home() {
                 <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${block.color}`} />
 
                 <div className="text-xs text-gray-400 font-bold uppercase tracking-widest mb-3">
-                  Session {idx + 1}
+                  {dayCopy.session} {idx + 1}
                 </div>
 
                 <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${block.color} flex items-center justify-center mb-3 shadow-md`}>
@@ -504,9 +524,9 @@ export default function Home() {
           >
             <div>
               <div className="text-xs text-teal-600 font-bold uppercase tracking-widest mb-1">10:00 AM – 1:00 PM</div>
-              <h3 className="text-lg font-black text-gray-900 mb-1">STEAM Workshop Electives</h3>
+              <h3 className="text-lg font-black text-gray-900 mb-1">{dayCopy.electives}</h3>
               <p className="text-gray-600 text-sm">
-                Business & Finance · Music & Band · Chess · Robotics · Athletics · Visual Arts — students choose their passion.
+                {dayCopy.electiveBody}
               </p>
             </div>
             <Button
@@ -514,7 +534,7 @@ export default function Home() {
               className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold shrink-0 shadow-md"
             >
               <a href="/ai-academy">
-                See Full Schedule <ArrowRight className="w-4 h-4 ml-2" />
+                {dayCopy.fullSchedule} <ArrowRight className="w-4 h-4 ml-2" />
               </a>
             </Button>
           </motion.div>
@@ -537,16 +557,16 @@ export default function Home() {
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-100 border border-purple-200 text-purple-700 text-sm font-semibold mb-6">
               <Star className="w-4 h-4" />
-              Our Programs
+              {dayCopy.programsLabel}
             </div>
             <h2 className="text-4xl lg:text-5xl font-black text-gray-900 mb-4">
-              Find Your{" "}
+              {dayCopy.programsLead}{" "}
               <span className="bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent">
-                Perfect Path
+                {dayCopy.programsAccent}
               </span>
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Six distinct programs built around your child's strengths, passions, and goals — all under one roof.
+              {dayCopy.programsBody}
             </p>
           </motion.div>
 
@@ -598,9 +618,9 @@ export default function Home() {
                 {/* CTA link */}
                 <div className="flex items-center gap-1.5 text-sm font-bold text-gray-400 group-hover:text-teal-600 transition-colors">
                   {prog.external ? (
-                    <>Visit liotacamps.com <ExternalLink className="w-4 h-4" /></>
+                    <>{dayCopy.visitCamps} <ExternalLink className="w-4 h-4" /></>
                   ) : (
-                    <>Learn more <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></>
+                    <>{dayCopy.learnMore} <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></>
                   )}
                 </div>
               </motion.a>
@@ -620,7 +640,7 @@ export default function Home() {
               className="bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 text-white font-bold px-10 shadow-lg"
             >
               <a href="/apply">
-                Apply to Any Program <ArrowRight className="w-5 h-5 ml-2" />
+                {dayCopy.apply} <ArrowRight className="w-5 h-5 ml-2" />
               </a>
             </Button>
           </motion.div>
@@ -741,13 +761,21 @@ export default function Home() {
           </motion.div>
 
           <motion.div
-            className="grid grid-cols-1 md:grid-cols-3 gap-8"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
             viewport={{ once: true }}
           >
             {[
+              {
+                label: isSpanish ? "Recomendaciones verificadas" : "Verified recommendations",
+                title: isSpanish ? "Consulta recomendaciones reales en Facebook." : "Read real recommendations on Facebook.",
+                body: isSpanish ? "La página oficial de Universal One muestra recomendaciones públicas de familias y miembros de la comunidad. Consulta la fuente original para conocer el contexto completo." : "Universal One’s official Facebook page shares public recommendations from families and community members. Visit the source for the full context.",
+                action: isSpanish ? "Abrir recomendaciones de Facebook" : "Open Facebook recommendations",
+                href: "https://www.facebook.com/universaloneacademy/reviews",
+                external: true,
+              },
               {
                 label: isSpanish ? "Historias en video" : "Recorded stories",
                 title: isSpanish ? "Conoce la vida en UOIA desde nuestra comunidad." : "See UOIA life through our community stories.",

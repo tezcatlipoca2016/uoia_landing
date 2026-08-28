@@ -279,6 +279,24 @@
 - [x] TypeScript check (0 errors) and tests (17/17 passing)
 - [ ] Save checkpoint
 
+## Sprint: Program Stats Alignment
+- [x] Align the language-score and 1:1 review metric cards with the primary Program Stats row on responsive widths
+- [x] Verify the Program Stats component at tablet, desktop, and mobile sizes; add regression coverage and save a checkpoint
+
+## Sprint: Two-Hour Results-Led Learning Proof
+- [x] Reframe the Program Stats section around UOIA’s focused two-hour ed-tech learning model and its verified output metrics
+- [x] Present a clear, non-comparative explanation of how focused adaptive blocks differ from a conventional longer school day
+- [x] Improve the visual hierarchy so results and the two-hour model communicate immediately
+- [x] Align all Program Stats metric cards within the redesigned results section
+- [x] Verify the results-led section at desktop and mobile sizes, add regression coverage, and save a checkpoint
+
+## Sprint: Active Locations & Pricing Correction
+- [x] Remove all public references to England and Vienna, Austria as active UOIA network locations
+- [x] Retain Mérida, Mexico; Dallas, USA; and Denver, Colorado, USA as the active public locations
+- [x] Present the Mérida monthly options in the requested order: MX$15,000 day student, MX$25,000 residential with housing, then Scholarships / Becas
+- [x] Add the Denver program cost of USD $1,500 per month for five months only in the correct Denver program context
+- [x] Validate public location and pricing copy, add regression coverage, and save a checkpoint
+
 ## Sprint: AI Academy Electives Expansion — Three Tracks
 - [x] Add new electives: Graphic Design, Video Production & Editing, YouTube Channel Management, Podcast & Blog Studio, Photography, Animation & Motion Graphics, 3D Printing & Design, Drone Piloting, AI & Prompt Engineering, Vibe Coding, Public Speaking & Debate, Cooking & Nutrition Science, Mindfulness & Emotional Intelligence
 - [x] Reorganize electives section into three tracks: Elementary (6-week rotation wheel), Middle School (student-selected), High School (student-selected)
@@ -468,11 +486,39 @@
 - [x] Add high-intent calls to action for campus tours, admissions, and family conversations
 - [x] Validate the repositioned homepage on desktop and mobile, then save a checkpoint
 
+## Sprint: Spanish Localization of Future-Ready Homepage
+- [ ] Audit the new future-ready homepage sections for English copy that appears in Spanish mode
+- [ ] Add native Spanish copy for all remaining pathway, AI Academy, and daily-learning messages
+- [ ] Validate English and Spanish homepage states, add regression coverage, and save a checkpoint
+
+## Sprint: AI Academy Priority & Real Community Content
+- [ ] Review the official UOIA Facebook page for real public posts or reviews suitable for attribution and reuse
+- [ ] Move the AI Academy and focused two-hour ed-tech learning model into the first public homepage viewport
+- [ ] Explain the academic approach with verified program metrics and precise, non-comparative language
+- [ ] Add usable, attributable public Facebook community content only when permission and source context are clear
+- [ ] Validate desktop and mobile homepage hierarchy, add regression coverage, and save a checkpoint
+
+## Sprint: Spanish S.T.E.A.M. Terminology
+- [ ] Replace Spanish-facing “VAPOR” labels with “S.T.E.A.M.”
+- [ ] Verify the corrected label in the public Spanish homepage view and save a checkpoint
+
 ## Sprint: Public Testimonial Compliance
 - [x] Audit public website copy for hard-coded customer testimonials, names, or ratings
 - [x] Remove fabricated reviews and ratings from all public components
 - [x] Replace removed testimonials with compliant links to recorded community stories or factual school information
 - [x] Add regression coverage and verify the updated public pages
+
+## Sprint: Authentic Community Slideshow & Social Media
+- [x] Upload the six supplied UOIA student and community photos to project storage
+- [x] Build an accessible, auto-rotating homepage slideshow with pause, previous, next, and slide-selection controls
+- [x] Use factual captions for the supplied campus, makerspace, athletics, and community photos
+- [x] Add a polished social-media area with official Facebook and Instagram links
+- [x] Validate the slideshow and social links at desktop and mobile sizes, add tests, and save a checkpoint
+
+## Sprint: Live Facebook Recommendations
+- [x] Add a dynamic, source-attributed Facebook recommendations area linking to the official UOIA reviews page
+- [x] Do not hard-code reviewer quotations, names, or ratings on the UOIA website
+- [x] Validate the Facebook review link and source context, add regression coverage, and save a checkpoint
 
 ## Sprint: Professional Domain Email Configuration
 - [ ] Identify the active mailbox provider and source of the domain-not-authorized sending error

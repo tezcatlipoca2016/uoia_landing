@@ -11,9 +11,9 @@ import NavBar from "@/components/NavBar";
 import { MapPin, Phone, Mail, Globe, Facebook, Instagram, ArrowRight } from "lucide-react";
 
 const CAMPUSES = [
-  { city: "Conkal", country: "Mexico", flag: "🇲🇽", address: "Calle 18 101, 97345 Conkal, Yucatán", currency: "Main Campus · Open Mon–Fri 8AM–5PM" },
-  { city: "Dallas", country: "USA", flag: "🇺🇸", address: "Dallas, Texas, USA", currency: "$1,500 / residency" },
-  { city: "Denver", country: "USA", flag: "🇺🇸", address: "Denver, Colorado, USA", currency: "$1,500 / residency" },
+  { city: "Mérida", country: "Mexico", flag: "🇲🇽", address: "Calle 18 101, 97345 Conkal, Yucatán", currency: "Day Student: MX$15,000/mo · Residential: MX$25,000/mo" },
+  { city: "Dallas", country: "USA", flag: "🇺🇸", address: "Dallas, Texas, USA", currency: "Residency details confirmed by Admissions" },
+  { city: "Denver", country: "USA", flag: "🇺🇸", address: "Denver, Colorado, USA", currency: "USD $1,500/month · 5-month program" },
 ];
 
 export default function Contact() {

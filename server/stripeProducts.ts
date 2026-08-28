@@ -1,6 +1,6 @@
 /**
  * UOIA Program Pricing & Stripe Product Definitions
- * Residency programs: $1,500 USD / €1,500 EUR / £1,500 GBP
+ * United States residency programs: $1,500 USD per month
  * Mérida local program: $15,000 MXN per month
  */
 
@@ -32,14 +32,12 @@ export const PROGRAMS: Program[] = [
     features: [
       "Trilingual immersion (English, Spanish + 1 more)",
       "Solarpunk STEAM foundation",
-      "Global campus access (Dallas, Denver, Vienna)",
+      "U.S. campus access (Dallas and Denver)",
       "Personalized learning plan",
       "Monthly progress reports",
     ],
     prices: [
       { currency: "usd", amount: 150000, displayAmount: "$1,500", displayCurrency: "USD", label: "United States Dollar" },
-      { currency: "eur", amount: 150000, displayAmount: "€1,500", displayCurrency: "EUR", label: "Euro" },
-      { currency: "gbp", amount: 150000, displayAmount: "£1,500", displayCurrency: "GBP", label: "British Pound" },
     ],
   },
   {
@@ -56,8 +54,6 @@ export const PROGRAMS: Program[] = [
     ],
     prices: [
       { currency: "usd", amount: 150000, displayAmount: "$1,500", displayCurrency: "USD", label: "United States Dollar" },
-      { currency: "eur", amount: 150000, displayAmount: "€1,500", displayCurrency: "EUR", label: "Euro" },
-      { currency: "gbp", amount: 150000, displayAmount: "£1,500", displayCurrency: "GBP", label: "British Pound" },
     ],
   },
   {
@@ -74,8 +70,6 @@ export const PROGRAMS: Program[] = [
     ],
     prices: [
       { currency: "usd", amount: 150000, displayAmount: "$1,500", displayCurrency: "USD", label: "United States Dollar" },
-      { currency: "eur", amount: 150000, displayAmount: "€1,500", displayCurrency: "EUR", label: "Euro" },
-      { currency: "gbp", amount: 150000, displayAmount: "£1,500", displayCurrency: "GBP", label: "British Pound" },
     ],
   },
   {
@@ -100,16 +94,14 @@ export const PROGRAMS: Program[] = [
     description: "Ages 16–22 | Train. Compete. Transform. 9-month international athletic residency.",
     type: "residency",
     features: [
-      "6 months Mexico/USA training",
-      "3 months Austria residency",
-      "Professional match experience guarantee",
+      "Mexico and USA training pathway",
+      "Dallas or Denver residency planning",
+      "Professional match experience opportunities",
       "College recruitment support",
       "Academic continuation support",
     ],
     prices: [
       { currency: "usd", amount: 150000, displayAmount: "$1,500", displayCurrency: "USD", label: "United States Dollar" },
-      { currency: "eur", amount: 150000, displayAmount: "€1,500", displayCurrency: "EUR", label: "Euro" },
-      { currency: "gbp", amount: 150000, displayAmount: "£1,500", displayCurrency: "GBP", label: "British Pound" },
     ],
   },
 ];

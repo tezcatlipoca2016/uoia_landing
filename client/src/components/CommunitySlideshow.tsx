@@ -1,0 +1,107 @@
+import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+
+type CommunitySlideshowProps = {
+  isSpanish: boolean;
+};
+
+const slides = [
+  {
+    src: "/manus-storage/WhatsAppImage2026-06-23at9.05.07PM_b5b5963b.jpeg",
+    alt: "UOIA educator with students on the Mérida campus",
+    en: { title: "A school community that knows each learner", body: "Real people. Real mentoring. A place to grow." },
+    es: { title: "Una comunidad escolar que conoce a cada estudiante", body: "Personas reales. Acompañamiento real. Un lugar para crecer." },
+  },
+  {
+    src: "/manus-storage/WhatsAppImage2026-06-22at2.58.23PM(1)_1d27fb78.jpeg",
+    alt: "UOIA students working together with a hands-on classroom project",
+    en: { title: "Learning by making", body: "Curiosity, creativity, and hands-on work belong in every week." },
+    es: { title: "Aprender creando", body: "La curiosidad, la creatividad y el trabajo práctico forman parte de cada semana." },
+  },
+  {
+    src: "/manus-storage/WhatsAppImage2026-07-16at4.59.47PM_aa048ef9.jpeg",
+    alt: "UOIA students together in front of campus art",
+    en: { title: "International friendships, everyday", body: "A welcoming campus culture where students belong." },
+    es: { title: "Amistades internacionales todos los días", body: "Una cultura de campus acogedora donde los estudiantes pertenecen." },
+  },
+  {
+    src: "/manus-storage/740343477_1461815379314481_5096174174334504212_n_9a838419.jpg",
+    alt: "UOIA community gathering at the Yucatán coast",
+    en: { title: "Learning connected to life", body: "Community, culture, and the Yucatán are part of the experience." },
+    es: { title: "Aprendizaje conectado con la vida", body: "La comunidad, la cultura y Yucatán forman parte de la experiencia." },
+  },
+  {
+    src: "/manus-storage/740462135_1461814692647883_4355354669969808036_n_a96aba37.jpg",
+    alt: "UOIA students playing football together",
+    en: { title: "Teamwork beyond the classroom", body: "Movement, confidence, and connection matter too." },
+    es: { title: "Trabajo en equipo más allá del aula", body: "El movimiento, la confianza y la conexión también importan." },
+  },
+  {
+    src: "/manus-storage/uni1vday_4dbc8069.jpg",
+    alt: "UOIA students and educator at a community gathering",
+    en: { title: "A vibrant global community", body: "Families choose UOIA for learning with heart, purpose, and possibility." },
+    es: { title: "Una comunidad global vibrante", body: "Las familias eligen UOIA por un aprendizaje con corazón, propósito y posibilidades." },
+  },
+];
+
+export default function CommunitySlideshow({ isSpanish }: CommunitySlideshowProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const activeSlide = slides[activeIndex];
+  const copy = isSpanish ? activeSlide.es : activeSlide.en;
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (isPaused || prefersReducedMotion) return;
+    const timer = window.setInterval(() => setActiveIndex(current => (current + 1) % slides.length), 6200);
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
+  const goToSlide = (index: number) => setActiveIndex((index + slides.length) % slides.length);
+
+  return (
+    <div
+      className="relative aspect-[4/3] overflow-hidden rounded-3xl border-4 border-white bg-slate-950 shadow-2xl"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={isSpanish ? "Momentos de la comunidad UOIA" : "UOIA community moments"}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      <img
+        key={activeSlide.src}
+        src={activeSlide.src}
+        alt={activeSlide.alt}
+        className="h-full w-full object-cover animate-in fade-in duration-500"
+      />
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-transparent px-6 pb-6 pt-20">
+        <p className="max-w-md text-lg font-black leading-tight text-white sm:text-xl">{copy.title}</p>
+        <p className="mt-1 max-w-md text-sm leading-relaxed text-white/80">{copy.body}</p>
+      </div>
+      <div className="absolute inset-x-5 top-5 flex items-center justify-between gap-3">
+        <div className="rounded-full border border-white/30 bg-slate-950/55 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm">
+          {activeIndex + 1} / {slides.length}
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsPaused(value => !value)}
+          className="grid h-9 w-9 place-items-center rounded-full border border-white/30 bg-slate-950/55 text-white backdrop-blur-sm transition hover:bg-slate-950/80 focus:outline-none focus:ring-2 focus:ring-white"
+          aria-label={isPaused ? (isSpanish ? "Reanudar presentación" : "Resume slideshow") : (isSpanish ? "Pausar presentación" : "Pause slideshow")}
+        >
+          {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+        </button>
+      </div>
+      <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-3">
+        <button type="button" onClick={() => goToSlide(activeIndex - 1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/30 bg-slate-950/55 text-white backdrop-blur-sm transition hover:bg-slate-950/80 focus:outline-none focus:ring-2 focus:ring-white" aria-label={isSpanish ? "Foto anterior" : "Previous photo"}>
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <div className="flex items-center gap-1.5" aria-label={isSpanish ? "Seleccionar foto" : "Select photo"}>
+          {slides.map((slide, index) => <button key={slide.src} type="button" onClick={() => goToSlide(index)} aria-label={`${isSpanish ? "Ir a foto" : "Go to photo"} ${index + 1}`} aria-current={index === activeIndex ? "true" : undefined} className={`h-2.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-white ${index === activeIndex ? "w-6 bg-white" : "w-2.5 bg-white/55 hover:bg-white/80"}`} />)}
+        </div>
+        <button type="button" onClick={() => goToSlide(activeIndex + 1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/30 bg-slate-950/55 text-white backdrop-blur-sm transition hover:bg-slate-950/80 focus:outline-none focus:ring-2 focus:ring-white" aria-label={isSpanish ? "Siguiente foto" : "Next photo"}>
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,32 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const slideshowSource = readFileSync(resolve(process.cwd(), "client/src/components/CommunitySlideshow.tsx"), "utf8");
+const socialSource = readFileSync(resolve(process.cwd(), "client/src/components/SocialMediaHub.tsx"), "utf8");
+const homeSource = readFileSync(resolve(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
+
+describe("authentic community slideshow and social media", () => {
+  it("uses the six supplied UOIA images with accessible slideshow controls", () => {
+    expect(slideshowSource).toContain("WhatsAppImage2026-06-23at9.05.07PM_b5b5963b.jpeg");
+    expect(slideshowSource).toContain("WhatsAppImage2026-06-22at2.58.23PM(1)_1d27fb78.jpeg");
+    expect(slideshowSource).toContain("WhatsAppImage2026-07-16at4.59.47PM_aa048ef9.jpeg");
+    expect(slideshowSource).toContain("740343477_1461815379314481_5096174174334504212_n_9a838419.jpg");
+    expect(slideshowSource).toContain("740462135_1461814692647883_4355354669969808036_n_a96aba37.jpg");
+    expect(slideshowSource).toContain("uni1vday_4dbc8069.jpg");
+    expect(slideshowSource).toContain('aria-roledescription="carousel"');
+    expect(slideshowSource).toContain("Pause slideshow");
+    expect(slideshowSource).toContain("Previous photo");
+    expect(slideshowSource).toContain("Next photo");
+  });
+
+  it("links families to the official Facebook feed, live recommendations, and official Instagram", () => {
+    expect(socialSource).toContain("https://www.facebook.com/universaloneacademy");
+    expect(socialSource).toContain("https://www.facebook.com/universaloneacademy/reviews");
+    expect(socialSource).toContain("https://www.instagram.com/uone.international.academy/");
+    expect(socialSource).toContain("facebook.com/plugins/page.php");
+    expect(socialSource).not.toContain("My Kids start understanding");
+    expect(homeSource).toContain("<CommunitySlideshow isSpanish={isSpanish} />");
+    expect(homeSource).toContain("<SocialMediaHub isSpanish={isSpanish} />");
+  });
+});

@@ -38,9 +38,7 @@ async function seedPrograms() {
   if (existing.length > 0) return;
   await db.insert(programs).values([
     { name: "Mérida Campus Program", location: "merida", description: "Full STEAM curriculum at our flagship Mérida, Mexico campus", currency: "MXN", baseTuition: "15000.00" },
-    { name: "USA Residency Program", location: "usa_residency", description: "Athletic & academic residency in Dallas or Denver, USA", currency: "USD", baseTuition: "1500.00" },
-    { name: "UK Residency Camp", location: "uk_residency", description: "Nottingham, UK residential camp program", currency: "GBP", baseTuition: "1500.00" },
-    { name: "Austria Residency Camp", location: "austria_residency", description: "Vienna, Austria European immersion program", currency: "EUR", baseTuition: "1500.00" },
+    { name: "USA Residency Program", location: "usa_residency", description: "Dallas and Denver learning residency pathway; Denver program: USD $1,500 per month for five months", currency: "USD", baseTuition: "1500.00" },
   ]);
 }
 

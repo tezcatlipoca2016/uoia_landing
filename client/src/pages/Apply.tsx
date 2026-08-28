@@ -26,8 +26,6 @@ const STRIPE_PROGRAMS = [
 
 const CURRENCY_OPTIONS = [
   { value: "usd", label: "USD — $1,500", flag: "🇺🇸" },
-  { value: "eur", label: "EUR — €1,500", flag: "🇪🇺" },
-  { value: "gbp", label: "GBP — £1,500", flag: "🇬🇧" },
 ];
 
 const MERIDA_CURRENCY = { value: "mxn", label: "MXN — $15,000/mo", flag: "🇲🇽" };
@@ -37,7 +35,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
 };
 
 const LOCATION_FLAGS: Record<string, string> = {
-  merida: "🇲🇽", usa_residency: "🇺🇸", uk_residency: "🇬🇧", austria_residency: "🇦🇹",
+  merida: "🇲🇽", usa_residency: "🇺🇸",
 };
 
 const STATUS_STEPS = [
@@ -687,8 +685,8 @@ export default function Apply() {
           </h2>
           <p className="mb-4 text-sm leading-relaxed text-white/55">{language === "es" ? "Sin información personal ni pago en este paso." : "No personal information or payment is requested at this step."}</p>
 
-          {/* Mérida School Year Tuition — scholarship-first, prices revealed on selection */}
-          <section id="tuition" className="bg-gradient-to-br from-orange-500/20 to-yellow-500/20 border border-orange-400/40 rounded-2xl p-5">
+          {/* Mérida School Year Tuition — prices revealed on selection */}
+          <section id="tuition" className="flex flex-col bg-gradient-to-br from-orange-500/20 to-yellow-500/20 border border-orange-400/40 rounded-2xl p-5">
             <div className="flex items-center gap-2 mb-4">
               <span className="text-2xl">🇲🇽</span>
               <div>
@@ -697,8 +695,8 @@ export default function Apply() {
               </div>
             </div>
 
-            {/* Scholarship content intentionally appears before tuition options */}
-            <div id="scholarships" className="bg-amber-400/10 border border-amber-300/30 rounded-xl p-4 mb-4">
+            {/* Scholarship content appears after both tuition options */}
+            <div id="scholarships" className="order-3 mt-4 bg-amber-400/10 border border-amber-300/30 rounded-xl p-4">
               <div className="flex items-start gap-3">
                 <div className="w-9 h-9 rounded-lg bg-amber-400/15 flex items-center justify-center shrink-0">
                   <Award className="w-5 h-5 text-amber-300" />
@@ -723,12 +721,12 @@ export default function Apply() {
               </Button>
             </div>
 
-            <p className="text-white/65 text-xs leading-relaxed mb-3">
+            <p className="order-1 text-white/65 text-xs leading-relaxed mb-3">
               Choose an enrollment option to see monthly tuition. Both options include UOIA's bilingual STEAM curriculum, Polyglot language program, and campus activities.
             </p>
 
-            <Accordion type="single" collapsible className="space-y-3">
-              <AccordionItem value="residential" className="rounded-xl border border-white/15 bg-white/5 px-3 last:border-b">
+            <Accordion type="single" collapsible className="order-2 flex flex-col gap-3">
+              <AccordionItem value="residential" className="order-2 rounded-xl border border-white/15 bg-white/5 px-3 last:border-b">
                 <AccordionTrigger className="py-3 hover:no-underline [&>svg]:text-orange-300">
                   <div className="pr-3">
                     <div className="text-white text-sm font-black">🏠 Residential Program — With Housing</div>
@@ -746,7 +744,7 @@ export default function Apply() {
                 </AccordionContent>
               </AccordionItem>
 
-              <AccordionItem value="day-student" className="rounded-xl border border-white/15 bg-white/5 px-3 last:border-b">
+              <AccordionItem value="day-student" className="order-1 rounded-xl border border-white/15 bg-white/5 px-3 last:border-b">
                 <AccordionTrigger className="py-3 hover:no-underline [&>svg]:text-orange-300">
                   <div className="pr-3">
                     <div className="text-white text-sm font-black">🏫 UNI1 Mérida Campus — Day Student</div>
@@ -765,7 +763,7 @@ export default function Apply() {
               </AccordionItem>
             </Accordion>
 
-            <p className="text-white/40 text-xs mt-4">
+            <p className="order-4 text-white/40 text-xs mt-4">
               Scholarships are awarded at acceptance. Start an application to request a personal scholarship review.
             </p>
           </section>

@@ -15,22 +15,24 @@ export default function ProgramStats({ compact = false }: ProgramStatsProps) {
   const isSpanish = language === "es";
   const copy = isSpanish
     ? {
-        eyebrow: "Una instantánea de aprendizaje UOIA",
-        title: "El progreso se vuelve visible.",
-        body: "Estos datos reflejan una instantánea compartida por el programa UOIA. Las familias pueden conversar sobre avances y metas con el equipo educativo.",
+        eyebrow: "Dos horas enfocadas · resultados visibles",
+        title: "Dos horas de enfoque. Resultados que puedes revisar.",
+        body: "La Academia de IA transforma un bloque académico concentrado en práctica adaptativa, retroalimentación y trabajo medible. Estos indicadores reflejan el volumen de aprendizaje registrado por el programa UOIA.",
         students: "Estudiantes en el programa", questions: "Preguntas de matemáticas", accuracy: "Precisión matemática", minutes: "Minutos de aprendizaje", lessons: "Lecciones completadas", score: "Puntaje de inglés alcanzado", 
         languageTitle: "Progreso en idiomas, con contexto.",
         languageBody: "Los puntajes y avances dependen del nivel inicial, la asistencia, la práctica y el plan de cada estudiante.",
-        upTo: "Hasta", subjects: "Áreas de aprendizaje integradas", snapshot: "Datos del programa; los resultados individuales varían.",
+        upTo: "Hasta", subjects: "Áreas de aprendizaje integradas", snapshot: "Datos del programa UOIA; los resultados individuales varían.",
+        modelLabel: "El modelo académico UOIA", modelValue: "2 horas", modelTitle: "Un bloque diseñado para avanzar", modelBody: "El tiempo académico se organiza para diagnosticar, practicar, recibir retroalimentación y registrar progreso; después, el día queda disponible para idiomas, STEAM, actividad física y proyectos.", conventionalLabel: "No contamos el éxito solo por horas sentado", contrastTitle: "Un bloque más corto, no una ambición menor.", conventionalBody: "La calidad del aprendizaje se observa en el trabajo realizado, las habilidades practicadas y las conversaciones continuas con cada familia.",
       }
     : {
-        eyebrow: "A UOIA learning snapshot",
-        title: "Progress becomes visible.",
-        body: "These figures reflect a learning snapshot shared by the UOIA program. Families can use them to begin meaningful conversations about progress and goals with the education team.",
+        eyebrow: "Two focused hours · visible results",
+        title: "Two focused hours. Results you can review.",
+        body: "The AI Academy turns a concentrated academic block into adaptive practice, feedback, and measurable work. These indicators reflect learning volume recorded by the UOIA program.",
         students: "Students in the program", questions: "Math questions completed", accuracy: "Math accuracy", minutes: "Learning minutes", lessons: "Lessons completed", score: "English score reached",
         languageTitle: "Language progress, with context.",
         languageBody: "Scores and progress depend on starting level, attendance, practice, and each student’s learning plan.",
-        upTo: "Up to", subjects: "Integrated learning areas", snapshot: "Program data; individual outcomes vary.",
+        upTo: "Up to", subjects: "Integrated learning areas", snapshot: "UOIA program data; individual outcomes vary.",
+        modelLabel: "The UOIA academic model", modelValue: "2 hours", modelTitle: "A block designed to move learning forward", modelBody: "Academic time is organized to diagnose, practice, receive feedback, and record progress; the rest of the day is available for languages, STEAM, physical activity, and projects.", conventionalLabel: "We do not measure success only by time spent seated", contrastTitle: "A shorter block, not a smaller ambition.", conventionalBody: "Learning quality is made visible through work completed, skills practiced, and ongoing conversations with every family.",
       };
 
   const stats = [
@@ -45,13 +47,27 @@ export default function ProgramStats({ compact = false }: ProgramStatsProps) {
     <section className={compact ? "py-14" : "relative overflow-hidden bg-gradient-to-br from-teal-50 via-white to-indigo-50 py-24 lg:py-32"}>
       {!compact && <div className="absolute -left-24 top-8 h-72 w-72 rounded-full bg-teal-200/35 blur-3xl" />}
       <div className="container relative z-10">
-        <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className={compact ? "max-w-3xl" : "mx-auto max-w-3xl text-center"}>
+        <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className={compact ? "max-w-3xl" : "mx-auto max-w-4xl text-center"}>
           <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-teal-800 shadow-sm"><BrainCircuit className="h-4 w-4" /> {copy.eyebrow}</div>
           <h2 className="mt-5 text-3xl font-black leading-tight text-slate-900 lg:text-5xl">{copy.title}</h2>
           <p className="mt-5 text-base leading-relaxed text-slate-600 lg:text-lg">{copy.body}</p>
         </motion.div>
 
-        <div className={`mt-10 grid gap-4 ${compact ? "sm:grid-cols-3 lg:grid-cols-6" : "sm:grid-cols-2 lg:grid-cols-5"}`}>
+        {!compact && <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mt-10 grid gap-5 rounded-3xl border border-slate-800 bg-slate-950 p-6 text-white shadow-xl lg:grid-cols-[0.7fr_1.3fr] lg:p-8">
+          <div className="rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-300 p-5 text-slate-950">
+            <p className="text-xs font-black uppercase tracking-[0.14em]">{copy.modelLabel}</p>
+            <p className="mt-3 text-5xl font-black tracking-tight">{copy.modelValue}</p>
+            <p className="mt-1 text-sm font-bold">{copy.modelTitle}</p>
+          </div>
+          <div className="flex flex-col justify-center">
+            <p className="text-xs font-black uppercase tracking-[0.14em] text-teal-300">{copy.conventionalLabel}</p>
+            <p className="mt-3 text-lg font-black leading-tight text-white">{copy.contrastTitle}</p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">{copy.modelBody}</p>
+            <p className="mt-4 border-t border-white/10 pt-4 text-sm font-semibold leading-relaxed text-teal-100">{copy.conventionalBody}</p>
+          </div>
+        </motion.div>}
+
+        <div className={`grid gap-4 ${compact ? "mt-8 sm:grid-cols-3 lg:grid-cols-6" : "mt-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6"}`}>
           {stats.map((stat, index) => <motion.div key={stat.label} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.05 }} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className={`grid h-10 w-10 place-items-center rounded-xl ${stat.color}`}><stat.icon className="h-5 w-5" /></div>
             <p className="mt-4 text-2xl font-black tracking-tight text-slate-900">{stat.value}</p>
