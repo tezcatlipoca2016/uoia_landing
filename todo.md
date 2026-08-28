@@ -303,7 +303,7 @@
 - [x] Track choices: 7 STEAM tracks with emoji icons and descriptions, validation prevents selecting same track twice
 - [x] Add /track-selection route to App.tsx
 - [x] Add Track Selections tab to Admin Dashboard with table (name, grade, choices, date) and CSV export
-- [ ] Add "Select Your Tracks" link to Apply page and NavBar Apply dropdown
+- [x] Add "Select Your Tracks" link to Apply page and NavBar Apply dropdown
 - [x] TypeScript check (0 errors) and tests passing
 - [x] Save checkpoint
 

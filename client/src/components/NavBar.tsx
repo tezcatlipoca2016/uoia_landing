@@ -3,7 +3,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings, Star, Trophy, Tent, Snowflake, Sun, Dumbbell, GraduationCap, ClipboardCheck } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings, Star, Trophy, Tent, Snowflake, Sun, Dumbbell, GraduationCap, ClipboardCheck, Calendar } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const NAV_LINKS = [
@@ -38,7 +38,16 @@ const NAV_LINKS = [
       { label: "View All Camps", href: "https://liotacamps.com", icon: Tent, desc: "liotacamps.com — 10 years of unforgettable summers", external: true, featured: true },
     ],
   },
-  { label: "Apply", href: "/apply" },
+  {
+    label: "Apply",
+    href: "/apply",
+    children: [
+      { label: "Start Application", href: "/apply", icon: GraduationCap, desc: "Begin your UOIA admissions application" },
+      { label: "Scholarships & Becas", href: "/apply#scholarships", icon: Award, desc: "Explore merit, need-based, athletic, and sibling support" },
+      { label: "Choose STEAM Tracks", href: "/track-selection", icon: ClipboardCheck, desc: "Parents and students select their top afternoon learning tracks" },
+      { label: "Schedule a Campus Visit", href: "/schedule-visit", icon: Calendar, desc: "Book a free campus tour with Admissions" },
+    ],
+  },
   {
     label: "Media",
     href: "/media",

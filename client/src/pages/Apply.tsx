@@ -528,6 +528,21 @@ export default function Apply() {
                 <p className="text-xs text-gray-400 text-center mt-2">Mérida campus · Mon–Fri</p>
               </div>
             </div>
+
+            <div className="rounded-2xl border-2 border-violet-200 bg-gradient-to-br from-violet-50 to-indigo-50 p-6 text-left">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <div className="mb-2 text-3xl">🧭</div>
+                  <h3 className="text-lg font-black text-gray-900">Choose Your STEAM Learning Tracks</h3>
+                  <p className="mt-1 max-w-2xl text-xs leading-relaxed text-gray-600">Parents and students can now choose their top three afternoon learning tracks together. This preference form helps the Academy plan the right electives and intensive block for each learner.</p>
+                </div>
+                <a href="/track-selection" className="shrink-0">
+                  <Button className="w-full bg-violet-600 font-black text-white shadow-lg hover:bg-violet-700 sm:w-auto">
+                    Select Your Tracks <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </a>
+              </div>
+            </div>
           </div>
 
           {/* Payment Section */}
