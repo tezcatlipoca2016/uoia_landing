@@ -294,7 +294,7 @@ export default function Home() {
                 {[
                   { number: "IA", label: isSpanish ? "Apoyo adaptativo" : "Adaptive support" },
                   { number: "ES / EN", label: isSpanish ? "Enfoque bilingüe" : "Bilingual focus" },
-                  { number: "STEAM", label: isSpanish ? "Aprendizaje práctico" : "Hands-on learning" },
+                  { number: "S.T.E.A.M.", label: isSpanish ? "Aprendizaje práctico" : "Hands-on learning" },
                   { number: "1:1", label: isSpanish ? "Revisión individual" : "Individual review" },
                 ].map((stat, idx) => (
                   <motion.div key={idx} whileHover={{ scale: 1.06 }}>

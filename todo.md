@@ -499,8 +499,8 @@
 - [ ] Validate desktop and mobile homepage hierarchy, add regression coverage, and save a checkpoint
 
 ## Sprint: Spanish S.T.E.A.M. Terminology
-- [ ] Replace Spanish-facing “VAPOR” labels with “S.T.E.A.M.”
-- [ ] Verify the corrected label in the public Spanish homepage view and save a checkpoint
+- [x] Replace Spanish-facing “VAPOR” labels with “S.T.E.A.M.”
+- [x] Verify the corrected label in the public Spanish homepage view and save a checkpoint
 
 ## Sprint: Public Testimonial Compliance
 - [x] Audit public website copy for hard-coded customer testimonials, names, or ratings
