@@ -22,13 +22,14 @@ import {
 import { useLocation, Link } from "wouter";
 import { useState } from "react";
 import { DashboardLayoutSkeleton } from "./DashboardLayoutSkeleton";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const CMS_NAV = [
-  { icon: LayoutDashboard, label: "CMS Dashboard", path: "/cms" },
-  { icon: Newspaper, label: "Blog Posts", path: "/cms/blog" },
-  { icon: Layers, label: "Page Content", path: "/cms/pages" },
-  { icon: Users, label: "Staff Management", path: "/cms/staff" },
-  { icon: Settings, label: "Site Settings", path: "/cms/settings" },
+  { icon: LayoutDashboard, labelKey: "cms.sidebar.dashboard", path: "/cms" },
+  { icon: Newspaper, labelKey: "cms.sidebar.blog", path: "/cms/blog" },
+  { icon: Layers, labelKey: "cms.sidebar.pages", path: "/cms/pages" },
+  { icon: Users, labelKey: "cms.sidebar.staff", path: "/cms/staff" },
+  { icon: Settings, labelKey: "cms.sidebar.settings", path: "/cms/settings" },
 ];
 
 export default function CMSLayout({ children }: { children: React.ReactNode }) {
@@ -40,6 +41,7 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
   const logoutMutation = trpc.staffAuth.logout.useMutation({
     onSuccess: () => { window.location.href = "/admin/login"; },
   });
+  const { t } = useLanguage();
   const [location] = useLocation();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -54,14 +56,14 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
             <Settings className="w-6 h-6 text-teal-600" />
           </div>
           <div className="text-center">
-            <h1 className="text-xl font-bold text-slate-900 mb-2">CMS Access Required</h1>
-            <p className="text-sm text-slate-500">Sign in with your staff account to access the CMS dashboard.</p>
+            <h1 className="text-xl font-bold text-slate-900 mb-2">{t("cms.access.required")}</h1>
+            <p className="text-sm text-slate-500">{t("cms.access.requiredBody")}</p>
           </div>
           <Button
             onClick={() => { window.location.href = "/admin/login"; }}
             className="w-full bg-teal-600 hover:bg-teal-700 text-white"
           >
-            Sign in to continue
+            {t("cms.access.signIn")}
           </Button>
         </div>
       </div>
@@ -76,10 +78,10 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
           <div className="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center">
             <Settings className="w-6 h-6 text-red-600" />
           </div>
-          <h1 className="text-xl font-bold text-slate-900">Access Denied</h1>
-          <p className="text-sm text-slate-500">You need admin privileges to access the CMS. Contact your administrator.</p>
+          <h1 className="text-xl font-bold text-slate-900">{t("cms.access.denied")}</h1>
+          <p className="text-sm text-slate-500">{t("cms.access.deniedBody")}</p>
           <Link href="/">
-            <Button variant="outline">Return to Site</Button>
+            <Button variant="outline">{t("cms.access.return")}</Button>
           </Link>
         </div>
       </div>
@@ -116,6 +118,7 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
         <nav className="flex-1 py-3 px-2 space-y-0.5 overflow-y-auto">
           {CMS_NAV.map((item) => {
             const isActive = location === item.path || (item.path !== "/cms" && location.startsWith(item.path));
+            const label = t(item.labelKey);
             return (
               <Link key={item.path} href={item.path}>
                 <div
@@ -124,10 +127,10 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
                       ? "bg-teal-50 text-teal-700"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
-                  title={collapsed ? item.label : undefined}
+                  title={collapsed ? label : undefined}
                 >
                   <item.icon className={`w-4 h-4 shrink-0 ${isActive ? "text-teal-600" : "text-slate-400 group-hover:text-slate-600"}`} />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
+                  {!collapsed && <span className="truncate">{label}</span>}
                   {!collapsed && isActive && <ChevronRight className="w-3.5 h-3.5 ml-auto text-teal-500" />}
                 </div>
               </Link>
@@ -138,14 +141,14 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
             <Link href="/admin">
               <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all cursor-pointer group">
                 <LayoutDashboard className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-slate-600" />
-                {!collapsed && <span className="truncate">Admissions CRM</span>}
+                {!collapsed && <span className="truncate">{t("cms.sidebar.admissions")}</span>}
                 {!collapsed && <ExternalLink className="w-3 h-3 ml-auto text-slate-400" />}
               </div>
             </Link>
             <Link href="/">
               <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all cursor-pointer group">
                 <ExternalLink className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-slate-600" />
-                {!collapsed && <span className="truncate">View Site</span>}
+                {!collapsed && <span className="truncate">{t("cms.sidebar.viewSite")}</span>}
               </div>
             </Link>
           </div>
@@ -163,7 +166,7 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
                 </Avatar>
                 {!collapsed && (
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-slate-900 truncate">{staff.name || "Admin"}</p>
+                    <p className="text-xs font-semibold text-slate-900 truncate">{staff.name || t("cms.sidebar.defaultAdmin")}</p>
                     <p className="text-xs text-slate-400 truncate">{staff.email || ""}</p>
                   </div>
                 )}
@@ -175,7 +178,7 @@ export default function CMSLayout({ children }: { children: React.ReactNode }) {
                 className="cursor-pointer text-red-600 focus:text-red-600"
               >
                 <LogOut className="mr-2 h-4 w-4" />
-                Sign out
+                {t("cms.access.signOut")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

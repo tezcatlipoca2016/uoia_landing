@@ -149,6 +149,14 @@ export const translations: Record<Language, Record<string, string>> = {
     "cms.sidebar.viewSite": "View Site",
     "cms.sidebar.title": "CMS Admin",
     "cms.sidebar.loggedIn": "Logged in as",
+    "cms.sidebar.defaultAdmin": "Admin",
+    "cms.access.required": "CMS Access Required",
+    "cms.access.requiredBody": "Sign in with your staff account to access the CMS dashboard.",
+    "cms.access.signIn": "Sign in to continue",
+    "cms.access.denied": "Access Denied",
+    "cms.access.deniedBody": "You need admin privileges to access the CMS. Contact your administrator.",
+    "cms.access.return": "Return to Site",
+    "cms.access.signOut": "Sign out",
 
     // CMS Dashboard
     "cms.dash.title": "CMS Dashboard",
@@ -428,6 +436,14 @@ export const translations: Record<Language, Record<string, string>> = {
     "cms.sidebar.viewSite": "Ver Sitio",
     "cms.sidebar.title": "Admin CMS",
     "cms.sidebar.loggedIn": "Conectado como",
+    "cms.sidebar.defaultAdmin": "Administrador",
+    "cms.access.required": "Se requiere acceso al CMS",
+    "cms.access.requiredBody": "Inicia sesión con tu cuenta de personal para acceder al panel del CMS.",
+    "cms.access.signIn": "Iniciar sesión para continuar",
+    "cms.access.denied": "Acceso denegado",
+    "cms.access.deniedBody": "Necesitas privilegios de administrador para acceder al CMS. Contacta a tu administrador.",
+    "cms.access.return": "Volver al sitio",
+    "cms.access.signOut": "Cerrar sesión",
 
     // CMS Dashboard
     "cms.dash.title": "Panel CMS",

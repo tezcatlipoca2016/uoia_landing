@@ -88,8 +88,8 @@
 - [x] Language preference persisted to localStorage
 
 ## Sprint: CMS + CRM Spanish Translation
-- [ ] Add CMS and CRM translation keys to LanguageContext (EN + ES)
-- [ ] Wire useLanguage into CMSLayout sidebar navigation
+- [x] Add CMS and CRM translation keys to LanguageContext (EN + ES)
+- [x] Wire useLanguage into CMSLayout sidebar navigation
 - [ ] Wire useLanguage into CMSDashboard
 - [ ] Wire useLanguage into CMSBlogList
 - [ ] Wire useLanguage into CMSBlogEditor
