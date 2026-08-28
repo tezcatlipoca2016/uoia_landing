@@ -321,8 +321,8 @@
 - [x] Save checkpoint
 
 ## Sprint: Custom Domain Restoration
-- [ ] Restore `universaloneacademy.com` and `www.universaloneacademy.com` custom domain routing
-- [ ] Verify the restored custom domain serves the current published UOIA website
+- [x] Restore `universaloneacademy.com` and `www.universaloneacademy.com` custom domain routing
+- [x] Verify the restored custom domain serves the current published UOIA website
 
 ## Sprint: Scholarship-First Mérida Tuition Display
 - [x] Move Scholarships / Becas Available content above all Mérida tuition options
