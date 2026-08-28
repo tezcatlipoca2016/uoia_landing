@@ -62,6 +62,14 @@ const middleElectives = [
     skills: ["Scripting", "Filming", "DaVinci Resolve", "Storytelling"],
   },
   {
+    icon: "✨",
+    title: "Animation & Motion Graphics",
+    tag: "Media + Design",
+    color: "from-fuchsia-500 to-violet-600",
+    desc: "Bring ideas to life through storyboards, digital animation, title sequences, and motion design for real student projects.",
+    skills: ["Storyboarding", "Animation", "Motion Design", "Visual Storytelling"],
+  },
+  {
     icon: "📺",
     title: "YouTube Channel Management",
     tag: "Media + Entrepreneurship",

@@ -280,13 +280,13 @@
 - [ ] Save checkpoint
 
 ## Sprint: AI Academy Electives Expansion — Three Tracks
-- [ ] Add new electives: Graphic Design, Video Production & Editing, YouTube Channel Management, Podcast & Blog Studio, Photography, Animation & Motion Graphics, 3D Printing & Design, Drone Piloting, AI & Prompt Engineering, Vibe Coding, Public Speaking & Debate, Cooking & Nutrition Science, Mindfulness & Emotional Intelligence
-- [ ] Reorganize electives section into three tracks: Elementary (6-week rotation wheel), Middle School (student-selected), High School (student-selected)
-- [ ] Elementary wheel: visual carousel/grid showing all subjects rotating every 6 weeks with exposure-focused messaging
-- [ ] Middle School: student-choice card grid with subject cards
-- [ ] High School: student-choice card grid with deeper/advanced subject cards
-- [ ] TypeScript check (0 errors) and tests (17/17 passing)
-- [ ] Save checkpoint
+- [x] Add new electives: Graphic Design, Video Production & Editing, YouTube Channel Management, Podcast & Blog Studio, Photography, Animation & Motion Graphics, 3D Printing & Design, Drone Piloting, AI & Prompt Engineering, Vibe Coding, Public Speaking & Debate, Cooking & Nutrition Science, Mindfulness & Emotional Intelligence
+- [x] Reorganize electives section into three tracks: Elementary (6-week rotation wheel), Middle School (student-selected), High School (student-selected)
+- [x] Elementary wheel: visual carousel/grid showing all subjects rotating every 6 weeks with exposure-focused messaging
+- [x] Middle School: student-choice card grid with subject cards
+- [x] High School: student-choice card grid with deeper/advanced subject cards
+- [x] TypeScript check (0 errors) and tests (17/17 passing)
+- [x] Save checkpoint
 
 ## Bug Fixes: Select.Item Crash + Elizabeth CMS Access
 - [ ] Fix all empty string Select.Item value props across AdminDashboard and other pages
