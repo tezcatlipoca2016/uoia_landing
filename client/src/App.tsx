@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
+import { useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
@@ -21,6 +22,7 @@ import AIAcademy from "./pages/AIAcademy";
 import SteamCurriculum from "./pages/SteamCurriculum";
 import Polyglot from "./pages/Polyglot";
 import GapYear from "./pages/GapYear";
+import CoachTraining from "./pages/CoachTraining";
 import ScheduleVisit from "./pages/ScheduleVisit";
 import StudentJournal from "./pages/StudentJournal";
 import JournalEntry from "./pages/JournalEntry";
@@ -32,9 +34,13 @@ import CMSPageContent from "./pages/cms/CMSPageContent";
 import CMSStaff from "./pages/cms/CMSStaff";
 import CMSSiteSettings from "./pages/cms/CMSSiteSettings";
 import NewsletterPopup from "./components/NewsletterPopup";
+import CompanyChat from "./components/CompanyChat";
+import SiteTranslationBridge from "./components/SiteTranslationBridge";
+import MetaPixel from "./components/MetaPixel";
 import AdminLogin from "./pages/AdminLogin";
 import AdminSetup from "./pages/AdminSetup";
 import TrackSelection from "./pages/TrackSelection";
+import EnglishPlacement from "./pages/EnglishPlacement";
 import StaffGuard from "./components/StaffGuard";
 
 function Router() {
@@ -71,9 +77,13 @@ function Router() {
       <Route path={"/polyglot-program"} component={Polyglot} />
       <Route path={"/gap-year"} component={GapYear} />
       <Route path={"/gap-year-program"} component={GapYear} />
+      <Route path={"/international-coach-training"} component={CoachTraining} />
+      <Route path={"/coach-training"} component={CoachTraining} />
       {/* Track Selection Form */}
       <Route path={"/track-selection"} component={TrackSelection} />
       <Route path={"/select-tracks"} component={TrackSelection} />
+      <Route path={"/english-placement"} component={EnglishPlacement} />
+      <Route path={"/english-level-check"} component={EnglishPlacement} />
       {/* Student Journal */}
       <Route path={"/journal"} component={StudentJournal} />
       <Route path={"/journal/:id"} component={JournalEntry} />
@@ -110,13 +120,16 @@ function Router() {
 }
 
 function App() {
+  const [location] = useLocation();
+  const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms");
+
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
-        <TooltipProvider>
-          <Toaster />
-          <NewsletterPopup />
-          <Router />
+          <TooltipProvider>
+            <Toaster />
+            {!isPrivateRoute && <><MetaPixel /><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
+            <Router />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

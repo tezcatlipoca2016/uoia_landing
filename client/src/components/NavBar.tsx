@@ -3,7 +3,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings, Star, Trophy, Tent, Snowflake, Sun, Dumbbell } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Mail, Youtube, Instagram, Facebook, Music2, Camera, Settings, Star, Trophy, Tent, Snowflake, Sun, Dumbbell, GraduationCap, ClipboardCheck } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const NAV_LINKS = [
@@ -12,9 +12,11 @@ const NAV_LINKS = [
     label: "Academy",
     href: "#",
     children: [
+      { label: "AI Academy", href: "/ai-academy", icon: BookOpen, desc: "Pomodoro learning blocks + 9 STEAM electives", featured: true },
       { label: "STEAM Curriculum", href: "/steam-curriculum", icon: Zap, desc: "Science, Technology, Engineering, Arts & Math" },
-      { label: "AI Academy", href: "/ai-academy", icon: BookOpen, desc: "Pomodoro learning blocks + 9 STEAM electives" },
       { label: "Polyglot Program", href: "/polyglot", icon: Globe, desc: "Multilingual education powered by LIOTA Institute" },
+      { label: "English Level Check", href: "/english-placement", icon: ClipboardCheck, desc: "Original UOIA placement guidance · A1–C2" },
+      { label: "ESL & STEAM Coach Training", href: "/international-coach-training", icon: GraduationCap, desc: "5 months in Mérida + eligible U.S. campus residency" },
     ],
   },
   {
@@ -67,7 +69,11 @@ export default function NavBar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [location] = useLocation();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, switchLanguage, t } = useLanguage();
+  const togglePublicLanguage = () => {
+    const nextLanguage = language === "en" ? "es" : "en";
+    switchLanguage(nextLanguage);
+  };
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 20);
@@ -198,7 +204,7 @@ export default function NavBar() {
           <div className="flex items-center gap-3">
             {/* Language Toggle */}
             <button
-              onClick={() => setLanguage(language === "en" ? "es" : "en")}
+              onClick={togglePublicLanguage}
               className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 text-white/80 hover:text-white hover:bg-white/10 text-xs font-bold transition-all"
               title={language === "en" ? "Cambiar a Español" : "Switch to English"}
             >
@@ -324,7 +330,7 @@ export default function NavBar() {
               <div className="pt-3 border-t border-white/10 space-y-2">
                 {/* Language toggle in mobile menu */}
                 <button
-                  onClick={() => setLanguage(language === "en" ? "es" : "en")}
+                  onClick={() => switchLanguage(language === "en" ? "es" : "en")}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-white/20 text-white/80 hover:text-white hover:bg-white/5 text-sm font-semibold transition-all"
                 >
                   <Globe className="w-4 h-4" />

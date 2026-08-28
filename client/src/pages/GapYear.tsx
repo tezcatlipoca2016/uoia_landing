@@ -1,7 +1,9 @@
 import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
+import { gapYearGallery } from "@shared/gapYearGallery";
 import {
   ArrowRight,
   MapPin,
@@ -16,7 +18,11 @@ import {
   Building2,
   GraduationCap,
   Heart,
+  Images,
+  Maximize2,
 } from "lucide-react";
+import { useState } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 28 },
@@ -35,6 +41,8 @@ const destinations = [
     country: "United States",
     flag: "🇺🇸",
     gradient: "from-blue-600 to-indigo-700",
+    image: "/manus-storage/uoia-gap-year-dallas-urban-innovation_1c189d70.jpg",
+    imagePosition: "center",
     badge: "USA Track",
     tagline: "Urban Innovation & Business",
     desc: "Immerse yourself in one of America's fastest-growing cities. Dallas offers a dynamic blend of tech, finance, arts, and international culture — the perfect environment for students seeking real-world professional experience in the United States.",
@@ -54,6 +62,8 @@ const destinations = [
     country: "United States",
     flag: "🇺🇸",
     gradient: "from-emerald-500 to-teal-700",
+    image: "/manus-storage/uoia-gap-year-denver-nature-science_a8396e4e.jpg",
+    imagePosition: "center",
     badge: "USA Track",
     tagline: "Nature, Science & Sustainability",
     desc: "Nestled at the foot of the Rocky Mountains, Denver is a hub for environmental science, outdoor education, and innovation. Students gain hands-on experience in sustainability, STEAM fields, and outdoor leadership in one of the most livable cities in the US.",
@@ -73,6 +83,8 @@ const destinations = [
     country: "México",
     flag: "🇲🇽",
     gradient: "from-yellow-500 to-orange-600",
+    image: "/manus-storage/uoia-gap-year-merida-culture-language_73bf3d5d.jpg",
+    imagePosition: "center",
     badge: "México Track",
     tagline: "Culture, Language & Heritage",
     desc: "The cultural capital of southeastern Mexico, Mérida is a UNESCO Creative City and one of the safest cities in Latin America. Students live and study on our campus in Conkal, just minutes from Mérida's historic center — immersed in Maya heritage, bilingual education, and a vibrant international community.",
@@ -161,6 +173,19 @@ const timeline = [
 // ─── COMPONENT ───────────────────────────────────────────────────────────────
 
 export default function GapYear() {
+  const { language } = useLanguage();
+  const isSpanish = language === "es";
+  const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null);
+  const localizedDestinations = destinations.map((destination, index) => {
+    if (!isSpanish) return destination;
+    const translations = [
+      { tagline: "Innovación urbana y negocios", desc: "Dallas combina tecnología, negocios, arte y cultura internacional. Es una opción para estudiantes que buscan explorar experiencias académicas y profesionales en Estados Unidos.", highlights: ["Experiencias profesionales sujetas a disponibilidad", "Inmersión en inglés y apoyo académico", "Familia anfitriona o alojamiento supervisado sujeto a colocación", "Actividades deportivas y STEAM", "Excursiones culturales en el norte de Texas"] },
+      { tagline: "Naturaleza, ciencia y sostenibilidad", desc: "Denver ofrece un entorno para explorar ciencias ambientales, educación al aire libre, sostenibilidad y proyectos STEAM, con acompañamiento académico durante la experiencia.", highlights: ["Educación al aire libre y ciencia ambiental", "Proyectos STEAM y alianzas de aprendizaje sujetas a disponibilidad", "Familia anfitriona o alojamiento supervisado sujeto a colocación", "Exploración de sostenibilidad y tecnología verde", "Experiencias culturales y de aventura en las Montañas Rocosas"] },
+      { tagline: "Cultura, idioma y patrimonio", desc: "Mérida y el campus UOIA en Conkal ofrecen una experiencia bilingüe que conecta herencia maya, aprendizaje STEAM y una comunidad internacional.", highlights: ["Estudia en el campus UOIA Conkal", "Currículo bilingüe STEAM", "Residencia en campus o familias anfitrionas locales sujetas a disponibilidad", "Inmersión lingüística y cultural maya", "Excursiones en la península de Yucatán"] },
+    ][index];
+    return { ...destination, tagline: translations.tagline, desc: translations.desc, highlights: translations.highlights.map((text, itemIndex) => ({ ...destination.highlights[itemIndex], text })), duration: "3–12 meses", startDates: "Enero, junio o septiembre", for: "Estudiantes internacionales (incluye nacionales mexicanos)" };
+  });
+
   return (
     <div className="min-h-screen bg-white">
       <NavBar />
@@ -190,16 +215,16 @@ export default function GapYear() {
               className="inline-flex items-center gap-2 bg-yellow-400/20 border border-yellow-400/30 text-yellow-300 px-4 py-2 rounded-full text-sm font-semibold mb-6"
             >
               <Plane className="w-4 h-4" />
-              Gap Year Program
+              {isSpanish ? "Programa de Año Sabático" : "Gap Year Program"}
             </motion.div>
 
             <motion.h1
               variants={fadeInUp}
               className="text-5xl lg:text-7xl font-black text-white leading-tight mb-6"
             >
-              Travel. Study.{" "}
+              {isSpanish ? "Viaja. Estudia. " : "Travel. Study. "}
               <span className="bg-gradient-to-r from-yellow-400 to-orange-400 bg-clip-text text-transparent">
-                Transform.
+                {isSpanish ? "Transfórmate." : "Transform."}
               </span>
             </motion.h1>
 
@@ -207,7 +232,7 @@ export default function GapYear() {
               variants={fadeInUp}
               className="text-xl text-white/75 leading-relaxed mb-8 max-w-3xl mx-auto"
             >
-              Spend 3 to 12 months living, studying, and growing in one of three world-class destinations — <strong className="text-white">Dallas</strong>, <strong className="text-white">Denver</strong>, or <strong className="text-white">Mérida</strong>. Open to international students coming to Mexico and Mexican nationals ready to explore the world.
+              {isSpanish ? <>Pasa de 3 a 12 meses viviendo, estudiando y creciendo en <strong className="text-white">Dallas</strong>, <strong className="text-white">Denver</strong> o <strong className="text-white">Mérida</strong>. Abierto a estudiantes internacionales que vienen a México y a nacionales mexicanos listos para explorar el mundo.</> : <>Spend 3 to 12 months living, studying, and growing in one of three world-class destinations — <strong className="text-white">Dallas</strong>, <strong className="text-white">Denver</strong>, or <strong className="text-white">Mérida</strong>. Open to international students coming to Mexico and Mexican nationals ready to explore the world.</>}
             </motion.p>
 
             {/* Destination pills */}
@@ -232,21 +257,21 @@ export default function GapYear() {
             <motion.div variants={fadeInUp} className="flex flex-wrap justify-center gap-4 mb-12">
               <Button asChild size="lg" className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white font-bold text-base shadow-lg shadow-yellow-500/30 px-8">
                 <a href="/apply">
-                  Apply Now <ArrowRight className="w-5 h-5 ml-2" />
+                  {isSpanish ? "Solicita ahora" : "Apply Now"} <ArrowRight className="w-5 h-5 ml-2" />
                 </a>
               </Button>
               <Button asChild size="lg" className="bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 font-semibold text-base px-8">
-                <a href="/contact">Contact Admissions</a>
+                <a href="/contact">{isSpanish ? "Contactar a Admisiones" : "Contact Admissions"}</a>
               </Button>
             </motion.div>
 
             {/* Stats */}
             <motion.div variants={fadeInUp} className="flex flex-wrap justify-center gap-10">
               {[
-                { num: "3", label: "Destinations" },
-                { num: "3–12", label: "Months" },
-                { num: "2", label: "Countries" },
-                { num: "Jan / Jun / Sep", label: "Start Dates" },
+                { num: "3", label: isSpanish ? "Destinos" : "Destinations" },
+                { num: "3–12", label: isSpanish ? "Meses" : "Months" },
+                { num: "2", label: isSpanish ? "Países" : "Countries" },
+                { num: isSpanish ? "Ene / Jun / Sep" : "Jan / Jun / Sep", label: isSpanish ? "Fechas de inicio" : "Start Dates" },
               ].map((s) => (
                 <div key={s.label} className="text-center">
                   <div className="text-3xl font-black text-yellow-400 leading-none">{s.num}</div>
@@ -331,21 +356,21 @@ export default function GapYear() {
           >
             <div className="inline-flex items-center gap-2 text-indigo-600 uppercase text-sm font-bold tracking-widest mb-4">
               <MapPin className="w-4 h-4" />
-              Destinations
+              {isSpanish ? "Destinos" : "Destinations"}
             </div>
             <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mb-4">
-              Choose Your{" "}
+              {isSpanish ? "Elige tu " : "Choose Your "}
               <span className="bg-gradient-to-r from-indigo-600 to-blue-700 bg-clip-text text-transparent">
-                Destination
+                {isSpanish ? "destino" : "Destination"}
               </span>
             </h2>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">
-              Each city offers a distinct environment, culture, and set of opportunities. All three share the same UOIA academic framework and student support system.
+              {isSpanish ? "Cada ciudad ofrece un entorno, una cultura y oportunidades diferentes. Las tres comparten el marco académico y el sistema de acompañamiento de UOIA." : "Each city offers a distinct environment, culture, and set of opportunities. All three share the same UOIA academic framework and student support system."}
             </p>
           </motion.div>
 
           <div className="flex flex-col gap-12">
-            {destinations.map((dest, i) => (
+            {localizedDestinations.map((dest, i) => (
               <motion.div
                 key={i}
                 className="bg-white rounded-3xl shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-2"
@@ -356,14 +381,19 @@ export default function GapYear() {
               >
                 {/* Visual panel */}
                 <div
-                  className={`bg-gradient-to-br ${dest.gradient} min-h-[320px] flex flex-col items-center justify-center p-10 ${i % 2 === 1 ? "lg:order-2" : ""}`}
+                  className={`relative min-h-[360px] overflow-hidden bg-cover bg-center flex flex-col items-center justify-center p-10 ${i % 2 === 1 ? "lg:order-2" : ""}`}
+                  style={{ backgroundImage: `url(${dest.image})`, backgroundPosition: dest.imagePosition }}
                 >
-                  <span className="text-7xl mb-4">{dest.flag}</span>
-                  <div className="text-white/60 text-xs font-bold uppercase tracking-widest mb-2">{dest.badge}</div>
-                  <h3 className="text-4xl font-black text-white text-center mb-1">{dest.city}</h3>
-                  <p className="text-white/80 text-base font-semibold">{dest.country}</p>
-                  <div className="mt-6 bg-white/15 border border-white/20 rounded-2xl px-6 py-3 text-center">
-                    <div className="text-white font-bold text-sm">{dest.tagline}</div>
+                  <div className={`absolute inset-0 bg-gradient-to-br ${dest.gradient} opacity-75 mix-blend-multiply`} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/15 to-transparent" />
+                  <div className="relative z-10 flex flex-col items-center text-center">
+                    <span className="text-7xl mb-4 drop-shadow-lg">{dest.flag}</span>
+                    <div className="text-white/75 text-xs font-bold uppercase tracking-widest mb-2">{dest.badge}</div>
+                    <h3 className="text-4xl font-black text-white text-center mb-1 drop-shadow-md">{dest.city}</h3>
+                    <p className="text-white/90 text-base font-semibold">{dest.country}</p>
+                    <div className="mt-6 bg-slate-950/35 backdrop-blur-sm border border-white/25 rounded-2xl px-6 py-3 text-center shadow-lg">
+                      <div className="text-white font-bold text-sm">{dest.tagline}</div>
+                    </div>
                   </div>
                 </div>
 
@@ -384,14 +414,14 @@ export default function GapYear() {
                     <div className="bg-slate-50 rounded-2xl p-4">
                       <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">
                         <Calendar className="w-3.5 h-3.5" />
-                        Duration
+                        {isSpanish ? "Duración" : "Duration"}
                       </div>
                       <div className="text-slate-900 font-bold text-sm">{dest.duration}</div>
                     </div>
                     <div className="bg-slate-50 rounded-2xl p-4">
                       <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">
                         <Star className="w-3.5 h-3.5" />
-                        Start Dates
+                        {isSpanish ? "Fechas de inicio" : "Start Dates"}
                       </div>
                       <div className="text-slate-900 font-bold text-sm">{dest.startDates}</div>
                     </div>
@@ -399,21 +429,48 @@ export default function GapYear() {
 
                   <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-5 py-3 mb-7">
                     <span className="text-emerald-700 text-sm font-semibold">
-                      ✅ Open to: {dest.for}
+                      ✅ {isSpanish ? "Abierto a:" : "Open to:"} {dest.for}
                     </span>
                   </div>
 
                   <Button asChild className="bg-slate-900 hover:bg-slate-800 text-white font-bold w-fit">
                     <a href="/apply">
-                      Apply for {dest.city} <ArrowRight className="w-4 h-4 ml-2" />
+                      {isSpanish ? `Solicita para ${dest.city}` : `Apply for ${dest.city}`} <ArrowRight className="w-4 h-4 ml-2" />
                     </a>
                   </Button>
                 </div>
               </motion.div>
             ))}
           </div>
+          <p className="mx-auto mt-8 max-w-4xl rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center text-xs leading-relaxed text-slate-500">
+            {isSpanish ? "Las experiencias de colocación, alojamiento, créditos académicos y apoyo para viajes o documentación dependen de la disponibilidad, de socios y de la elegibilidad individual. UOIA no garantiza visas, colocaciones ni transferencia de créditos; Admisiones confirma los detalles por escrito antes de la inscripción." : "Placement experiences, housing, academic credit, and travel or documentation support depend on availability, partners, and individual eligibility. UOIA does not guarantee visas, placements, or credit transfer; Admissions confirms details in writing before enrollment."}
+          </p>
         </div>
       </section>
+
+      {/* ── STUDENT LIFE GALLERY ─────────────────────────────────────────── */}
+      <section className="border-y border-slate-100 bg-slate-50 py-24">
+        <div className="container">
+          <motion.div className="mx-auto mb-12 max-w-3xl text-center" variants={fadeInUp} initial="initial" whileInView="animate" viewport={{ once: true }}>
+            <div className="mb-4 inline-flex items-center gap-2 text-indigo-600"><Images className="h-4 w-4" /><span className="text-sm font-bold uppercase tracking-widest">Student Life</span></div>
+            <h2 className="text-4xl font-black text-slate-900 lg:text-5xl">A Gap Year You Can <span className="bg-gradient-to-r from-indigo-600 to-teal-600 bg-clip-text text-transparent">Feel</span></h2>
+            <p className="mt-4 text-lg leading-relaxed text-slate-500">Explore moments of discovery, creativity, movement, and community. Select any image to view it in detail.</p>
+          </motion.div>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
+            {gapYearGallery.map((photo, index) => (
+              <motion.button key={photo.src} type="button" onClick={() => setActivePhotoIndex(index)} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.06 }} whileHover={{ y: -4 }} className={`group relative overflow-hidden rounded-2xl bg-slate-900 text-left shadow-sm transition-shadow hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/40 ${index === 0 || index === 3 ? "md:col-span-2" : ""}`} aria-label={`View ${photo.caption} photo`}>
+                <img src={photo.src} alt={photo.alt} className="h-48 w-full object-cover transition duration-500 group-hover:scale-105 md:h-60" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white md:p-5"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-white/65">UOIA Experience</p><p className="mt-1 font-black">{photo.caption}</p></div><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur-sm"><Maximize2 className="h-4 w-4" /></span></div>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <Dialog open={activePhotoIndex !== null} onOpenChange={(open) => !open && setActivePhotoIndex(null)}>
+        {activePhotoIndex !== null && <DialogContent className="max-w-4xl overflow-hidden border-0 bg-slate-950 p-0 text-white"><img src={gapYearGallery[activePhotoIndex].src} alt={gapYearGallery[activePhotoIndex].alt} className="max-h-[70vh] w-full object-cover" /><DialogHeader className="p-6 text-left"><DialogTitle className="text-2xl font-black">{gapYearGallery[activePhotoIndex].caption}</DialogTitle><DialogDescription className="text-sm leading-relaxed text-slate-300">{gapYearGallery[activePhotoIndex].detail}</DialogDescription></DialogHeader></DialogContent>}
+      </Dialog>
 
       {/* ── WHAT'S INCLUDED ──────────────────────────────────────────────── */}
       <section className="py-24 bg-slate-50">

@@ -136,8 +136,16 @@ const programs = [
 ];
 
 export default function Home() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isSpanish = language === "es";
   const { user } = useAuth();
+  const featuredCopy = isSpanish ? {
+    badge: "Programa destacado", titleLead: "Conoce la", titleAccent: "Academia de IA", body: "Una ruta de aprendizaje enfocada que combina práctica adaptativa, acompañamiento y exploración STEAM práctica para desarrollar habilidades duraderas.",
+    core: "Base adaptativa", coreText: "Práctica guiada en matemáticas, lectura, escritura, teclado e idiomas.", steam: "Estudio STEAM", steamText: "Tardes de programación, robótica, diseño, medios y más.", growth: "Crecimiento acompañado", growthText: "Educadores apoyan la reflexión, la colaboración y proyectos reales.", explore: "Explora la Academia de IA", apply: "Solicitar admisión", rhythm: "Tu ritmo de aprendizaje", points: ["Bloques de aprendizaje de 20 minutos", "Retroalimentación adaptada al progreso", "Optativas STEAM creativas y proyectos", "Una ruta equilibrada de 5 a 18 años"], full: "Conoce la experiencia completa de la Academia de IA",
+  } : {
+    badge: "Featured Program", titleLead: "Meet the", titleAccent: "AI Academy", body: "A focused learning pathway that combines adaptive core practice, coaching, and hands-on STEAM exploration—so students build durable skills and follow their curiosity.",
+    core: "Adaptive Core", coreText: "Responsive practice in math, reading, writing, typing, and languages.", steam: "STEAM Studio", steamText: "Afternoons shaped by coding, robotics, design, media, and more.", growth: "Guided Growth", growthText: "Educators support reflection, collaboration, and real-world projects.", explore: "Explore AI Academy", apply: "Apply for Admission", rhythm: "Your learning rhythm", points: ["Focused 20-minute learning blocks", "Feedback that adapts to student progress", "Creative STEAM electives and project time", "A balanced path for ages 5–18"], full: "See the full AI Academy experience",
+  };
 
   return (
     <div className="w-full overflow-hidden bg-white">
@@ -163,9 +171,9 @@ export default function Home() {
               {/* Badge row */}
               <div className="flex flex-wrap gap-2 mb-8">
                 {[
-                  { icon: "🤖", label: "AI-Powered Learning" },
-                  { icon: "🌍", label: "50+ Countries" },
-                  { icon: "🏆", label: "10 Years Strong" },
+                  { icon: "🤖", label: isSpanish ? "Aprendizaje con apoyo de IA" : "AI-Supported Learning" },
+                  { icon: "🌍", label: isSpanish ? "Comunidad internacional" : "International Community" },
+                  { icon: "🏆", label: isSpanish ? "Rutas académicas y creativas" : "Academic & Creative Pathways" },
                 ].map((b) => (
                   <motion.span
                     key={b.label}
@@ -220,10 +228,10 @@ export default function Home() {
               {/* Stats */}
               <motion.div variants={fadeInUp} className="flex flex-wrap gap-8 pt-8 border-t border-gray-200">
                 {[
-                  { number: "150k+", label: t("home.stats.scholarships") },
-                  { number: "50+", label: t("home.stats.countries") },
-                  { number: "100%", label: t("home.stats.steam") },
-                  { number: "4", label: t("home.stats.campuses") },
+                  { number: "IA", label: isSpanish ? "Apoyo adaptativo" : "Adaptive support" },
+                  { number: "ES / EN", label: isSpanish ? "Enfoque bilingüe" : "Bilingual focus" },
+                  { number: "STEAM", label: isSpanish ? "Aprendizaje práctico" : "Hands-on learning" },
+                  { number: "1:1", label: isSpanish ? "Revisión de admisiones" : "Admissions review" },
                 ].map((stat, idx) => (
                   <motion.div key={idx} whileHover={{ scale: 1.1 }}>
                     <div className="text-3xl lg:text-4xl font-black bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">
@@ -291,6 +299,39 @@ export default function Home() {
           VIDEO CAROUSEL — student & director testimonials
       ═══════════════════════════════════════════════════════════════════════ */}
       <VideoCarousel />
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          FEATURED AI ACADEMY
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950 py-24 lg:py-32">
+        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.35)_1px,transparent_0)] [background-size:26px_26px]" />
+        <div className="absolute -right-20 top-0 h-80 w-80 rounded-full bg-teal-400/20 blur-3xl" />
+        <div className="absolute -bottom-28 left-1/3 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
+        <div className="container relative z-10">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
+            <motion.div initial={{ opacity: 0, x: -24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.55 }}>
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-sm font-bold text-amber-200"><Star className="h-4 w-4 fill-current" /> {featuredCopy.badge}</div>
+              <h2 className="max-w-2xl text-4xl font-black leading-tight text-white lg:text-6xl">{featuredCopy.titleLead} <span className="bg-gradient-to-r from-teal-300 via-cyan-300 to-indigo-300 bg-clip-text text-transparent">{featuredCopy.titleAccent}</span></h2>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">{featuredCopy.body}</p>
+              <div className="mt-8 grid gap-3 sm:grid-cols-3">
+                {[
+                  { icon: Cpu, title: featuredCopy.core, text: featuredCopy.coreText },
+                  { icon: Zap, title: featuredCopy.steam, text: featuredCopy.steamText },
+                  { icon: Users, title: featuredCopy.growth, text: featuredCopy.growthText },
+                ].map((item) => <div key={item.title} className="rounded-2xl border border-white/10 bg-white/8 p-4 backdrop-blur-sm"><item.icon className="h-5 w-5 text-teal-300" /><h3 className="mt-3 text-sm font-black text-white">{item.title}</h3><p className="mt-1 text-xs leading-relaxed text-slate-400">{item.text}</p></div>)}
+              </div>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button asChild size="lg" className="bg-teal-400 px-7 font-black text-slate-950 hover:bg-teal-300"><a href="/ai-academy">{featuredCopy.explore} <ArrowRight className="ml-2 h-4 w-4" /></a></Button><Button asChild size="lg" variant="outline" className="border-white/30 bg-white/5 px-7 font-bold text-white hover:bg-white/15 hover:text-white"><a href="/apply">{featuredCopy.apply}</a></Button></div>
+            </motion.div>
+            <motion.div initial={{ opacity: 0, scale: 0.94 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.55, delay: 0.1 }} className="relative">
+              <div className="rounded-[2rem] border border-teal-300/25 bg-gradient-to-br from-teal-300/15 via-slate-900 to-indigo-500/20 p-6 shadow-2xl shadow-black/30 backdrop-blur-sm sm:p-8">
+                <div className="flex items-center justify-between border-b border-white/10 pb-5"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">AI Academy</p><p className="mt-1 text-xl font-black text-white">{featuredCopy.rhythm}</p></div><div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 shadow-lg shadow-teal-500/20"><Cpu className="h-6 w-6 text-slate-950" /></div></div>
+                <div className="mt-6 space-y-3">{featuredCopy.points.map((point, index) => <div key={point} className="flex items-center gap-3 rounded-xl border border-white/10 bg-slate-950/30 px-4 py-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-teal-400/15 text-xs font-black text-teal-200">{index + 1}</span><span className="text-sm font-medium text-slate-200">{point}</span></div>)}</div>
+                <a href="/ai-academy" className="mt-6 flex items-center justify-between rounded-xl bg-white px-4 py-3 text-sm font-black text-slate-900 transition hover:bg-teal-50">{featuredCopy.full} <ChevronRight className="h-4 w-4" /></a>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
 
       {/* ═══════════════════════════════════════════════════════════════════════
           DAY IN THE LIFE — Pomodoro schedule preview

@@ -329,3 +329,137 @@
 - [x] Make residency and onsite campus tuition cards expandable so pricing remains hidden until the family clicks an option
 - [x] Preserve clear housing inclusions and scholarship pathways after an option is expanded
 - [x] Add test coverage and verify the interaction at desktop and mobile sizes
+
+## Sprint: ESL & STEAM International Coach Training
+- [x] Produce a current report of every user with admin access, including staff and Google-admin records
+- [x] Inspect the supplied LIOTA marketing kit and prepare approved web assets for upload
+- [x] Build a co-branded ESL & STEAM International Coach Training page with the five-month Mexico study phase and one-month U.S. campus residency
+- [x] Explain Dallas or Denver residency benefits: campus room and board included; participants arrange and pay for their own flights
+- [x] Add clear eligibility language: participant must independently obtain appropriate U.S. travel authorization and remain current on five monthly payments before a residency placement is confirmed
+- [x] Include coach-training expectations, professional conduct, attendance, equipment responsibility, and student confidentiality requirements
+- [x] Add the program route and a clear navigation entry
+- [x] Run TypeScript checks and tests, then save a checkpoint
+
+## Sprint: Public UOIA Company Information Chat
+- [x] Inventory approved UOIA, LIOTA, program, admissions, visit, and contact content for the chat agent knowledge base
+- [x] Add a server-side AI chat procedure that only answers from approved company information and clearly escalates unsupported questions to Admissions
+- [x] Build a public floating chat interface with conversation history, suggested questions, loading state, and links to relevant site pages
+- [x] Add a concise privacy notice and prohibit the chat from collecting sensitive documents, passwords, payment details, or immigration advice
+- [x] Add Vitest coverage for the chat procedure’s access and response contract
+- [x] Run TypeScript checks and tests, then save a checkpoint
+
+## Sprint: UOIA Guide Welcome & Tour Prompts
+- [x] Add visible quick-reply buttons for application guidance and the ESL & STEAM International Program
+- [x] Add a one-time UOIA Guide welcome popup that highlights the ESL & STEAM International Program
+- [x] Update agent instructions to invite a visitor requesting a tour to share an email address voluntarily so Admissions can coordinate follow-up
+- [x] Add privacy-preserving unit tests for tour email guidance and quick-reply UI behavior
+- [x] Run tests and production build, then save a checkpoint
+
+## Sprint: UOIA Guide Tour Scheduling Enhancements
+- [x] Add a direct Apply Now button to the UOIA Guide welcome popup
+- [x] Add a persistent minimize control so visitors can hide the chat widget while reading
+- [x] Show tour date and time inputs only after a visitor enters a valid email address
+- [x] Prefill email, preferred date, and preferred time in the existing Schedule a Visit form without storing these fields in chat
+- [x] Run tests and production build, then save a checkpoint
+
+## Sprint: UOIA Guide Language & Response Feedback
+- [x] Add an in-widget English/Spanish language toggle with translated chat interface labels and prompts
+- [x] Send the selected language preference to the agent so its replies consistently match the widget language
+- [x] Add an accessible animated typing indicator while the agent generates a response
+- [x] Add automated coverage for language preference forwarding and typing-state behavior
+- [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Academy Navigation Order
+- [x] Move AI Academy ahead of STEAM Curriculum in the Academy navigation menu
+- [x] Validate the navigation build and save a checkpoint
+
+## Sprint: AI Academy Promotion & Reusable Skill
+- [x] Add a visible Featured badge to the AI Academy navigation entry
+- [x] Add a dedicated “Tell me about the AI Academy” UOIA Guide quick reply in both English and Spanish
+- [x] Add a light, homepage AI Academy featured section with programs, key learning elements, and a clear call to action
+- [x] Create and validate a reusable skill documenting the AI Academy promotion workflow for future program campaigns
+- [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Gap Year Campus Visuals
+- [x] Review the Gap Year page and identify campus visual placements and supporting copy
+- [x] Generate original visual assets for the Dallas and Denver campus experiences
+- [x] Upload campus visuals to project storage and integrate them into the Gap Year page
+- [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Full-Site Spanish Language Toggle
+- [x] Audit public pages and shared components for hard-coded English copy outside the language context
+- [x] Ensure the global language control persists and re-renders all public components consistently
+- [x] Translate all public navigation, shared interface controls, and public-page copy into Spanish
+- [x] Verify Spanish toggle behavior across primary public routes and mobile navigation
+- [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Bilingual Chat, Gap Year Gallery & Language Transition
+- [x] Ensure UOIA Guide sends the active website language to the agent for every response
+- [x] Add an interactive, accessible student-life gallery below the Gap Year destination visuals
+- [x] Add a smooth language-switch fade transition that does not obstruct navigation or form interaction
+- [x] Add or update automated coverage for language forwarding and gallery data
+- [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Live-Site Evaluation
+- [x] Review the main public visitor journey and primary program, admissions, and bilingual routes
+- [x] Score visual quality, clarity, conversion readiness, navigation, accessibility, and trust signals
+- [x] Deliver a prioritized evaluation with practical next improvements
+
+## Sprint: Core Conversion & Trust Improvements
+- [x] Replace machine-translated core-page content with native Spanish copy on the AI Academy, Gap Year, Apply, homepage, and shared navigation/footer
+- [x] Add a guided admissions pathway step before pricing and form fields, with clear program-fit summaries
+- [x] Present only selected-program pricing and explain cadence, inclusions, and next steps before personal-data collection
+- [x] Add evidence and scope notes to high-impact academic, placement, residency, and visa-related claims
+- [x] Test the English and Spanish admissions flow and save a checkpoint
+
+## Sprint: Chat Language Sync & Admissions Progress
+- [x] Synchronize UOIA Guide welcome, quick replies, and fallback text with the active global website language
+- [x] Add a clear, accessible progress bar to the program-first admissions experience
+- [x] Test language switching and admissions progress states, then save a checkpoint
+
+## Sprint: About Page Team Profiles
+- [x] Add the five currently named team members to the About page with role descriptions
+- [x] Generate and upload cohesive illustrated avatars for the named team members
+- [x] Build and validate the responsive About-page team section
+- [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Expand About Page to Nine Educators
+- [x] Add title-only Capoeira and Mathematics & Robotics instructor profiles with illustrated avatars
+- [x] Add Miss Felecia as Botany Instructor with an illustrated avatar
+- [x] Add Alex as Physical Education Instructor with an illustrated avatar
+- [x] Validate the responsive nine-person About-page team layout
+- [x] Run tests and production build, then save a checkpoint
+
+## Sprint: Verify New Team Profiles
+- [x] Verify the Capoeira, Mathematics & Robotics, Miss Felecia, and Alex profiles plus their avatar references in the current About page
+- [x] Deliver the current checkpoint containing the expanded team roster
+
+## Sprint: Leadership & Program Directors
+- [x] Add Dixie Aragon, Bob Davis, Earl Garland, Yosef Bennett, Adan Aviles, Wynton Bernard, Walter Bernard, and Tonatiuh Xail Davis to the About-page leadership roster
+- [x] Generate matching illustrated avatars for the eight leadership and program-director profiles
+- [x] Include Dallas, Denver, Baja California, USA/Mexico, and North American Operations location labels where provided
+- [x] Validate the responsive expanded leadership roster and save a checkpoint
+
+## Sprint: Professional Domain Email Configuration
+- [ ] Identify the active mailbox provider and source of the domain-not-authorized sending error
+- [ ] Provide the Namecheap DNS records and provider-side settings required for professional outbound and inbound mail
+- [ ] Document safe coexistence between the mailbox provider, Manus website hosting, and Resend website sending
+- [ ] Provide a live test checklist for buba@universaloneacademy.com and new staff addresses
+
+## Sprint: Live Namecheap Email Setup
+- [ ] Inspect the signed-in Namecheap domain, Advanced DNS, and Private Email subscription state
+- [ ] Produce an exact non-disruptive DNS change set for professional email delivery
+- [ ] Obtain confirmation before applying any external DNS or mailbox changes
+- [ ] Verify the mailbox send/receive setup and Resend domain-sending coexistence
+
+## Sprint: CEFR English Placement Assessments
+- [x] Define original Elementary, Middle School, and High School assessment blueprints aligned to CEFR A1–C2
+- [x] Write age-appropriate original diagnostic questions and scoring bands for each assessment
+- [x] Build a bilingual interactive placement-test page with age-band choice, progress, and CEFR results
+- [x] Add a clear assessment limitation note and admissions follow-up path
+- [x] Test assessment scoring and production build, then save a checkpoint
+
+## Sprint: Meta Pixel Advertising Measurement
+- [x] Add Meta Pixel ID 1626385908570082 to public-page initialization
+- [x] Verify the PageView event initializes on the public site without affecting private admin routes
+- [x] Build and test the project, then save a checkpoint
