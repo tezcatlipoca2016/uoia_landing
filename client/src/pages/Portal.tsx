@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Search, Award, CheckCircle, Clock, ArrowRight, Globe, Trophy, ExternalLink, BookOpen } from "lucide-react";
+import { Search, Award, CheckCircle, Clock, ArrowRight, Globe, Trophy, ExternalLink, BookOpen, FileText } from "lucide-react";
 
 const STATUS_STEPS = [
   { key: "prospective", label: "Inquiry Received", icon: "📬", desc: "Your application has been received by our admissions team." },
@@ -144,11 +144,34 @@ export default function Portal() {
                       <a href="/student/journal" className="flex items-center gap-2 rounded-lg bg-teal-500/15 border border-teal-400/25 px-3 py-2 text-sm font-semibold text-teal-200 hover:bg-teal-500/25 transition-colors">
                         <BookOpen className="w-4 h-4" /> Weekly Journal
                       </a>
+                      <a href="#team-budget-worksheet" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/60 hover:bg-white/5 hover:text-white transition-colors">
+                        <FileText className="w-4 h-4 text-teal-300" /> Team Budget
+                      </a>
                     </nav>
                   </aside>
                 )}
 
                 <div className="space-y-6">
+                {data.status === "enrolled" && (
+                  <Card id="team-budget-worksheet" className="border-teal-400/30 bg-gradient-to-r from-teal-900/60 to-slate-900">
+                    <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-start gap-3">
+                        <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/20 text-teal-300">
+                          <FileText className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-white">Team Budget &amp; Strategic Shopping Worksheet</h3>
+                          <p className="mt-1 text-sm text-white/60">Printable planning guide for the six-athlete team card pool, strategic shopping, outings, chores, and dorm supervisor sign-off.</p>
+                        </div>
+                      </div>
+                      <a href="/manus-storage/team_budget_worksheet_669ef23d.pdf" target="_blank" rel="noopener noreferrer" className="shrink-0">
+                        <Button className="w-full gap-2 bg-teal-600 text-white hover:bg-teal-700 sm:w-auto">
+                          Open Worksheet <ExternalLink className="h-4 w-4" />
+                        </Button>
+                      </a>
+                    </CardContent>
+                  </Card>
+                )}
                 {/* Status Card */}
                 <Card id="application-status" className="bg-white/5 border-white/10">
                   <CardHeader>

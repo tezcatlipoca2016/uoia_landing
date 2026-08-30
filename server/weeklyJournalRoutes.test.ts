@@ -34,6 +34,8 @@ describe("weekly journal routes", () => {
     expect(portal).toContain('aria-label="Student portal navigation"');
     expect(portal).toContain('href="/student/journal"');
     expect(portal).toContain("Weekly Journal");
+    expect(portal).toContain('href="#team-budget-worksheet"');
+    expect(portal).toContain('id="team-budget-worksheet"');
   });
 
   it("offers the worksheet from authenticated student and staff dashboard views", () => {
@@ -42,6 +44,7 @@ describe("weekly journal routes", () => {
     expect(journal).toContain('if (!isAuthenticated)');
     expect(journal).toContain("Team Budget &amp; Strategic Shopping Worksheet");
     expect(journal).toContain(worksheetUrl);
+    expect(portal).toContain(worksheetUrl);
     expect(admin).toContain('if (!hasAccess) return');
     expect(admin).toContain("Team Budget &amp; Strategic Shopping Worksheet");
     expect(admin).toContain(worksheetUrl);
