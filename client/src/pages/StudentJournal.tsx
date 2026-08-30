@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import {
   BookOpen, Trophy, GraduationCap, Home, Users, Star,
   ChevronRight, ChevronLeft, CheckCircle, Clock, Eye, PlusCircle
@@ -92,7 +92,10 @@ function emptySection(sectionId: string): SectionData {
 
 export default function StudentJournal() {
   const { user, isAuthenticated, loading } = useAuth();
-  const [view, setView] = useState<"dashboard" | "new" | "submitted">("dashboard");
+  const [location, setLocation] = useLocation();
+  const [view, setView] = useState<"dashboard" | "new" | "submitted">(() =>
+    location.endsWith("/new") ? "new" : "dashboard"
+  );
   const [currentSection, setCurrentSection] = useState(0);
   const [formData, setFormData] = useState<FormData>({
     weekNumber: 1,
@@ -195,7 +198,7 @@ export default function StudentJournal() {
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-lg font-bold text-white">My Journal Entries</h2>
                 <Button
-                  onClick={() => { setView("new"); setCurrentSection(0); }}
+                  onClick={() => { setView("new"); setCurrentSection(0); setLocation("/student/journal/new"); }}
                   className="bg-teal-600 hover:bg-teal-700 text-white gap-2"
                 >
                   <PlusCircle className="w-4 h-4" />
@@ -214,7 +217,7 @@ export default function StudentJournal() {
                     <h3 className="text-lg font-bold text-white mb-2">No journal entries yet</h3>
                     <p className="text-slate-400 mb-6">Submit your first weekly journal to get started.</p>
                     <Button
-                      onClick={() => { setView("new"); setCurrentSection(0); }}
+                      onClick={() => { setView("new"); setCurrentSection(0); setLocation("/student/journal/new"); }}
                       className="bg-teal-600 hover:bg-teal-700 text-white"
                     >
                       Submit Week 1 Journal
@@ -328,7 +331,10 @@ export default function StudentJournal() {
                 <Button
                   variant="outline"
                   onClick={() => {
-                    if (currentSection === 0) setView("dashboard");
+                    if (currentSection === 0) {
+                      setView("dashboard");
+                      setLocation("/student/journal");
+                    }
                     else setCurrentSection(prev => prev - 1);
                   }}
                   className="border-slate-600 text-slate-300 hover:bg-slate-800 gap-2"
@@ -377,7 +383,7 @@ export default function StudentJournal() {
                 </p>
                 <div className="flex gap-4 justify-center">
                   <Button
-                    onClick={() => { setView("dashboard"); }}
+                    onClick={() => { setView("dashboard"); setLocation("/student/journal"); }}
                     className="bg-teal-600 hover:bg-teal-700 text-white"
                   >
                     View My Journals

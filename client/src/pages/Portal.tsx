@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Search, Award, CheckCircle, Clock, ArrowRight, Globe, Trophy, ExternalLink } from "lucide-react";
+import { Search, Award, CheckCircle, Clock, ArrowRight, Globe, Trophy, ExternalLink, BookOpen } from "lucide-react";
 
 const STATUS_STEPS = [
   { key: "prospective", label: "Inquiry Received", icon: "📬", desc: "Your application has been received by our admissions team." },
@@ -133,9 +133,24 @@ export default function Portal() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-6">
+                {data.status === "enrolled" && (
+                  <aside className="h-fit bg-white/5 border border-white/10 rounded-2xl p-4 lg:sticky lg:top-6" aria-label="Student portal navigation">
+                    <div className="text-white font-bold text-sm mb-3">Student services</div>
+                    <nav className="space-y-2">
+                      <a href="#application-status" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/60 hover:bg-white/5 hover:text-white transition-colors">
+                        <Search className="w-4 h-4 text-teal-300" /> Application status
+                      </a>
+                      <a href="/student/journal" className="flex items-center gap-2 rounded-lg bg-teal-500/15 border border-teal-400/25 px-3 py-2 text-sm font-semibold text-teal-200 hover:bg-teal-500/25 transition-colors">
+                        <BookOpen className="w-4 h-4" /> Weekly Journal
+                      </a>
+                    </nav>
+                  </aside>
+                )}
+
+                <div className="space-y-6">
                 {/* Status Card */}
-                <Card className="bg-white/5 border-white/10">
+                <Card id="application-status" className="bg-white/5 border-white/10">
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div>
@@ -276,6 +291,7 @@ export default function Portal() {
                     </a>
                   </CardContent>
                 </Card>
+                </div>
               </div>
             )}
           </motion.div>

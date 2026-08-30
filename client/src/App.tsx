@@ -90,6 +90,9 @@ function Router() {
       {/* Student Journal */}
       <Route path={"/journal"} component={StudentJournal} />
       <Route path={"/journal/:id"} component={JournalEntry} />
+      <Route path={"/student/journal"} component={StudentJournal} />
+      <Route path={"/student/journal/new"} component={StudentJournal} />
+      <Route path={"/student/journal/:id"} component={JournalEntry} />
       {/* Public Blog */}
       <Route path={"/blog"} component={Blog} />
       <Route path={"/blog/:slug"} component={BlogPost} />

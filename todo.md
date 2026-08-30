@@ -185,15 +185,15 @@
 - [x] Store visit requests in the database and notify owner
 
 ## Sprint: Weekly Journal Portal Integration
-- [ ] Add journals and journalReviews tables to Drizzle schema
-- [ ] Run pnpm db:push to migrate journal tables
-- [ ] Add journal tRPC procedures: submit, list, get, review, forwardToParent
-- [ ] Build StudentJournal.tsx page with journal list dashboard and submission form
-- [ ] Build JournalEntry.tsx view page for reading a past entry
-- [ ] Add "Weekly Journal" tab to Student Portal sidebar
-- [ ] Add "Journal Review" tab to Admin Dashboard
-- [ ] Wire /student/journal, /student/journal/new, /student/journal/:id routes in App.tsx
-- [ ] Run TypeScript check and save checkpoint
+- [x] Add journals and journalReviews tables to Drizzle schema
+- [x] Run pnpm db:push to migrate journal tables
+- [x] Add journal tRPC procedures: submit, list, get, review, forwardToParent
+- [x] Build StudentJournal.tsx page with journal list dashboard and submission form
+- [x] Build JournalEntry.tsx view page for reading a past entry
+- [x] Add "Weekly Journal" tab to Student Portal sidebar
+- [x] Add "Journal Review" tab to Admin Dashboard
+- [x] Wire /student/journal, /student/journal/new, /student/journal/:id routes in App.tsx
+- [x] Run TypeScript check and save checkpoint
 
 ## Sprint: Staff Login System (/admin access for admins & teachers)
 - [x] Add staffAccounts table to schema (id, name, email, passwordHash, role: admin|teacher, isActive, createdAt)
