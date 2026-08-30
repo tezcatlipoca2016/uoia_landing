@@ -56,7 +56,7 @@
 - [x] Page content editor (edit hero text, sections per page) — CMSPageContent.tsx
 - [x] Admissions CRM panel (link to existing AdminDashboard from CMS sidebar)
 - [x] Staff management (add, edit, deactivate, delete) — CMSStaff.tsx
-- [ ] Media library (upload and manage campus photos)
+- [x] Media library (upload and manage campus photos)
 - [x] Site settings panel (contact info, social links, pricing) — CMSSiteSettings.tsx
 - [x] CMS routes registered in App.tsx (/cms, /cms/blog, /cms/blog/:id, /cms/pages, /cms/staff, /cms/settings)
 - [x] CMS link in NavBar (visible only to admin users)
@@ -73,7 +73,13 @@
 - [ ] Extend auth user roles beyond admin/user to support staff/content/admissions roles from the staff table
 - [ ] CMSLayout: allow staff/content/admissions roles with section-level access restrictions
 - [ ] Public Blog page (/blog) showing published posts with full article view
-- [ ] Media library: upload and manage campus photos via S3 storage
+- [x] Media library: upload and manage campus photos via S3 storage
+
+## Sprint: Staff-Session CMS Media Authorization
+- [x] Add a reusable verifier for the existing staff JWT session to the CMS router
+- [x] Authorize CMS media listing, upload, and removal through admin staff sessions without relying on public OAuth
+- [x] Align the CMS media-library interface guard with the intentional admin-only media policy
+- [x] Add behavioral tests for allowed admin access, denied unauthenticated access, and denied non-admin staff access
 
 ## Sprint: CRM Fix + Image Upload + Spanish Toggle
 - [x] Fix admissions CRM empty SelectItem value crash

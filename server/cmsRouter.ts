@@ -1,11 +1,42 @@
 import { eq, desc, and } from "drizzle-orm";
 import { z } from "zod";
-import { protectedProcedure, router } from "./_core/trpc";
+import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { getDb } from "./db";
 import { blogPosts, mediaAssets, pageContent, staff, siteSettings } from "../drizzle/schema";
 import { nanoid } from "nanoid";
 import { storagePut } from "./storage";
+import { jwtVerify } from "jose";
+
+const STAFF_COOKIE = "staff_session";
+const STAFF_JWT_ALG = "HS256";
+
+function getStaffSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET not set");
+  return new TextEncoder().encode(`${secret}_staff`);
+}
+
+/** CMS media assets are an admin-only staff responsibility. */
+export async function verifyMediaLibraryStaffSession(req: { headers: { cookie?: string } }) {
+  const cookieHeader = req.headers.cookie || "";
+  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+  if (!match) throw new TRPCError({ code: "UNAUTHORIZED", message: "Staff login required" });
+
+  const { payload } = await jwtVerify(match[1], getStaffSecret(), { algorithms: [STAFF_JWT_ALG] }).catch(() => {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: "Staff session is invalid or expired" });
+  });
+
+  if (payload.role !== "admin") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "CMS media library access requires an admin staff account" });
+  }
+
+  return {
+    staffId: Number(payload.staffId),
+    role: String(payload.role),
+    name: String(payload.name ?? "CMS staff"),
+  };
+}
 
 // Helper: admin or content role check
 const requireAdminOrContent = (role: string) => {
@@ -353,7 +384,6 @@ const siteSettingsRouter = router({
 });
 
 // ── Public Blog Router (no auth required) ────────────────────────────────────
-import { publicProcedure } from "./_core/trpc";
 
 const publicBlogRouter = router({
   listPublished: publicProcedure.query(async () => {
@@ -383,14 +413,14 @@ const publicBlogRouter = router({
 
 // ── Media Upload Router ──────────────────────────────────────────────────────
 const mediaRouter = router({
-  list: protectedProcedure.query(async ({ ctx }) => {
-    requireAdminOrContent(ctx.user?.role ?? "");
+  list: publicProcedure.query(async ({ ctx }) => {
+    await verifyMediaLibraryStaffSession(ctx.req);
     const db = await getDb();
     if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
     return db.select().from(mediaAssets).orderBy(desc(mediaAssets.createdAt));
   }),
 
-  uploadImage: protectedProcedure
+  uploadImage: publicProcedure
     .input(z.object({
       filename: z.string(),
       mimeType: z.string(),
@@ -399,7 +429,7 @@ const mediaRouter = router({
       caption: z.string().max(5000).optional(),
     }))
     .mutation(async ({ input, ctx }) => {
-      requireAdminOrContent(ctx.user.role);
+      const staffSession = await verifyMediaLibraryStaffSession(ctx.req);
       if (!input.mimeType.startsWith("image/")) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Only image files are supported" });
       }
@@ -420,17 +450,17 @@ const mediaRouter = router({
         mimeType: input.mimeType,
         altText: input.altText?.trim() || null,
         caption: input.caption?.trim() || null,
-        uploadedBy: ctx.user?.name ?? "CMS staff",
+        uploadedBy: staffSession.name,
       });
 
       const [asset] = await db.select().from(mediaAssets).where(eq(mediaAssets.storageKey, key)).limit(1);
       return asset ?? { url, storageKey: key, filename: input.filename, mimeType: input.mimeType };
     }),
 
-  remove: protectedProcedure
+  remove: publicProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input, ctx }) => {
-      requireAdminOrContent(ctx.user?.role ?? "");
+      await verifyMediaLibraryStaffSession(ctx.req);
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       await db.delete(mediaAssets).where(eq(mediaAssets.id, input.id));
