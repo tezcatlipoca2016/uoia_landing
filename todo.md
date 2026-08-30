@@ -345,9 +345,9 @@
 - [x] Save checkpoint
 
 ## Sprint: Student Portal Discoverability
-- [ ] Confirm the active student-portal route and current public access points
-- [ ] Add a clear student portal link to the streamlined parent-friendly navigation if absent
-- [ ] Validate the student portal route and report the direct link
+- [x] Confirm the active student-portal route and current public access points
+- [x] Add a clear student portal link to the streamlined parent-friendly navigation if absent
+- [x] Validate the student portal route and report the direct link
 
 ## Sprint: Homepage Student Portal Banner
 - [x] Add a prominent, accessible Student Portal banner or call to action to the public homepage
