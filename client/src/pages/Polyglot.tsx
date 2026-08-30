@@ -17,7 +17,7 @@ const languages = [
   {
     flag: "🇺🇸",
     name: "English",
-    desc: "Master the world's most widely spoken business and academic language with AI-powered pronunciation coaching and real-time conversation practice.",
+    desc: "LIOTA-led English classes pair active speaking, presentation, and personalized digital practice for everyday and academic communication.",
     levels: "A1 → C2",
     tag: "Most Popular",
     cls: "border-t-4 border-t-red-600",
@@ -25,7 +25,7 @@ const languages = [
   {
     flag: "🇲🇽",
     name: "Español",
-    desc: "Domina el español con metodología comunicativa, tutores nativos y práctica diaria adaptada a tu nivel y objetivos personales.",
+    desc: "Las clases de español dirigidas por LIOTA combinan práctica comunicativa, tareas del mundo real y aprendizaje adaptado a cada estudiante.",
     levels: "A1 → C2",
     tag: "Native Track",
     cls: "border-t-4 border-t-yellow-500",
@@ -33,31 +33,15 @@ const languages = [
   {
     flag: "🇧🇷",
     name: "Português",
-    desc: "Learn Brazilian Portuguese through immersive cultural content, music, and conversation with native speakers from Brazil.",
+    desc: "Portuguese classes are part of UOIA’s LIOTA-led Polyglot pathway, with culture, conversation, and structured language practice.",
     levels: "A1 → B2",
     tag: "Growing Fast",
     cls: "border-t-4 border-t-green-600",
   },
   {
-    flag: "🏛️",
-    name: "Maya",
-    desc: "Preserve and celebrate the living Maya language through culturally rich lessons developed with indigenous community experts.",
-    levels: "Beginner → Advanced",
-    tag: "Cultural Heritage",
-    cls: "border-t-4 border-t-amber-700",
-  },
-  {
-    flag: "🇨🇳",
-    name: "中文",
-    desc: "Learn Mandarin Chinese with tonal pronunciation AI, character writing practice, and business communication modules.",
-    levels: "A1 → B2",
-    tag: "Business Track",
-    cls: "border-t-4 border-t-red-500",
-  },
-  {
     flag: "🇫🇷",
     name: "Français",
-    desc: "Discover French language and culture through literature, cinema, and live conversation sessions with certified tutors.",
+    desc: "French classes are part of the LIOTA-led Polyglot pathway, connecting structured learning with culture and communication.",
     levels: "A1 → C1",
     tag: "Cultural Immersion",
     cls: "border-t-4 border-t-blue-700",
@@ -307,9 +291,9 @@ export default function Polyglot() {
                 variants={fadeInUp}
                 className="text-5xl lg:text-6xl font-black text-white leading-tight mb-5"
               >
-                Master 6 Languages.{" "}
+                Four languages. {" "}
                 <span className="bg-gradient-to-r from-cyan-400 to-yellow-400 bg-clip-text text-transparent">
-                  AI Empowers You.
+                  A world-ready future.
                 </span>
               </motion.h1>
 
@@ -317,22 +301,22 @@ export default function Polyglot() {
                 variants={fadeInUp}
                 className="text-lg text-white/75 leading-relaxed mb-4 max-w-lg"
               >
-                The Polyglot Program at Universal One Academy is delivered in partnership with the{" "}
+                The Polyglot Program at Universal One Academy offers English, Spanish, Portuguese, and French through a language-learning partnership with the{" "}
                 <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="text-red-300 font-bold hover:text-red-200 underline underline-offset-2">
                   Language Institute of the Americas (LIOTA)
                 </a>{" "}
-                — the #1 ESL & Polyglot resource in Latin America with 15+ years of proven results.
+                and its language-specialist educational team.
               </motion.p>
               <motion.p
                 variants={fadeInUp}
                 className="text-base text-white/60 leading-relaxed mb-8 max-w-lg"
               >
-                LIOTA's AI-powered blended learning system combines real-time tutors, communicative teaching, and a global peer community — fully integrated into the UOIA STEAM curriculum.
+                LIOTA’s published approach combines personalized digital practice, active speaking and presentation, small-group support, and onsite or online learning options. UOIA brings that language learning into an international school community.
               </motion.p>
 
               {/* Language pills */}
               <motion.div variants={fadeInUp} className="flex flex-wrap gap-2 mb-8">
-                {["🇺🇸 English", "🇲🇽 Español", "🇧🇷 Português", "🏛️ Maya", "🇨🇳 中文", "🇫🇷 Français"].map((l) => (
+                {["🇺🇸 English", "🇲🇽 Spanish", "🇧🇷 Portuguese", "🇫🇷 French"].map((l) => (
                   <span
                     key={l}
                     className="bg-white/10 border border-white/20 text-white px-4 py-1.5 rounded-full text-sm font-medium"
@@ -360,10 +344,10 @@ export default function Polyglot() {
               {/* Stats */}
               <motion.div variants={fadeInUp} className="flex flex-wrap gap-8">
                 {[
-                  { num: "6", label: "Languages" },
-                  { num: "500+", label: "LIOTA Students" },
-                  { num: "15+", label: "Years Experience" },
-                  { num: "95%", label: "Satisfaction" },
+                  { num: "4", label: "Polyglot Languages" },
+                  { num: "500+", label: "LIOTA-Reported Learners" },
+                  { num: "15+", label: "LIOTA-Reported Years" },
+                  { num: "95%", label: "LIOTA-Reported Satisfaction" },
                 ].map((s) => (
                   <div key={s.label} className="text-center">
                     <div className="text-3xl font-black text-cyan-400 leading-none">{s.num}</div>
@@ -371,6 +355,9 @@ export default function Polyglot() {
                   </div>
                 ))}
               </motion.div>
+              <motion.p variants={fadeInUp} className="mt-4 max-w-md text-xs leading-relaxed text-white/45">
+                Partner data is reported by LIOTA. <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white/75">View LIOTA’s published program information.</a>
+              </motion.p>
             </motion.div>
 
             {/* Right — Partnership visual card */}
@@ -401,11 +388,11 @@ export default function Polyglot() {
                 {/* Body: what LIOTA provides */}
                 <div className="px-8 py-6 space-y-4">
                   {[
-                    { icon: "🤖", label: "AI Polyglot System", sub: "Personalized daily lessons" },
-                    { icon: "👩‍🏫", label: "Certified Native Tutors", sub: "Live 1-on-1 sessions" },
-                    { icon: "📚", label: "LIOTA Book Library", sub: "liota.institute resources" },
-                    { icon: "🏆", label: "CEFR Certification Prep", sub: "A1 → C2 all levels" },
-                    { icon: "🌎", label: "6 Languages", sub: "English, Spanish, Português, Maya, 中文, Français" },
+                    { icon: "👩‍🏫", label: "Language specialist team", sub: "LIOTA-led language learning" },
+                    { icon: "💬", label: "Active communication", sub: "Speaking, presentation, and practice" },
+                    { icon: "💻", label: "Flexible delivery", sub: "Onsite and online learning options" },
+                    { icon: "📚", label: "LIOTA resource library", sub: "liota.institute learning materials" },
+                    { icon: "🌎", label: "Four UOIA languages", sub: "English, Spanish, Portuguese, French" },
                   ].map((item) => (
                     <div key={item.label} className="flex items-center gap-4">
                       <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl flex-shrink-0">{item.icon}</div>
@@ -450,7 +437,7 @@ export default function Polyglot() {
                 </div>
               </div>
               <p className="text-slate-600 text-sm leading-relaxed max-w-sm">
-                UOIA provides the STEAM curriculum, campus environment, and academic framework. Students enrolled at UOIA receive automatic access to the full LIOTA Polyglot Program as part of their education.
+                UOIA provides the S.T.E.A.M. curriculum, campus environment, and international learning community. The Polyglot pathway adds daily language learning to the UOIA experience through LIOTA’s language-specialist educational team.
               </p>
               <div className="flex flex-wrap gap-2">
                 {["STEAM Curriculum", "Campus Life", "Academic Framework", "Enrollment"].map(tag => (
@@ -479,10 +466,10 @@ export default function Polyglot() {
                 </div>
               </div>
               <p className="text-slate-600 text-sm leading-relaxed max-w-sm">
-                LIOTA delivers the language instruction — AI-powered lessons, certified native tutors, the Polyglot Magic curriculum, and the full digital book library at liota.institute. 15+ years, 500+ students, 95% satisfaction.
+                LIOTA delivers the English, Spanish, Portuguese, and French language classes in this partnership. LIOTA reports 15+ years of language-learning experience, 500+ learners, and 95% satisfaction; the figures are LIOTA partner data, not UOIA results.
               </p>
               <div className="flex flex-wrap gap-2 justify-center lg:justify-end">
-                {["AI Language System", "Native Tutors", "Book Library", "CEFR Certs"].map(tag => (
+                {["English", "Spanish", "Portuguese", "French"].map(tag => (
                   <span key={tag} className="bg-red-50 text-red-700 border border-red-200 text-xs font-semibold px-3 py-1 rounded-full">{tag}</span>
                 ))}
               </div>
@@ -512,10 +499,10 @@ export default function Polyglot() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   {[
-                    { n: "500+", l: "Happy Students" },
-                    { n: "95%", l: "Satisfaction Rate" },
-                    { n: "15+", l: "Years Experience" },
-                    { n: "2 yrs", l: "To Fluency" },
+                    { n: "500+", l: "LIOTA-reported learners" },
+                    { n: "95%", l: "LIOTA-reported satisfaction" },
+                    { n: "15+", l: "LIOTA-reported years" },
+                    { n: "4", l: "UOIA Polyglot languages" },
                   ].map(s => (
                     <div key={s.l} className="bg-white/10 rounded-2xl p-4 text-center">
                       <div className="text-2xl font-black">{s.n}</div>
@@ -525,11 +512,11 @@ export default function Polyglot() {
                 </div>
               </div>
               <div className="bg-white p-6 flex flex-col gap-3">
-                <div className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">LIOTA Locations</div>
+                <div className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">LIOTA learning access</div>
                 {[
-                  { icon: "📍", label: "Main Campus", sub: "Conkal, Mérida, Yucatán" },
-                  { icon: "🏢", label: "Dallas, Texas", sub: "1001 Wenk Ct, Dallas TX" },
-                  { icon: "🌐", label: "Online / Worldwide", sub: "languageinstituteoftheamericas.com" },
+                  { icon: "🏫", label: "UOIA campus learning", sub: "Mérida / Conkal community" },
+                  { icon: "💻", label: "Flexible online study", sub: "Language learning from anywhere" },
+                  { icon: "🌐", label: "Partner information", sub: "languageinstituteoftheamericas.com" },
                 ].map(loc => (
                   <div key={loc.label} className="flex items-center gap-3">
                     <span className="text-lg">{loc.icon}</span>
@@ -593,16 +580,16 @@ export default function Polyglot() {
           >
             <div className="inline-flex items-center gap-2 text-cyan-600 uppercase text-sm font-bold tracking-widest mb-4">
               <Globe className="w-4 h-4" />
-              6 Languages · Powered by LIOTA
+              Four languages · delivered by LIOTA
             </div>
             <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mb-4">
-              One Platform.{" "}
+              Four languages.{" "}
               <span className="bg-gradient-to-r from-cyan-600 to-blue-700 bg-clip-text text-transparent">
-                Six Worlds.
+                One connected community.
               </span>
             </h2>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">
-              From the ancient Maya language to Mandarin Chinese — every language is taught with LIOTA's rigorous, communicative methodology.
+              English, Spanish, Portuguese, and French are delivered by LIOTA’s language-specialist educational team as part of the UOIA Polyglot pathway.
             </p>
           </motion.div>
 
@@ -714,7 +701,7 @@ export default function Polyglot() {
                 <LiotaLogoMark size={48} />
                 <div>
                   <div className="text-white font-black text-xl">LIOTA Institute</div>
-                  <div className="text-white/50 text-sm">#1 ESL & Polyglot Resource in Latin America</div>
+                  <div className="text-white/50 text-sm">UOIA language-learning partner</div>
                 </div>
               </div>
               <h2 className="text-4xl font-black text-white mb-5 leading-tight">
@@ -731,8 +718,8 @@ export default function Polyglot() {
                 {[
                   { icon: "📖", label: "ESL Workbooks", sub: "Starter → C2" },
                   { icon: "✍️", label: "Grammar Guides", sub: "300+ page deep dives" },
-                  { icon: "🌎", label: "Spanish / Português", sub: "Native language tracks" },
-                  { icon: "🏛️", label: "Maya Yucateco", sub: "Cultural heritage series" },
+                  { icon: "🌎", label: "Spanish / Portuguese", sub: "Polyglot language classes" },
+                  { icon: "🗣️", label: "French practice", sub: "Communication and culture" },
                 ].map(item => (
                   <div key={item.label} className="bg-white/10 rounded-2xl p-4 flex items-start gap-3">
                     <span className="text-2xl">{item.icon}</span>

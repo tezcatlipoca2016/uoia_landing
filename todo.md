@@ -106,16 +106,16 @@
 - [ ] Add EN/ES translations for Polyglot page
 
 ## Sprint: LIOTA-Led Polyglot Story
-- [ ] Review LIOTA’s published language-program approach and recommended public positioning
-- [ ] Identify English, Spanish, Portuguese, and French as LIOTA-led language offerings on the Polyglot page
-- [ ] Add a clear UOIA × LIOTA partnership story and language-specialist team description
-- [ ] Validate the updated Polyglot page, add regression coverage, and save a checkpoint
+- [x] Review LIOTA’s published language-program approach and recommended public positioning
+- [x] Identify English, Spanish, Portuguese, and French as LIOTA-led language offerings on the Polyglot page
+- [x] Add a clear UOIA × LIOTA partnership story and language-specialist team description
+- [x] Validate the updated Polyglot page, add regression coverage, and save a checkpoint
 
 ## Sprint: Attributed LIOTA Partner Data
-- [ ] Add LIOTA’s published program statistics with explicit source attribution and links
-- [ ] Keep LIOTA partner data visually and verbally separate from Universal One learning metrics
-- [ ] Do not copy individual customer reviews, reviewer names, quotations, or ratings
-- [ ] Validate all partner-data source labels and save a checkpoint
+- [x] Add LIOTA’s published program statistics with explicit source attribution and links
+- [x] Keep LIOTA partner data visually and verbally separate from Universal One learning metrics
+- [x] Do not copy individual customer reviews, reviewer names, quotations, or ratings
+- [x] Validate all partner-data source labels and save a checkpoint
 
 - [x] Fix portal tracking: allow lookup by Lead ID OR email (either one sufficient)
 - [x] Update Contact page with real address (Calle 18 101, 97345 Conkal, Yucatán) and phone (990 101 4135)
