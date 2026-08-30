@@ -572,3 +572,10 @@
 - [x] Add Meta Pixel ID 1626385908570082 to public-page initialization
 - [x] Verify the PageView event initializes on the public site without affecting private admin routes
 - [x] Build and test the project, then save a checkpoint
+
+## Sprint: Team Budget Worksheet Dashboard Access
+- [x] Upload the approved two-page team budget worksheet to project storage for secure application use
+- [x] Add a printable Team Budget Worksheet resource card to the authenticated family application portal
+- [x] Add an authorized staff-dashboard resource card for the Team Budget Worksheet
+- [x] Preserve staff-session authorization and avoid public marketing-site exposure
+- [x] Add regression coverage, validate the access paths, and save a checkpoint

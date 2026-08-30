@@ -6,6 +6,10 @@ const appPath = path.resolve(process.cwd(), "client/src/App.tsx");
 const app = fs.readFileSync(appPath, "utf8");
 const portalPath = path.resolve(process.cwd(), "client/src/pages/Portal.tsx");
 const portal = fs.readFileSync(portalPath, "utf8");
+const journalPath = path.resolve(process.cwd(), "client/src/pages/StudentJournal.tsx");
+const journal = fs.readFileSync(journalPath, "utf8");
+const adminPath = path.resolve(process.cwd(), "client/src/pages/AdminDashboard.tsx");
+const admin = fs.readFileSync(adminPath, "utf8");
 
 describe("weekly journal routes", () => {
   it("keeps the documented student journal dashboard route", () => {
@@ -30,5 +34,16 @@ describe("weekly journal routes", () => {
     expect(portal).toContain('aria-label="Student portal navigation"');
     expect(portal).toContain('href="/student/journal"');
     expect(portal).toContain("Weekly Journal");
+  });
+
+  it("offers the worksheet from authenticated student and staff dashboard views", () => {
+    const worksheetUrl = "/manus-storage/team_budget_worksheet_669ef23d.pdf";
+
+    expect(journal).toContain('if (!isAuthenticated)');
+    expect(journal).toContain("Team Budget &amp; Strategic Shopping Worksheet");
+    expect(journal).toContain(worksheetUrl);
+    expect(admin).toContain('if (!hasAccess) return');
+    expect(admin).toContain("Team Budget &amp; Strategic Shopping Worksheet");
+    expect(admin).toContain(worksheetUrl);
   });
 });

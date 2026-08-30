@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
 import {
   BookOpen, Trophy, GraduationCap, Home, Users, Star,
-  ChevronRight, ChevronLeft, CheckCircle, Clock, Eye, PlusCircle
+  ChevronRight, ChevronLeft, CheckCircle, Clock, Eye, PlusCircle, FileText, ExternalLink
 } from "lucide-react";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -191,6 +191,25 @@ export default function StudentJournal() {
               </div>
             </div>
           </div>
+
+          <Card className="mb-8 border-teal-400/30 bg-gradient-to-r from-teal-950 to-slate-900">
+            <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/20 text-teal-300">
+                  <FileText className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="font-bold text-white">Team Budget &amp; Strategic Shopping Worksheet</h2>
+                  <p className="mt-1 text-sm text-slate-300">Use the printable two-page guide to track the six-athlete $1,500 team card pool, grocery savings, outings, chores, and supervisor sign-off.</p>
+                </div>
+              </div>
+              <a href="/manus-storage/team_budget_worksheet_669ef23d.pdf" target="_blank" rel="noopener noreferrer" className="shrink-0">
+                <Button className="w-full gap-2 bg-teal-600 text-white hover:bg-teal-700 sm:w-auto">
+                  Open Worksheet <ExternalLink className="h-4 w-4" />
+                </Button>
+              </a>
+            </CardContent>
+          </Card>
 
           {/* Dashboard View */}
           {view === "dashboard" && (

@@ -185,6 +185,27 @@ export default function AdminDashboard() {
         </div>
       </div>
 
+      <div className="px-6 pt-6">
+        <Card className="border-teal-400/30 bg-gradient-to-r from-teal-950 to-slate-800">
+          <CardContent className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between">
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/20 text-teal-300">
+                <FileText className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="font-bold text-white">Team Budget &amp; Strategic Shopping Worksheet</h2>
+                <p className="mt-1 max-w-3xl text-sm text-white/60">Printable two-page operational worksheet for six-athlete $1,500 card-pool tracking, strategic grocery and outing logs, chores, savings review, and required supervisor sign-off.</p>
+              </div>
+            </div>
+            <a href="/manus-storage/team_budget_worksheet_669ef23d.pdf" target="_blank" rel="noopener noreferrer" className="shrink-0">
+              <Button className="w-full gap-2 bg-teal-600 text-white hover:bg-teal-700 md:w-auto">
+                <FileText className="h-4 w-4" /> Open Worksheet PDF
+              </Button>
+            </a>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Stats Bar */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 p-6">
         {[
