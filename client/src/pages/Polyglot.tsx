@@ -867,23 +867,13 @@ export default function Polyglot() {
               viewport={{ once: true }}
               className="rounded-3xl bg-white/5 border border-white/10 p-8 shadow-2xl"
             >
-              <div className="text-white/50 text-xs font-bold uppercase tracking-widest mb-6">What LIOTA Students Say</div>
-              <div className="space-y-5">
-                {[
-                  { quote: "My kid loves going to LIOTA! ALWAYS comes home with the biggest smile and the coolest facts he learned that day.", name: "Lorena", role: "Parent" },
-                  { quote: "Both our kids benefit from and very much enjoy their private Spanish classes. Their teachers are knowledgeable and engaging.", name: "Vanessa", role: "Parent" },
-                  { quote: "Amazing school — the staff's personal attention is very attentive! Very effective at increasing children's knowledge.", name: "Paola Morales", role: "Parent" },
-                ].map((t, i) => (
-                  <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-5">
-                    <div className="text-yellow-400 text-sm mb-2">★★★★★</div>
-                    <p className="text-white/80 text-sm leading-relaxed italic mb-3">"{t.quote}"</p>
-                    <div className="text-white font-bold text-xs">{t.name} <span className="text-white/40 font-normal">· {t.role}</span></div>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-5 text-center">
-                <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="text-red-300 text-xs font-bold hover:text-red-200 underline underline-offset-2">
-                  Read all reviews at languageinstituteoftheamericas.com →
+              <div className="text-white/50 text-xs font-bold uppercase tracking-widest mb-4">LIOTA Partner Information</div>
+              <p className="text-white/75 text-sm leading-relaxed mb-6 text-center">
+                Explore LIOTA’s language-learning information, resources, and current program details directly on the partner’s official website.
+              </p>
+              <div className="text-center">
+                <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-red-300 text-sm font-bold hover:text-red-200 underline underline-offset-2">
+                  Visit Language Institute of the Americas <ExternalLink className="w-4 h-4" />
                 </a>
               </div>
             </motion.div>
