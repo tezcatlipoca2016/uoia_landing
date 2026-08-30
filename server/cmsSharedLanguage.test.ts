@@ -32,4 +32,17 @@ describe("CMS shared language support", () => {
     expect(translations).toContain('"crm.status.under_review": "Under Review"');
     expect(translations).toContain('"crm.status.under_review": "En revisión"');
   });
+
+  it("uses shared translations for CMS blog list controls and dynamic metadata", () => {
+    const blogList = readFileSync(resolve(process.cwd(), "client/src/pages/cms/CMSBlogList.tsx"), "utf8");
+    const translations = readFileSync(resolve(process.cwd(), "client/src/contexts/LanguageContext.tsx"), "utf8");
+
+    expect(blogList).toContain('const { language, t } = useLanguage()');
+    expect(blogList).toContain('t("cms.blog.subtitle")');
+    expect(blogList).toContain('t("cms.blog.search")');
+    expect(blogList).toContain('t("cms.blog.confirmDelete")');
+    expect(blogList).toContain('t(`cms.category.${category}`)');
+    expect(translations).toContain('"cms.blog.subtitle": "Create and manage news, announcements, and articles."');
+    expect(translations).toContain('"cms.blog.subtitle": "Crea y administra noticias, anuncios y artículos."');
+  });
 });

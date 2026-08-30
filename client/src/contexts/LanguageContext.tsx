@@ -194,6 +194,7 @@ export const translations: Record<Language, Record<string, string>> = {
 
     // CMS Blog List
     "cms.blog.title": "Blog Posts",
+    "cms.blog.subtitle": "Create and manage news, announcements, and articles.",
     "cms.blog.newPost": "New Post",
     "cms.blog.search": "Search posts...",
     "cms.blog.filter.all": "All",
@@ -206,6 +207,19 @@ export const translations: Record<Language, Record<string, string>> = {
     "cms.blog.delete": "Delete",
     "cms.blog.confirmDelete": "Delete this post?",
     "cms.blog.by": "by",
+    "cms.blog.status": "Status",
+    "cms.blog.searchAgain": "Try a different search term.",
+    "cms.blog.getStarted": "Create your first blog post to get started.",
+    "cms.blog.createPost": "Create Post",
+    "cms.blog.unknownAuthor": "Unknown",
+    "cms.blog.publishedOn": "Published",
+    "cms.blog.publish": "Publish",
+    "cms.blog.unpublish": "Unpublish",
+    "cms.blog.deleteDescription": "This action cannot be undone. The post will be permanently removed.",
+    "cms.blog.cancel": "Cancel",
+    "cms.blog.deleted": "Post deleted",
+    "cms.blog.publishedToast": "Post published!",
+    "cms.blog.unpublishedToast": "Post unpublished",
 
     // CMS Blog Editor
     "cms.editor.newPost": "New Post",
@@ -505,6 +519,7 @@ export const translations: Record<Language, Record<string, string>> = {
 
     // CMS Blog List
     "cms.blog.title": "Entradas del Blog",
+    "cms.blog.subtitle": "Crea y administra noticias, anuncios y artículos.",
     "cms.blog.newPost": "Nueva Entrada",
     "cms.blog.search": "Buscar entradas...",
     "cms.blog.filter.all": "Todas",
@@ -517,6 +532,19 @@ export const translations: Record<Language, Record<string, string>> = {
     "cms.blog.delete": "Eliminar",
     "cms.blog.confirmDelete": "¿Eliminar esta entrada?",
     "cms.blog.by": "por",
+    "cms.blog.status": "Estado",
+    "cms.blog.searchAgain": "Prueba con otro término de búsqueda.",
+    "cms.blog.getStarted": "Crea tu primera entrada de blog para comenzar.",
+    "cms.blog.createPost": "Crear Entrada",
+    "cms.blog.unknownAuthor": "Desconocido",
+    "cms.blog.publishedOn": "Publicado",
+    "cms.blog.publish": "Publicar",
+    "cms.blog.unpublish": "Retirar publicación",
+    "cms.blog.deleteDescription": "Esta acción no se puede deshacer. La entrada se eliminará permanentemente.",
+    "cms.blog.cancel": "Cancelar",
+    "cms.blog.deleted": "Entrada eliminada",
+    "cms.blog.publishedToast": "¡Entrada publicada!",
+    "cms.blog.unpublishedToast": "Publicación retirada",
 
     // CMS Blog Editor
     "cms.editor.newPost": "Nueva Entrada",

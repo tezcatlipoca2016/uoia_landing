@@ -97,7 +97,7 @@
 - [x] Add CMS and CRM translation keys to LanguageContext (EN + ES)
 - [x] Wire useLanguage into CMSLayout sidebar navigation
 - [x] Wire useLanguage into CMSDashboard
-- [ ] Wire useLanguage into CMSBlogList
+- [x] Wire useLanguage into CMSBlogList
 - [ ] Wire useLanguage into CMSBlogEditor
 - [ ] Wire useLanguage into CMSPageContent
 - [ ] Wire useLanguage into CMSStaff
