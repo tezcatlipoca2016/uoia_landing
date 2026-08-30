@@ -621,7 +621,7 @@ export default function AdminDashboard() {
                   {editingProgram?.id === prog.id ? (
                     <div className="space-y-3">
                       <div>
-                        <Label className="text-white/60 text-xs mb-1 block">Base Tuition ({prog.currency})</Label>
+                        <Label className="text-white/60 text-xs mb-1 block">{t("crm.baseTuition")} ({prog.currency})</Label>
                         <Input
                           type="number"
                           value={editingProgram.baseTuition}
@@ -630,8 +630,8 @@ export default function AdminDashboard() {
                         />
                       </div>
                       <div className="flex gap-2">
-                        <Button size="sm" onClick={() => updateProgram.mutate({ id: prog.id, baseTuition: parseFloat(editingProgram.baseTuition) })} className="bg-teal-600 hover:bg-teal-700 text-white flex-1">Save</Button>
-                        <Button size="sm" variant="outline" onClick={() => setEditingProgram(null)} className="border-white/20 text-white/70 bg-transparent">Cancel</Button>
+                        <Button size="sm" onClick={() => updateProgram.mutate({ id: prog.id, baseTuition: parseFloat(editingProgram.baseTuition) })} className="bg-teal-600 hover:bg-teal-700 text-white flex-1">{t("crm.save")}</Button>
+                        <Button size="sm" variant="outline" onClick={() => setEditingProgram(null)} className="border-white/20 text-white/70 bg-transparent">{t("crm.cancel")}</Button>
                       </div>
                     </div>
                   ) : (
@@ -665,7 +665,7 @@ export default function AdminDashboard() {
                     <div className="text-amber-300 font-black text-2xl">
                       {parseFloat(s.percentMin) === 0 && parseFloat(s.percentMax) === 0 ? "0%" : `${s.percentMin}% – ${s.percentMax}%`}
                     </div>
-                    <div className="text-white/40 text-xs">Award Range</div>
+                    <div className="text-white/40 text-xs">{t("crm.awardRange")}</div>
                   </div>
                 </CardContent>
               </Card>
@@ -712,7 +712,7 @@ export default function AdminDashboard() {
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-6">
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-slate-800 border border-white/20 rounded-2xl p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-white text-xl font-black">Assign Scholarship</h2>
+              <h2 className="text-white text-xl font-black">{t("crm.assignTitle")}</h2>
               <button onClick={() => setShowScholarshipModal(false)} className="text-white/40 hover:text-white"><X className="w-5 h-5" /></button>
             </div>
 
@@ -723,20 +723,20 @@ export default function AdminDashboard() {
 
             <div className="space-y-4">
               <div>
-                <Label className="text-white/80 text-sm mb-1 block">Scholarship Name *</Label>
+                <Label className="text-white/80 text-sm mb-1 block">{t("crm.scholarshipName")} *</Label>
                 <Select onValueChange={v => setScholarshipForm(f => ({ ...f, scholarshipName: v }))}>
                   <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                    <SelectValue placeholder="Select scholarship type" />
+                    <SelectValue placeholder={t("crm.selectScholarship")} />
                   </SelectTrigger>
                   <SelectContent>
                     {scholarshipTypes?.map(s => <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}
-                    <SelectItem value="Custom Award">Custom Award</SelectItem>
+                    <SelectItem value="Custom Award">{t("crm.customAward")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div>
-                <Label className="text-white/80 text-sm mb-1 block">Scholarship Percentage (0–100%)</Label>
+                <Label className="text-white/80 text-sm mb-1 block">{t("crm.scholarshipPercentage")}</Label>
                 <Input
                   type="number" min={0} max={100}
                   value={scholarshipForm.scholarshipPercent}
@@ -747,19 +747,19 @@ export default function AdminDashboard() {
               </div>
 
               <div>
-                <Label className="text-white/80 text-sm mb-1 block">Custom Amount Override (optional)</Label>
+                <Label className="text-white/80 text-sm mb-1 block">{t("crm.customAmount")}</Label>
                 <Input
                   type="number"
                   value={scholarshipForm.customAmount}
                   onChange={e => setScholarshipForm(f => ({ ...f, customAmount: e.target.value }))}
-                  placeholder="Leave blank to calculate from %"
+                  placeholder={t("crm.customAmountPlaceholder")}
                   className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-white/80 text-sm mb-1 block">Start Date</Label>
+                  <Label className="text-white/80 text-sm mb-1 block">{t("crm.startDate")}</Label>
                   <Input
                     type="date"
                     value={scholarshipForm.startDate}
@@ -768,7 +768,7 @@ export default function AdminDashboard() {
                   />
                 </div>
                 <div>
-                  <Label className="text-white/80 text-sm mb-1 block">Residential Placement</Label>
+                  <Label className="text-white/80 text-sm mb-1 block">{t("crm.residentialPlacement")}</Label>
                   <Input
                     value={scholarshipForm.residentialPlacement}
                     onChange={e => setScholarshipForm(f => ({ ...f, residentialPlacement: e.target.value }))}
@@ -779,11 +779,11 @@ export default function AdminDashboard() {
               </div>
 
               <div>
-                <Label className="text-white/80 text-sm mb-1 block">Admin Notes</Label>
+                <Label className="text-white/80 text-sm mb-1 block">{t("crm.adminNotes")}</Label>
                 <Textarea
                   value={scholarshipForm.adminNotes}
                   onChange={e => setScholarshipForm(f => ({ ...f, adminNotes: e.target.value }))}
-                  placeholder="Internal notes about this decision..."
+                  placeholder={t("crm.adminNotesPlaceholder")}
                   className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
                 />
               </div>
@@ -802,9 +802,9 @@ export default function AdminDashboard() {
                   disabled={!scholarshipForm.scholarshipName || assignScholarship.isPending}
                   className="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold"
                 >
-                  {assignScholarship.isPending ? "Assigning..." : "Assign & Accept Student"}
+                  {assignScholarship.isPending ? t("crm.assigning") : t("crm.assignAccept")}
                 </Button>
-                <Button variant="outline" onClick={() => setShowScholarshipModal(false)} className="border-white/20 text-white/70 bg-transparent">Cancel</Button>
+                <Button variant="outline" onClick={() => setShowScholarshipModal(false)} className="border-white/20 text-white/70 bg-transparent">{t("crm.cancel")}</Button>
               </div>
             </div>
           </motion.div>
@@ -1036,7 +1036,9 @@ function JournalReviewPanel({
   reviewNotes, setReviewNotes,
   reviewParentEmail, setReviewParentEmail,
 }: JournalReviewPanelProps) {
+  const { language, t } = useLanguage();
   const utils = trpc.useUtils();
+  const journalStatusLabel = (status: string) => t(`crm.journal.${status === "forwarded_to_parent" ? "forwarded" : status}`);
 
   const { data: journals, isLoading } = trpc.journal.adminList.useQuery({
     status: (statusFilter && statusFilter !== "all") ? statusFilter : undefined,
@@ -1079,15 +1081,15 @@ function JournalReviewPanel({
         <div className="flex gap-2 mb-4">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="bg-white/5 border-white/10 text-white w-44">
-              <SelectValue placeholder="All Statuses" />
+              <SelectValue placeholder={t("crm.journal.allStatuses")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="approved">Approved</SelectItem>
-              <SelectItem value="held">On Hold</SelectItem>
-              <SelectItem value="rejected">Needs Revision</SelectItem>
-              <SelectItem value="forwarded_to_parent">Forwarded to Parent</SelectItem>
+              <SelectItem value="all">{t("crm.journal.allStatuses")}</SelectItem>
+              <SelectItem value="pending">{t("crm.journal.pending")}</SelectItem>
+              <SelectItem value="approved">{t("crm.journal.approved")}</SelectItem>
+              <SelectItem value="held">{t("crm.journal.held")}</SelectItem>
+              <SelectItem value="rejected">{t("crm.journal.rejected")}</SelectItem>
+              <SelectItem value="forwarded_to_parent">{t("crm.journal.forwarded")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -1099,7 +1101,7 @@ function JournalReviewPanel({
         ) : !journals || journals.length === 0 ? (
           <div className="text-center py-12 text-white/40">
             <FileText className="w-10 h-10 mx-auto mb-3 opacity-40" />
-            <p>No journal entries yet</p>
+            <p>{t("crm.journal.none")}</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -1110,13 +1112,13 @@ function JournalReviewPanel({
                 className={`w-full text-left p-4 rounded-xl border transition-all ${selectedId === j.id ? "bg-teal-600/20 border-teal-500" : "bg-white/5 border-white/10 hover:border-white/30"}`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-white font-bold text-sm">Week {j.weekNumber} · {j.schoolYear}</span>
+                  <span className="text-white font-bold text-sm">{t("crm.journal.week")} {j.weekNumber} · {j.schoolYear}</span>
                   <Badge className={`text-xs ${JOURNAL_STATUS_COLORS[j.status] || "bg-slate-700 text-slate-300"}`}>
-                    {j.status.replace(/_/g, " ")}
+                    {journalStatusLabel(j.status)}
                   </Badge>
                 </div>
                 <div className="text-white/50 text-xs">
-                  Student ID: {j.studentId} · {new Date(j.submittedAt).toLocaleDateString()}
+                  {t("crm.journal.studentId")}: {j.studentId} · {new Date(j.submittedAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US")}
                 </div>
               </button>
             ))}
@@ -1130,7 +1132,7 @@ function JournalReviewPanel({
           <div className="flex items-center justify-center h-64 text-white/30">
             <div className="text-center">
               <FileText className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p>Select a journal entry to review</p>
+              <p>{t("crm.journal.select")}</p>
             </div>
           </div>
         ) : !detail ? (
@@ -1143,14 +1145,14 @@ function JournalReviewPanel({
             <div className="bg-white/5 border border-white/10 rounded-xl p-5">
               <div className="flex items-center justify-between mb-3">
                 <div>
-                  <h3 className="text-white font-black text-lg">Week {detail.journal.weekNumber} Journal</h3>
-                  <p className="text-white/50 text-sm">School Year {detail.journal.schoolYear} · Student ID {detail.journal.studentId}</p>
+                  <h3 className="text-white font-black text-lg">{t("crm.journal.week")} {detail.journal.weekNumber}</h3>
+                  <p className="text-white/50 text-sm">{t("crm.journal.schoolYear")} {detail.journal.schoolYear} · {t("crm.journal.studentId")} {detail.journal.studentId}</p>
                 </div>
                 <Badge className={`${JOURNAL_STATUS_COLORS[detail.journal.status] || "bg-slate-700 text-slate-300"}`}>
-                  {detail.journal.status.replace(/_/g, " ")}
+                  {journalStatusLabel(detail.journal.status)}
                 </Badge>
               </div>
-              <p className="text-white/40 text-xs">Submitted: {new Date(detail.journal.submittedAt).toLocaleString()}</p>
+              <p className="text-white/40 text-xs">{t("crm.journal.submitted")}: {new Date(detail.journal.submittedAt).toLocaleString(language === "es" ? "es-MX" : "en-US")}</p>
             </div>
 
             {/* Five sections */}
@@ -1164,7 +1166,7 @@ function JournalReviewPanel({
                   </CardHeader>
                   <CardContent className="px-5 pb-4">
                     {!hasContent ? (
-                      <p className="text-white/30 text-sm italic">No content submitted.</p>
+                      <p className="text-white/30 text-sm italic">{t("crm.journal.noContent")}</p>
                     ) : (
                       <div className="space-y-3">
                         {Object.entries(data).map(([key, value]) => {
@@ -1187,16 +1189,16 @@ function JournalReviewPanel({
             <Card className="bg-teal-900/30 border-teal-700">
               <CardHeader className="pb-2 pt-4 px-5">
                 <CardTitle className="text-teal-300 text-sm font-bold flex items-center gap-2">
-                  <Edit className="w-4 h-4" /> Admin Review
+                  <Edit className="w-4 h-4" /> {t("crm.journal.adminReview")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="px-5 pb-5 space-y-4">
                 <div>
-                  <Label className="text-white/70 text-xs mb-1 block">Internal Notes (optional)</Label>
+                  <Label className="text-white/70 text-xs mb-1 block">{t("crm.journal.notes")}</Label>
                   <Textarea
                     value={reviewNotes}
                     onChange={e => setReviewNotes(e.target.value)}
-                    placeholder="Notes for the team or feedback for the student..."
+                    placeholder={t("crm.journal.notesPlaceholder")}
                     className="bg-white/5 border-white/10 text-white placeholder:text-white/30 min-h-[80px] resize-none text-sm"
                   />
                 </div>
@@ -1213,13 +1215,13 @@ function JournalReviewPanel({
                         "bg-red-600 hover:bg-red-700 text-white"
                       }
                     >
-                      {decision === "approved" ? "✓ Approve" : decision === "held" ? "⏸ Hold" : "✗ Needs Revision"}
+                      {decision === "approved" ? `✓ ${t("crm.journal.approve")}` : decision === "held" ? `⏸ ${t("crm.journal.hold")}` : `✗ ${t("crm.journal.rejected")}`}
                     </Button>
                   ))}
                 </div>
 
                 <div className="border-t border-white/10 pt-4">
-                  <Label className="text-white/70 text-xs mb-1 block">Forward to Parent (email)</Label>
+                  <Label className="text-white/70 text-xs mb-1 block">{t("crm.journal.forwardEmail")}</Label>
                   <div className="flex gap-2">
                     <Input
                       value={reviewParentEmail}
@@ -1238,7 +1240,7 @@ function JournalReviewPanel({
                       })}
                       className="bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap"
                     >
-                      <Bell className="w-3.5 h-3.5 mr-1" /> Forward
+                      <Bell className="w-3.5 h-3.5 mr-1" /> {t("crm.journal.forward")}
                     </Button>
                   </div>
                 </div>
