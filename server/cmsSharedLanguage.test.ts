@@ -45,4 +45,17 @@ describe("CMS shared language support", () => {
     expect(translations).toContain('"cms.blog.subtitle": "Create and manage news, announcements, and articles."');
     expect(translations).toContain('"cms.blog.subtitle": "Crea y administra noticias, anuncios y artículos."');
   });
+
+  it("uses shared translations for CMS blog editor tools, publishing, and post metadata", () => {
+    const editor = readFileSync(resolve(process.cwd(), "client/src/pages/cms/CMSBlogEditor.tsx"), "utf8");
+    const translations = readFileSync(resolve(process.cwd(), "client/src/contexts/LanguageContext.tsx"), "utf8");
+
+    expect(editor).toContain('const { language, t } = useLanguage()');
+    expect(editor).toContain('title={t("cms.editor.undo")}');
+    expect(editor).toContain('t("cms.editor.publishSettings")');
+    expect(editor).toContain('t(`cms.category.${c}`)');
+    expect(editor).toContain('toLocaleDateString(language === "es" ? "es-MX" : "en-US")');
+    expect(translations).toContain('"cms.editor.uploadComputer": "Upload Image from Computer"');
+    expect(translations).toContain('"cms.editor.uploadComputer": "Subir imagen desde el equipo"');
+  });
 });

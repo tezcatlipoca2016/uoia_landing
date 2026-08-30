@@ -98,7 +98,7 @@
 - [x] Wire useLanguage into CMSLayout sidebar navigation
 - [x] Wire useLanguage into CMSDashboard
 - [x] Wire useLanguage into CMSBlogList
-- [ ] Wire useLanguage into CMSBlogEditor
+- [x] Wire useLanguage into CMSBlogEditor
 - [ ] Wire useLanguage into CMSPageContent
 - [ ] Wire useLanguage into CMSStaff
 - [ ] Wire useLanguage into CMSSiteSettings

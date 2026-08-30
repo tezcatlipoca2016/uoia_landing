@@ -30,6 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import CMSLayout from "@/components/CMSLayout";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const CATEGORIES = ["news", "announcements", "athletics", "academics", "events", "alumni", "solarpunk", "polyglot", "steam"];
 
@@ -83,24 +84,26 @@ function EditorToolbar({
   editor,
   onUploadImage,
   isUploading,
+  t,
 }: {
   editor: ReturnType<typeof useEditor>;
   onUploadImage: (file: File) => Promise<void>;
   isUploading: boolean;
+  t: (key: string) => string;
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!editor) return null;
 
   const addLink = () => {
-    const url = window.prompt("Enter URL:");
+    const url = window.prompt(t("cms.editor.enterUrl"));
     if (url) {
       editor.chain().focus().setLink({ href: url }).run();
     }
   };
 
   const addImageByUrl = () => {
-    const url = window.prompt("Enter image URL:");
+    const url = window.prompt(t("cms.editor.enterImageUrl"));
     if (url) {
       editor.chain().focus().setImage({ src: url }).run();
     }
@@ -115,7 +118,7 @@ function EditorToolbar({
   };
 
   const setColor = () => {
-    const color = window.prompt("Enter color (hex or name):", "#059669");
+    const color = window.prompt(t("cms.editor.enterColor"), "#059669");
     if (color) {
       editor.chain().focus().setColor(color).run();
     }
@@ -124,10 +127,10 @@ function EditorToolbar({
   return (
     <div className="flex flex-wrap items-center gap-0.5 p-2 border-b border-slate-200 bg-slate-50 rounded-t-xl">
       {/* History */}
-      <ToolbarButton onClick={() => editor.chain().focus().undo().run()} title="Undo">
+      <ToolbarButton onClick={() => editor.chain().focus().undo().run()} title={t("cms.editor.undo")}>
         <Undo className="w-3.5 h-3.5" />
       </ToolbarButton>
-      <ToolbarButton onClick={() => editor.chain().focus().redo().run()} title="Redo">
+      <ToolbarButton onClick={() => editor.chain().focus().redo().run()} title={t("cms.editor.redo")}>
         <Redo className="w-3.5 h-3.5" />
       </ToolbarButton>
 
@@ -137,21 +140,21 @@ function EditorToolbar({
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
         active={editor.isActive("heading", { level: 1 })}
-        title="Heading 1"
+        title={t("cms.editor.heading1")}
       >
         <Heading1 className="w-3.5 h-3.5" />
       </ToolbarButton>
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
         active={editor.isActive("heading", { level: 2 })}
-        title="Heading 2"
+        title={t("cms.editor.heading2")}
       >
         <Heading2 className="w-3.5 h-3.5" />
       </ToolbarButton>
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
         active={editor.isActive("heading", { level: 3 })}
-        title="Heading 3"
+        title={t("cms.editor.heading3")}
       >
         <Heading3 className="w-3.5 h-3.5" />
       </ToolbarButton>
@@ -162,39 +165,39 @@ function EditorToolbar({
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleBold().run()}
         active={editor.isActive("bold")}
-        title="Bold"
+        title={t("cms.editor.bold")}
       >
         <Bold className="w-3.5 h-3.5" />
       </ToolbarButton>
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleItalic().run()}
         active={editor.isActive("italic")}
-        title="Italic"
+        title={t("cms.editor.italic")}
       >
         <Italic className="w-3.5 h-3.5" />
       </ToolbarButton>
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleUnderline().run()}
         active={editor.isActive("underline")}
-        title="Underline"
+        title={t("cms.editor.underline")}
       >
         <UnderlineIcon className="w-3.5 h-3.5" />
       </ToolbarButton>
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleStrike().run()}
         active={editor.isActive("strike")}
-        title="Strikethrough"
+        title={t("cms.editor.strikethrough")}
       >
         <Strikethrough className="w-3.5 h-3.5" />
       </ToolbarButton>
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleCode().run()}
         active={editor.isActive("code")}
-        title="Inline Code"
+        title={t("cms.editor.inlineCode")}
       >
         <Code className="w-3.5 h-3.5" />
       </ToolbarButton>
-      <ToolbarButton onClick={setColor} title="Text Color">
+      <ToolbarButton onClick={setColor} title={t("cms.editor.textColor")}>
         <Palette className="w-3.5 h-3.5" />
       </ToolbarButton>
 
@@ -204,21 +207,21 @@ function EditorToolbar({
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleBulletList().run()}
         active={editor.isActive("bulletList")}
-        title="Bullet List"
+        title={t("cms.editor.bulletList")}
       >
         <List className="w-3.5 h-3.5" />
       </ToolbarButton>
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
         active={editor.isActive("orderedList")}
-        title="Numbered List"
+        title={t("cms.editor.numberedList")}
       >
         <ListOrdered className="w-3.5 h-3.5" />
       </ToolbarButton>
       <ToolbarButton
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
         active={editor.isActive("blockquote")}
-        title="Blockquote"
+        title={t("cms.editor.blockquote")}
       >
         <Quote className="w-3.5 h-3.5" />
       </ToolbarButton>
@@ -229,28 +232,28 @@ function EditorToolbar({
       <ToolbarButton
         onClick={() => editor.chain().focus().setTextAlign("left").run()}
         active={editor.isActive({ textAlign: "left" })}
-        title="Align Left"
+        title={t("cms.editor.alignLeft")}
       >
         <AlignLeft className="w-3.5 h-3.5" />
       </ToolbarButton>
       <ToolbarButton
         onClick={() => editor.chain().focus().setTextAlign("center").run()}
         active={editor.isActive({ textAlign: "center" })}
-        title="Align Center"
+        title={t("cms.editor.alignCenter")}
       >
         <AlignCenter className="w-3.5 h-3.5" />
       </ToolbarButton>
       <ToolbarButton
         onClick={() => editor.chain().focus().setTextAlign("right").run()}
         active={editor.isActive({ textAlign: "right" })}
-        title="Align Right"
+        title={t("cms.editor.alignRight")}
       >
         <AlignRight className="w-3.5 h-3.5" />
       </ToolbarButton>
       <ToolbarButton
         onClick={() => editor.chain().focus().setTextAlign("justify").run()}
         active={editor.isActive({ textAlign: "justify" })}
-        title="Justify"
+        title={t("cms.editor.justify")}
       >
         <AlignJustify className="w-3.5 h-3.5" />
       </ToolbarButton>
@@ -258,10 +261,10 @@ function EditorToolbar({
       <div className="w-px h-5 bg-slate-200 mx-1" />
 
       {/* Media */}
-      <ToolbarButton onClick={addLink} active={editor.isActive("link")} title="Insert Link">
+      <ToolbarButton onClick={addLink} active={editor.isActive("link")} title={t("cms.editor.insertLink")}>
         <Link2 className="w-3.5 h-3.5" />
       </ToolbarButton>
-      <ToolbarButton onClick={addImageByUrl} title="Insert Image by URL">
+      <ToolbarButton onClick={addImageByUrl} title={t("cms.editor.insertImage")}>
         <ImageIcon className="w-3.5 h-3.5" />
       </ToolbarButton>
 
@@ -275,7 +278,7 @@ function EditorToolbar({
       />
       <ToolbarButton
         onClick={() => fileInputRef.current?.click()}
-        title="Upload Image from Computer"
+        title={t("cms.editor.uploadComputer")}
         disabled={isUploading}
       >
         {isUploading ? (
@@ -290,6 +293,7 @@ function EditorToolbar({
 
 // ── Main Component ────────────────────────────────────────────────────────────
 export default function CMSBlogEditor() {
+  const { language, t } = useLanguage();
   const params = useParams<{ id?: string }>();
   const [, setLocation] = useLocation();
   const isNew = !params.id || params.id === "new";
@@ -321,7 +325,7 @@ export default function CMSBlogEditor() {
       Underline,
       Link.configure({ openOnClick: false }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      Placeholder.configure({ placeholder: "Start writing your post content here... You can also paste a screenshot directly into the editor!" }),
+      Placeholder.configure({ placeholder: t("cms.editor.contentPlaceholder") }),
       TextStyle,
       Color,
       Image.configure({ inline: false, allowBase64: true }),
@@ -376,13 +380,13 @@ export default function CMSBlogEditor() {
         dataBase64: base64,
       });
       editor.chain().focus().setImage({ src: result.url }).run();
-      toast.success("Image uploaded and inserted!");
+      toast.success(t("cms.editor.imageUploaded"));
     } catch {
-      toast.error("Failed to upload image");
+      toast.error(t("cms.editor.imageUploadFailed"));
     } finally {
       setIsUploadingInline(false);
     }
-  }, [editor, uploadImageMutation]);
+  }, [editor, t, uploadImageMutation]);
 
   // Register on window so TipTap paste handler can reach it
   useEffect(() => {
@@ -409,7 +413,7 @@ export default function CMSBlogEditor() {
 
   const createMutation = trpc.cms.blog.create.useMutation({
     onSuccess: (post) => {
-      toast.success("Post created!");
+      toast.success(t("cms.editor.postCreated"));
       utils.cms.blog.list.invalidate();
       setLocation(`/cms/blog/${post.id}`);
     },
@@ -418,7 +422,7 @@ export default function CMSBlogEditor() {
 
   const updateMutation = trpc.cms.blog.update.useMutation({
     onSuccess: () => {
-      toast.success("Post saved!");
+      toast.success(t("cms.editor.postSaved"));
       utils.cms.blog.list.invalidate();
       utils.cms.blog.getById.invalidate({ id: postId! });
     },
@@ -427,7 +431,7 @@ export default function CMSBlogEditor() {
 
   const handleSave = useCallback(async (publishStatus?: "draft" | "published") => {
     if (!title.trim()) {
-      toast.error("Title is required");
+      toast.error(t("cms.editor.titleRequired"));
       return;
     }
     const content = editor?.getHTML() ?? "";
@@ -443,7 +447,7 @@ export default function CMSBlogEditor() {
     } finally {
       setIsSaving(false);
     }
-  }, [title, excerpt, coverImage, category, tags, status, editor, isNew, postId, createMutation, updateMutation]);
+  }, [title, excerpt, coverImage, category, tags, status, editor, isNew, postId, t, createMutation, updateMutation]);
 
   // Cover image upload handler
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -458,9 +462,9 @@ export default function CMSBlogEditor() {
         dataBase64: base64,
       });
       setCoverImage(result.url);
-      toast.success("Cover image uploaded!");
+      toast.success(t("cms.editor.coverUploaded"));
     } catch {
-      toast.error("Failed to upload cover image");
+      toast.error(t("cms.editor.coverUploadFailed"));
     } finally {
       setIsUploadingCover(false);
       e.target.value = "";
@@ -480,11 +484,11 @@ export default function CMSBlogEditor() {
               className="gap-1.5 text-slate-500 hover:text-slate-700"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back to Posts
+              {t("cms.editor.backToPosts")}
             </Button>
             <span className="text-slate-300">/</span>
             <h1 className="text-lg font-bold text-slate-900">
-              {isNew ? "New Post" : "Edit Post"}
+              {isNew ? t("cms.editor.newPost") : t("cms.editor.editPost")}
             </h1>
             {!isNew && (
               <Badge
@@ -497,7 +501,7 @@ export default function CMSBlogEditor() {
                     : "border-slate-200 text-slate-500"
                 }
               >
-                {status}
+                {status === "published" ? t("cms.editor.published") : status === "draft" ? t("cms.editor.draft") : t("cms.editor.archived")}
               </Badge>
             )}
           </div>
@@ -510,7 +514,7 @@ export default function CMSBlogEditor() {
               className="gap-1.5"
             >
               <Save className="w-3.5 h-3.5" />
-              Save Draft
+              {t("cms.editor.saveDraft")}
             </Button>
             <Button
               size="sm"
@@ -519,7 +523,7 @@ export default function CMSBlogEditor() {
               className="bg-teal-600 hover:bg-teal-700 text-white gap-1.5"
             >
               <Globe className="w-3.5 h-3.5" />
-              {status === "published" ? "Update" : "Publish"}
+              {status === "published" ? t("cms.editor.update") : t("cms.blog.publish")}
             </Button>
           </div>
         </div>
@@ -532,18 +536,18 @@ export default function CMSBlogEditor() {
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Post title..."
+                placeholder={t("cms.editor.titlePlaceholder")}
                 className="text-xl font-bold border-slate-200 h-12 placeholder:text-slate-300"
               />
             </div>
 
             {/* Excerpt */}
             <div>
-              <Label className="text-xs font-medium text-slate-500 mb-1.5 block">Excerpt (optional)</Label>
+              <Label className="text-xs font-medium text-slate-500 mb-1.5 block">{t("cms.editor.excerptLabel")}</Label>
               <Textarea
                 value={excerpt}
                 onChange={(e) => setExcerpt(e.target.value)}
-                placeholder="Brief summary shown in post listings..."
+                placeholder={t("cms.editor.excerptPlaceholder")}
                 rows={2}
                 className="border-slate-200 text-sm resize-none"
               />
@@ -555,10 +559,11 @@ export default function CMSBlogEditor() {
                 editor={editor}
                 onUploadImage={handleUploadInlineImage}
                 isUploading={isUploadingInline}
+                t={t}
               />
               <div className="text-xs text-slate-400 px-3 py-1.5 bg-slate-50 border-b border-slate-100 flex items-center gap-1.5">
                 <ImageIcon className="w-3 h-3" />
-                Tip: Paste a screenshot (Ctrl+V / ⌘+V) or drag &amp; drop an image directly into the editor to upload it.
+                {t("cms.editor.pasteTip")}
               </div>
               <EditorContent
                 editor={editor}
@@ -571,17 +576,17 @@ export default function CMSBlogEditor() {
           <div className="space-y-4">
             {/* Status */}
             <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-              <h3 className="text-sm font-semibold text-slate-700">Publish Settings</h3>
+              <h3 className="text-sm font-semibold text-slate-700">{t("cms.editor.publishSettings")}</h3>
               <div>
-                <Label className="text-xs text-slate-500 mb-1.5 block">Status</Label>
+                <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.editor.status")}</Label>
                 <Select value={status} onValueChange={(v) => setStatus(v as typeof status)}>
                   <SelectTrigger className="border-slate-200 text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="draft">Draft</SelectItem>
-                    <SelectItem value="published">Published</SelectItem>
-                    <SelectItem value="archived">Archived</SelectItem>
+                  <SelectItem value="draft">{t("cms.editor.draft")}</SelectItem>
+                  <SelectItem value="published">{t("cms.editor.published")}</SelectItem>
+                  <SelectItem value="archived">{t("cms.editor.archived")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -595,7 +600,7 @@ export default function CMSBlogEditor() {
                   className="w-full gap-1.5"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  Save Draft
+                  {t("cms.editor.saveDraft")}
                 </Button>
                 <Button
                   onClick={() => handleSave("published")}
@@ -604,33 +609,33 @@ export default function CMSBlogEditor() {
                   className="w-full bg-teal-600 hover:bg-teal-700 text-white gap-1.5"
                 >
                   <Globe className="w-3.5 h-3.5" />
-                  {status === "published" ? "Update Published" : "Publish Now"}
+                  {status === "published" ? t("cms.editor.updatePublished") : t("cms.editor.publishNow")}
                 </Button>
               </div>
             </div>
 
             {/* Category & Tags */}
             <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-              <h3 className="text-sm font-semibold text-slate-700">Categorization</h3>
+              <h3 className="text-sm font-semibold text-slate-700">{t("cms.editor.categorization")}</h3>
               <div>
-                <Label className="text-xs text-slate-500 mb-1.5 block">Category</Label>
+                <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.editor.category")}</Label>
                 <Select value={category} onValueChange={setCategory}>
                   <SelectTrigger className="border-slate-200 text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {CATEGORIES.map((c) => (
-                      <SelectItem key={c} value={c} className="capitalize">{c}</SelectItem>
+                      <SelectItem key={c} value={c} className="capitalize">{t(`cms.category.${c}`)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label className="text-xs text-slate-500 mb-1.5 block">Tags (comma-separated)</Label>
+                <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.editor.tags")}</Label>
                 <Input
                   value={tags}
                   onChange={(e) => setTags(e.target.value)}
-                  placeholder="steam, polyglot, athletics..."
+                  placeholder={t("cms.editor.tagsPlaceholder")}
                   className="border-slate-200 text-sm"
                 />
               </div>
@@ -638,7 +643,7 @@ export default function CMSBlogEditor() {
 
             {/* Cover Image */}
             <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-              <h3 className="text-sm font-semibold text-slate-700">Cover Image</h3>
+              <h3 className="text-sm font-semibold text-slate-700">{t("cms.editor.coverImage")}</h3>
 
               {/* Upload button */}
               <div>
@@ -659,12 +664,12 @@ export default function CMSBlogEditor() {
                   {isUploadingCover ? (
                     <>
                       <div className="w-3.5 h-3.5 border-2 border-teal-500 border-t-transparent rounded-full animate-spin" />
-                      Uploading...
+                      {t("cms.editor.uploading")}
                     </>
                   ) : (
                     <>
                       <Upload className="w-3.5 h-3.5" />
-                      Upload Cover Image
+                      {t("cms.editor.uploadCover")}
                     </>
                   )}
                 </Button>
@@ -672,7 +677,7 @@ export default function CMSBlogEditor() {
 
               {/* Or enter URL manually */}
               <div>
-                <Label className="text-xs text-slate-500 mb-1.5 block">Or paste image URL</Label>
+                <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.editor.orPasteUrl")}</Label>
                 <Input
                   value={coverImage}
                   onChange={(e) => setCoverImage(e.target.value)}
@@ -684,12 +689,12 @@ export default function CMSBlogEditor() {
               {/* Preview */}
               {coverImage && (
                 <div className="relative rounded-lg overflow-hidden border border-slate-200">
-                  <img src={coverImage} alt="Cover preview" className="w-full h-32 object-cover" />
+                  <img src={coverImage} alt={t("cms.editor.coverPreview")} className="w-full h-32 object-cover" />
                   <button
                     type="button"
                     onClick={() => setCoverImage("")}
                     className="absolute top-1.5 right-1.5 w-6 h-6 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors"
-                    title="Remove cover image"
+                    title={t("cms.editor.removeCover")}
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -700,23 +705,23 @@ export default function CMSBlogEditor() {
             {/* Post info */}
             {!isNew && existingPost && (
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
-                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Post Info</h3>
+                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t("cms.editor.postInfo")}</h3>
                 <div className="text-xs text-slate-500 space-y-1">
                   <div className="flex justify-between">
-                    <span>Author</span>
+                    <span>{t("cms.editor.author")}</span>
                     <span className="font-medium text-slate-700">{existingPost.authorName}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Created</span>
-                    <span className="font-medium text-slate-700">{new Date(existingPost.createdAt).toLocaleDateString()}</span>
+                    <span>{t("cms.editor.created")}</span>
+                    <span className="font-medium text-slate-700">{new Date(existingPost.createdAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US")}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Updated</span>
-                    <span className="font-medium text-slate-700">{new Date(existingPost.updatedAt).toLocaleDateString()}</span>
+                    <span>{t("cms.editor.updated")}</span>
+                    <span className="font-medium text-slate-700">{new Date(existingPost.updatedAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US")}</span>
                   </div>
                   {existingPost.slug && (
                     <div className="flex justify-between">
-                      <span>Slug</span>
+                    <span>{t("cms.editor.slug")}</span>
                       <span className="font-medium text-slate-700 truncate max-w-[120px]">{existingPost.slug}</span>
                     </div>
                   )}
