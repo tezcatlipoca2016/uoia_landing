@@ -95,4 +95,19 @@ describe("CMS shared language support", () => {
     expect(translations).toContain('"cms.settings.seed": "Seed Defaults"');
     expect(translations).toContain('"cms.settings.seed": "Cargar predeterminados"');
   });
+
+  it("uses shared translations for the admissions CRM dashboard, journal review, and email controls", () => {
+    const dashboard = readFileSync(resolve(process.cwd(), "client/src/pages/AdminDashboard.tsx"), "utf8");
+    const translations = readFileSync(resolve(process.cwd(), "client/src/contexts/LanguageContext.tsx"), "utf8");
+
+    expect(dashboard).toContain('const { language, t } = useLanguage()');
+    expect(dashboard).toContain('t(`crm.status.${status}`)');
+    expect(dashboard).toContain('t(`crm.tab.${tab}`)');
+    expect(dashboard).toContain('t("crm.journal.adminReview")');
+    expect(dashboard).toContain('t("crm.email.reply")');
+    expect(translations).toContain('"crm.tab.pipeline": "Admissions Pipeline"');
+    expect(translations).toContain('"crm.tab.pipeline": "Proceso de admisiones"');
+    expect(translations).toContain('"crm.email.reply": "Reply by Email"');
+    expect(translations).toContain('"crm.email.reply": "Responder por correo"');
+  });
 });
