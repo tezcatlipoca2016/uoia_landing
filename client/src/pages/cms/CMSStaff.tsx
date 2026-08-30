@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type StaffRole = "admin" | "staff" | "admissions" | "content";
 
@@ -65,6 +66,7 @@ const defaultForm: StaffForm = {
 };
 
 export default function CMSStaff() {
+  const { t } = useLanguage();
   const [showDialog, setShowDialog] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -75,7 +77,7 @@ export default function CMSStaff() {
 
   const createMutation = trpc.cms.staff.create.useMutation({
     onSuccess: () => {
-      toast.success("Staff member added");
+      toast.success(t("cms.staff.added"));
       utils.cms.staff.list.invalidate();
       setShowDialog(false);
       setForm(defaultForm);
@@ -85,7 +87,7 @@ export default function CMSStaff() {
 
   const updateMutation = trpc.cms.staff.update.useMutation({
     onSuccess: () => {
-      toast.success("Staff member updated");
+      toast.success(t("cms.staff.updated"));
       utils.cms.staff.list.invalidate();
       setShowDialog(false);
       setEditingId(null);
@@ -96,7 +98,7 @@ export default function CMSStaff() {
 
   const deleteMutation = trpc.cms.staff.delete.useMutation({
     onSuccess: () => {
-      toast.success("Staff member removed");
+      toast.success(t("cms.staff.removed"));
       utils.cms.staff.list.invalidate();
       setDeleteId(null);
     },
@@ -128,7 +130,7 @@ export default function CMSStaff() {
 
   const handleSubmit = () => {
     if (!form.name.trim() || !form.email.trim()) {
-      toast.error("Name and email are required");
+      toast.error(t("cms.staff.required"));
       return;
     }
     if (editingId) {
@@ -140,6 +142,12 @@ export default function CMSStaff() {
 
   const activeStaff = staffList?.filter(s => s.active) ?? [];
   const inactiveStaff = staffList?.filter(s => !s.active) ?? [];
+  const roleLabel = (role: StaffRole) => t(`cms.staff.role.${role}`);
+  const departmentLabel = (department: string) => {
+    const key = department === "Content & Media" ? "contentMedia" : department.toLowerCase();
+    return t(`cms.staff.department.${key}`);
+  };
+  const campusLabel = (campus: string) => campus === "Remote" ? t("cms.staff.campus.remote") : campus;
 
   return (
     <CMSLayout>
@@ -147,12 +155,12 @@ export default function CMSStaff() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Staff Management</h1>
-            <p className="text-slate-500 text-sm mt-1">Manage team members, roles, and access levels.</p>
+            <h1 className="text-2xl font-bold text-slate-900">{t("cms.staff.title")}</h1>
+            <p className="text-slate-500 text-sm mt-1">{t("cms.staff.subtitle")}</p>
           </div>
           <Button onClick={openNew} className="bg-teal-600 hover:bg-teal-700 text-white gap-2">
             <Plus className="w-4 h-4" />
-            Add Staff Member
+            {t("cms.staff.addMember")}
           </Button>
         </div>
 
@@ -164,7 +172,7 @@ export default function CMSStaff() {
               <div key={role} className="bg-white border border-slate-200 rounded-xl p-3 text-center">
                 <p className="text-xl font-bold text-slate-900">{count}</p>
                 <Badge variant="outline" className={`text-xs mt-1 ${ROLE_COLORS[role]}`}>
-                  {role}
+                  {roleLabel(role)}
                 </Badge>
               </div>
             );
@@ -179,10 +187,10 @@ export default function CMSStaff() {
           <Card className="border-slate-200">
             <CardContent className="py-16 text-center">
               <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 font-medium">No staff members yet</p>
+              <p className="text-slate-500 font-medium">{t("cms.staff.noStaff")}</p>
               <Button onClick={openNew} size="sm" className="mt-4 bg-teal-600 hover:bg-teal-700 text-white">
                 <Plus className="w-3.5 h-3.5 mr-1" />
-                Add First Staff Member
+                {t("cms.staff.addFirst")}
               </Button>
             </CardContent>
           </Card>
@@ -192,7 +200,7 @@ export default function CMSStaff() {
             {activeStaff.length > 0 && (
               <div>
                 <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">
-                  Active ({activeStaff.length})
+                  {t("cms.staff.activeCount")} ({activeStaff.length})
                 </h2>
                 <div className="space-y-2">
                   {activeStaff.map((member) => (
@@ -208,13 +216,13 @@ export default function CMSStaff() {
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="text-sm font-semibold text-slate-900">{member.name}</span>
                               <Badge variant="outline" className={`text-xs ${ROLE_COLORS[member.role as StaffRole]}`}>
-                                {member.role}
+                                {roleLabel(member.role as StaffRole)}
                               </Badge>
                             </div>
                             <p className="text-xs text-slate-500 mt-0.5">
                               {member.email}
-                              {member.department && ` · ${member.department}`}
-                              {member.campus && ` · ${member.campus}`}
+                              {member.department && ` · ${departmentLabel(member.department)}`}
+                              {member.campus && ` · ${campusLabel(member.campus)}`}
                             </p>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
@@ -222,7 +230,7 @@ export default function CMSStaff() {
                               variant="ghost"
                               size="sm"
                               className="h-8 w-8 p-0 text-slate-400 hover:text-amber-600"
-                              title="Deactivate"
+                              title={t("cms.staff.deactivate")}
                               onClick={() => toggleActive(member.id, member.active ?? true)}
                             >
                               <UserX className="w-4 h-4" />
@@ -256,7 +264,7 @@ export default function CMSStaff() {
             {inactiveStaff.length > 0 && (
               <div>
                 <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-3">
-                  Inactive ({inactiveStaff.length})
+                  {t("cms.staff.inactiveCount")} ({inactiveStaff.length})
                 </h2>
                 <div className="space-y-2 opacity-60">
                   {inactiveStaff.map((member) => (
@@ -272,7 +280,7 @@ export default function CMSStaff() {
                             <div className="flex items-center gap-2">
                               <span className="text-sm font-medium text-slate-600">{member.name}</span>
                               <Badge variant="outline" className="text-xs border-slate-200 text-slate-400">
-                                inactive
+                                {t("cms.staff.inactive")}
                               </Badge>
                             </div>
                             <p className="text-xs text-slate-400 mt-0.5">{member.email}</p>
@@ -282,7 +290,7 @@ export default function CMSStaff() {
                               variant="ghost"
                               size="sm"
                               className="h-8 w-8 p-0 text-slate-400 hover:text-emerald-600"
-                              title="Reactivate"
+                              title={t("cms.staff.reactivate")}
                               onClick={() => toggleActive(member.id, member.active ?? false)}
                             >
                               <UserCheck className="w-4 h-4" />
@@ -310,12 +318,12 @@ export default function CMSStaff() {
         <Dialog open={showDialog} onOpenChange={(open) => { setShowDialog(open); if (!open) { setEditingId(null); setForm(defaultForm); } }}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>{editingId ? "Edit Staff Member" : "Add Staff Member"}</DialogTitle>
+              <DialogTitle>{editingId ? t("cms.staff.editMember") : t("cms.staff.addMember")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-2">
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2">
-                  <Label className="text-xs text-slate-500 mb-1.5 block">Full Name *</Label>
+                  <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.staff.fullName")}</Label>
                   <Input
                     value={form.name}
                     onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))}
@@ -324,7 +332,7 @@ export default function CMSStaff() {
                   />
                 </div>
                 <div className="col-span-2">
-                  <Label className="text-xs text-slate-500 mb-1.5 block">Email *</Label>
+                  <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.staff.email")} *</Label>
                   <Input
                     type="email"
                     value={form.email}
@@ -335,47 +343,47 @@ export default function CMSStaff() {
                   />
                 </div>
                 <div>
-                  <Label className="text-xs text-slate-500 mb-1.5 block">Role</Label>
+                  <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.staff.role")}</Label>
                   <Select value={form.role} onValueChange={(v) => setForm(f => ({ ...f, role: v as StaffRole }))}>
                     <SelectTrigger className="border-slate-200">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="admin">Admin</SelectItem>
-                      <SelectItem value="staff">Staff</SelectItem>
-                      <SelectItem value="admissions">Admissions</SelectItem>
-                      <SelectItem value="content">Content</SelectItem>
+                      <SelectItem value="admin">{t("cms.staff.role.admin")}</SelectItem>
+                      <SelectItem value="staff">{t("cms.staff.role.staff")}</SelectItem>
+                      <SelectItem value="admissions">{t("cms.staff.role.admissions")}</SelectItem>
+                      <SelectItem value="content">{t("cms.staff.role.content")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label className="text-xs text-slate-500 mb-1.5 block">Campus</Label>
+                  <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.staff.campus")}</Label>
                   <Select value={form.campus} onValueChange={(v) => setForm(f => ({ ...f, campus: v }))}>
                     <SelectTrigger className="border-slate-200">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {CAMPUSES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                      {CAMPUSES.map(c => <SelectItem key={c} value={c}>{campusLabel(c)}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="col-span-2">
-                  <Label className="text-xs text-slate-500 mb-1.5 block">Department</Label>
+                  <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.staff.department")}</Label>
                   <Select value={form.department} onValueChange={(v) => setForm(f => ({ ...f, department: v }))}>
                     <SelectTrigger className="border-slate-200">
-                      <SelectValue placeholder="Select department..." />
+                      <SelectValue placeholder={t("cms.staff.selectDepartment")} />
                     </SelectTrigger>
                     <SelectContent>
-                      {DEPARTMENTS.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                      {DEPARTMENTS.map(d => <SelectItem key={d} value={d}>{departmentLabel(d)}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="col-span-2">
-                  <Label className="text-xs text-slate-500 mb-1.5 block">Notes</Label>
+                  <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.staff.notes")}</Label>
                   <Textarea
                     value={form.notes}
                     onChange={(e) => setForm(f => ({ ...f, notes: e.target.value }))}
-                    placeholder="Optional notes about this staff member..."
+                    placeholder={t("cms.staff.notesPlaceholder")}
                     rows={2}
                     className="border-slate-200 resize-none text-sm"
                   />
@@ -383,13 +391,13 @@ export default function CMSStaff() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowDialog(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setShowDialog(false)}>{t("cms.staff.cancel")}</Button>
               <Button
                 onClick={handleSubmit}
                 disabled={createMutation.isPending || updateMutation.isPending}
                 className="bg-teal-600 hover:bg-teal-700 text-white"
               >
-                {editingId ? "Save Changes" : "Add Staff Member"}
+                {editingId ? t("cms.staff.saveChanges") : t("cms.staff.addMember")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -399,18 +407,18 @@ export default function CMSStaff() {
         <AlertDialog open={deleteId !== null} onOpenChange={() => setDeleteId(null)}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Remove this staff member?</AlertDialogTitle>
+              <AlertDialogTitle>{t("cms.staff.confirmRemove")}</AlertDialogTitle>
               <AlertDialogDescription>
-                This will permanently remove the staff member from the system. This action cannot be undone.
+                {t("cms.staff.removeDescription")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{t("cms.staff.cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 className="bg-red-600 hover:bg-red-700 text-white"
                 onClick={() => deleteId && deleteMutation.mutate({ id: deleteId })}
               >
-                Remove
+                {t("cms.staff.remove")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

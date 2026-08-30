@@ -71,4 +71,16 @@ describe("CMS shared language support", () => {
     expect(translations).toContain('"cms.pages.addCustom": "Add Custom Block"');
     expect(translations).toContain('"cms.pages.addCustom": "Agregar Bloque Personalizado"');
   });
+
+  it("uses shared translations for CMS staff-management roles, controls, and feedback", () => {
+    const staff = readFileSync(resolve(process.cwd(), "client/src/pages/cms/CMSStaff.tsx"), "utf8");
+    const translations = readFileSync(resolve(process.cwd(), "client/src/contexts/LanguageContext.tsx"), "utf8");
+
+    expect(staff).toContain('const { t } = useLanguage()');
+    expect(staff).toContain('t(`cms.staff.role.${role}`)');
+    expect(staff).toContain('t("cms.staff.confirmRemove")');
+    expect(staff).toContain('t("cms.staff.selectDepartment")');
+    expect(translations).toContain('"cms.staff.role.admin": "Admin"');
+    expect(translations).toContain('"cms.staff.role.admin": "Administrador"');
+  });
 });

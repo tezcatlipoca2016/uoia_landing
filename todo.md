@@ -100,7 +100,7 @@
 - [x] Wire useLanguage into CMSBlogList
 - [x] Wire useLanguage into CMSBlogEditor
 - [x] Wire useLanguage into CMSPageContent
-- [ ] Wire useLanguage into CMSStaff
+- [x] Wire useLanguage into CMSStaff
 - [ ] Wire useLanguage into CMSSiteSettings
 - [ ] Wire useLanguage into AdminDashboard (CRM)
 
