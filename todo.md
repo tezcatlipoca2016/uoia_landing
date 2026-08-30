@@ -72,7 +72,7 @@
 ## Future Enhancements
 - [ ] Extend auth user roles beyond admin/user to support staff/content/admissions roles from the staff table
 - [ ] CMSLayout: allow staff/content/admissions roles with section-level access restrictions
-- [ ] Public Blog page (/blog) showing published posts with full article view
+- [x] Public Blog page (/blog) showing published posts with full article view
 - [x] Media library: upload and manage campus photos via S3 storage
 
 ## Sprint: Staff-Session CMS Media Authorization
