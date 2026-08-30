@@ -23,6 +23,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { getLoginUrl } from "@/const";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const STATUS_COLORS: Record<string, string> = {
   prospective: "bg-blue-100 text-blue-700",
@@ -53,6 +54,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
 type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps" | "googleAdmins" | "emailTemplates" | "trackSelections" | "visitRequests";
 
 export default function AdminDashboard() {
+  const { language, t } = useLanguage();
   const { user, loading } = useAuth();
   // Staff session (separate from Manus OAuth)
   const { data: staffSession } = trpc.staffAuth.me.useQuery(undefined, { retry: false, staleTime: 60_000 });
@@ -143,15 +145,17 @@ export default function AdminDashboard() {
   const hasAccess = isStaffSession || isManusAdmin;
   const currentRole = staffSession?.role ?? (isManusAdmin ? "admin" : null);
   const currentName = staffSession?.name ?? user?.name ?? "";
+  const statusLabel = (status: string) => t(`crm.status.${status}`);
+  const tabLabel = (tab: TabType) => t(`crm.tab.${tab}`);
 
-  if (loading && !staffSession) return <div className="min-h-screen flex items-center justify-center bg-slate-900"><div className="text-white text-xl animate-pulse">Loading...</div></div>;
+  if (loading && !staffSession) return <div className="min-h-screen flex items-center justify-center bg-slate-900"><div className="text-white text-xl animate-pulse">{t("crm.loading")}</div></div>;
   if (!hasAccess) return (
     <div className="min-h-screen flex items-center justify-center bg-slate-900">
       <Card className="bg-white/10 border-white/20 text-center p-8 max-w-md">
         <div className="text-5xl mb-4">🔐</div>
-        <h2 className="text-white text-2xl font-bold mb-4">Staff Access Required</h2>
-        <p className="text-white/60 mb-6">Please sign in with your staff credentials.</p>
-        <Button onClick={() => window.location.href = "/admin/login"} className="bg-teal-600 hover:bg-teal-700 text-white">Sign In to Staff Portal</Button>
+        <h2 className="text-white text-2xl font-bold mb-4">{t("crm.accessRequired")}</h2>
+        <p className="text-white/60 mb-6">{t("crm.accessBody")}</p>
+        <Button onClick={() => window.location.href = "/admin/login"} className="bg-teal-600 hover:bg-teal-700 text-white">{t("crm.signIn")}</Button>
       </Card>
     </div>
   );
@@ -164,18 +168,18 @@ export default function AdminDashboard() {
           <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-xl flex items-center justify-center font-black text-white">U</div>
           <div>
             <div className="font-black text-lg">Universal One</div>
-            <div className="text-white/50 text-xs">Admissions Engine</div>
+            <div className="text-white/50 text-xs">{t("crm.engine")}</div>
           </div>
         </div>
         <div className="flex items-center gap-3">
           <Badge className={`border ${currentRole === "admin" ? "bg-teal-600/20 text-teal-300 border-teal-500/30" : currentRole === "admissions" ? "bg-purple-600/20 text-purple-300 border-purple-500/30" : "bg-blue-600/20 text-blue-300 border-blue-500/30"}`}>
-            {currentRole === "admin" ? "Admin" : currentRole === "admissions" ? "Admissions" : "Teacher"}
+            {currentRole === "admin" ? t("crm.role.admin") : currentRole === "admissions" ? t("crm.role.admissions") : t("crm.role.teacher")}
           </Badge>
           <span className="text-white/60 text-sm">{currentName}</span>
-          <Button variant="outline" size="sm" onClick={() => window.location.href = "/"} className="border-white/20 text-white/70 hover:text-white bg-transparent">← Site</Button>
+          <Button variant="outline" size="sm" onClick={() => window.location.href = "/"} className="border-white/20 text-white/70 hover:text-white bg-transparent">← {t("crm.site")}</Button>
           {isStaffSession && (
             <Button variant="outline" size="sm" onClick={() => logoutStaffMutation.mutate()} className="border-red-500/30 text-red-400 hover:text-red-300 hover:border-red-400 bg-transparent gap-1.5">
-              <LogOut className="w-3.5 h-3.5" /> Sign Out
+              <LogOut className="w-3.5 h-3.5" /> {t("crm.signOut")}
             </Button>
           )}
         </div>
@@ -184,10 +188,10 @@ export default function AdminDashboard() {
       {/* Stats Bar */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 p-6">
         {[
-          { label: "Total Applications", value: stats?.total ?? 0, icon: Users, color: "from-blue-500 to-blue-600" },
-          { label: "New This Week", value: stats?.recentCount ?? 0, icon: TrendingUp, color: "from-teal-500 to-emerald-600" },
-          { label: "Accepted / Enrolled", value: (stats?.byStatus?.["accepted"] ?? 0) + (stats?.byStatus?.["enrolled"] ?? 0), icon: Award, color: "from-green-500 to-green-600" },
-          { label: "Revenue (Enrolled)", value: `$${(stats?.totalRevenue ?? 0).toLocaleString()}`, icon: DollarSign, color: "from-amber-500 to-orange-600" },
+          { label: t("crm.metric.totalApplications"), value: stats?.total ?? 0, icon: Users, color: "from-blue-500 to-blue-600" },
+          { label: t("crm.metric.newThisWeek"), value: stats?.recentCount ?? 0, icon: TrendingUp, color: "from-teal-500 to-emerald-600" },
+          { label: t("crm.metric.acceptedEnrolled"), value: (stats?.byStatus?.["accepted"] ?? 0) + (stats?.byStatus?.["enrolled"] ?? 0), icon: Award, color: "from-green-500 to-green-600" },
+          { label: t("crm.metric.revenueEnrolled"), value: `$${(stats?.totalRevenue ?? 0).toLocaleString(language === "es" ? "es-MX" : "en-US")}`, icon: DollarSign, color: "from-amber-500 to-orange-600" },
         ].map(stat => (
           <Card key={stat.label} className="bg-white/5 border-white/10">
             <CardContent className="p-5">
@@ -210,16 +214,14 @@ export default function AdminDashboard() {
               onClick={() => setActiveTab(tab as TabType)}
               className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all capitalize ${activeTab === tab ? "bg-teal-600 text-white" : "text-white/50 hover:text-white"}`}
             >
-              {tab === "pipeline" ? "Admissions Pipeline"
-                : tab === "programs" ? "Program Pricing"
-                : tab === "scholarships" ? "Scholarship Types"
-                : tab === "journals" ? "📓 Journal Review"
-                : tab === "staff" ? "👥 Staff Management"
-                : tab === "staffApps" ? "💼 Staff Applications"
-                : tab === "googleAdmins" ? "🔑 Google Admins"
-                : tab === "emailTemplates" ? "✉️ Email Templates"
-                : tab === "visitRequests" ? "🗓️ Tour Requests"
-                : "📋 Track Selections"}
+              {tab === "journals" ? `📓 ${tabLabel(tab as TabType)}`
+                : tab === "staff" ? `👥 ${tabLabel(tab as TabType)}`
+                : tab === "staffApps" ? `💼 ${tabLabel(tab as TabType)}`
+                : tab === "googleAdmins" ? `🔑 ${tabLabel(tab as TabType)}`
+                : tab === "emailTemplates" ? `✉️ ${tabLabel(tab as TabType)}`
+                : tab === "visitRequests" ? `🗓️ ${tabLabel(tab as TabType)}`
+                : tab === "trackSelections" ? `📋 ${tabLabel(tab as TabType)}`
+                : tabLabel(tab as TabType)}
             </button>
           ))}
         </div>
@@ -233,15 +235,15 @@ export default function AdminDashboard() {
             <div className="flex gap-3 mb-4 flex-wrap">
               <div className="relative flex-1 min-w-[160px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-                <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search name, email, ID..." className="pl-9 bg-white/5 border-white/10 text-white placeholder:text-white/30" />
+                <Input value={search} onChange={e => setSearch(e.target.value)} placeholder={t("crm.search")} className="pl-9 bg-white/5 border-white/10 text-white placeholder:text-white/30" />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-36 bg-white/5 border-white/10 text-white">
-                  <SelectValue placeholder="All Status" />
+                  <SelectValue placeholder={t("crm.filter.all")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  {Object.entries(STATUS_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                  <SelectItem value="all">{t("crm.filter.all")}</SelectItem>
+                  {Object.entries(STATUS_LABELS).map(([k]) => <SelectItem key={k} value={k}>{statusLabel(k)}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Button
@@ -253,17 +255,17 @@ export default function AdminDashboard() {
                 }`}
               >
                 <Archive className="w-3.5 h-3.5" />
-                {showArchived ? "Hide Archived" : "Show Archived"}
+                {showArchived ? t("crm.hideArchived") : t("crm.showArchived")}
               </Button>
             </div>
 
             <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
-              {isLoading && <div className="text-white/50 text-center py-8">Loading applications...</div>}
+              {isLoading && <div className="text-white/50 text-center py-8">{t("crm.loadingApplications")}</div>}
               {!isLoading && applications?.length === 0 && (
                 <div className="text-center py-12 text-white/40">
                   <Users className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                  <div>No applications yet</div>
-                  <div className="text-sm mt-1">Share the Apply page to start receiving inquiries</div>
+                  <div>{t("crm.noApplications")}</div>
+                  <div className="text-sm mt-1">{t("crm.noApplicationsBody")}</div>
                 </div>
               )}
               {applications?.map(app => (
@@ -281,10 +283,10 @@ export default function AdminDashboard() {
                     <ChevronRight className="w-4 h-4 text-white/30 mt-1" />
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Badge className={`text-xs ${STATUS_COLORS[app.status]}`}>{STATUS_LABELS[app.status]}</Badge>
+                    <Badge className={`text-xs ${STATUS_COLORS[app.status]}`}>{statusLabel(app.status)}</Badge>
                     <span className="text-white/40 text-xs">#{app.leadId}</span>
                     {app.country && <span className="text-white/40 text-xs">🌍 {app.country}</span>}
-                    {app.isArchived && <Badge className="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30">🗃️ Archived</Badge>}
+                    {app.isArchived && <Badge className="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30">🗃️ {t("crm.archived")}</Badge>}
                   </div>
                 </motion.div>
               ))}
@@ -296,14 +298,14 @@ export default function AdminDashboard() {
             {!selectedId ? (
               <div className="h-full flex items-center justify-center text-white/30 flex-col gap-3">
                 <Users className="w-16 h-16 opacity-20" />
-                <div className="text-lg">Select an application to review</div>
+                <div className="text-lg">{t("crm.selectApplication")}</div>
               </div>
             ) : detail ? (
               <Card className="bg-white/5 border-white/10">
                 <CardHeader className="flex flex-row items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <CardTitle className="text-white text-xl">{detail.application.studentFirstName} {detail.application.studentLastName}</CardTitle>
-                    <div className="text-white/50 text-sm mt-1">Lead ID: <span className="font-mono text-teal-400">{detail.application.leadId}</span></div>
+                    <div className="text-white/50 text-sm mt-1">{t("crm.leadId")}: <span className="font-mono text-teal-400">{detail.application.leadId}</span></div>
                     {detail.application.studentId && (
                       <div className="text-white/50 text-sm">Student ID: <span className="font-mono text-amber-400">{detail.application.studentId}</span></div>
                     )}
@@ -312,7 +314,7 @@ export default function AdminDashboard() {
                     {detail.application.isReturning && (
                       <Badge className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs px-2 py-1">↩ Returning Family</Badge>
                     )}
-                    <Badge className={`${STATUS_COLORS[detail.application.status]} text-sm px-3 py-1`}>{STATUS_LABELS[detail.application.status]}</Badge>
+                  <Badge className={`${STATUS_COLORS[detail.application.status]} text-sm px-3 py-1`}>{statusLabel(detail.application.status)}</Badge>
                     {detail.application.isArchived ? (
                       <Button
                         size="sm" variant="outline"
@@ -346,14 +348,14 @@ export default function AdminDashboard() {
                   {/* Info Grid */}
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     {[
-                      { label: "Parent", value: detail.application.parentName },
-                      { label: "Email", value: detail.application.parentEmail },
-                      { label: "Phone", value: detail.application.parentPhone || "—" },
-                      { label: "Country", value: detail.application.country || "—" },
-                      { label: "Age", value: detail.application.studentAge ? `${detail.application.studentAge} years` : "—" },
-                      { label: "Interest", value: detail.application.academicInterest || "—" },
-                      { label: "Entry Point", value: detail.application.inquiryType || detail.application.entryPoint || "—" },
-                      { label: "Applied", value: new Date(detail.application.createdAt).toLocaleDateString() },
+                      { label: t("crm.parent"), value: detail.application.parentName },
+                      { label: t("crm.email"), value: detail.application.parentEmail },
+                      { label: t("crm.phone"), value: detail.application.parentPhone || "—" },
+                      { label: t("crm.country"), value: detail.application.country || "—" },
+                      { label: t("crm.age"), value: detail.application.studentAge ? `${detail.application.studentAge} ${language === "es" ? "años" : "years"}` : "—" },
+                      { label: t("crm.interest"), value: detail.application.academicInterest || "—" },
+                      { label: t("crm.entryPoint"), value: detail.application.inquiryType || detail.application.entryPoint || "—" },
+                      { label: t("crm.applied"), value: new Date(detail.application.createdAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US") },
                     ].map(item => (
                       <div key={item.label}>
                         <div className="text-white/40 text-xs uppercase tracking-wider">{item.label}</div>
@@ -364,7 +366,7 @@ export default function AdminDashboard() {
 
                   {detail.application.message && (
                     <div className="bg-white/5 rounded-xl p-4">
-                      <div className="text-white/40 text-xs uppercase tracking-wider mb-2">Message</div>
+                      <div className="text-white/40 text-xs uppercase tracking-wider mb-2">{t("crm.message")}</div>
                       <p className="text-white/80 text-sm leading-relaxed">{detail.application.message}</p>
                     </div>
                   )}
