@@ -5,8 +5,10 @@ import { FileText, Layers, Users, Settings, ArrowRight, Newspaper, TrendingUp, I
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function CMSDashboard() {
+  const { language, t } = useLanguage();
   const { data: posts } = trpc.cms.blog.list.useQuery({ status: "all" });
   const { data: staffList } = trpc.cms.staff.list.useQuery();
   const { data: settings } = trpc.cms.settings.list.useQuery();
@@ -18,20 +20,30 @@ export default function CMSDashboard() {
   const recentPosts = posts?.slice(0, 5) ?? [];
 
   const quickLinks = [
-    { icon: Newspaper, label: "New Blog Post", href: "/cms/blog/new", color: "bg-teal-50 text-teal-700 border-teal-200" },
-    { icon: Layers, label: "Edit Page Content", href: "/cms/pages", color: "bg-blue-50 text-blue-700 border-blue-200" },
-    { icon: ImageIcon, label: "Media Library", href: "/cms/media", color: "bg-pink-50 text-pink-700 border-pink-200" },
-    { icon: Users, label: "Manage Staff", href: "/cms/staff", color: "bg-purple-50 text-purple-700 border-purple-200" },
-    { icon: Settings, label: "Site Settings", href: "/cms/settings", color: "bg-orange-50 text-orange-700 border-orange-200" },
+    { icon: Newspaper, label: t("cms.dash.newPost"), href: "/cms/blog/new", color: "bg-teal-50 text-teal-700 border-teal-200" },
+    { icon: Layers, label: t("cms.dash.editPages"), href: "/cms/pages", color: "bg-blue-50 text-blue-700 border-blue-200" },
+    { icon: ImageIcon, label: t("cms.sidebar.media"), href: "/cms/media", color: "bg-pink-50 text-pink-700 border-pink-200" },
+    { icon: Users, label: t("cms.dash.manageStaff"), href: "/cms/staff", color: "bg-purple-50 text-purple-700 border-purple-200" },
+    { icon: Settings, label: t("cms.dash.siteSettings"), href: "/cms/settings", color: "bg-orange-50 text-orange-700 border-orange-200" },
   ];
+
+  const postStatusLabel = (status: string) => {
+    if (status === "published") return t("cms.editor.published");
+    if (status === "draft") return t("cms.editor.draft");
+    if (status === "archived") return t("cms.editor.archived");
+    return status;
+  };
+
+  const admissionsStatusLabel = (status: string) => t(`crm.status.${status}`);
+  const categoryLabel = (category: string | null) => category ? t(`cms.category.${category}`) : "—";
 
   return (
     <CMSLayout>
       <div className="p-6 max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-slate-900">CMS Dashboard</h1>
-          <p className="text-slate-500 mt-1">Manage your website content, blog posts, staff, and settings.</p>
+          <h1 className="text-2xl font-bold text-slate-900">{t("cms.dash.title")}</h1>
+          <p className="text-slate-500 mt-1">{t("cms.dash.subtitle")}</p>
         </div>
 
         {/* Stats Row */}
@@ -44,7 +56,7 @@ export default function CMSDashboard() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-slate-900">{totalPosts}</p>
-                  <p className="text-xs text-slate-500">Total Posts</p>
+                  <p className="text-xs text-slate-500">{t("cms.dash.totalPosts")}</p>
                 </div>
               </div>
             </CardContent>
@@ -57,7 +69,7 @@ export default function CMSDashboard() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-slate-900">{publishedCount}</p>
-                  <p className="text-xs text-slate-500">Published</p>
+                  <p className="text-xs text-slate-500">{t("cms.dash.published")}</p>
                 </div>
               </div>
             </CardContent>
@@ -70,7 +82,7 @@ export default function CMSDashboard() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-slate-900">{draftCount}</p>
-                  <p className="text-xs text-slate-500">Drafts</p>
+                  <p className="text-xs text-slate-500">{t("cms.dash.drafts")}</p>
                 </div>
               </div>
             </CardContent>
@@ -83,7 +95,7 @@ export default function CMSDashboard() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-slate-900">{staffList?.length ?? 0}</p>
-                  <p className="text-xs text-slate-500">Staff Members</p>
+                  <p className="text-xs text-slate-500">{t("cms.dash.staffMembers")}</p>
                 </div>
               </div>
             </CardContent>
@@ -95,7 +107,7 @@ export default function CMSDashboard() {
           <div className="lg:col-span-1">
             <Card className="border-slate-200">
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-semibold text-slate-700">Quick Actions</CardTitle>
+                <CardTitle className="text-sm font-semibold text-slate-700">{t("cms.dash.quickActions")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 pt-0">
                 {quickLinks.map((item) => (
@@ -114,28 +126,28 @@ export default function CMSDashboard() {
             {admStats && (
               <Card className="border-slate-200 mt-4">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-semibold text-slate-700">Admissions Overview</CardTitle>
+                  <CardTitle className="text-sm font-semibold text-slate-700">{t("cms.dash.admissionsOverview")}</CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0">
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Total Applications</span>
+                      <span className="text-slate-500">{t("cms.dash.totalApplications")}</span>
                       <span className="font-semibold text-slate-900">{admStats.total}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">New This Week</span>
+                      <span className="text-slate-500">{t("cms.dash.newThisWeek")}</span>
                       <span className="font-semibold text-teal-600">{admStats.recentCount}</span>
                     </div>
                     {Object.entries(admStats.byStatus).map(([status, count]) => (
                       <div key={status} className="flex justify-between text-sm">
-                        <span className="text-slate-500 capitalize">{status}</span>
+                        <span className="text-slate-500">{admissionsStatusLabel(status)}</span>
                         <span className="font-medium text-slate-700">{count as number}</span>
                       </div>
                     ))}
                   </div>
                   <Link href="/admin">
                     <Button variant="outline" size="sm" className="w-full mt-3 text-xs">
-                      Open Admissions CRM
+                      {t("cms.dash.openAdmissions")}
                       <ArrowRight className="w-3 h-3 ml-1" />
                     </Button>
                   </Link>
@@ -148,10 +160,10 @@ export default function CMSDashboard() {
           <div className="lg:col-span-2">
             <Card className="border-slate-200">
               <CardHeader className="pb-3 flex flex-row items-center justify-between">
-                <CardTitle className="text-sm font-semibold text-slate-700">Recent Blog Posts</CardTitle>
+                <CardTitle className="text-sm font-semibold text-slate-700">{t("cms.dash.recentPosts")}</CardTitle>
                 <Link href="/cms/blog">
                   <Button variant="ghost" size="sm" className="text-xs text-teal-600 hover:text-teal-700 h-7">
-                    View all <ArrowRight className="w-3 h-3 ml-1" />
+                    {t("cms.dash.viewAll")} <ArrowRight className="w-3 h-3 ml-1" />
                   </Button>
                 </Link>
               </CardHeader>
@@ -159,10 +171,10 @@ export default function CMSDashboard() {
                 {recentPosts.length === 0 ? (
                   <div className="text-center py-8">
                     <Newspaper className="w-8 h-8 text-slate-300 mx-auto mb-3" />
-                    <p className="text-sm text-slate-500">No blog posts yet.</p>
+                    <p className="text-sm text-slate-500">{t("cms.dash.noPosts")}</p>
                     <Link href="/cms/blog/new">
                       <Button size="sm" className="mt-3 bg-teal-600 hover:bg-teal-700 text-white">
-                        Create your first post
+                        {t("cms.dash.createFirstPost")}
                       </Button>
                     </Link>
                   </div>
@@ -186,16 +198,16 @@ export default function CMSDashboard() {
                                   : "border-slate-200 text-slate-500"
                               }`}
                             >
-                              {post.status}
+                              {postStatusLabel(post.status)}
                             </Badge>
                           </div>
                           <p className="text-xs text-slate-400 mt-0.5">
-                            {post.category} · {post.authorName} · {new Date(post.updatedAt).toLocaleDateString()}
+                            {categoryLabel(post.category)} · {post.authorName} · {new Date(post.updatedAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US")}
                           </p>
                         </div>
                         <Link href={`/cms/blog/${post.id}`}>
                           <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity h-7 text-xs text-teal-600">
-                            Edit
+                            {t("cms.dash.edit")}
                           </Button>
                         </Link>
                       </div>
@@ -209,10 +221,10 @@ export default function CMSDashboard() {
             {settings && settings.length > 0 && (
               <Card className="border-slate-200 mt-4">
                 <CardHeader className="pb-3 flex flex-row items-center justify-between">
-                  <CardTitle className="text-sm font-semibold text-slate-700">Site Settings</CardTitle>
+                  <CardTitle className="text-sm font-semibold text-slate-700">{t("cms.dash.siteSettings")}</CardTitle>
                   <Link href="/cms/settings">
                     <Button variant="ghost" size="sm" className="text-xs text-teal-600 hover:text-teal-700 h-7">
-                      Edit <ArrowRight className="w-3 h-3 ml-1" />
+                      {t("cms.dash.edit")} <ArrowRight className="w-3 h-3 ml-1" />
                     </Button>
                   </Link>
                 </CardHeader>

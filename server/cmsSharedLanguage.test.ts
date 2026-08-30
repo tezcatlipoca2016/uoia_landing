@@ -16,4 +16,20 @@ describe("CMS shared language support", () => {
     expect(source).toContain('"cms.access.required": "CMS Access Required"');
     expect(source).toContain('"cms.access.required": "Se requiere acceso al CMS"');
   });
+
+  it("uses shared CMS translations in the dashboard and includes both language values", () => {
+    const dashboard = readFileSync(resolve(process.cwd(), "client/src/pages/cms/CMSDashboard.tsx"), "utf8");
+    const translations = readFileSync(resolve(process.cwd(), "client/src/contexts/LanguageContext.tsx"), "utf8");
+
+    expect(dashboard).toContain('const { language, t } = useLanguage()');
+    expect(dashboard).toContain('t("cms.dash.title")');
+    expect(dashboard).toContain('t("cms.dash.quickActions")');
+    expect(dashboard).toContain('t("cms.dash.admissionsOverview")');
+    expect(dashboard).toContain('t(`crm.status.${status}`)');
+    expect(dashboard).toContain('t(`cms.category.${category}`)');
+    expect(translations).toContain('"cms.dash.admissionsOverview": "Admissions Overview"');
+    expect(translations).toContain('"cms.dash.admissionsOverview": "Resumen de Admisiones"');
+    expect(translations).toContain('"crm.status.under_review": "Under Review"');
+    expect(translations).toContain('"crm.status.under_review": "En revisión"');
+  });
 });

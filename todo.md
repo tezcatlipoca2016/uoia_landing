@@ -96,7 +96,7 @@
 ## Sprint: CMS + CRM Spanish Translation
 - [x] Add CMS and CRM translation keys to LanguageContext (EN + ES)
 - [x] Wire useLanguage into CMSLayout sidebar navigation
-- [ ] Wire useLanguage into CMSDashboard
+- [x] Wire useLanguage into CMSDashboard
 - [ ] Wire useLanguage into CMSBlogList
 - [ ] Wire useLanguage into CMSBlogEditor
 - [ ] Wire useLanguage into CMSPageContent
