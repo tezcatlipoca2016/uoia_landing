@@ -58,4 +58,17 @@ describe("CMS shared language support", () => {
     expect(translations).toContain('"cms.editor.uploadComputer": "Upload Image from Computer"');
     expect(translations).toContain('"cms.editor.uploadComputer": "Subir imagen desde el equipo"');
   });
+
+  it("uses shared translations for CMS page-content editing controls and custom-block feedback", () => {
+    const pages = readFileSync(resolve(process.cwd(), "client/src/pages/cms/CMSPageContent.tsx"), "utf8");
+    const translations = readFileSync(resolve(process.cwd(), "client/src/contexts/LanguageContext.tsx"), "utf8");
+
+    expect(pages).toContain('const { language, t } = useLanguage()');
+    expect(pages).toContain('t("cms.pages.selectPageToEdit")');
+    expect(pages).toContain('t(`cms.pages.field.${field.key}`)');
+    expect(pages).toContain('t("cms.pages.addCustomTitle")');
+    expect(pages).toContain('toLocaleDateString(language === "es" ? "es-MX" : "en-US")');
+    expect(translations).toContain('"cms.pages.addCustom": "Add Custom Block"');
+    expect(translations).toContain('"cms.pages.addCustom": "Agregar Bloque Personalizado"');
+  });
 });

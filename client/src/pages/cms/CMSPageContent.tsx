@@ -22,6 +22,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const PAGES = [
   { value: "home", label: "Home Page" },
@@ -119,6 +120,7 @@ const PAGE_SECTIONS: Record<string, { section: string; keys: { key: string; labe
 };
 
 export default function CMSPageContent() {
+  const { language, t } = useLanguage();
   const [selectedPage, setSelectedPage] = useState("home");
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(["hero"]));
   const [localValues, setLocalValues] = useState<Record<string, string>>({});
@@ -158,7 +160,7 @@ export default function CMSPageContent() {
     setSavingKey(mapKey);
     try {
       await upsertMutation.mutateAsync({ page: selectedPage, section, key, value });
-      toast.success("Saved!");
+      toast.success(t("cms.pages.saved"));
     } finally {
       setSavingKey(null);
     }
@@ -175,7 +177,7 @@ export default function CMSPageContent() {
 
   const handleAddCustom = async () => {
     if (!newEntry.section.trim() || !newEntry.key.trim()) {
-      toast.error("Section and key are required");
+      toast.error(t("cms.pages.required"));
       return;
     }
     await upsertMutation.mutateAsync({
@@ -184,7 +186,7 @@ export default function CMSPageContent() {
       key: newEntry.key.trim(),
       value: newEntry.value,
     });
-    toast.success("Content block added!");
+    toast.success(t("cms.pages.blockAdded"));
     utils.cms.pageContent.getPage.invalidate({ page: selectedPage });
     setShowAddDialog(false);
     setNewEntry({ section: "", key: "", value: "" });
@@ -204,8 +206,8 @@ export default function CMSPageContent() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Page Content</h1>
-            <p className="text-slate-500 text-sm mt-1">Edit text blocks and content sections across your pages.</p>
+            <h1 className="text-2xl font-bold text-slate-900">{t("cms.pages.title")}</h1>
+            <p className="text-slate-500 text-sm mt-1">{t("cms.pages.subtitle")}</p>
           </div>
           <Button
             variant="outline"
@@ -213,19 +215,19 @@ export default function CMSPageContent() {
             className="gap-2 border-slate-200"
           >
             <Plus className="w-4 h-4" />
-            Add Custom Block
+            {t("cms.pages.addCustom")}
           </Button>
         </div>
 
         {/* Page Selector */}
         <div className="mb-6">
-          <Label className="text-xs text-slate-500 mb-2 block">Select Page to Edit</Label>
+          <Label className="text-xs text-slate-500 mb-2 block">{t("cms.pages.selectPageToEdit")}</Label>
           <Select value={selectedPage} onValueChange={(v) => { setSelectedPage(v); setLocalValues({}); }}>
             <SelectTrigger className="w-64 border-slate-200">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {PAGES.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+              {PAGES.map(p => <SelectItem key={p.value} value={p.value}>{t(`cms.pages.page.${p.value}`)}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
@@ -246,7 +248,7 @@ export default function CMSPageContent() {
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-sm font-semibold text-slate-700 capitalize flex items-center gap-2">
                       <Layers className="w-4 h-4 text-teal-500" />
-                      {sec.section.replace(/_/g, " ")} Section
+                      {t(`cms.pages.section.${sec.section}`)} {t("cms.pages.sectionSuffix")}
                     </CardTitle>
                     {expandedSections.has(sec.section) ? (
                       <ChevronDown className="w-4 h-4 text-slate-400" />
@@ -263,7 +265,7 @@ export default function CMSPageContent() {
                       return (
                         <div key={field.key}>
                           <div className="flex items-center justify-between mb-1.5">
-                            <Label className="text-xs font-medium text-slate-600">{field.label}</Label>
+                            <Label className="text-xs font-medium text-slate-600">{t(`cms.pages.field.${field.key}`)}</Label>
                             {isDirty && (
                               <Button
                                 size="sm"
@@ -272,7 +274,7 @@ export default function CMSPageContent() {
                                 className="h-6 text-xs bg-teal-600 hover:bg-teal-700 text-white gap-1"
                               >
                                 <Save className="w-3 h-3" />
-                                Save
+                                {t("cms.pages.save")}
                               </Button>
                             )}
                           </div>
@@ -282,19 +284,19 @@ export default function CMSPageContent() {
                               onChange={(e) => setValue(sec.section, field.key, e.target.value)}
                               rows={3}
                               className="border-slate-200 text-sm resize-none"
-                              placeholder={`Enter ${field.label.toLowerCase()}...`}
+                              placeholder={`${t("cms.pages.enter")} ${t(`cms.pages.field.${field.key}`).toLowerCase()}...`}
                             />
                           ) : (
                             <Input
                               value={getValue(sec.section, field.key)}
                               onChange={(e) => setValue(sec.section, field.key, e.target.value)}
                               className="border-slate-200 text-sm"
-                              placeholder={`Enter ${field.label.toLowerCase()}...`}
+                              placeholder={`${t("cms.pages.enter")} ${t(`cms.pages.field.${field.key}`).toLowerCase()}...`}
                             />
                           )}
                           {dbValues[mapKey] && (
                             <p className="text-xs text-slate-400 mt-1">
-                              Current: <span className="text-slate-500 italic">{dbValues[mapKey].substring(0, 80)}{dbValues[mapKey].length > 80 ? "..." : ""}</span>
+                              {t("cms.pages.current")} <span className="text-slate-500 italic">{dbValues[mapKey].substring(0, 80)}{dbValues[mapKey].length > 80 ? "..." : ""}</span>
                             </p>
                           )}
                         </div>
@@ -311,7 +313,7 @@ export default function CMSPageContent() {
                 <CardHeader className="py-3 px-4">
                   <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                     <Layers className="w-4 h-4 text-purple-500" />
-                    Custom Content Blocks ({customEntries.length})
+                    {t("cms.pages.customBlocks")} ({customEntries.length})
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0 pb-4 px-4 space-y-3">
@@ -323,7 +325,7 @@ export default function CMSPageContent() {
                         <span className="text-xs font-mono text-slate-600">{row.key}</span>
                       </div>
                       <p className="text-sm text-slate-700">{row.value}</p>
-                      <p className="text-xs text-slate-400 mt-1">Updated by {row.updatedBy} · {new Date(row.updatedAt).toLocaleDateString()}</p>
+                      <p className="text-xs text-slate-400 mt-1">{t("cms.pages.updatedBy")} {row.updatedBy} · {new Date(row.updatedAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US")}</p>
                     </div>
                   ))}
                 </CardContent>
@@ -334,11 +336,11 @@ export default function CMSPageContent() {
               <Card className="border-slate-200">
                 <CardContent className="py-12 text-center">
                   <Layers className="w-8 h-8 text-slate-300 mx-auto mb-3" />
-                  <p className="text-slate-500 font-medium">No content blocks yet</p>
-                  <p className="text-slate-400 text-sm mt-1">Add custom content blocks to manage this page's text.</p>
+                  <p className="text-slate-500 font-medium">{t("cms.pages.noContent")}</p>
+                  <p className="text-slate-400 text-sm mt-1">{t("cms.pages.noContentBody")}</p>
                   <Button onClick={() => setShowAddDialog(true)} size="sm" className="mt-4 bg-teal-600 hover:bg-teal-700 text-white">
                     <Plus className="w-3.5 h-3.5 mr-1" />
-                    Add Content Block
+                    {t("cms.pages.addBlock")}
                   </Button>
                 </CardContent>
               </Card>
@@ -350,42 +352,42 @@ export default function CMSPageContent() {
         <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Add Custom Content Block</DialogTitle>
+              <DialogTitle>{t("cms.pages.addCustomTitle")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-2">
               <div>
-                <Label className="text-xs text-slate-500 mb-1.5 block">Section Name</Label>
+                <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.pages.sectionName")}</Label>
                 <Input
                   value={newEntry.section}
                   onChange={(e) => setNewEntry(n => ({ ...n, section: e.target.value }))}
-                  placeholder="e.g. hero, footer, cta"
+                  placeholder={t("cms.pages.sectionPlaceholder")}
                   className="border-slate-200"
                 />
               </div>
               <div>
-                <Label className="text-xs text-slate-500 mb-1.5 block">Key</Label>
+                <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.pages.key")}</Label>
                 <Input
                   value={newEntry.key}
                   onChange={(e) => setNewEntry(n => ({ ...n, key: e.target.value }))}
-                  placeholder="e.g. title, body, button_text"
+                  placeholder={t("cms.pages.keyPlaceholder")}
                   className="border-slate-200"
                 />
               </div>
               <div>
-                <Label className="text-xs text-slate-500 mb-1.5 block">Value</Label>
+                <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.pages.value")}</Label>
                 <Textarea
                   value={newEntry.value}
                   onChange={(e) => setNewEntry(n => ({ ...n, value: e.target.value }))}
-                  placeholder="Enter the content..."
+                  placeholder={t("cms.pages.valuePlaceholder")}
                   rows={3}
                   className="border-slate-200 resize-none"
                 />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowAddDialog(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setShowAddDialog(false)}>{t("cms.pages.cancel")}</Button>
               <Button onClick={handleAddCustom} className="bg-teal-600 hover:bg-teal-700 text-white">
-                Add Block
+                {t("cms.pages.addBlock")}
               </Button>
             </DialogFooter>
           </DialogContent>
