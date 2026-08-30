@@ -105,6 +105,18 @@
 - [x] Add Polyglot link to NavBar Academy dropdown (implemented in the streamlined Programs grouping)
 - [ ] Add EN/ES translations for Polyglot page
 
+## Sprint: LIOTA-Led Polyglot Story
+- [ ] Review LIOTA’s published language-program approach and recommended public positioning
+- [ ] Identify English, Spanish, Portuguese, and French as LIOTA-led language offerings on the Polyglot page
+- [ ] Add a clear UOIA × LIOTA partnership story and language-specialist team description
+- [ ] Validate the updated Polyglot page, add regression coverage, and save a checkpoint
+
+## Sprint: Attributed LIOTA Partner Data
+- [ ] Add LIOTA’s published program statistics with explicit source attribution and links
+- [ ] Keep LIOTA partner data visually and verbally separate from Universal One learning metrics
+- [ ] Do not copy individual customer reviews, reviewer names, quotations, or ratings
+- [ ] Validate all partner-data source labels and save a checkpoint
+
 - [x] Fix portal tracking: allow lookup by Lead ID OR email (either one sufficient)
 - [x] Update Contact page with real address (Calle 18 101, 97345 Conkal, Yucatán) and phone (990 101 4135)
 
@@ -278,7 +290,7 @@
 - [x] Insert ProgramStats section on Home page between video carousel and Day in the Life
 - [x] Insert condensed version on AI Academy page
 - [x] TypeScript check (0 errors) and tests (17/17 passing)
-- [ ] Save checkpoint
+- [x] Save checkpoint
 
 ## Sprint: Program Stats Alignment
 - [x] Align the language-score and 1:1 review metric cards with the primary Program Stats row on responsive widths
@@ -313,7 +325,7 @@
 - [x] TypeScript check (0 errors) and tests (17/17 passing)
 - [x] Save checkpoint
 
-## Sprint: Track Selection Form
+## New Feature: Track Selection Form
 - [x] Add trackSelections table to drizzle/schema.ts (studentName, gradeLevel, parentName, contactEmail, whatsapp, choice1, choice2, choice3, intensiveBlock, priorExperience, deviceConfirmed, parentSignature, submittedAt)
 - [x] Run pnpm db:push for trackSelections table
 - [x] Add trackSelections.submit public tRPC procedure (validates no duplicate choices, saves to DB, notifies owner)
@@ -325,6 +337,16 @@
 - [x] Add "Select Your Tracks" link to Apply page and NavBar Apply dropdown
 - [x] TypeScript check (0 errors) and tests passing
 - [x] Save checkpoint
+
+## Sprint: Student Portal Discoverability
+- [ ] Confirm the active student-portal route and current public access points
+- [ ] Add a clear student portal link to the streamlined parent-friendly navigation if absent
+- [ ] Validate the student portal route and report the direct link
+
+## Sprint: Homepage Student Portal Banner
+- [x] Add a prominent, accessible Student Portal banner or call to action to the public homepage
+- [x] Keep the banner destination aligned with the existing external Student Portal login
+- [x] Validate the banner on desktop and mobile, add regression coverage, and save a checkpoint
 
 ## Sprint: Admissions Role + Tour Scheduling Admin View
 - [x] Add 'admissions' role to staffAccounts schema enum (admin | teacher | admissions)

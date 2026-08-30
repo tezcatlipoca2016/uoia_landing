@@ -1,7 +1,7 @@
 import CMSLayout from "@/components/CMSLayout";
 import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
-import { FileText, Layers, Users, Settings, ArrowRight, Newspaper, TrendingUp } from "lucide-react";
+import { FileText, Layers, Users, Settings, ArrowRight, Newspaper, TrendingUp, ImageIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +20,7 @@ export default function CMSDashboard() {
   const quickLinks = [
     { icon: Newspaper, label: "New Blog Post", href: "/cms/blog/new", color: "bg-teal-50 text-teal-700 border-teal-200" },
     { icon: Layers, label: "Edit Page Content", href: "/cms/pages", color: "bg-blue-50 text-blue-700 border-blue-200" },
+    { icon: ImageIcon, label: "Media Library", href: "/cms/media", color: "bg-pink-50 text-pink-700 border-pink-200" },
     { icon: Users, label: "Manage Staff", href: "/cms/staff", color: "bg-purple-50 text-purple-700 border-purple-200" },
     { icon: Settings, label: "Site Settings", href: "/cms/settings", color: "bg-orange-50 text-orange-700 border-orange-200" },
   ];

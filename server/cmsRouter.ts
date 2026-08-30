@@ -3,7 +3,7 @@ import { z } from "zod";
 import { protectedProcedure, router } from "./_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { getDb } from "./db";
-import { blogPosts, pageContent, staff, siteSettings } from "../drizzle/schema";
+import { blogPosts, mediaAssets, pageContent, staff, siteSettings } from "../drizzle/schema";
 import { nanoid } from "nanoid";
 import { storagePut } from "./storage";
 
@@ -383,14 +383,26 @@ const publicBlogRouter = router({
 
 // ── Media Upload Router ──────────────────────────────────────────────────────
 const mediaRouter = router({
+  list: protectedProcedure.query(async ({ ctx }) => {
+    requireAdminOrContent(ctx.user?.role ?? "");
+    const db = await getDb();
+    if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+    return db.select().from(mediaAssets).orderBy(desc(mediaAssets.createdAt));
+  }),
+
   uploadImage: protectedProcedure
     .input(z.object({
       filename: z.string(),
       mimeType: z.string(),
       dataBase64: z.string(), // base64-encoded file content
+      altText: z.string().max(500).optional(),
+      caption: z.string().max(5000).optional(),
     }))
     .mutation(async ({ input, ctx }) => {
       requireAdminOrContent(ctx.user.role);
+      if (!input.mimeType.startsWith("image/")) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Only image files are supported" });
+      }
       const buffer = Buffer.from(input.dataBase64, "base64");
       if (buffer.length > 10 * 1024 * 1024) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Image too large (max 10MB)" });
@@ -398,7 +410,31 @@ const mediaRouter = router({
       const ext = input.filename.split(".").pop()?.toLowerCase() || "jpg";
       const key = `cms-images/${nanoid(12)}.${ext}`;
       const { url } = await storagePut(key, buffer, input.mimeType);
-      return { url, key };
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      await db.insert(mediaAssets).values({
+        url,
+        storageKey: key,
+        filename: input.filename,
+        mimeType: input.mimeType,
+        altText: input.altText?.trim() || null,
+        caption: input.caption?.trim() || null,
+        uploadedBy: ctx.user?.name ?? "CMS staff",
+      });
+
+      const [asset] = await db.select().from(mediaAssets).where(eq(mediaAssets.storageKey, key)).limit(1);
+      return asset ?? { url, storageKey: key, filename: input.filename, mimeType: input.mimeType };
+    }),
+
+  remove: protectedProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      requireAdminOrContent(ctx.user?.role ?? "");
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      await db.delete(mediaAssets).where(eq(mediaAssets.id, input.id));
+      return { success: true };
     }),
 });
 

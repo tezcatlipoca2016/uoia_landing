@@ -226,6 +226,23 @@ export const siteSettings = mysqlTable("site_settings", {
 export type SiteSetting = typeof siteSettings.$inferSelect;
 export type InsertSiteSetting = typeof siteSettings.$inferInsert;
 
+// CMS media assets keep lightweight metadata while the actual file bytes remain in project storage.
+export const mediaAssets = mysqlTable("media_assets", {
+  id: int("id").autoincrement().primaryKey(),
+  url: varchar("url", { length: 1000 }).notNull(),
+  storageKey: varchar("storageKey", { length: 500 }).notNull().unique(),
+  filename: varchar("filename", { length: 500 }).notNull(),
+  mimeType: varchar("mimeType", { length: 100 }).notNull(),
+  altText: varchar("altText", { length: 500 }),
+  caption: text("caption"),
+  uploadedBy: varchar("uploadedBy", { length: 200 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type MediaAsset = typeof mediaAssets.$inferSelect;
+export type InsertMediaAsset = typeof mediaAssets.$inferInsert;
+
 // Newsletter subscribers
 export const newsletterSubscribers = mysqlTable("newsletter_subscribers", {
   id: int("id").autoincrement().primaryKey(),

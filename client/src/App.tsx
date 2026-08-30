@@ -32,6 +32,7 @@ import CMSBlogList from "./pages/cms/CMSBlogList";
 import CMSBlogEditor from "./pages/cms/CMSBlogEditor";
 import CMSPageContent from "./pages/cms/CMSPageContent";
 import CMSStaff from "./pages/cms/CMSStaff";
+import CMSMediaLibrary from "./pages/cms/CMSMediaLibrary";
 import CMSSiteSettings from "./pages/cms/CMSSiteSettings";
 import NewsletterPopup from "./components/NewsletterPopup";
 import CompanyChat from "./components/CompanyChat";
@@ -110,6 +111,9 @@ function Router() {
       </Route>
       <Route path={"/cms/staff"}>
         {() => <StaffGuard><CMSStaff /></StaffGuard>}
+      </Route>
+      <Route path={"/cms/media"}>
+        {() => <StaffGuard><CMSMediaLibrary /></StaffGuard>}
       </Route>
       <Route path={"/cms/settings"}>
         {() => <StaffGuard><CMSSiteSettings /></StaffGuard>}

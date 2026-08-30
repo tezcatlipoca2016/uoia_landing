@@ -18,6 +18,7 @@ import {
   ExternalLink,
   ChevronRight,
   Newspaper,
+  ImageIcon,
 } from "lucide-react";
 import { useLocation, Link } from "wouter";
 import { useState } from "react";
@@ -28,6 +29,7 @@ const CMS_NAV = [
   { icon: LayoutDashboard, labelKey: "cms.sidebar.dashboard", path: "/cms" },
   { icon: Newspaper, labelKey: "cms.sidebar.blog", path: "/cms/blog" },
   { icon: Layers, labelKey: "cms.sidebar.pages", path: "/cms/pages" },
+  { icon: ImageIcon, labelKey: "cms.sidebar.media", path: "/cms/media" },
   { icon: Users, labelKey: "cms.sidebar.staff", path: "/cms/staff" },
   { icon: Settings, labelKey: "cms.sidebar.settings", path: "/cms/settings" },
 ];
