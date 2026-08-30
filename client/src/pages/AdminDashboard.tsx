@@ -2421,11 +2421,12 @@ function EmailTemplatesPanel() {
 
 // ─── Track Selections Panel ────────────────────────────────────────────────
 function TrackSelectionsPanel() {
+  const { language, t } = useLanguage();
   const { data: selections, isLoading } = trpc.trackSelections.list.useQuery(undefined, { retry: false });
 
   const handleExportCSV = () => {
     if (!selections || selections.length === 0) {
-      toast.error("No data to export");
+      toast.error(t("crm.tracks.noData"));
       return;
     }
     const headers = ["ID", "Student Name", "Parent Name", "Parent Email", "Grade Level", "Tracks Selected", "Submitted At"];
@@ -2436,7 +2437,7 @@ function TrackSelectionsPanel() {
       s.contactEmail,
       s.gradeLevel,
       [s.choice1, s.choice2, s.choice3].filter(Boolean).join("; "),
-      new Date(s.submittedAt).toLocaleString(),
+      new Date(s.submittedAt).toLocaleString(language === "es" ? "es-MX" : "en-US"),
     ]);
     const csv = [headers, ...rows].map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -2446,34 +2447,34 @@ function TrackSelectionsPanel() {
     a.download = `track-selections-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success("CSV exported");
+    toast.success(t("crm.tracks.exported"));
   };
 
   return (
     <div className="px-6 pb-6">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-white text-xl font-black">📋 Track Selections</h2>
-          <p className="text-white/50 text-sm mt-0.5">Student & parent subject preference submissions</p>
+          <h2 className="text-white text-xl font-black">📋 {t("crm.tracks.title")}</h2>
+          <p className="text-white/50 text-sm mt-0.5">{t("crm.tracks.subtitle")}</p>
         </div>
         <Button
           onClick={handleExportCSV}
           className="bg-teal-600 hover:bg-teal-700 text-white gap-2 text-sm"
           disabled={!selections || selections.length === 0}
         >
-          <FileText className="w-4 h-4" /> Export CSV
+          <FileText className="w-4 h-4" /> {t("crm.tracks.export")}
         </Button>
       </div>
 
       {isLoading && (
-        <div className="text-white/50 text-center py-12">Loading submissions...</div>
+        <div className="text-white/50 text-center py-12">{t("crm.tracks.loading")}</div>
       )}
 
       {!isLoading && (!selections || selections.length === 0) && (
         <div className="text-center py-16 text-white/40">
           <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-30" />
-          <div className="text-lg font-semibold">No submissions yet</div>
-          <div className="text-sm mt-1">Share the Track Selection form link with families to get started.</div>
+          <div className="text-lg font-semibold">{t("crm.tracks.none")}</div>
+          <div className="text-sm mt-1">{t("crm.tracks.noneBody")}</div>
           <div className="mt-4">
             <a
               href="/track-selection"
@@ -2481,7 +2482,7 @@ function TrackSelectionsPanel() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-teal-400 hover:text-teal-300 text-sm underline underline-offset-2"
             >
-              Open Track Selection Form ↗
+              {t("crm.tracks.open")} ↗
             </a>
           </div>
         </div>
@@ -2492,11 +2493,11 @@ function TrackSelectionsPanel() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-white/5 border-b border-white/10">
-                <th className="text-left px-4 py-3 text-white/60 font-semibold">Student</th>
-                <th className="text-left px-4 py-3 text-white/60 font-semibold">Parent</th>
-                <th className="text-left px-4 py-3 text-white/60 font-semibold">Grade</th>
-                <th className="text-left px-4 py-3 text-white/60 font-semibold">Tracks Selected</th>
-                <th className="text-left px-4 py-3 text-white/60 font-semibold">Submitted</th>
+                <th className="text-left px-4 py-3 text-white/60 font-semibold">{t("crm.tracks.student")}</th>
+                <th className="text-left px-4 py-3 text-white/60 font-semibold">{t("crm.parent")}</th>
+                <th className="text-left px-4 py-3 text-white/60 font-semibold">{t("crm.tracks.grade")}</th>
+                <th className="text-left px-4 py-3 text-white/60 font-semibold">{t("crm.tracks.selected")}</th>
+                <th className="text-left px-4 py-3 text-white/60 font-semibold">{t("crm.tracks.submitted")}</th>
               </tr>
             </thead>
             <tbody>
@@ -2518,14 +2519,14 @@ function TrackSelectionsPanel() {
                     </div>
                   </td>
                   <td className="px-4 py-3 text-white/50 text-xs whitespace-nowrap">
-                    {new Date(s.submittedAt).toLocaleDateString()} {new Date(s.submittedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    {new Date(s.submittedAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US")} {new Date(s.submittedAt).toLocaleTimeString(language === "es" ? "es-MX" : "en-US", { hour: "2-digit", minute: "2-digit" })}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
           <div className="px-4 py-3 bg-white/2 border-t border-white/10 text-white/40 text-xs">
-            {selections.length} submission{selections.length !== 1 ? "s" : ""} total
+            {selections.length} {language === "es" ? (selections.length !== 1 ? "envíos" : "envío") : (selections.length !== 1 ? "submissions" : "submission")} {t("crm.tracks.total")}
           </div>
         </div>
       )}
