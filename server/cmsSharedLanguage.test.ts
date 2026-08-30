@@ -83,4 +83,16 @@ describe("CMS shared language support", () => {
     expect(translations).toContain('"cms.staff.role.admin": "Admin"');
     expect(translations).toContain('"cms.staff.role.admin": "Administrador"');
   });
+
+  it("uses shared translations for CMS site-settings groups, labels, and feedback", () => {
+    const settings = readFileSync(resolve(process.cwd(), "client/src/pages/cms/CMSSiteSettings.tsx"), "utf8");
+    const translations = readFileSync(resolve(process.cwd(), "client/src/contexts/LanguageContext.tsx"), "utf8");
+
+    expect(settings).toContain('const { t } = useLanguage()');
+    expect(settings).toContain('t(`cms.settings.group.${group}`)');
+    expect(settings).toContain('t("cms.settings.addCustom")');
+    expect(settings).toContain('t("cms.settings.notSaved")');
+    expect(translations).toContain('"cms.settings.seed": "Seed Defaults"');
+    expect(translations).toContain('"cms.settings.seed": "Cargar predeterminados"');
+  });
 });

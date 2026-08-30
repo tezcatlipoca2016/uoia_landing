@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // Default settings to seed if none exist
 const DEFAULT_SETTINGS = [
@@ -61,6 +62,7 @@ const GROUP_ICONS: Record<string, string> = {
 };
 
 export default function CMSSiteSettings() {
+  const { t } = useLanguage();
   const [localValues, setLocalValues] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -76,7 +78,7 @@ export default function CMSSiteSettings() {
 
   const upsertManyMutation = trpc.cms.settings.upsertMany.useMutation({
     onSuccess: () => {
-      toast.success("Default settings seeded!");
+      toast.success(t("cms.settings.seeded"));
       utils.cms.settings.list.invalidate();
     },
     onError: (err) => toast.error(err.message),
@@ -99,7 +101,7 @@ export default function CMSSiteSettings() {
     setSaving(key);
     try {
       await upsertMutation.mutateAsync({ key, value, label, group });
-      toast.success("Saved!");
+      toast.success(t("cms.settings.saved"));
     } finally {
       setSaving(null);
     }
@@ -107,7 +109,7 @@ export default function CMSSiteSettings() {
 
   const handleAddSetting = async () => {
     if (!newSetting.key.trim()) {
-      toast.error("Key is required");
+      toast.error(t("cms.settings.required"));
       return;
     }
     await upsertMutation.mutateAsync({
@@ -116,7 +118,7 @@ export default function CMSSiteSettings() {
       label: newSetting.label || newSetting.key,
       group: newSetting.group,
     });
-    toast.success("Setting added!");
+    toast.success(t("cms.settings.added"));
     utils.cms.settings.list.invalidate();
     setShowAddDialog(false);
     setNewSetting({ key: "", value: "", label: "", group: "general" });
@@ -147,14 +149,20 @@ export default function CMSSiteSettings() {
     groupedSettings[group] = [...dbInGroup, ...defaultsInGroup];
   }
 
+  const groupLabel = (group: string) => t(`cms.settings.group.${group}`);
+  const fieldLabel = (key: string, fallback: string) => {
+    const localized = t(`cms.settings.field.${key}`);
+    return localized === `cms.settings.field.${key}` ? fallback : localized;
+  };
+
   return (
     <CMSLayout>
       <div className="p-6 max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Site Settings</h1>
-            <p className="text-slate-500 text-sm mt-1">Manage contact info, social links, pricing, and global settings.</p>
+            <h1 className="text-2xl font-bold text-slate-900">{t("cms.settings.title")}</h1>
+            <p className="text-slate-500 text-sm mt-1">{t("cms.settings.subtitle")}</p>
           </div>
           <div className="flex gap-2">
             {(settings?.length ?? 0) === 0 && (
@@ -165,7 +173,7 @@ export default function CMSSiteSettings() {
                 className="gap-2 border-slate-200"
               >
                 <RefreshCw className="w-4 h-4" />
-                Seed Defaults
+                {t("cms.settings.seed")}
               </Button>
             )}
             <Button
@@ -174,7 +182,7 @@ export default function CMSSiteSettings() {
               className="gap-2 border-slate-200"
             >
               <Plus className="w-4 h-4" />
-              Add Setting
+              {t("cms.settings.add")}
             </Button>
           </div>
         </div>
@@ -190,9 +198,9 @@ export default function CMSSiteSettings() {
                 <CardHeader className="py-3 px-4 border-b border-slate-100">
                   <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                     <span>{GROUP_ICONS[group] ?? "⚙️"}</span>
-                    {GROUP_LABELS[group] ?? group}
+                    {groupLabel(group)}
                     <Badge variant="outline" className="text-xs border-slate-200 text-slate-400 ml-auto">
-                      {fields.length} {fields.length === 1 ? "setting" : "settings"}
+                      {fields.length} {fields.length === 1 ? t("cms.settings.setting") : t("cms.settings.settings")}
                     </Badge>
                   </CardTitle>
                 </CardHeader>
@@ -205,15 +213,15 @@ export default function CMSSiteSettings() {
                       return (
                         <div key={field.key} className="flex items-center gap-3">
                           <div className="flex-1 min-w-0">
-                            <Label className="text-xs font-medium text-slate-600 mb-1.5 block">{field.label}</Label>
+                            <Label className="text-xs font-medium text-slate-600 mb-1.5 block">{fieldLabel(field.key, field.label)}</Label>
                             <Input
                               value={currentValue}
                               onChange={(e) => setValue(field.key, e.target.value)}
                               className="border-slate-200 text-sm"
-                              placeholder={`Enter ${field.label.toLowerCase()}...`}
+                              placeholder={`${t("cms.pages.enter")} ${fieldLabel(field.key, field.label).toLowerCase()}...`}
                             />
                             {!dbValue && (
-                              <p className="text-xs text-amber-500 mt-1">Not saved yet — click Save to persist</p>
+                              <p className="text-xs text-amber-500 mt-1">{t("cms.settings.notSaved")}</p>
                             )}
                           </div>
                           <Button
@@ -223,7 +231,7 @@ export default function CMSSiteSettings() {
                             className={`mt-5 shrink-0 gap-1.5 ${isDirty || !dbValue ? "bg-teal-600 hover:bg-teal-700 text-white" : "bg-slate-100 text-slate-400"}`}
                           >
                             <Save className="w-3.5 h-3.5" />
-                            {saving === field.key ? "Saving..." : "Save"}
+                            {saving === field.key ? t("cms.settings.saving") : t("cms.settings.save")}
                           </Button>
                         </div>
                       );
@@ -237,11 +245,11 @@ export default function CMSSiteSettings() {
               <Card className="border-slate-200">
                 <CardContent className="py-16 text-center">
                   <Settings className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-                  <p className="text-slate-500 font-medium">No settings configured yet</p>
-                  <p className="text-slate-400 text-sm mt-1">Seed the default settings to get started quickly.</p>
+                  <p className="text-slate-500 font-medium">{t("cms.settings.noSettings")}</p>
+                  <p className="text-slate-400 text-sm mt-1">{t("cms.settings.noSettingsBody")}</p>
                   <Button onClick={seedDefaults} size="sm" className="mt-4 bg-teal-600 hover:bg-teal-700 text-white">
                     <RefreshCw className="w-3.5 h-3.5 mr-1" />
-                    Seed Default Settings
+                    {t("cms.settings.seedAll")}
                   </Button>
                 </CardContent>
               </Card>
@@ -253,57 +261,57 @@ export default function CMSSiteSettings() {
         <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Add Custom Setting</DialogTitle>
+              <DialogTitle>{t("cms.settings.addCustom")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-2">
               <div>
-                <Label className="text-xs text-slate-500 mb-1.5 block">Setting Key *</Label>
+                <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.settings.key")}</Label>
                 <Input
                   value={newSetting.key}
                   onChange={(e) => setNewSetting(s => ({ ...s, key: e.target.value }))}
-                  placeholder="e.g. enrollment_deadline"
+                  placeholder={t("cms.settings.keyPlaceholder")}
                   className="border-slate-200"
                 />
-                <p className="text-xs text-slate-400 mt-1">Lowercase, underscores only. Used in code to reference this setting.</p>
+                <p className="text-xs text-slate-400 mt-1">{t("cms.settings.keyHelp")}</p>
               </div>
               <div>
-                <Label className="text-xs text-slate-500 mb-1.5 block">Display Label</Label>
+                <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.settings.displayLabel")}</Label>
                 <Input
                   value={newSetting.label}
                   onChange={(e) => setNewSetting(s => ({ ...s, label: e.target.value }))}
-                  placeholder="e.g. Enrollment Deadline"
+                  placeholder={t("cms.settings.labelPlaceholder")}
                   className="border-slate-200"
                 />
               </div>
               <div>
-                <Label className="text-xs text-slate-500 mb-1.5 block">Group</Label>
+                <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.settings.group")}</Label>
                 <Select value={newSetting.group} onValueChange={(v) => setNewSetting(s => ({ ...s, group: v }))}>
                   <SelectTrigger className="border-slate-200">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="general">General</SelectItem>
-                    <SelectItem value="contact">Contact</SelectItem>
-                    <SelectItem value="social">Social</SelectItem>
-                    <SelectItem value="pricing">Pricing</SelectItem>
-                    <SelectItem value="custom">Custom</SelectItem>
+                    <SelectItem value="general">{t("cms.settings.group.general")}</SelectItem>
+                    <SelectItem value="contact">{t("cms.settings.group.contact")}</SelectItem>
+                    <SelectItem value="social">{t("cms.settings.group.social")}</SelectItem>
+                    <SelectItem value="pricing">{t("cms.settings.group.pricing")}</SelectItem>
+                    <SelectItem value="custom">{t("cms.settings.group.custom")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label className="text-xs text-slate-500 mb-1.5 block">Value</Label>
+                <Label className="text-xs text-slate-500 mb-1.5 block">{t("cms.settings.value")}</Label>
                 <Input
                   value={newSetting.value}
                   onChange={(e) => setNewSetting(s => ({ ...s, value: e.target.value }))}
-                  placeholder="Setting value..."
+                  placeholder={t("cms.settings.valuePlaceholder")}
                   className="border-slate-200"
                 />
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowAddDialog(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setShowAddDialog(false)}>{t("cms.settings.cancel")}</Button>
               <Button onClick={handleAddSetting} className="bg-teal-600 hover:bg-teal-700 text-white">
-                Add Setting
+                {t("cms.settings.add")}
               </Button>
             </DialogFooter>
           </DialogContent>

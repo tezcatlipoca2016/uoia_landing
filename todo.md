@@ -101,7 +101,7 @@
 - [x] Wire useLanguage into CMSBlogEditor
 - [x] Wire useLanguage into CMSPageContent
 - [x] Wire useLanguage into CMSStaff
-- [ ] Wire useLanguage into CMSSiteSettings
+- [x] Wire useLanguage into CMSSiteSettings
 - [ ] Wire useLanguage into AdminDashboard (CRM)
 
 ## Polyglot Program (LIOTA / Language Institute of the Americas)
