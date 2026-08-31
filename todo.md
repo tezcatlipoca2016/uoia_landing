@@ -590,3 +590,8 @@
 - [x] Remove the unused side margin in the homepage community Facebook media frame
 - [x] Ensure the embedded media fills the available responsive frame width
 - [x] Add regression coverage, visually verify the layout, and save the fix
+
+## Sprint: Hero Pathway Card Placement
+- [x] Move the AI Academy and Student Portal cards from above the hero headline to below the hero video
+- [x] Keep the two cards aligned in one responsive row below the visual
+- [x] Verify the reorganized desktop and mobile hero, add regression coverage, and save the update

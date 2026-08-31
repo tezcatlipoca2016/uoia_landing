@@ -249,37 +249,6 @@ export default function Home() {
                 ))}
               </div>
 
-              <div className="mb-6 flex max-w-xl flex-col gap-3 sm:flex-row">
-                <motion.a
-                  href="/ai-academy"
-                  className="group flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 via-white to-cyan-50 px-4 py-3 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-cyan-600 text-sm font-black text-white">AI</span>
-                  <span className="min-w-0 text-left">
-                    <span className="block text-[10px] font-black uppercase tracking-[0.14em] text-teal-700">{positioningCopy.aiLabel}</span>
-                    <span className="block text-sm font-bold leading-tight text-slate-800">{positioningCopy.aiCore}</span>
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-teal-700 transition-transform group-hover:translate-x-1" />
-                </motion.a>
-                <motion.a
-                  href="https://uni1starstimeback.click/login"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center gap-3 rounded-2xl border border-amber-300/70 bg-gradient-to-r from-amber-50 via-yellow-50 to-white px-4 py-3 shadow-sm transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-400 text-base shadow-sm">★</span>
-                  <span className="min-w-0 text-left">
-                    <span className="block text-[10px] font-black uppercase tracking-[0.14em] text-amber-800">{isSpanish ? "¿Ya eres parte?" : "Already enrolled?"}</span>
-                    <span className="block text-sm font-bold leading-tight text-slate-800">{isSpanish ? "Portal del Estudiante" : "Student Portal"}</span>
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-amber-800 transition-transform group-hover:translate-x-1" />
-                </motion.a>
-              </div>
-
               <h1 className="text-5xl lg:text-7xl font-black mb-6 leading-[1.05] tracking-tight text-gray-900">
                 {positioningCopy.heroLead}{" "}
                 <span className="bg-gradient-to-r from-teal-600 via-emerald-500 to-cyan-600 bg-clip-text text-transparent block">
@@ -348,6 +317,37 @@ export default function Home() {
               transition={{ duration: 0.3 }}
             >
               <CommunitySlideshow isSpanish={isSpanish} />
+
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                <motion.a
+                  href="/ai-academy"
+                  className="group flex min-w-0 items-center gap-3 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 via-white to-cyan-50 px-4 py-3 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-cyan-600 text-sm font-black text-white">AI</span>
+                  <span className="min-w-0 text-left">
+                    <span className="block text-[10px] font-black uppercase tracking-[0.14em] text-teal-700">{positioningCopy.aiLabel}</span>
+                    <span className="block text-sm font-bold leading-tight text-slate-800">{positioningCopy.aiCore}</span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-teal-700 transition-transform group-hover:translate-x-1" />
+                </motion.a>
+                <motion.a
+                  href="https://uni1starstimeback.click/login"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex min-w-0 items-center gap-3 rounded-2xl border border-amber-300/70 bg-gradient-to-r from-amber-50 via-yellow-50 to-white px-4 py-3 shadow-sm transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-400 text-base shadow-sm">★</span>
+                  <span className="min-w-0 text-left">
+                    <span className="block text-[10px] font-black uppercase tracking-[0.14em] text-amber-800">{isSpanish ? "¿Ya eres parte?" : "Already enrolled?"}</span>
+                    <span className="block text-sm font-bold leading-tight text-slate-800">{isSpanish ? "Portal del Estudiante" : "Student Portal"}</span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-amber-800 transition-transform group-hover:translate-x-1" />
+                </motion.a>
+              </div>
 
               {/* Floating badge — globe */}
               <motion.div
