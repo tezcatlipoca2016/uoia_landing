@@ -21,7 +21,7 @@ export default function SocialMediaHub({ isSpanish }: SocialMediaHubProps) {
     <section className="relative overflow-hidden bg-slate-950 py-24 lg:py-32">
       <div className="absolute -right-28 top-0 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-3xl" />
       <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-teal-400/20 blur-3xl" />
-      <div className="container relative z-10 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+      <div className="container relative z-10 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-teal-300/25 bg-teal-300/10 px-4 py-2 text-xs font-black uppercase tracking-[0.14em] text-teal-200"><HeartHandshake className="h-4 w-4" /> {copy.eyebrow}</div>
           <h2 className="mt-5 max-w-xl text-4xl font-black leading-[0.98] text-white lg:text-5xl">{copy.title}</h2>
@@ -35,9 +35,11 @@ export default function SocialMediaHub({ isSpanish }: SocialMediaHubProps) {
             </a>
           </div>
         </div>
-        <div className="overflow-hidden rounded-3xl border border-white/15 bg-white p-2 shadow-2xl">
+        <div className="w-full max-w-[360px] justify-self-center overflow-hidden rounded-3xl border border-white/15 bg-white p-2 shadow-2xl lg:justify-self-end">
           <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3"><p className="text-sm font-black text-slate-900">{copy.live}</p><a href="https://www.facebook.com/universaloneacademy/reviews" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-black text-teal-700 hover:text-teal-900">{copy.recommendations} <ExternalLink className="h-3.5 w-3.5" /></a></div>
-          <iframe title="Universal One International Academy Facebook feed" src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Funiversaloneacademy&tabs=timeline&width=500&height=430&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true" width="500" height="430" className="block h-[430px] w-full border-0" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" />
+          <div className="h-[430px] overflow-hidden bg-white">
+            <iframe title="Universal One International Academy Facebook feed" src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Funiversaloneacademy&tabs=timeline&width=420&height=430&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true" width="420" height="430" className="block h-[430px] w-[420px] max-w-none border-0" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" />
+          </div>
           <p className="px-4 pb-3 pt-2 text-xs leading-relaxed text-slate-500">{copy.source}</p>
         </div>
       </div>

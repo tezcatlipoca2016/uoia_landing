@@ -25,6 +25,9 @@ describe("authentic community slideshow and social media", () => {
     expect(socialSource).toContain("https://www.facebook.com/universaloneacademy/reviews");
     expect(socialSource).toContain("https://www.instagram.com/uone.international.academy/");
     expect(socialSource).toContain("facebook.com/plugins/page.php");
+    expect(socialSource).toContain("max-w-[360px]");
+    expect(socialSource).toContain("width=420&height=430");
+    expect(socialSource).toContain("w-[420px] max-w-none");
     expect(socialSource).not.toContain("My Kids start understanding");
     expect(homeSource).toContain("<CommunitySlideshow isSpanish={isSpanish} />");
     expect(homeSource).toContain("<SocialMediaHub isSpanish={isSpanish} />");

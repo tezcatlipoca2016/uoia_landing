@@ -585,3 +585,8 @@
 - [x] Write an on-brand UOIA Homeschooling flyer prompt
 - [x] Write an on-brand UOIA Montessori flyer prompt
 - [x] Deliver the three prompts for visual generation or marketing review
+
+## Sprint: Community Media Frame Fill
+- [x] Remove the unused side margin in the homepage community Facebook media frame
+- [x] Ensure the embedded media fills the available responsive frame width
+- [x] Add regression coverage, visually verify the layout, and save the fix
