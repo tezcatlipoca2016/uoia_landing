@@ -1,8 +1,60 @@
-import { Facebook, Instagram, ExternalLink, HeartHandshake } from "lucide-react";
+import { useState } from "react";
+import { Facebook, Instagram, ExternalLink, HeartHandshake, ChevronLeft, ChevronRight } from "lucide-react";
 
 type SocialMediaHubProps = {
   isSpanish: boolean;
 };
+
+const instagramMoments = [
+  {
+    src: "/manus-storage/WhatsAppImage2026-06-23at9.05.07PM_b5b5963b.jpeg",
+    alt: "UOIA educator with students on the Mérida campus",
+    en: "Mentoring and belonging, every day",
+    es: "Acompañamiento y pertenencia, todos los días",
+  },
+  {
+    src: "/manus-storage/WhatsAppImage2026-06-22at2.58.23PM(1)_1d27fb78.jpeg",
+    alt: "UOIA students creating with a hands-on classroom project",
+    en: "Curiosity in motion",
+    es: "La curiosidad en movimiento",
+  },
+  {
+    src: "/manus-storage/740462135_1461814692647883_4355354669969808036_n_a96aba37.jpg",
+    alt: "UOIA students playing football together",
+    en: "Community beyond the classroom",
+    es: "Comunidad más allá del salón",
+  },
+];
+
+function InstagramCommunitySlider({ isSpanish }: SocialMediaHubProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeMoment = instagramMoments[activeIndex];
+  const copy = isSpanish
+    ? { title: "Momentos de Instagram", follow: "Seguir en Instagram", previous: "Foto anterior", next: "Foto siguiente" }
+    : { title: "Instagram moments", follow: "Follow on Instagram", previous: "Previous photo", next: "Next photo" };
+  const move = (direction: number) => setActiveIndex((current) => (current + direction + instagramMoments.length) % instagramMoments.length);
+
+  return (
+    <div className="overflow-hidden rounded-3xl border border-white/15 bg-white p-2 shadow-2xl">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-3">
+        <p className="flex items-center gap-1.5 text-sm font-black text-slate-900"><Instagram className="h-4 w-4 text-fuchsia-600" /> {copy.title}</p>
+        <a href="https://www.instagram.com/uone.international.academy/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-black text-fuchsia-700 hover:text-fuchsia-900">{copy.follow} <ExternalLink className="h-3 w-3" /></a>
+      </div>
+      <div className="relative aspect-[4/5] overflow-hidden rounded-b-2xl bg-slate-950" role="region" aria-roledescription="carousel" aria-label={copy.title}>
+        <img key={activeMoment.src} src={activeMoment.src} alt={activeMoment.alt} className="h-full w-full object-cover animate-in fade-in duration-500" />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 to-transparent px-4 pb-4 pt-16">
+          <p className="text-sm font-black leading-tight text-white">{isSpanish ? activeMoment.es : activeMoment.en}</p>
+          <p className="mt-1 text-xs text-white/75">@uone.international.academy</p>
+        </div>
+        <button type="button" onClick={() => move(-1)} aria-label={copy.previous} className="absolute left-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-slate-950/60 text-white backdrop-blur-sm transition hover:bg-slate-950/90 focus:outline-none focus:ring-2 focus:ring-white"><ChevronLeft className="h-4 w-4" /></button>
+        <button type="button" onClick={() => move(1)} aria-label={copy.next} className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-slate-950/60 text-white backdrop-blur-sm transition hover:bg-slate-950/90 focus:outline-none focus:ring-2 focus:ring-white"><ChevronRight className="h-4 w-4" /></button>
+        <div className="absolute inset-x-0 top-3 flex justify-center gap-1.5" aria-label={isSpanish ? "Seleccionar foto" : "Select photo"}>
+          {instagramMoments.map((moment, index) => <button key={moment.src} type="button" onClick={() => setActiveIndex(index)} aria-label={`${isSpanish ? "Ir a foto" : "Go to photo"} ${index + 1}`} aria-current={index === activeIndex ? "true" : undefined} className={`h-1.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-white ${index === activeIndex ? "w-5 bg-white" : "w-1.5 bg-white/55 hover:bg-white/80"}`} />)}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function SocialMediaHub({ isSpanish }: SocialMediaHubProps) {
   const copy = isSpanish ? {
@@ -21,7 +73,7 @@ export default function SocialMediaHub({ isSpanish }: SocialMediaHubProps) {
     <section className="relative overflow-hidden bg-slate-950 py-24 lg:py-32">
       <div className="absolute -right-28 top-0 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-3xl" />
       <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-teal-400/20 blur-3xl" />
-      <div className="container relative z-10 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+      <div className="container relative z-10 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-teal-300/25 bg-teal-300/10 px-4 py-2 text-xs font-black uppercase tracking-[0.14em] text-teal-200"><HeartHandshake className="h-4 w-4" /> {copy.eyebrow}</div>
           <h2 className="mt-5 max-w-xl text-4xl font-black leading-[0.98] text-white lg:text-5xl">{copy.title}</h2>
@@ -35,12 +87,15 @@ export default function SocialMediaHub({ isSpanish }: SocialMediaHubProps) {
             </a>
           </div>
         </div>
-        <div className="w-full max-w-[360px] justify-self-center overflow-hidden rounded-3xl border border-white/15 bg-white p-2 shadow-2xl lg:justify-self-end">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3"><p className="text-sm font-black text-slate-900">{copy.live}</p><a href="https://www.facebook.com/universaloneacademy/reviews" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-black text-teal-700 hover:text-teal-900">{copy.recommendations} <ExternalLink className="h-3.5 w-3.5" /></a></div>
-          <div className="h-[430px] overflow-hidden bg-white">
-            <iframe title="Universal One International Academy Facebook feed" src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Funiversaloneacademy&tabs=timeline&width=420&height=430&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true" width="420" height="430" className="block h-[430px] w-[420px] max-w-none border-0" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" />
+        <div className="grid w-full gap-5 sm:grid-cols-2">
+          <InstagramCommunitySlider isSpanish={isSpanish} />
+          <div className="overflow-hidden rounded-3xl border border-white/15 bg-white p-2 shadow-2xl">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-3"><p className="text-sm font-black text-slate-900">{copy.live}</p><a href="https://www.facebook.com/universaloneacademy/reviews" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-black text-teal-700 hover:text-teal-900">{copy.recommendations} <ExternalLink className="h-3 w-3" /></a></div>
+            <div className="h-[430px] overflow-hidden bg-white">
+              <iframe title="Universal One International Academy Facebook feed" src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Funiversaloneacademy&tabs=timeline&width=420&height=430&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true" width="420" height="430" className="block h-[430px] w-[420px] max-w-none border-0" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" />
+            </div>
+            <p className="px-3 pb-3 pt-2 text-xs leading-relaxed text-slate-500">{copy.source}</p>
           </div>
-          <p className="px-4 pb-3 pt-2 text-xs leading-relaxed text-slate-500">{copy.source}</p>
         </div>
       </div>
     </section>
