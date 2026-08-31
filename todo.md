@@ -604,3 +604,8 @@
 - [x] Add an official Instagram-linked UOIA photo slider beside the Facebook community feed
 - [x] Retain the source-attributed Facebook feed and avoid copied reviews or invented social content
 - [x] Verify the responsive two-channel social layout, add regression coverage, and save the update
+
+## Sprint: Extended Instagram Community Slider
+- [x] Expand the Instagram slider beyond its initial three-photo rotation using authentic UOIA images already in project storage
+- [x] Preserve accessible previous, next, and slide-selection controls for the extended image set
+- [x] Verify the longer rotation, add regression coverage, and save the update

@@ -27,6 +27,9 @@ describe("authentic community slideshow and social media", () => {
     expect(socialSource).toContain("facebook.com/plugins/page.php");
     expect(socialSource).toContain("function InstagramCommunitySlider");
     expect(socialSource).toContain("instagramMoments");
+    expect(socialSource).toContain("740343477_1461815379314481_5096174174334504212_n_9a838419.jpg");
+    expect(socialSource).toContain("uni1vday_4dbc8069.jpg");
+    expect(socialSource).toContain("WhatsAppImage2026-07-16at4.59.47PM_aa048ef9.jpeg");
     expect(socialSource).toContain('className="grid w-full gap-5 sm:grid-cols-2"');
     expect(socialSource).toContain("width=420&height=430");
     expect(socialSource).toContain("w-[420px] max-w-none");

@@ -24,6 +24,24 @@ const instagramMoments = [
     en: "Community beyond the classroom",
     es: "Comunidad más allá del salón",
   },
+  {
+    src: "/manus-storage/740343477_1461815379314481_5096174174334504212_n_9a838419.jpg",
+    alt: "UOIA student community activity",
+    en: "Learning, friendship, and campus life",
+    es: "Aprendizaje, amistad y vida en el campus",
+  },
+  {
+    src: "/manus-storage/uni1vday_4dbc8069.jpg",
+    alt: "UOIA students celebrating a community event",
+    en: "Everyday moments worth sharing",
+    es: "Momentos cotidianos que vale la pena compartir",
+  },
+  {
+    src: "/manus-storage/WhatsAppImage2026-07-16at4.59.47PM_aa048ef9.jpeg",
+    alt: "UOIA students and educators enjoying campus life",
+    en: "A campus where every learner belongs",
+    es: "Un campus donde cada estudiante pertenece",
+  },
 ];
 
 function InstagramCommunitySlider({ isSpanish }: SocialMediaHubProps) {
