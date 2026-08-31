@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
 import ProgramStats from "@/components/ProgramStats";
 import SocialMediaHub from "@/components/SocialMediaHub";
+import UniversityToursCarousel from "@/components/UniversityToursCarousel";
 import VideoCarousel from "@/components/VideoCarousel";
 import { Button } from "@/components/ui/button";
 import {
@@ -390,6 +391,8 @@ export default function Home() {
       <VideoCarousel />
 
       <SocialMediaHub isSpanish={isSpanish} />
+
+      <UniversityToursCarousel />
 
       <ProgramStats />
 

@@ -609,3 +609,9 @@
 - [x] Expand the Instagram slider beyond its initial three-photo rotation using authentic UOIA images already in project storage
 - [x] Preserve accessible previous, next, and slide-selection controls for the extended image set
 - [x] Verify the longer rotation, add regression coverage, and save the update
+
+## Sprint: YES Yucatán University Tours Carousel
+- [x] Add the 13 supplied YES Yucatán English Summit photos to project storage for website use
+- [x] Build a bilingual University Tours carousel explaining the AI and language-acquisition English learning presentation
+- [x] Add accessible photo navigation and factual event captions without unsupported claims
+- [x] Verify the carousel, add regression coverage, and save the update
