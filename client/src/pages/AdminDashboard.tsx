@@ -1494,6 +1494,7 @@ function StaffManagementPanel() {
 
 // ─── Staff Applications Panel ────────────────────────────────────────────────
 function StaffApplicationsPanel() {
+  const { language, t } = useLanguage();
   const utils = trpc.useUtils();
   const [statusFilter, setStatusFilter] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -1507,9 +1508,9 @@ function StaffApplicationsPanel() {
   const updateStatus = trpc.staffApplications.updateStatus.useMutation({
     onSuccess: () => {
       utils.staffApplications.adminList.invalidate();
-      toast.success("Status updated.");
+      toast.success(t("crm.staffApps.statusUpdated"));
     },
-    onError: () => toast.error("Failed to update status."),
+    onError: () => toast.error(t("crm.staffApps.statusFailed")),
   });
 
   const selected = apps?.find(a => a.id === selectedId);
@@ -1521,6 +1522,7 @@ function StaffApplicationsPanel() {
     hired: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
     declined: "bg-red-500/20 text-red-300 border-red-500/30",
   };
+  const statusLabel = (status: "new" | "reviewing" | "interview" | "hired" | "declined") => t(`crm.staffApps.${status}`);
 
   return (
     <div className="px-6 pb-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
@@ -1529,23 +1531,23 @@ function StaffApplicationsPanel() {
         <div className="flex gap-3 mb-4 flex-wrap">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-40 bg-white/5 border-white/10 text-white">
-              <SelectValue placeholder="All Status" />
+              <SelectValue placeholder={t("crm.staffApps.allStatus")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="new">New</SelectItem>
-              <SelectItem value="reviewing">Reviewing</SelectItem>
-              <SelectItem value="interview">Interview</SelectItem>
-              <SelectItem value="hired">Hired</SelectItem>
-              <SelectItem value="declined">Declined</SelectItem>
+              <SelectItem value="all">{t("crm.staffApps.allStatus")}</SelectItem>
+              <SelectItem value="new">{t("crm.staffApps.new")}</SelectItem>
+              <SelectItem value="reviewing">{t("crm.staffApps.reviewing")}</SelectItem>
+              <SelectItem value="interview">{t("crm.staffApps.interview")}</SelectItem>
+              <SelectItem value="hired">{t("crm.staffApps.hired")}</SelectItem>
+              <SelectItem value="declined">{t("crm.staffApps.declined")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         {isLoading ? (
-          <div className="text-white/40 text-sm py-8 text-center">Loading applications...</div>
+          <div className="text-white/40 text-sm py-8 text-center">{t("crm.staffApps.loading")}</div>
         ) : !apps?.length ? (
-          <div className="text-white/40 text-sm py-8 text-center">No staff applications yet.</div>
+          <div className="text-white/40 text-sm py-8 text-center">{t("crm.staffApps.none")}</div>
         ) : (
           <div className="space-y-3">
             {apps.map(app => (
@@ -1558,12 +1560,12 @@ function StaffApplicationsPanel() {
                   <div className="flex items-start justify-between mb-1">
                     <div className="font-bold text-white text-sm">{app.fullName}</div>
                     <Badge className={`text-xs border ${STATUS_COLORS[app.status] ?? "bg-white/10 text-white/50 border-white/20"}`}>
-                      {app.status}
+                      {statusLabel(app.status as "new" | "reviewing" | "interview" | "hired" | "declined")}
                     </Badge>
                   </div>
                   <div className="text-white/50 text-xs mb-1">{app.email}</div>
                   <div className="text-purple-300 text-xs font-medium">{app.positionInterest}</div>
-                  <div className="text-white/30 text-xs mt-1">{app.appId} · {new Date(app.createdAt).toLocaleDateString()}</div>
+                  <div className="text-white/30 text-xs mt-1">{app.appId} · {new Date(app.createdAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US")}</div>
                 </CardContent>
               </Card>
             ))}
@@ -1575,7 +1577,7 @@ function StaffApplicationsPanel() {
       <div className="lg:col-span-3">
         {!selected ? (
           <div className="flex items-center justify-center h-64 text-white/30 text-sm">
-            Select an application to review
+            {t("crm.staffApps.select")}
           </div>
         ) : (
           <Card className="bg-white/5 border-white/10">
@@ -1586,7 +1588,7 @@ function StaffApplicationsPanel() {
                   <CardDescription className="text-white/50">{selected.appId}</CardDescription>
                 </div>
                 <Badge className={`text-xs border ${STATUS_COLORS[selected.status] ?? "bg-white/10 text-white/50 border-white/20"}`}>
-                  {selected.status}
+                  {statusLabel(selected.status as "new" | "reviewing" | "interview" | "hired" | "declined")}
                 </Badge>
               </div>
             </CardHeader>
@@ -1594,36 +1596,36 @@ function StaffApplicationsPanel() {
               {/* Contact info */}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <div className="text-white/40 text-xs mb-1">Email</div>
+                  <div className="text-white/40 text-xs mb-1">{t("crm.email.to")}</div>
                   <div className="text-white font-medium">{selected.email}</div>
                 </div>
                 {selected.phone && (
                   <div>
-                    <div className="text-white/40 text-xs mb-1">Phone</div>
+                    <div className="text-white/40 text-xs mb-1">{t("crm.phone")}</div>
                     <div className="text-white font-medium">{selected.phone}</div>
                   </div>
                 )}
                 <div>
-                  <div className="text-white/40 text-xs mb-1">Position of Interest</div>
+                  <div className="text-white/40 text-xs mb-1">{t("crm.staffApps.position")}</div>
                   <div className="text-purple-300 font-semibold">{selected.positionInterest}</div>
                 </div>
                 <div>
-                  <div className="text-white/40 text-xs mb-1">Applied</div>
-                  <div className="text-white">{new Date(selected.createdAt).toLocaleString()}</div>
+                  <div className="text-white/40 text-xs mb-1">{t("crm.staffApps.applied")}</div>
+                  <div className="text-white">{new Date(selected.createdAt).toLocaleString(language === "es" ? "es-MX" : "en-US")}</div>
                 </div>
               </div>
 
               {/* CV */}
               {selected.cvUrl && (
                 <div className="bg-purple-500/10 border border-purple-500/20 rounded-xl p-4">
-                  <div className="text-white/60 text-xs mb-2 font-semibold uppercase tracking-wide">CV / Resume</div>
+                  <div className="text-white/60 text-xs mb-2 font-semibold uppercase tracking-wide">{t("crm.staffApps.resume")}</div>
                   <a
                     href={selected.cvUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 text-purple-300 hover:text-purple-200 text-sm font-medium"
                   >
-                    <FileText className="w-4 h-4" /> View CV / Resume ↗
+                    <FileText className="w-4 h-4" /> {t("crm.staffApps.viewResume")} ↗
                   </a>
                 </div>
               )}
@@ -1631,7 +1633,7 @@ function StaffApplicationsPanel() {
               {/* Cover Letter */}
               {selected.coverLetter && (
                 <div>
-                  <div className="text-white/40 text-xs mb-2 font-semibold uppercase tracking-wide">Cover Letter</div>
+                  <div className="text-white/40 text-xs mb-2 font-semibold uppercase tracking-wide">{t("crm.staffApps.coverLetter")}</div>
                   <div className="bg-white/5 rounded-xl p-4 text-white/70 text-sm leading-relaxed whitespace-pre-wrap">
                     {selected.coverLetter}
                   </div>
@@ -1640,7 +1642,7 @@ function StaffApplicationsPanel() {
 
               {/* Status Update */}
               <div className="border-t border-white/10 pt-4">
-                <div className="text-white/60 text-xs mb-3 font-semibold uppercase tracking-wide">Update Status</div>
+                <div className="text-white/60 text-xs mb-3 font-semibold uppercase tracking-wide">{t("crm.staffApps.updateStatus")}</div>
                 <div className="flex gap-2 flex-wrap mb-4">
                   {(["new", "reviewing", "interview", "hired", "declined"] as const).map(s => (
                     <button
@@ -1652,7 +1654,7 @@ function StaffApplicationsPanel() {
                           : "bg-white/5 text-white/40 border-white/10 hover:border-white/30 hover:text-white/70"
                       }`}
                     >
-                      {s}
+                      {statusLabel(s)}
                     </button>
                   ))}
                 </div>
@@ -1672,11 +1674,11 @@ function StaffApplicationsPanel() {
 
                 {/* Admin Notes */}
                 <div>
-                  <Label className="text-white/60 text-xs mb-2 block font-semibold uppercase tracking-wide">Admin Notes</Label>
+                  <Label className="text-white/60 text-xs mb-2 block font-semibold uppercase tracking-wide">{t("crm.staffApps.notes")}</Label>
                   <Textarea
                     value={notesInput}
                     onChange={e => setNotesInput(e.target.value)}
-                    placeholder="Internal notes about this candidate..."
+                    placeholder={t("crm.staffApps.notesPlaceholder")}
                     rows={3}
                     className="bg-white/10 border-white/20 text-white placeholder:text-white/30 resize-none text-sm mb-2"
                   />
@@ -1686,7 +1688,7 @@ function StaffApplicationsPanel() {
                     disabled={updateStatus.isPending}
                     className="bg-purple-600 hover:bg-purple-700 text-white text-xs"
                   >
-                    Save Notes
+                    {t("crm.staffApps.saveNotes")}
                   </Button>
                 </div>
               </div>
