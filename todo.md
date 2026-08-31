@@ -579,3 +579,9 @@
 - [x] Add an authorized staff-dashboard resource card for the Team Budget Worksheet
 - [x] Preserve staff-session authorization and avoid public marketing-site exposure
 - [x] Add regression coverage, validate the access paths, and save a checkpoint
+
+## Sprint: Family Pathway Flyer Prompts
+- [x] Write an on-brand UOIA Worldschooling flyer prompt
+- [x] Write an on-brand UOIA Homeschooling flyer prompt
+- [x] Write an on-brand UOIA Montessori flyer prompt
+- [x] Deliver the three prompts for visual generation or marketing review
