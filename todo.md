@@ -597,8 +597,8 @@
 - [x] Verify the reorganized desktop and mobile hero, add regression coverage, and save the update
 
 ## Sprint: Hero Card Clearance Refinement
-- [ ] Reposition the floating campus-community badge so it does not overlap the pathway cards beneath the hero video
-- [ ] Verify the visual clearance at desktop and mobile sizes, then save the refinement
+- [x] Reposition the floating campus-community badge so it does not overlap the pathway cards beneath the hero video
+- [x] Verify the visual clearance at desktop and mobile sizes, then save the refinement
 
 ## Sprint: Side-by-Side Social Community Sliders
 - [x] Add an official Instagram-linked UOIA photo slider beside the Facebook community feed

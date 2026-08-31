@@ -351,7 +351,7 @@ export default function Home() {
 
               {/* Floating badge — globe */}
               <motion.div
-                className="absolute -bottom-6 -left-6 bg-white rounded-2xl p-4 shadow-2xl border-2 border-teal-100 max-w-xs"
+                className="absolute -left-5 -top-5 hidden max-w-xs rounded-2xl border-2 border-teal-100 bg-white p-4 shadow-2xl lg:block"
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
               >
