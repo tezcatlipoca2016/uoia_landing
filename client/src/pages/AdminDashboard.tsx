@@ -2539,10 +2539,11 @@ function TrackSelectionsPanel() {
 
 // ─── Tour Requests Panel ──────────────────────────────────────────────────────
 function TourRequestsPanel() {
+  const { language, t } = useLanguage();
   const { data: tours, isLoading, refetch } = trpc.visitRequests.list.useQuery(undefined, { retry: false });
   const updateStatus = trpc.visitRequests.updateStatus.useMutation({
-    onSuccess: () => { refetch(); toast.success("Tour request updated"); },
-    onError: () => toast.error("Failed to update tour request"),
+    onSuccess: () => { refetch(); toast.success(t("crm.tours.updated")); },
+    onError: () => toast.error(t("crm.tours.updateFailed")),
   });
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [editNotes, setEditNotes] = useState<Record<number, string>>({});
@@ -2553,6 +2554,7 @@ function TourRequestsPanel() {
     completed: "bg-green-500/20 text-green-300 border-green-500/30",
     cancelled: "bg-red-500/20 text-red-300 border-red-500/30",
   };
+  const statusLabel = (status: string) => t(`crm.tours.${status}`);
 
   const exportCSV = () => {
     if (!tours?.length) return;
@@ -2561,7 +2563,7 @@ function TourRequestsPanel() {
       t.id, t.parentName, t.email, t.phone ?? "", t.studentName ?? "", t.studentAge ?? "",
       t.preferredDate, t.preferredTime ?? "", t.visitType ?? "campus_tour",
       t.status ?? "pending", (t.questions ?? "").replace(/,/g, ";"), t.leadId ?? "",
-      new Date(t.createdAt).toLocaleDateString(),
+      new Date(t.createdAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US"),
     ]);
     const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -2574,20 +2576,20 @@ function TourRequestsPanel() {
     <div className="px-6 pb-6">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-white text-xl font-black">🗓️ Tour & Visit Requests</h2>
-          <p className="text-white/50 text-sm mt-0.5">Campus tour and visit bookings from prospective families</p>
+          <h2 className="text-white text-xl font-black">🗓️ {t("crm.tours.title")}</h2>
+          <p className="text-white/50 text-sm mt-0.5">{t("crm.tours.subtitle")}</p>
         </div>
         <Button size="sm" variant="outline" onClick={exportCSV} className="border-white/20 text-white/70 hover:text-white bg-transparent gap-1.5">
-          ⬇ Export CSV
+          ⬇ {t("crm.tours.export")}
         </Button>
       </div>
 
-      {isLoading && <div className="text-white/50 text-center py-12">Loading tour requests...</div>}
+      {isLoading && <div className="text-white/50 text-center py-12">{t("crm.tours.loading")}</div>}
       {!isLoading && (!tours || tours.length === 0) && (
         <div className="text-center py-16 text-white/40">
           <div className="text-5xl mb-3">🗓️</div>
-          <div className="text-lg font-semibold">No tour requests yet</div>
-          <div className="text-sm mt-1">Families can schedule visits from the Apply page or /schedule-visit</div>
+          <div className="text-lg font-semibold">{t("crm.tours.none")}</div>
+          <div className="text-sm mt-1">{t("crm.tours.noneBody")}</div>
         </div>
       )}
 
@@ -2607,15 +2609,15 @@ function TourRequestsPanel() {
                   </div>
                   {tour.studentName && (
                     <div className="hidden sm:block text-white/60 text-sm">
-                      Student: <span className="text-white font-medium">{tour.studentName}</span>{tour.studentAge ? `, age ${tour.studentAge}` : ""}
+                      {t("crm.tours.student")}: <span className="text-white font-medium">{tour.studentName}</span>{tour.studentAge ? `, ${t("crm.tours.age")} ${tour.studentAge}` : ""}
                     </div>
                   )}
                   <div className="hidden md:block text-white/60 text-sm">
                     📅 <span className="text-white font-medium">{tour.preferredDate}</span>
-                    {tour.preferredTime ? ` at ${tour.preferredTime}` : ""}
+                    {tour.preferredTime ? ` ${t("crm.tours.at")} ${tour.preferredTime}` : ""}
                   </div>
                   <Badge className={`text-xs border shrink-0 ${TOUR_STATUS_COLORS[tour.status ?? "pending"] ?? TOUR_STATUS_COLORS.pending}`}>
-                    {(tour.status ?? "pending").charAt(0).toUpperCase() + (tour.status ?? "pending").slice(1)}
+                    {statusLabel(tour.status ?? "pending")}
                   </Badge>
                 </div>
                 <ChevronDown className={`w-4 h-4 text-white/40 shrink-0 ml-3 transition-transform ${expandedId === tour.id ? "rotate-180" : ""}`} />
@@ -2625,20 +2627,20 @@ function TourRequestsPanel() {
               {expandedId === tour.id && (
                 <div className="border-t border-white/10 px-5 py-4 bg-white/3 space-y-4">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                    <div><div className="text-white/40 text-xs mb-1">Visit Type</div><div className="text-white capitalize">{(tour.visitType ?? "campus_tour").replace("_", " ")}</div></div>
-                    <div><div className="text-white/40 text-xs mb-1">Preferred Date</div><div className="text-white">{tour.preferredDate}</div></div>
-                    <div><div className="text-white/40 text-xs mb-1">Preferred Time</div><div className="text-white">{tour.preferredTime ?? "Not specified"}</div></div>
+                    <div><div className="text-white/40 text-xs mb-1">{t("crm.tours.visitType")}</div><div className="text-white capitalize">{(tour.visitType ?? "campus_tour").replace("_", " ")}</div></div>
+                    <div><div className="text-white/40 text-xs mb-1">{t("crm.tours.preferredDate")}</div><div className="text-white">{tour.preferredDate}</div></div>
+                    <div><div className="text-white/40 text-xs mb-1">{t("crm.tours.preferredTime")}</div><div className="text-white">{tour.preferredTime ?? t("crm.tours.notSpecified")}</div></div>
                     <div><div className="text-white/40 text-xs mb-1">Lead ID</div><div className="text-white font-mono text-xs">{tour.leadId ?? "—"}</div></div>
                   </div>
                   {tour.questions && (
                     <div>
-                      <div className="text-white/40 text-xs mb-1">Questions / Notes</div>
+                      <div className="text-white/40 text-xs mb-1">{t("crm.tours.questions")}</div>
                       <div className="text-white/80 text-sm bg-white/5 rounded-lg p-3">{tour.questions}</div>
                     </div>
                   )}
                   {/* Status update */}
                   <div className="flex items-center gap-3 flex-wrap">
-                    <div className="text-white/50 text-sm font-medium">Update Status:</div>
+                    <div className="text-white/50 text-sm font-medium">{t("crm.tours.updateStatus")}:</div>
                     {["pending", "confirmed", "completed", "cancelled"].map(s => (
                       <button
                         key={s}
@@ -2649,7 +2651,7 @@ function TourRequestsPanel() {
                             : "bg-white/5 text-white/50 border-white/10 hover:text-white hover:border-white/30"
                         }`}
                       >
-                        {s.charAt(0).toUpperCase() + s.slice(1)}
+                        {statusLabel(s)}
                       </button>
                     ))}
                   </div>
@@ -2658,7 +2660,7 @@ function TourRequestsPanel() {
                     <Input
                       value={editNotes[tour.id] ?? ""}
                       onChange={e => setEditNotes(prev => ({ ...prev, [tour.id]: e.target.value }))}
-                      placeholder="Add internal notes..."
+                      placeholder={t("crm.tours.addNotes")}
                       className="bg-white/5 border-white/10 text-white placeholder:text-white/30 text-sm flex-1"
                     />
                     <Button
@@ -2671,10 +2673,10 @@ function TourRequestsPanel() {
                       }}
                       className="bg-teal-600 hover:bg-teal-700 text-white"
                     >
-                      Save Note
+                      {t("crm.tours.saveNote")}
                     </Button>
                   </div>
-                  <div className="text-white/30 text-xs">Submitted {new Date(tour.createdAt).toLocaleString()}</div>
+                  <div className="text-white/30 text-xs">{t("crm.tours.submitted")} {new Date(tour.createdAt).toLocaleString(language === "es" ? "es-MX" : "en-US")}</div>
                 </div>
               )}
             </div>

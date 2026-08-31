@@ -108,6 +108,8 @@ describe("CMS shared language support", () => {
     expect(dashboard).toContain('t("crm.tracks.title")');
     expect(dashboard).toContain('t("crm.staffApps.allStatus")');
     expect(dashboard).toContain('t("crm.staffApps.notes")');
+    expect(dashboard).toContain('t("crm.tours.title")');
+    expect(dashboard).toContain('t("crm.tours.updateStatus")');
     expect(translations).toContain('"crm.tab.pipeline": "Admissions Pipeline"');
     expect(translations).toContain('"crm.tab.pipeline": "Proceso de admisiones"');
     expect(translations).toContain('"crm.email.reply": "Reply by Email"');
@@ -116,5 +118,7 @@ describe("CMS shared language support", () => {
     expect(translations).toContain('"crm.tracks.title": "Selección de trayectorias"');
     expect(translations).toContain('"crm.staffApps.allStatus": "All statuses"');
     expect(translations).toContain('"crm.staffApps.allStatus": "Todos los estados"');
+    expect(translations).toContain('"crm.tours.title": "Tour & Visit Requests"');
+    expect(translations).toContain('"crm.tours.title": "Solicitudes de recorridos y visitas"');
   });
 });
