@@ -724,7 +724,7 @@ export default function AIAcademy() {
               Fully Online Available
             </div>
             <div className="mx-auto mb-5 w-fit rounded-full border border-cyan-300/30 bg-cyan-400/10 px-4 py-2 text-sm font-black text-cyan-100">
-              4 hours daily · US$199/month <span className="font-semibold text-cyan-200">· ≈ MX$3,400/month</span>
+              {isSpanish ? "4 horas diarias · US$199/mes" : "4 hours daily · US$199/month"} <span className="font-semibold text-cyan-200">· ≈ MX$3,400/{isSpanish ? "mes" : "month"}</span>
             </div>
             <h2 className="text-4xl lg:text-5xl font-black mb-4 text-white">
               Learn From{" "}
