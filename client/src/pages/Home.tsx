@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
 import ProgramStats from "@/components/ProgramStats";
 import SocialMediaHub from "@/components/SocialMediaHub";
+import UOIASeekerFeature from "@/components/UOIASeekerFeature";
 import UniversityToursCarousel from "@/components/UniversityToursCarousel";
 import VideoCarousel from "@/components/VideoCarousel";
 import { Button } from "@/components/ui/button";
@@ -389,6 +390,8 @@ export default function Home() {
           VIDEO CAROUSEL — student & director testimonials
       ═══════════════════════════════════════════════════════════════════════ */}
       <VideoCarousel />
+
+      <UOIASeekerFeature isSpanish={isSpanish} />
 
       <SocialMediaHub isSpanish={isSpanish} />
 
