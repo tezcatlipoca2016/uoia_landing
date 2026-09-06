@@ -58,8 +58,8 @@ function InstagramCommunitySlider({ isSpanish }: SocialMediaHubProps) {
         <p className="flex items-center gap-1.5 text-sm font-black text-slate-900"><Instagram className="h-4 w-4 text-fuchsia-600" /> {copy.title}</p>
         <a href="https://www.instagram.com/uone.international.academy/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-black text-fuchsia-700 hover:text-fuchsia-900">{copy.follow} <ExternalLink className="h-3 w-3" /></a>
       </div>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-b-2xl bg-slate-950" role="region" aria-roledescription="carousel" aria-label={copy.title}>
-        <img key={activeMoment.src} src={activeMoment.src} alt={activeMoment.alt} className="h-full w-full object-cover animate-in fade-in duration-500" />
+      <div className="relative aspect-[4/5] overflow-hidden rounded-b-2xl bg-slate-100" role="region" aria-roledescription="carousel" aria-label={copy.title}>
+        <img key={activeMoment.src} src={activeMoment.src} alt={activeMoment.alt} className="h-full w-full object-contain animate-in fade-in duration-500" />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 to-transparent px-4 pb-4 pt-16">
           <p className="text-sm font-black leading-tight text-white">{isSpanish ? activeMoment.es : activeMoment.en}</p>
           <p className="mt-1 text-xs text-white/75">@uone.international.academy</p>
@@ -109,8 +109,8 @@ export default function SocialMediaHub({ isSpanish }: SocialMediaHubProps) {
           <InstagramCommunitySlider isSpanish={isSpanish} />
           <div className="overflow-hidden rounded-3xl border border-white/15 bg-white p-2 shadow-2xl">
             <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-3"><p className="text-sm font-black text-slate-900">{copy.live}</p><a href="https://www.facebook.com/universaloneacademy/reviews" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-black text-teal-700 hover:text-teal-900">{copy.recommendations} <ExternalLink className="h-3 w-3" /></a></div>
-            <div className="h-[430px] overflow-hidden bg-white">
-              <iframe title="Universal One International Academy Facebook feed" src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Funiversaloneacademy&tabs=timeline&width=420&height=430&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true" width="420" height="430" className="block h-[430px] w-[420px] max-w-none border-0" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" />
+            <div className="h-[560px] overflow-y-auto overscroll-contain bg-white" aria-label={isSpanish ? "Cronología desplazable de Facebook" : "Scrollable Facebook timeline"}>
+              <iframe title="Universal One International Academy Facebook feed" src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Funiversaloneacademy&tabs=timeline&width=420&height=900&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true" width="420" height="900" className="block h-[900px] w-[420px] max-w-none border-0" scrolling="yes" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" />
             </div>
             <p className="px-3 pb-3 pt-2 text-xs leading-relaxed text-slate-500">{copy.source}</p>
           </div>

@@ -16,4 +16,9 @@ describe("YES Yucatán University Tours carousel", () => {
     expect(carouselSource).toContain("tourPhotos.length");
     expect(homeSource).toContain("<UniversityToursCarousel />");
   });
+
+  it("uses an uncropped responsive frame for portrait and group tour photos", () => {
+    expect(carouselSource).toContain('aspect-[4/3]');
+    expect(carouselSource).toContain('object-contain duration-500');
+  });
 });

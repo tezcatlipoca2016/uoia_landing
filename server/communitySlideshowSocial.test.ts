@@ -31,8 +31,11 @@ describe("authentic community slideshow and social media", () => {
     expect(socialSource).toContain("uni1vday_4dbc8069.jpg");
     expect(socialSource).toContain("WhatsAppImage2026-07-16at4.59.47PM_aa048ef9.jpeg");
     expect(socialSource).toContain('className="grid w-full gap-5 sm:grid-cols-2"');
-    expect(socialSource).toContain("width=420&height=430");
+    expect(socialSource).toContain("width=420&height=900");
     expect(socialSource).toContain("w-[420px] max-w-none");
+    expect(socialSource).toContain('overflow-y-auto overscroll-contain');
+    expect(socialSource).toContain('scrolling="yes"');
+    expect(socialSource).toContain('object-contain animate-in fade-in duration-500');
     expect(socialSource).not.toContain("My Kids start understanding");
     expect(homeSource).toContain("<CommunitySlideshow isSpanish={isSpanish} />");
     expect(homeSource).toContain("<SocialMediaHub isSpanish={isSpanish} />");

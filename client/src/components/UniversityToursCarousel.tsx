@@ -63,8 +63,8 @@ export default function UniversityToursCarousel() {
         </div>
 
         <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-3 shadow-[0_22px_70px_rgba(15,23,42,0.14)]">
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[1.45rem] bg-slate-950" role="region" aria-roledescription="carousel" aria-label={copy.eyebrow}>
-            <img key={tourPhotos[activeIndex]} src={tourPhotos[activeIndex]} alt={copy.alt} className="h-full w-full animate-in fade-in duration-500 object-cover" />
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[1.45rem] bg-slate-100" role="region" aria-roledescription="carousel" aria-label={copy.eyebrow}>
+            <img key={tourPhotos[activeIndex]} src={tourPhotos[activeIndex]} alt={copy.alt} className="h-full w-full animate-in fade-in object-contain duration-500" />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 to-transparent px-5 pb-5 pt-20"><p className="text-sm font-bold text-white">{copy.location}</p><p className="mt-0.5 text-xs text-white/75">{activeIndex + 1} / {tourPhotos.length}</p></div>
             <button type="button" onClick={() => move(-1)} aria-label={copy.previous} className="absolute left-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-slate-950/55 text-white backdrop-blur transition hover:bg-slate-950/90 focus:outline-none focus:ring-2 focus:ring-white"><ChevronLeft className="h-5 w-5" /></button>
             <button type="button" onClick={() => move(1)} aria-label={copy.next} className="absolute right-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-slate-950/55 text-white backdrop-blur transition hover:bg-slate-950/90 focus:outline-none focus:ring-2 focus:ring-white"><ChevronRight className="h-5 w-5" /></button>

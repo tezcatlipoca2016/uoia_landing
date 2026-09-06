@@ -638,3 +638,9 @@
 - [x] Add Spanish partnership, language-offering, partner-data, and call-to-action copy to the priority Polyglot hero
 - [x] Preserve explicit UOIA × LIOTA attribution and partner-data source context in both languages
 - [x] Add regression coverage and validate the bilingual hero without changing program facts
+
+## Sprint: Live Social Feeds & University Tour Image Framing
+- [x] Make the Facebook timeline view scrollable so families can browse current official posts
+- [ ] Connect an authorized Instagram latest-media feed when account access is available, with a clear official-profile fallback until then
+- [x] Correct University Tours photo framing so portraits and heads are visible without distortion
+- [x] Verify desktop and mobile social-media freshness and carousel image framing, then save the update
