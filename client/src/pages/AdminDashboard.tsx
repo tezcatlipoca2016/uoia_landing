@@ -1277,6 +1277,7 @@ function JournalReviewPanel({
 // ─── Staff Management Panel ──────────────────────────────────────────────────
 
 function StaffManagementPanel() {
+  const { language, t } = useLanguage();
   const utils = trpc.useUtils();
   const { data: staffList, isLoading } = trpc.staffAuth.list.useQuery(undefined, { retry: false });
 
@@ -1294,14 +1295,14 @@ function StaffManagementPanel() {
       utils.staffAuth.list.invalidate();
       setShowCreateForm(false);
       setNewName(""); setNewEmail(""); setNewPassword(""); setNewRole("teacher");
-      toast.success("Staff account created successfully");
+      toast.success(t("crm.staff.created"));
     },
-    onError: (err) => toast.error(err.message || "Failed to create staff account"),
+    onError: (err) => toast.error(err.message || t("crm.staff.createFailed")),
   });
 
   const toggleMutation = trpc.staffAuth.toggleActive.useMutation({
-    onSuccess: () => { utils.staffAuth.list.invalidate(); toast.success("Staff status updated"); },
-    onError: () => toast.error("Failed to update staff status"),
+    onSuccess: () => { utils.staffAuth.list.invalidate(); toast.success(t("crm.staff.statusUpdated")); },
+    onError: () => toast.error(t("crm.staff.statusFailed")),
   });
 
   const resetMutation = trpc.staffAuth.resetPassword.useMutation({
@@ -1309,9 +1310,9 @@ function StaffManagementPanel() {
       utils.staffAuth.list.invalidate();
       setResetId(null);
       setResetPasswordValue("");
-      toast.success("Password reset successfully");
+      toast.success(t("crm.staff.resetSuccess"));
     },
-    onError: () => toast.error("Failed to reset password"),
+    onError: () => toast.error(t("crm.staff.resetFailed")),
   });
 
   return (
@@ -1320,15 +1321,15 @@ function StaffManagementPanel() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-white text-xl font-black flex items-center gap-2">
-            <UserCog className="w-5 h-5 text-teal-400" /> Staff Accounts
+            <UserCog className="w-5 h-5 text-teal-400" /> {t("crm.staff.title")}
           </h2>
-          <p className="text-white/50 text-sm mt-0.5">Manage who can access the admin dashboard</p>
+          <p className="text-white/50 text-sm mt-0.5">{t("crm.staff.subtitle")}</p>
         </div>
         <Button
           onClick={() => setShowCreateForm(v => !v)}
           className="bg-teal-600 hover:bg-teal-500 text-white gap-2"
         >
-          <Plus className="w-4 h-4" /> Add Staff Member
+          <Plus className="w-4 h-4" /> {t("crm.staff.add")}
         </Button>
       </div>
 
@@ -1340,11 +1341,11 @@ function StaffManagementPanel() {
           className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-6"
         >
           <h3 className="text-white font-bold mb-4 flex items-center gap-2">
-            <Plus className="w-4 h-4 text-teal-400" /> New Staff Account
+            <Plus className="w-4 h-4 text-teal-400" /> {t("crm.staff.new")}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
             <div className="space-y-1">
-              <Label className="text-white/70 text-xs">Full Name</Label>
+              <Label className="text-white/70 text-xs">{t("crm.staff.fullName")}</Label>
               <Input
                 value={newName}
                 onChange={e => setNewName(e.target.value)}
@@ -1353,7 +1354,7 @@ function StaffManagementPanel() {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-white/70 text-xs">Email Address</Label>
+              <Label className="text-white/70 text-xs">{t("crm.staff.emailAddress")}</Label>
               <Input
                 type="email"
                 value={newEmail}
@@ -1363,7 +1364,7 @@ function StaffManagementPanel() {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-white/70 text-xs">Password (min. 8 chars)</Label>
+              <Label className="text-white/70 text-xs">{t("crm.staff.password")}</Label>
               <Input
                 type="password"
                 value={newPassword}
@@ -1373,17 +1374,17 @@ function StaffManagementPanel() {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-white/70 text-xs">Role</Label>
+              <Label className="text-white/70 text-xs">{t("crm.staff.role")}</Label>
               <Select value={newRole} onValueChange={v => setNewRole(v as "admin" | "teacher")}>
                 <SelectTrigger className="bg-white/5 border-white/10 text-white">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="teacher">
-                    <span className="flex items-center gap-2"><BookOpen className="w-3.5 h-3.5" /> Teacher (Journal Review only)</span>
+                    <span className="flex items-center gap-2"><BookOpen className="w-3.5 h-3.5" /> {t("crm.staff.teacherOnly")}</span>
                   </SelectItem>
                   <SelectItem value="admin">
-                    <span className="flex items-center gap-2"><ShieldCheck className="w-3.5 h-3.5" /> Admin (Full Access)</span>
+                    <span className="flex items-center gap-2"><ShieldCheck className="w-3.5 h-3.5" /> {t("crm.staff.adminFull")}</span>
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -1395,10 +1396,10 @@ function StaffManagementPanel() {
               disabled={createMutation.isPending || !newName || !newEmail || !newPassword}
               className="bg-teal-600 hover:bg-teal-500 text-white"
             >
-              {createMutation.isPending ? "Creating…" : "Create Account"}
+              {createMutation.isPending ? t("crm.staff.creating") : t("crm.staff.create")}
             </Button>
             <Button variant="outline" onClick={() => setShowCreateForm(false)} className="border-white/20 text-white/70 bg-transparent">
-              Cancel
+              {t("crm.cancel")}
             </Button>
           </div>
         </motion.div>
@@ -1406,12 +1407,12 @@ function StaffManagementPanel() {
 
       {/* Staff List */}
       {isLoading ? (
-        <div className="text-white/50 text-center py-12">Loading staff accounts…</div>
+        <div className="text-white/50 text-center py-12">{t("crm.staff.loading")}</div>
       ) : !staffList?.length ? (
         <div className="text-center py-16 text-white/30">
           <UserCog className="w-16 h-16 mx-auto mb-4 opacity-20" />
-          <div className="text-lg">No staff accounts yet</div>
-          <div className="text-sm mt-1">Click "Add Staff Member" to create the first account</div>
+          <div className="text-lg">{t("crm.staff.none")}</div>
+          <div className="text-sm mt-1">{t("crm.staff.noneBody")}</div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -1424,16 +1425,16 @@ function StaffManagementPanel() {
                     <div className="text-white/50 text-xs mt-0.5">{staff.email}</div>
                   </div>
                   <Badge className={`text-xs border ${staff.role === "admin" ? "bg-teal-600/20 text-teal-300 border-teal-500/30" : "bg-blue-600/20 text-blue-300 border-blue-500/30"}`}>
-                    {staff.role === "admin" ? <><ShieldCheck className="w-3 h-3 mr-1 inline" />Admin</> : <><BookOpen className="w-3 h-3 mr-1 inline" />Teacher</>}
+                    {staff.role === "admin" ? <><ShieldCheck className="w-3 h-3 mr-1 inline" />{t("crm.role.admin")}</> : <><BookOpen className="w-3 h-3 mr-1 inline" />{t("crm.role.teacher")}</>}
                   </Badge>
                 </div>
 
                 <div className="flex items-center gap-2 mb-4">
                   <div className={`w-2 h-2 rounded-full ${staff.isActive ? "bg-green-400" : "bg-red-400"}`} />
-                  <span className="text-white/50 text-xs">{staff.isActive ? "Active" : "Inactive"}</span>
+                  <span className="text-white/50 text-xs">{staff.isActive ? t("crm.staff.active") : t("crm.staff.inactive")}</span>
                   {staff.lastLoginAt && (
                     <span className="text-white/30 text-xs ml-auto">
-                      Last login: {new Date(staff.lastLoginAt).toLocaleDateString()}
+                      {t("crm.staff.lastLogin")}: {new Date(staff.lastLoginAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US")}
                     </span>
                   )}
                 </div>
@@ -1445,7 +1446,7 @@ function StaffManagementPanel() {
                       type="password"
                       value={resetPassword}
                       onChange={e => setResetPasswordValue(e.target.value)}
-                      placeholder="New password (min. 8 chars)"
+                      placeholder={t("crm.staff.newPassword")}
                       className="bg-white/5 border-white/10 text-white placeholder:text-white/30 text-sm"
                     />
                     <div className="flex gap-2">
@@ -1455,10 +1456,10 @@ function StaffManagementPanel() {
                         onClick={() => resetMutation.mutate({ id: staff.id, newPassword: resetPassword })}
                         className="bg-amber-600 hover:bg-amber-500 text-white text-xs flex-1"
                       >
-                        {resetMutation.isPending ? "Saving…" : "Set Password"}
+                        {resetMutation.isPending ? t("crm.staff.saving") : t("crm.staff.setPassword")}
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => { setResetId(null); setResetPasswordValue(""); }} className="border-white/20 text-white/60 bg-transparent text-xs">
-                        Cancel
+                        {t("crm.cancel")}
                       </Button>
                     </div>
                   </div>
@@ -1471,7 +1472,7 @@ function StaffManagementPanel() {
                       disabled={toggleMutation.isPending}
                       className={`flex-1 text-xs gap-1.5 border-white/20 bg-transparent ${staff.isActive ? "text-red-400 hover:text-red-300 hover:border-red-400/50" : "text-green-400 hover:text-green-300 hover:border-green-400/50"}`}
                     >
-                      {staff.isActive ? <><ToggleLeft className="w-3.5 h-3.5" /> Deactivate</> : <><ToggleRight className="w-3.5 h-3.5" /> Activate</>}
+                      {staff.isActive ? <><ToggleLeft className="w-3.5 h-3.5" /> {t("crm.staff.deactivate")}</> : <><ToggleRight className="w-3.5 h-3.5" /> {t("crm.staff.activate")}</>}
                     </Button>
                     <Button
                       size="sm"
@@ -1479,7 +1480,7 @@ function StaffManagementPanel() {
                       onClick={() => setResetId(staff.id)}
                       className="text-xs gap-1.5 border-white/20 text-amber-400 hover:text-amber-300 hover:border-amber-400/50 bg-transparent"
                     >
-                      <KeyRound className="w-3.5 h-3.5" /> Reset PW
+                      <KeyRound className="w-3.5 h-3.5" /> {t("crm.staff.resetPassword")}
                     </Button>
                   </div>
                 )}
@@ -1702,6 +1703,7 @@ function StaffApplicationsPanel() {
 
 // ─── Google Admins Panel ─────────────────────────────────────────────────────
 function GoogleAdminsPanel() {
+  const { language, t } = useLanguage();
   const [newEmail, setNewEmail] = useState("");
   const [newName, setNewName] = useState("");
   const [newRole, setNewRole] = useState<"admin" | "teacher">("teacher");
@@ -1713,24 +1715,24 @@ function GoogleAdminsPanel() {
     onSuccess: () => {
       utils.googleAdmins.list.invalidate();
       setNewEmail(""); setNewName(""); setNewRole("teacher");
-      toast.success("Gmail address added to whitelist!");
+      toast.success(t("crm.google.added"));
     },
-    onError: (err) => toast.error(err.message || "Failed to add account"),
+    onError: (err) => toast.error(err.message || t("crm.google.addFailed")),
   });
 
   const toggleMutation = trpc.googleAdmins.toggleActive.useMutation({
-    onSuccess: () => { utils.googleAdmins.list.invalidate(); toast.success("Account status updated"); },
-    onError: () => toast.error("Failed to update account"),
+    onSuccess: () => { utils.googleAdmins.list.invalidate(); toast.success(t("crm.google.statusUpdated")); },
+    onError: () => toast.error(t("crm.google.statusFailed")),
   });
 
   const updateRoleMutation = trpc.googleAdmins.updateRole.useMutation({
-    onSuccess: () => { utils.googleAdmins.list.invalidate(); toast.success("Role updated"); },
-    onError: () => toast.error("Failed to update role"),
+    onSuccess: () => { utils.googleAdmins.list.invalidate(); toast.success(t("crm.google.roleUpdated")); },
+    onError: () => toast.error(t("crm.google.roleFailed")),
   });
 
   const removeMutation = trpc.googleAdmins.remove.useMutation({
-    onSuccess: () => { utils.googleAdmins.list.invalidate(); toast.success("Account removed from whitelist"); },
-    onError: () => toast.error("Failed to remove account"),
+    onSuccess: () => { utils.googleAdmins.list.invalidate(); toast.success(t("crm.google.removed")); },
+    onError: () => toast.error(t("crm.google.removeFailed")),
   });
 
   return (
@@ -1739,19 +1741,19 @@ function GoogleAdminsPanel() {
         <CardHeader>
           <CardTitle className="text-white flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-blue-400" />
-            Google Admin Whitelist
+            {t("crm.google.title")}
           </CardTitle>
           <CardDescription className="text-white/50">
-            Add Gmail addresses that are allowed to sign in with Google. Only whitelisted accounts can access the admin dashboard via Google login.
+            {t("crm.google.subtitle")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {/* Add new account form */}
           <div className="bg-white/5 rounded-xl p-4 mb-6 border border-white/10">
-            <h3 className="text-white font-semibold mb-3 text-sm">Add Gmail Address</h3>
+            <h3 className="text-white font-semibold mb-3 text-sm">{t("crm.google.addTitle")}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
               <div className="sm:col-span-2">
-                <Label className="text-white/60 text-xs mb-1 block">Gmail Address *</Label>
+                <Label className="text-white/60 text-xs mb-1 block">{t("crm.google.emailAddress")}</Label>
                 <Input
                   type="email"
                   placeholder="colleague@gmail.com"
@@ -1761,22 +1763,22 @@ function GoogleAdminsPanel() {
                 />
               </div>
               <div>
-                <Label className="text-white/60 text-xs mb-1 block">Role</Label>
+                <Label className="text-white/60 text-xs mb-1 block">{t("crm.staff.role")}</Label>
                 <Select value={newRole} onValueChange={(v) => setNewRole(v as "admin" | "teacher")}>
                   <SelectTrigger className="bg-white/10 border-white/20 text-white">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="teacher">Teacher</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
+                    <SelectItem value="teacher">{t("crm.role.teacher")}</SelectItem>
+                    <SelectItem value="admin">{t("crm.role.admin")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div className="mb-3">
-              <Label className="text-white/60 text-xs mb-1 block">Display Name (optional)</Label>
+              <Label className="text-white/60 text-xs mb-1 block">{t("crm.google.displayName")}</Label>
               <Input
-                placeholder="Full name"
+                placeholder={t("crm.google.displayNamePlaceholder")}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
@@ -1789,17 +1791,17 @@ function GoogleAdminsPanel() {
               size="sm"
             >
               <Plus className="w-4 h-4" />
-              {addMutation.isPending ? "Adding…" : "Add to Whitelist"}
+              {addMutation.isPending ? t("crm.google.adding") : t("crm.google.add")}
             </Button>
           </div>
 
           {/* Accounts list */}
-          {isLoading && <div className="text-white/40 text-center py-6">Loading accounts…</div>}
+          {isLoading && <div className="text-white/40 text-center py-6">{t("crm.google.loading")}</div>}
           {!isLoading && (!accounts || accounts.length === 0) && (
             <div className="text-center py-8 text-white/40">
               <ShieldCheck className="w-10 h-10 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">No Gmail accounts whitelisted yet.</p>
-              <p className="text-xs mt-1">Add a Gmail address above to allow Google login.</p>
+              <p className="text-sm">{t("crm.google.none")}</p>
+              <p className="text-xs mt-1">{t("crm.google.noneBody")}</p>
             </div>
           )}
           {accounts && accounts.length > 0 && (
@@ -1814,7 +1816,7 @@ function GoogleAdminsPanel() {
                       <div className="text-white font-medium text-sm truncate">{acct.name ?? acct.email}</div>
                       <div className="text-white/40 text-xs truncate">{acct.email}</div>
                       {acct.lastLoginAt && (
-                        <div className="text-white/30 text-xs">Last login: {new Date(acct.lastLoginAt).toLocaleDateString()}</div>
+                        <div className="text-white/30 text-xs">{t("crm.google.lastLogin")}: {new Date(acct.lastLoginAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US")}</div>
                       )}
                     </div>
                   </div>
@@ -1827,8 +1829,8 @@ function GoogleAdminsPanel() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="teacher">Teacher</SelectItem>
-                        <SelectItem value="admin">Admin</SelectItem>
+                        <SelectItem value="teacher">{t("crm.role.teacher")}</SelectItem>
+                        <SelectItem value="admin">{t("crm.role.admin")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <Button
@@ -1842,7 +1844,7 @@ function GoogleAdminsPanel() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => { if (confirm(`Remove ${acct.email} from whitelist?`)) removeMutation.mutate({ id: acct.id }); }}
+                      onClick={() => { if (confirm(t("crm.google.removeConfirm").replace("{email}", acct.email))) removeMutation.mutate({ id: acct.id }); }}
                       className="h-7 px-2 text-xs border-red-500/30 text-red-400 hover:bg-red-500/10 bg-transparent"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -1854,13 +1856,8 @@ function GoogleAdminsPanel() {
           )}
 
           <div className="mt-4 p-3 bg-blue-900/20 border border-blue-500/20 rounded-lg">
-            <p className="text-blue-300 text-xs font-medium mb-1">📋 How Google Login Works</p>
-            <p className="text-blue-200/60 text-xs">
-              1. Add a Gmail address here to whitelist it.<br />
-              2. The team member visits <strong>/admin/login</strong> and clicks "Sign in with Google".<br />
-              3. They select their Gmail account — if it matches the whitelist, they are logged in automatically.<br />
-              4. Deactivate an account instantly to revoke access without deleting it.
-            </p>
+            <p className="text-blue-300 text-xs font-medium mb-1">📋 {t("crm.google.howTitle")}</p>
+            <p className="whitespace-pre-line text-blue-200/60 text-xs">{t("crm.google.howSteps")}</p>
           </div>
         </CardContent>
       </Card>
@@ -2196,6 +2193,7 @@ function ReplyEmailPanel({ toEmail, toName, applicationId, staffAppId, placehold
 type TemplateCategory = "admissions" | "staff" | "general";
 
 function EmailTemplatesPanel() {
+  const { language, t } = useLanguage();
   const [categoryFilter, setCategoryFilter] = useState<TemplateCategory | "all">("all");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState({ name: "", subject: "", body: "", category: "general" as TemplateCategory });
@@ -2206,15 +2204,15 @@ function EmailTemplatesPanel() {
   const { data: templates, isLoading } = trpc.emailTemplates.list.all.useQuery(undefined, { retry: false });
 
   const createMutation = trpc.emailTemplates.create.useMutation({
-    onSuccess: () => { utils.emailTemplates.list.all.invalidate(); resetForm(); toast.success("Template created"); },
+    onSuccess: () => { utils.emailTemplates.list.all.invalidate(); resetForm(); toast.success(t("crm.templates.created")); },
     onError: (e) => toast.error(e.message),
   });
   const updateMutation = trpc.emailTemplates.update.useMutation({
-    onSuccess: () => { utils.emailTemplates.list.all.invalidate(); resetForm(); toast.success("Template updated"); },
+    onSuccess: () => { utils.emailTemplates.list.all.invalidate(); resetForm(); toast.success(t("crm.templates.updated")); },
     onError: (e) => toast.error(e.message),
   });
   const deleteMutation = trpc.emailTemplates.delete.useMutation({
-    onSuccess: () => { utils.emailTemplates.list.all.invalidate(); toast.success("Template deleted"); },
+    onSuccess: () => { utils.emailTemplates.list.all.invalidate(); toast.success(t("crm.templates.deleted")); },
     onError: (e) => toast.error(e.message),
   });
 
@@ -2227,7 +2225,7 @@ function EmailTemplatesPanel() {
   };
 
   const handleSave = () => {
-    if (!form.name.trim() || !form.subject.trim() || !form.body.trim()) { toast.error("All fields are required"); return; }
+    if (!form.name.trim() || !form.subject.trim() || !form.body.trim()) { toast.error(t("crm.templates.required")); return; }
     if (editingId) {
       updateMutation.mutate({ id: editingId, ...form });
     } else {
@@ -2237,10 +2235,10 @@ function EmailTemplatesPanel() {
 
   const filtered = templates?.filter(t => categoryFilter === "all" || t.category === categoryFilter) ?? [];
   const CATS: { value: TemplateCategory | "all"; label: string }[] = [
-    { value: "all", label: "All" },
-    { value: "admissions", label: "Admissions" },
-    { value: "staff", label: "Staff" },
-    { value: "general", label: "General" },
+    { value: "all", label: t("crm.templates.all") },
+    { value: "admissions", label: t("crm.templates.admissions") },
+    { value: "staff", label: t("crm.templates.staff") },
+    { value: "general", label: t("crm.templates.general") },
   ];
 
   return (
@@ -2250,14 +2248,14 @@ function EmailTemplatesPanel() {
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
               <CardTitle className="text-white text-xl font-black flex items-center gap-2">
-                <Mail className="w-5 h-5 text-teal-400" /> Email Templates
+                <Mail className="w-5 h-5 text-teal-400" /> {t("crm.templates.title")}
               </CardTitle>
               <CardDescription className="text-white/50 mt-1">
-                Create reusable templates for admissions and staff replies. Use <code className="text-teal-400/80">{"{name}"}</code>, <code className="text-teal-400/80">{"{email}"}</code>, <code className="text-teal-400/80">{"{leadId}"}</code>, <code className="text-teal-400/80">{"{position}"}</code>, <code className="text-teal-400/80">{"{appId}"}</code> as placeholders.
+                {t("crm.templates.description")} <code className="text-teal-400/80">{"{name}"}</code>, <code className="text-teal-400/80">{"{email}"}</code>, <code className="text-teal-400/80">{"{leadId}"}</code>, <code className="text-teal-400/80">{"{position}"}</code>, <code className="text-teal-400/80">{"{appId}"}</code>.
               </CardDescription>
             </div>
             <Button onClick={() => { resetForm(); setShowForm(true); }} className="bg-teal-600 hover:bg-teal-700 text-white gap-1.5 text-sm">
-              <Plus className="w-4 h-4" /> New Template
+              <Plus className="w-4 h-4" /> {t("crm.templates.new")}
             </Button>
           </div>
           {/* Category filter */}
@@ -2278,48 +2276,48 @@ function EmailTemplatesPanel() {
           {/* Create/Edit form */}
           {showForm && (
             <div className="bg-slate-700/50 border border-white/10 rounded-xl p-5 space-y-4">
-              <h3 className="text-white font-bold text-sm">{editingId ? "Edit Template" : "New Template"}</h3>
+              <h3 className="text-white font-bold text-sm">{editingId ? t("crm.templates.edit") : t("crm.templates.new")}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-white/60 text-xs mb-1 block">Template Name</Label>
+                  <Label className="text-white/60 text-xs mb-1 block">{t("crm.templates.name")}</Label>
                   <Input
                     value={form.name}
                     onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                    placeholder="e.g. Interview Invitation"
+                    placeholder={t("crm.templates.namePlaceholder")}
                     className="bg-white/5 border-white/10 text-white placeholder:text-white/20 text-sm"
                   />
                 </div>
                 <div>
-                  <Label className="text-white/60 text-xs mb-1 block">Category</Label>
+                  <Label className="text-white/60 text-xs mb-1 block">{t("crm.templates.category")}</Label>
                   <Select value={form.category} onValueChange={v => setForm(f => ({ ...f, category: v as TemplateCategory }))}>
                     <SelectTrigger className="bg-white/5 border-white/10 text-white text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="admissions">Admissions</SelectItem>
-                      <SelectItem value="staff">Staff</SelectItem>
-                      <SelectItem value="general">General</SelectItem>
+                      <SelectItem value="admissions">{t("crm.templates.admissions")}</SelectItem>
+                      <SelectItem value="staff">{t("crm.templates.staff")}</SelectItem>
+                      <SelectItem value="general">{t("crm.templates.general")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <div>
-                <Label className="text-white/60 text-xs mb-1 block">Subject Line</Label>
+                <Label className="text-white/60 text-xs mb-1 block">{t("crm.templates.subject")}</Label>
                 <Input
                   value={form.subject}
                   onChange={e => setForm(f => ({ ...f, subject: e.target.value }))}
-                  placeholder="e.g. Interview Invitation — {name}"
+                  placeholder={t("crm.templates.subjectPlaceholder")}
                   className="bg-white/5 border-white/10 text-white placeholder:text-white/20 text-sm"
                 />
               </div>
               <div>
                 <Label className="text-white/60 text-xs mb-1 block">
-                  Body <span className="text-white/30">(rich text — bold, italic, links, lists)</span>
+                  {t("crm.templates.body")} <span className="text-white/30">({t("crm.templates.supports")})</span>
                 </Label>
                 <RichTextEditor
                   value={form.body}
                   onChange={v => setForm(f => ({ ...f, body: v }))}
-                  placeholder="Dear {name}, We are pleased to invite you…"
+                  placeholder={t("crm.templates.bodyPlaceholder")}
                   minHeight="180px"
                 />
               </div>
@@ -2331,7 +2329,7 @@ function EmailTemplatesPanel() {
                   disabled={!form.subject || !form.body}
                   className="border-white/20 text-white/70 hover:text-white bg-transparent gap-1.5 text-xs"
                 >
-                  <Eye className="w-3.5 h-3.5" /> Preview
+                  <Eye className="w-3.5 h-3.5" /> {t("crm.email.previewAction")}
                 </Button>
                 <Button
                   size="sm"
@@ -2339,46 +2337,46 @@ function EmailTemplatesPanel() {
                   disabled={createMutation.isPending || updateMutation.isPending}
                   className="bg-teal-600 hover:bg-teal-700 text-white gap-1.5 text-xs"
                 >
-                  {editingId ? "Save Changes" : "Create Template"}
+                  {editingId ? t("crm.templates.saveChanges") : t("crm.templates.create")}
                 </Button>
                 <Button size="sm" variant="outline" onClick={resetForm} className="border-white/20 text-white/50 hover:text-white bg-transparent text-xs">
-                  Cancel
+                  {t("crm.cancel")}
                 </Button>
               </div>
             </div>
           )}
 
           {/* Template list */}
-          {isLoading && <div className="text-white/40 text-center py-8">Loading templates…</div>}
+          {isLoading && <div className="text-white/40 text-center py-8">{t("crm.templates.loading")}</div>}
           {!isLoading && filtered.length === 0 && (
             <div className="text-center py-12 text-white/30">
               <Mail className="w-10 h-10 mx-auto mb-3 opacity-30" />
-              <div className="text-sm">No templates yet. Create your first one above.</div>
+              <div className="text-sm">{t("crm.templates.none")}</div>
             </div>
           )}
           <div className="space-y-3">
-            {filtered.map(t => (
-              <div key={t.id} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-white/20 transition-colors">
+            {filtered.map(template => (
+              <div key={template.id} className="bg-white/5 border border-white/10 rounded-xl p-4 hover:border-white/20 transition-colors">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-white font-bold text-sm">{t.name}</span>
-                      <Badge className={`text-xs border ${t.category === "admissions" ? "bg-teal-600/20 text-teal-300 border-teal-500/30" : t.category === "staff" ? "bg-purple-600/20 text-purple-300 border-purple-500/30" : "bg-white/10 text-white/50 border-white/20"}`}>
-                        {t.category}
+                      <span className="text-white font-bold text-sm">{template.name}</span>
+                      <Badge className={`text-xs border ${template.category === "admissions" ? "bg-teal-600/20 text-teal-300 border-teal-500/30" : template.category === "staff" ? "bg-purple-600/20 text-purple-300 border-purple-500/30" : "bg-white/10 text-white/50 border-white/20"}`}>
+                        {t(`crm.templates.${template.category}`)}
                       </Badge>
                     </div>
-                    <div className="text-white/60 text-xs mb-2">Subject: {t.subject}</div>
+                    <div className="text-white/60 text-xs mb-2">{t("crm.templates.subjectMeta")}: {template.subject}</div>
                     <div
                       className="text-white/40 text-xs line-clamp-2 prose prose-invert prose-xs max-w-none"
-                      dangerouslySetInnerHTML={{ __html: t.body }}
+                      dangerouslySetInnerHTML={{ __html: template.body }}
                     />
-                    <div className="text-white/20 text-xs mt-2">Created {new Date(t.createdAt).toLocaleDateString()}{t.createdBy ? ` by ${t.createdBy}` : ""}</div>
+                    <div className="text-white/20 text-xs mt-2">{t("crm.templates.createdMeta")} {new Date(template.createdAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US")}{template.createdBy ? ` ${t("crm.templates.by")} ${template.createdBy}` : ""}</div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => setShowPreview({ subject: t.subject, body: t.body })}
+                      onClick={() => setShowPreview({ subject: template.subject, body: template.body })}
                       className="h-7 px-2 text-xs border-white/20 text-white/50 hover:text-white bg-transparent"
                     >
                       <Eye className="w-3 h-3" />
@@ -2386,7 +2384,7 @@ function EmailTemplatesPanel() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => handleEdit(t as { id: number; name: string; subject: string; body: string; category: TemplateCategory })}
+                      onClick={() => handleEdit(template as { id: number; name: string; subject: string; body: string; category: TemplateCategory })}
                       className="h-7 px-2 text-xs border-white/20 text-white/50 hover:text-white bg-transparent"
                     >
                       <Edit className="w-3 h-3" />
@@ -2394,7 +2392,7 @@ function EmailTemplatesPanel() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => { if (confirm(`Delete template "${t.name}"?`)) deleteMutation.mutate({ id: t.id }); }}
+                      onClick={() => { if (confirm(t("crm.templates.deleteConfirm").replace("{name}", template.name))) deleteMutation.mutate({ id: template.id }); }}
                       disabled={deleteMutation.isPending}
                       className="h-7 px-2 text-xs border-red-500/30 text-red-400 hover:bg-red-500/10 bg-transparent"
                     >

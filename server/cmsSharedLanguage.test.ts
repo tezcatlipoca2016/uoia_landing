@@ -110,6 +110,13 @@ describe("CMS shared language support", () => {
     expect(dashboard).toContain('t("crm.staffApps.notes")');
     expect(dashboard).toContain('t("crm.tours.title")');
     expect(dashboard).toContain('t("crm.tours.updateStatus")');
+    expect(dashboard).toContain('t("crm.staff.title")');
+    expect(dashboard).toContain('t("crm.staff.resetPassword")');
+    expect(dashboard).toContain('t("crm.google.title")');
+    expect(dashboard).toContain('t("crm.google.howSteps")');
+    expect(dashboard).toContain('t("crm.templates.title")');
+    expect(dashboard).toContain('t(`crm.templates.${template.category}`)');
+    expect(dashboard).toContain('t("crm.templates.deleteConfirm")');
     expect(translations).toContain('"crm.tab.pipeline": "Admissions Pipeline"');
     expect(translations).toContain('"crm.tab.pipeline": "Proceso de admisiones"');
     expect(translations).toContain('"crm.email.reply": "Reply by Email"');
@@ -120,5 +127,11 @@ describe("CMS shared language support", () => {
     expect(translations).toContain('"crm.staffApps.allStatus": "Todos los estados"');
     expect(translations).toContain('"crm.tours.title": "Tour & Visit Requests"');
     expect(translations).toContain('"crm.tours.title": "Solicitudes de recorridos y visitas"');
+    expect(translations).toContain('"crm.staff.title": "Staff Accounts"');
+    expect(translations).toContain('"crm.staff.title": "Cuentas de personal"');
+    expect(translations).toContain('"crm.google.title": "Google Admin Whitelist"');
+    expect(translations).toContain('"crm.google.title": "Lista autorizada de administradores de Google"');
+    expect(translations).toContain('"crm.templates.title": "Email Templates"');
+    expect(translations).toContain('"crm.templates.title": "Plantillas de correo"');
   });
 });

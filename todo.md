@@ -627,3 +627,9 @@
 - [x] Define platform-specific content formats, audience segments, CTAs, and weekly production cadence
 - [x] Include verified timely education, AI, language-learning, cultural, and global-event hooks
 - [x] Provide reusable post concepts using existing UOIA photos, videos, campus moments, and factual program content
+
+## Sprint: CRM Internal Management Localization
+- [x] Localize staff account controls, account status feedback, role labels, and localized login dates
+- [x] Localize Google administrator whitelist controls, guidance, confirmations, and role management
+- [x] Localize email-template management forms, category filters, metadata, confirmations, and feedback
+- [x] Add regression coverage for the translated internal CRM panels without changing staff permissions or email behavior
