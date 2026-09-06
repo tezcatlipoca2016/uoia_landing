@@ -664,10 +664,10 @@
 - [x] Update approved public program references and validate the bilingual admissions flow, then save the update
 
 ## Sprint: LIOTA × UOIA Merchandise Catalogue
-- [ ] Upload the supplied LIOTA and UOIA merchandise images to project-managed storage
-- [ ] Build a bilingual `/merch` catalogue page showing shirts at MX$250 and hats at MX$150
-- [ ] Add a clear inquiry action without enabling purchase checkout or implying product availability beyond the supplied catalogue
-- [ ] Add a public navigation entry, verify desktop and mobile layouts, test, and save the update
+- [x] Upload the supplied LIOTA and UOIA merchandise images to project-managed storage
+- [x] Build a bilingual `/merch` catalogue page showing shirts at MX$250 and hats at MX$150
+- [x] Add a clear inquiry action without enabling purchase checkout or implying product availability beyond the supplied catalogue
+- [x] Add a public navigation entry, verify desktop and mobile layouts, test, and save the update
 
 ## Sprint: Instagram and TikTok Content Visibility
 - [x] Review the current Instagram and TikTok presentation and retain only authentic UOIA social-media content

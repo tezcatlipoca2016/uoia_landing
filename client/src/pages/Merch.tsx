@@ -146,8 +146,8 @@ export default function Merch() {
     const Icon = product.kind === "shirt" ? Shirt : Glasses;
     return (
       <article key={`${product.brand}-${product.titleEn}`} className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-        <div className="relative aspect-square overflow-hidden bg-slate-100">
-          <img src={product.image} alt={product.alt} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+        <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-slate-50 to-slate-200 p-3">
+          <img src={product.image} alt={product.alt} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]" />
           <div className={`absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r ${product.tone} px-3 py-1.5 text-xs font-black tracking-wider text-white shadow-lg`}>
             <Icon className="h-3.5 w-3.5" /> {product.brand}
           </div>
@@ -171,7 +171,7 @@ export default function Merch() {
     <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-amber-50 via-white to-teal-50 text-slate-900">
       <NavBar />
       <main className="pt-20 lg:pt-24">
-        <section className="relative overflow-hidden border-b border-amber-100 bg-slate-950 px-4 py-18 text-white sm:px-6 lg:px-8 lg:py-24">
+        <section className="relative overflow-hidden border-b border-amber-100 bg-slate-950 px-4 py-16 text-white sm:px-6 lg:px-8 lg:py-24">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(234,179,8,0.24),_transparent_38%),radial-gradient(circle_at_bottom_left,_rgba(20,184,166,0.24),_transparent_42%)]" />
           <div className="relative mx-auto max-w-5xl text-center">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-xs font-black tracking-[0.18em] text-amber-200"><Sparkles className="h-4 w-4" /> {copy.eyebrow}</div>
