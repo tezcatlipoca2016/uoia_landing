@@ -325,6 +325,26 @@ export default function Polyglot() {
         { icon: "🌱", color: "bg-green-100", title: "Contenido de inmersión cultural", desc: "Aprende con videos, pódcasts, noticias y literatura auténticos de comunidades que hablan el idioma." },
       ]
     : methodSteps;
+  const languagesCopy = isSpanish
+    ? {
+        label: "Cuatro idiomas · impartidos por LIOTA",
+        titleLead: "Cuatro idiomas.",
+        titleAccent: "Una comunidad conectada.",
+        intro: "Inglés, español, portugués y francés son impartidos por el equipo educativo especialista en idiomas de LIOTA como parte de la ruta Polyglot de UOIA.",
+        offerings: [
+          { flag: "🇺🇸", name: "Inglés", desc: "Las clases de inglés dirigidas por LIOTA combinan expresión oral activa, presentaciones y práctica digital personalizada para la comunicación cotidiana y académica.", levels: "A1 → C2", tag: "Más solicitado", cls: "border-t-4 border-t-red-600" },
+          { flag: "🇲🇽", name: "Español", desc: "Las clases de español dirigidas por LIOTA combinan práctica comunicativa, tareas del mundo real y aprendizaje adaptado a cada estudiante.", levels: "A1 → C2", tag: "Ruta nativa", cls: "border-t-4 border-t-yellow-500" },
+          { flag: "🇧🇷", name: "Portugués", desc: "Las clases de portugués forman parte de la ruta Polyglot dirigida por LIOTA, con cultura, conversación y práctica estructurada del idioma.", levels: "A1 → B2", tag: "En crecimiento", cls: "border-t-4 border-t-green-600" },
+          { flag: "🇫🇷", name: "Francés", desc: "Las clases de francés forman parte de la ruta Polyglot dirigida por LIOTA, vinculando aprendizaje estructurado, cultura y comunicación.", levels: "A1 → C1", tag: "Inmersión cultural", cls: "border-t-4 border-t-blue-700" },
+        ],
+      }
+    : {
+        label: "Four languages · delivered by LIOTA",
+        titleLead: "Four languages.",
+        titleAccent: "One connected community.",
+        intro: "English, Spanish, Portuguese, and French are delivered by LIOTA’s language-specialist educational team as part of the UOIA Polyglot pathway.",
+        offerings: languages,
+      };
 
   return (
     <div className="min-h-screen bg-white">
@@ -686,16 +706,16 @@ export default function Polyglot() {
           >
             <div className="inline-flex items-center gap-2 text-cyan-600 uppercase text-sm font-bold tracking-widest mb-4">
               <Globe className="w-4 h-4" />
-              Four languages · delivered by LIOTA
+              {languagesCopy.label}
             </div>
             <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mb-4">
-              Four languages.{" "}
+              {languagesCopy.titleLead}{" "}
               <span className="bg-gradient-to-r from-cyan-600 to-blue-700 bg-clip-text text-transparent">
-                One connected community.
+                {languagesCopy.titleAccent}
               </span>
             </h2>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">
-              English, Spanish, Portuguese, and French are delivered by LIOTA’s language-specialist educational team as part of the UOIA Polyglot pathway.
+              {languagesCopy.intro}
             </p>
           </motion.div>
 
@@ -706,7 +726,7 @@ export default function Polyglot() {
             whileInView="animate"
             viewport={{ once: true }}
           >
-            {languages.map((lang, i) => (
+            {languagesCopy.offerings.map((lang, i) => (
               <motion.div
                 key={i}
                 variants={fadeInUp}
