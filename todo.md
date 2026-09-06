@@ -615,3 +615,15 @@
 - [x] Build a bilingual University Tours carousel explaining the AI and language-acquisition English learning presentation
 - [x] Add accessible photo navigation and factual event captions without unsupported claims
 - [x] Verify the carousel, add regression coverage, and save the update
+
+## Sprint: UOIA Seeker Brand Integration
+- [ ] Upload the supplied UOIA Seeker mascot and refreshed crest to project-managed storage
+- [ ] Add an accessible, bilingual UOIA Seeker brand feature to the public homepage
+- [ ] Preserve the current navigation identity while introducing the mascot as a warm supporting brand element
+- [ ] Verify responsive mascot presentation, add regression coverage, and save the update
+
+## Sprint: Multi-Platform Student Recruitment Content Calendar
+- [x] Create a 12-week Meta, X, YouTube, and TikTok marketing calendar for UOIA student recruitment
+- [x] Define platform-specific content formats, audience segments, CTAs, and weekly production cadence
+- [x] Include verified timely education, AI, language-learning, cultural, and global-event hooks
+- [x] Provide reusable post concepts using existing UOIA photos, videos, campus moments, and factual program content
