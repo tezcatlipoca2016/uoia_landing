@@ -54,4 +54,12 @@ describe("Mérida tuition presentation", () => {
     expect(applyPageSource).toContain('No payment or personal information is needed at this step.');
     expect(applyPageSource).toContain('document.getElementById("application-form")?.scrollIntoView');
   });
+
+  it("offers the four-hour Online Academy with transparent USD and MXN monthly pricing", () => {
+    expect(applyPageSource).toContain('prog.location === "online"');
+    expect(applyPageSource).toContain('4 hours of live learning every day');
+    expect(applyPageSource).toContain('US$199');
+    expect(applyPageSource).toContain('MX$3,400');
+    expect(applyPageSource).toContain('Approximate equivalent; tuition is charged in USD.');
+  });
 });

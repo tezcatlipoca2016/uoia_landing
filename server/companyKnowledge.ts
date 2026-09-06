@@ -26,6 +26,7 @@ Public pathways
 
 Programs
 - AI Academy combines AI-powered core learning with hands-on STEAM workshops and electives; its public page describes a focused morning learning block and afternoon elective exploration.
+- Online Academy offers four hours of live learning each day for US$199 per month (approximately MX$3,400; tuition is charged in USD). Direct families to /apply for the current enrollment pathway.
 - The STEAM curriculum covers Science, Technology, Engineering, Arts, and Mathematics through projects, digital skills, creativity, and real-world problem-solving.
 - The Polyglot Program is delivered in partnership with Language Institute of the Americas (LIOTA), supports English, Spanish, Portuguese, Maya, Mandarin Chinese, and French, and connects to https://languageinstituteoftheamericas.com and https://liota.institute.
 - Gap Year provides an international learning pathway connected to Mérida, Dallas, and Denver; use /gap-year for current eligibility and details.

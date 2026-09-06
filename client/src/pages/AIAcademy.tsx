@@ -723,6 +723,9 @@ export default function AIAcademy() {
               <Wifi className="w-4 h-4" />
               Fully Online Available
             </div>
+            <div className="mx-auto mb-5 w-fit rounded-full border border-cyan-300/30 bg-cyan-400/10 px-4 py-2 text-sm font-black text-cyan-100">
+              4 hours daily · US$199/month <span className="font-semibold text-cyan-200">· ≈ MX$3,400/month</span>
+            </div>
             <h2 className="text-4xl lg:text-5xl font-black mb-4 text-white">
               Learn From{" "}
               <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">Anywhere in the World</span>

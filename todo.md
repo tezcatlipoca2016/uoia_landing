@@ -657,6 +657,12 @@
 - [x] Preserve the existing route-selection, tuition, scholarship, and admissions-form behavior
 - [x] Verify the low-friction entry path, add regression coverage, and save the update
 
+## Sprint: Four-Hour Online Academy
+- [x] Add a four-hours-per-day Online Academy program at US$199/month to the active program records
+- [x] Display a clear MXN equivalent alongside the USD monthly tuition with an exchange-rate note
+- [x] Add the Online Academy as an easy-to-select admissions pathway without disrupting Mérida or residency choices
+- [x] Update approved public program references and validate the bilingual admissions flow, then save the update
+
 ## Sprint: Polyglot Translation Completion
 - [x] Localize the remaining Polyglot hero metric labels and partnership-card sublabels
 - [x] Audit every remaining visible Polyglot string in Spanish mode and add regression coverage for a complete bilingual page

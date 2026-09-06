@@ -35,7 +35,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
 };
 
 const LOCATION_FLAGS: Record<string, string> = {
-  merida: "🇲🇽", usa_residency: "🇺🇸",
+  merida: "🇲🇽", usa_residency: "🇺🇸", online: "💻",
 };
 
 const STATUS_STEPS = [
@@ -818,6 +818,16 @@ export default function Apply() {
               </div>
               <div className="font-bold text-white text-sm mb-1">{prog.name}</div>
               <div className="text-white/60 text-xs mb-3">{prog.description}</div>
+              {prog.location === "online" && (
+                <div className="mb-3 rounded-xl border border-cyan-300/30 bg-cyan-400/10 px-3 py-2">
+                  <div className="text-xs font-black text-cyan-100">
+                    {language === "es" ? "4 horas de aprendizaje en vivo cada día" : "4 hours of live learning every day"}
+                  </div>
+                  <div className="mt-1 text-sm font-black text-white">US$199 <span className="text-xs font-semibold text-cyan-200">/ {language === "es" ? "mes" : "month"}</span></div>
+                  <div className="mt-0.5 text-[11px] font-semibold text-cyan-100/80">≈ MX$3,400 / {language === "es" ? "mes" : "month"}</div>
+                  <div className="mt-1 text-[10px] text-white/45">{language === "es" ? "Equivalente aproximado; el cargo se realiza en USD." : "Approximate equivalent; tuition is charged in USD."}</div>
+                </div>
+              )}
               {prog.location === "merida" ? (
                 <div className="text-teal-300 font-bold text-sm">
                   {language === "es" ? "Elige una opción de colegiatura arriba" : "Choose a tuition option above"}
