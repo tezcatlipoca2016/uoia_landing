@@ -250,6 +250,41 @@ export default function Polyglot() {
         partnerReported: "Partner data is reported by LIOTA.",
         partnerInfo: "View LIOTA’s published program information.",
       };
+  const partnershipCopy = isSpanish
+    ? {
+        uoiaCommunity: "Comunidad de Mérida / Conkal",
+        uoiaDescription: "UOIA aporta el currículo S.T.E.A.M., el entorno de campus y la comunidad internacional de aprendizaje. La ruta Polyglot incorpora aprendizaje diario de idiomas a la experiencia UOIA a través del equipo educativo especialista en idiomas de LIOTA.",
+        uoiaTags: ["Currículo S.T.E.A.M.", "Vida de campus", "Marco académico", "Inscripción"],
+        partnership: "Alianza",
+        liotaDescription: "LIOTA imparte las clases de inglés, español, portugués y francés en esta alianza. LIOTA reporta más de 15 años de experiencia en aprendizaje de idiomas, más de 500 estudiantes y 95 % de satisfacción; estas cifras son datos de LIOTA, no resultados de UOIA.",
+        liotaTags: ["Inglés", "Español", "Portugués", "Francés"],
+        providedBy: "Equipo especialista en idiomas",
+        communication: "Comunicación activa",
+        communicationSub: "Expresión oral, presentaciones y práctica",
+        delivery: "Modalidad flexible",
+        deliverySub: "Opciones de aprendizaje presencial y en línea",
+        library: "Biblioteca de recursos LIOTA",
+        librarySub: "Materiales de aprendizaje de liota.institute",
+        languages: "Cuatro idiomas de UOIA",
+        languagesSub: "Inglés, español, portugués y francés",
+      }
+    : {
+        uoiaCommunity: "Conkal, Mérida · universaloneacademy.com",
+        uoiaDescription: "UOIA provides the S.T.E.A.M. curriculum, campus environment, and international learning community. The Polyglot pathway adds daily language learning to the UOIA experience through LIOTA’s language-specialist educational team.",
+        uoiaTags: ["STEAM Curriculum", "Campus Life", "Academic Framework", "Enrollment"],
+        partnership: "Partnership",
+        liotaDescription: "LIOTA delivers the English, Spanish, Portuguese, and French language classes in this partnership. LIOTA reports 15+ years of language-learning experience, 500+ learners, and 95% satisfaction; the figures are LIOTA partner data, not UOIA results.",
+        liotaTags: ["English", "Spanish", "Portuguese", "French"],
+        providedBy: "Language specialist team",
+        communication: "Active communication",
+        communicationSub: "Speaking, presentation, and practice",
+        delivery: "Flexible delivery",
+        deliverySub: "Onsite and online learning options",
+        library: "LIOTA resource library",
+        librarySub: "liota.institute learning materials",
+        languages: "Four UOIA languages",
+        languagesSub: "English, Spanish, Portuguese, French",
+      };
 
   return (
     <div className="min-h-screen bg-white">
@@ -407,7 +442,7 @@ export default function Polyglot() {
                   <div className="flex items-center gap-3">
                     <UoiaLogoMark size={44} />
                     <div>
-                      <div className="text-white font-black text-sm">Universal One</div>
+                  <div className="text-white font-black text-sm">Universal One</div>
                       <div className="text-white/50 text-xs">International Academy</div>
                     </div>
                   </div>
@@ -423,11 +458,11 @@ export default function Polyglot() {
                 {/* Body: what LIOTA provides */}
                 <div className="px-8 py-6 space-y-4">
                   {[
-                    { icon: "👩‍🏫", label: "Language specialist team", sub: "LIOTA-led language learning" },
-                    { icon: "💬", label: "Active communication", sub: "Speaking, presentation, and practice" },
-                    { icon: "💻", label: "Flexible delivery", sub: "Onsite and online learning options" },
-                    { icon: "📚", label: "LIOTA resource library", sub: "liota.institute learning materials" },
-                    { icon: "🌎", label: "Four UOIA languages", sub: "English, Spanish, Portuguese, French" },
+                    { icon: "👩‍🏫", label: partnershipCopy.providedBy, sub: "LIOTA-led language learning" },
+                    { icon: "💬", label: partnershipCopy.communication, sub: partnershipCopy.communicationSub },
+                    { icon: "💻", label: partnershipCopy.delivery, sub: partnershipCopy.deliverySub },
+                    { icon: "📚", label: partnershipCopy.library, sub: partnershipCopy.librarySub },
+                    { icon: "🌎", label: partnershipCopy.languages, sub: partnershipCopy.languagesSub },
                   ].map((item) => (
                     <div key={item.label} className="flex items-center gap-4">
                       <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl flex-shrink-0">{item.icon}</div>
@@ -468,14 +503,14 @@ export default function Polyglot() {
                 <UoiaLogoMark size={48} />
                 <div>
                   <div className="font-black text-slate-900 text-lg">Universal One International Academy</div>
-                  <div className="text-slate-500 text-sm">Conkal, Mérida · universaloneacademy.com</div>
+                  <div className="text-slate-500 text-sm">{partnershipCopy.uoiaCommunity}</div>
                 </div>
               </div>
               <p className="text-slate-600 text-sm leading-relaxed max-w-sm">
-                UOIA provides the S.T.E.A.M. curriculum, campus environment, and international learning community. The Polyglot pathway adds daily language learning to the UOIA experience through LIOTA’s language-specialist educational team.
+                {partnershipCopy.uoiaDescription}
               </p>
               <div className="flex flex-wrap gap-2">
-                {["STEAM Curriculum", "Campus Life", "Academic Framework", "Enrollment"].map(tag => (
+                {partnershipCopy.uoiaTags.map(tag => (
                   <span key={tag} className="bg-teal-50 text-teal-700 border border-teal-200 text-xs font-semibold px-3 py-1 rounded-full">{tag}</span>
                 ))}
               </div>
@@ -488,7 +523,7 @@ export default function Polyglot() {
                 <Heart className="w-5 h-5 text-white" />
               </div>
               <div className="w-px h-12 bg-gradient-to-b from-red-300 to-teal-300 hidden lg:block" />
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Partnership</span>
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">{partnershipCopy.partnership}</span>
             </div>
 
             {/* LIOTA side */}
@@ -501,10 +536,10 @@ export default function Polyglot() {
                 </div>
               </div>
               <p className="text-slate-600 text-sm leading-relaxed max-w-sm">
-                LIOTA delivers the English, Spanish, Portuguese, and French language classes in this partnership. LIOTA reports 15+ years of language-learning experience, 500+ learners, and 95% satisfaction; the figures are LIOTA partner data, not UOIA results.
+                {partnershipCopy.liotaDescription}
               </p>
               <div className="flex flex-wrap gap-2 justify-center lg:justify-end">
-                {["English", "Spanish", "Portuguese", "French"].map(tag => (
+                {partnershipCopy.liotaTags.map(tag => (
                   <span key={tag} className="bg-red-50 text-red-700 border border-red-200 text-xs font-semibold px-3 py-1 rounded-full">{tag}</span>
                 ))}
               </div>
