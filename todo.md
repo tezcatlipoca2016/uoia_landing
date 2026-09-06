@@ -663,6 +663,12 @@
 - [x] Add the Online Academy as an easy-to-select admissions pathway without disrupting Mérida or residency choices
 - [x] Update approved public program references and validate the bilingual admissions flow, then save the update
 
+## Sprint: Homepage Visual-and-Data Rhythm
+- [x] Reorder the homepage so its strongest authentic image sections alternate with verified learning-proof/data sections
+- [x] Place the two-hour academic results section before the UOIA Seeker mascot feature
+- [x] Preserve admissions calls to action, bilingual behavior, official social links, and all existing homepage content
+- [x] Verify the reorganized desktop and mobile content hierarchy, add regression coverage, and save the update
+
 ## Sprint: Polyglot Translation Completion
 - [x] Localize the remaining Polyglot hero metric labels and partnership-card sublabels
 - [x] Audit every remaining visible Polyglot string in Spanish mode and add regression coverage for a complete bilingual page

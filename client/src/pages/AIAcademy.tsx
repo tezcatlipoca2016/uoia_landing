@@ -278,6 +278,23 @@ export default function AIAcademy() {
     ["Pausa de transición", "Prepárate para la siguiente sesión."],
     ["Idiomas (Políglota)", "Español, inglés o un tercer idioma con el apoyo del currículo LIOTA."],
   ] : morningSchedule.map((session) => [session.subject, session.desc]);
+  const activeOnlineFeatures = isSpanish ? [
+    { icon: Wifi, title: "Clases virtuales en vivo", desc: "Sesiones en tiempo real con el mismo equipo docente, no videos pregrabados." },
+    { icon: Users, title: "Acompañamiento del equipo en línea", desc: "Coordinadores, tutores y consejeros disponibles durante la jornada." },
+    { icon: Globe, title: "Cohortes globales", desc: "Aprende con estudiantes de distintos lugares en salas de proyectos y optativas compartidas." },
+    { icon: Star, title: "Mismo currículo", desc: "Los bloques de enfoque y las optativas están disponibles también en línea." },
+    { icon: Clock, title: "Horarios flexibles", desc: "Coordinación consciente de zonas horarias para familias en distintas regiones." },
+    { icon: Cpu, title: "Herramientas de aprendizaje con IA", desc: "Apoyos de IA personalizados que se ajustan al ritmo y estilo de aprendizaje de cada estudiante." },
+  ] : onlineFeatures;
+  const dailyBlocks = isSpanish ? [
+    { time: "8:00 AM – 10:00 AM", title: "Bloque central con IA", color: "from-blue-500 to-indigo-600", icon: "🧠", items: ["Matemáticas (20 min)", "Lectura (20 min)", "Mecanografía (20 min)", "Escritura (20 min)", "Idiomas (20 min)", "3 pausas de 5 min"] },
+    { time: "10:00 AM – 10:30 AM", title: "Recreo y nutrición", color: "from-green-500 to-teal-500", icon: "🌿", items: ["Juego al aire libre", "Refrigerio saludable", "Tiempo social", "Movimiento y ejercicio"] },
+    { time: "10:30 AM – 2:30 PM", title: "Talleres S.T.E.A.M.", color: "from-orange-500 to-red-600", icon: "⚡", items: ["Elige tus optativas", "Aprendizaje basado en proyectos", "Colaboración en equipo", "Docentes especialistas", "Entregables reales"] },
+  ] : [
+    { time: "8:00 AM – 10:00 AM", title: "AI Core Block", color: "from-blue-500 to-indigo-600", icon: "🧠", items: ["Math (20 min)", "Reading (20 min)", "Typing (20 min)", "Writing (20 min)", "Languages (20 min)", "3 × 5-min breaks"] },
+    { time: "10:00 AM – 10:30 AM", title: "Recess & Nutrition", color: "from-green-500 to-teal-500", icon: "🌿", items: ["Outdoor play", "Healthy snack", "Social time", "Movement & exercise"] },
+    { time: "10:30 AM – 2:30 PM", title: "STEAM Workshops", color: "from-orange-500 to-red-600", icon: "⚡", items: ["Choose your electives", "Project-based learning", "Team collaboration", "Expert instructors", "Real deliverables"] },
+  ];
 
   return (
     <div className="min-h-screen bg-white">
@@ -451,14 +468,14 @@ export default function AIAcademy() {
           >
             <div className="inline-flex items-center gap-2 text-orange-600 uppercase text-sm font-bold tracking-widest mb-4">
               <Zap className="w-5 h-5" />
-              Afternoon Block
+              {isSpanish ? "Bloque de la tarde" : "Afternoon Block"}
             </div>
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              4 Hours of{" "}
+              {isSpanish ? "4 horas de " : "4 Hours of "}
               <span className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">STEAM Workshops</span>
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Every student chooses what they love. No forced curriculum — just deep, joyful learning that builds real-world skills.
+              {isSpanish ? "Cada estudiante elige lo que le entusiasma. Sin una ruta única impuesta: aprendizaje profundo y significativo que desarrolla habilidades para el mundo real." : "Every student chooses what they love. No forced curriculum — just deep, joyful learning that builds real-world skills."}
             </p>
           </motion.div>
 
@@ -472,8 +489,8 @@ export default function AIAcademy() {
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-white font-black text-sm shadow-lg">K–5</div>
               <div>
-                <h3 className="text-2xl font-black text-gray-900">Elementary — 6-Week Rotation Wheel</h3>
-                <p className="text-gray-500 text-sm">Every 6 weeks students rotate to a new elective, getting broad exposure to all subjects before choosing a focus.</p>
+                <h3 className="text-2xl font-black text-gray-900">{isSpanish ? "Primaria — rueda de rotación de 6 semanas" : "Elementary — 6-Week Rotation Wheel"}</h3>
+                <p className="text-gray-500 text-sm">{isSpanish ? "Cada 6 semanas, el alumnado rota a una nueva optativa para conocer distintas áreas antes de elegir un enfoque." : "Every 6 weeks students rotate to a new elective, getting broad exposure to all subjects before choosing a focus."}</p>
               </div>
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
@@ -492,7 +509,7 @@ export default function AIAcademy() {
             </div>
             <div className="mt-4 flex items-center gap-2 text-sm text-gray-500 bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-3">
               <span className="text-xl">🔄</span>
-              <span><strong>Rotation model:</strong> Elementary students experience every subject over the school year, discovering what sparks their passion before committing to a track.</span>
+              <span><strong>{isSpanish ? "Modelo de rotación:" : "Rotation model:"}</strong> {isSpanish ? "Durante el ciclo escolar, el alumnado de primaria conoce cada área y descubre qué despierta su interés antes de elegir una ruta." : "Elementary students experience every subject over the school year, discovering what sparks their passion before committing to a track."}</span>
             </div>
           </motion.div>
 
@@ -506,8 +523,8 @@ export default function AIAcademy() {
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-teal-500 to-blue-600 flex items-center justify-center text-white font-black text-sm shadow-lg">6–8</div>
               <div>
-                <h3 className="text-2xl font-black text-gray-900">Middle School — Student-Selected Electives</h3>
-                <p className="text-gray-500 text-sm">Students choose 2–3 electives per semester based on their interests. Deep dives, not surface exposure.</p>
+                <h3 className="text-2xl font-black text-gray-900">{isSpanish ? "Secundaria — optativas elegidas por el estudiante" : "Middle School — Student-Selected Electives"}</h3>
+                <p className="text-gray-500 text-sm">{isSpanish ? "El alumnado elige de 2 a 3 optativas por semestre según sus intereses. Profundización, no solo una introducción." : "Students choose 2–3 electives per semester based on their interests. Deep dives, not surface exposure."}</p>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -558,8 +575,8 @@ export default function AIAcademy() {
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center text-white font-black text-sm shadow-lg">9–12</div>
               <div>
-                <h3 className="text-2xl font-black text-gray-900">High School — Student-Selected Electives</h3>
-                <p className="text-gray-500 text-sm">Advanced tracks with real portfolio outcomes. Students graduate with work that speaks for itself.</p>
+                <h3 className="text-2xl font-black text-gray-900">{isSpanish ? "Preparatoria — optativas elegidas por el estudiante" : "High School — Student-Selected Electives"}</h3>
+                <p className="text-gray-500 text-sm">{isSpanish ? "Rutas avanzadas con portafolios reales. El alumnado egresa con trabajos que demuestran lo que puede hacer." : "Advanced tracks with real portfolio outcomes. Students graduate with work that speaks for itself."}</p>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -608,12 +625,12 @@ export default function AIAcademy() {
             viewport={{ once: true }}
           >
             <div className="text-6xl mb-4">📜</div>
-            <h3 className="text-3xl font-black mb-3">School Rule #1</h3>
+            <h3 className="text-3xl font-black mb-3">{isSpanish ? "Regla escolar #1" : "School Rule #1"}</h3>
             <p className="text-2xl font-bold text-white/90 max-w-2xl mx-auto">
-              "Students LOVE School."
+              {isSpanish ? "El alumnado AMA la escuela." : "Students LOVE School."}
             </p>
             <p className="text-white/80 mt-4 text-lg max-w-xl mx-auto">
-              Every class, every elective, every Pomodoro session is designed with one goal: to make students genuinely excited to come back tomorrow.
+              {isSpanish ? "Cada clase, optativa y sesión de enfoque se diseña con una meta: que el alumnado quiera regresar mañana con entusiasmo." : "Every class, every elective, every Pomodoro session is designed with one goal: to make students genuinely excited to come back tomorrow."}
             </p>
           </motion.div>
         </div>
@@ -631,14 +648,14 @@ export default function AIAcademy() {
           >
             <div className="inline-flex items-center gap-2 text-orange-600 uppercase text-sm font-bold tracking-widest mb-4">
               <Leaf className="w-5 h-5" />
-              Our Students in Action
+              {isSpanish ? "Nuestro alumnado en acción" : "Our Students in Action"}
             </div>
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
               STEAM{" "}
-              <span className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">Campus Life</span>
+              <span className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">{isSpanish ? "vida en el campus" : "Campus Life"}</span>
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Real photos from our Conkal campus — students learning, competing, and creating every day.
+              {isSpanish ? "Fotos reales de nuestro campus de Conkal: estudiantes que aprenden, compiten y crean cada día." : "Real photos from our Conkal campus — students learning, competing, and creating every day."}
             </p>
           </motion.div>
 
@@ -661,8 +678,8 @@ export default function AIAcademy() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-5">
-                <p className="text-white font-bold text-base">Chess &amp; Strategic Thinking</p>
-                <p className="text-white/75 text-sm">Tournament-level competition builds critical thinking.</p>
+                <p className="text-white font-bold text-base">{isSpanish ? "Ajedrez y pensamiento estratégico" : "Chess & Strategic Thinking"}</p>
+                <p className="text-white/75 text-sm">{isSpanish ? "La competencia de ajedrez fortalece el pensamiento crítico." : "Tournament-level competition builds critical thinking."}</p>
               </div>
             </motion.div>
 
@@ -678,8 +695,8 @@ export default function AIAcademy() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-5">
-                <p className="text-white font-bold text-base">Botany &amp; Environmental Science</p>
-                <p className="text-white/75 text-sm">Solarpunk principles in our school garden.</p>
+                <p className="text-white font-bold text-base">{isSpanish ? "Botánica y ciencias ambientales" : "Botany & Environmental Science"}</p>
+                <p className="text-white/75 text-sm">{isSpanish ? "Principios de sostenibilidad en nuestro jardín escolar." : "Solarpunk principles in our school garden."}</p>
               </div>
             </motion.div>
 
@@ -695,8 +712,8 @@ export default function AIAcademy() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-5">
-                <p className="text-white font-bold text-base">Music &amp; Band</p>
-                <p className="text-white/75 text-sm">Students form real bands and perform at school events.</p>
+                <p className="text-white font-bold text-base">{isSpanish ? "Música y banda" : "Music & Band"}</p>
+                <p className="text-white/75 text-sm">{isSpanish ? "El alumnado forma bandas y se presenta en eventos escolares." : "Students form real bands and perform at school events."}</p>
               </div>
             </motion.div>
           </motion.div>
@@ -721,17 +738,17 @@ export default function AIAcademy() {
           >
             <div className="inline-flex items-center gap-2 bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 px-4 py-2 rounded-full text-sm font-semibold mb-6">
               <Wifi className="w-4 h-4" />
-              Fully Online Available
+              {isSpanish ? "Disponible totalmente en línea" : "Fully Online Available"}
             </div>
             <div className="mx-auto mb-5 w-fit rounded-full border border-cyan-300/30 bg-cyan-400/10 px-4 py-2 text-sm font-black text-cyan-100">
               {isSpanish ? "4 horas diarias · US$199/mes" : "4 hours daily · US$199/month"} <span className="font-semibold text-cyan-200">· ≈ MX$3,400/{isSpanish ? "mes" : "month"}</span>
             </div>
             <h2 className="text-4xl lg:text-5xl font-black mb-4 text-white">
-              Learn From{" "}
-              <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">Anywhere in the World</span>
+              {isSpanish ? "Aprende desde " : "Learn From "}
+              <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">{isSpanish ? "cualquier lugar del mundo" : "Anywhere in the World"}</span>
             </h2>
             <p className="text-xl text-blue-100/80 max-w-2xl mx-auto">
-              Every class, every elective, and every Pomodoro session is available 100% online with a full dedicated support team.
+              {isSpanish ? "Cada clase, optativa y sesión de enfoque está disponible totalmente en línea, con un equipo de acompañamiento dedicado." : "Every class, every elective, and every Pomodoro session is available 100% online with a full dedicated support team."}
             </p>
           </motion.div>
 
@@ -742,7 +759,7 @@ export default function AIAcademy() {
             whileInView="animate"
             viewport={{ once: true }}
           >
-            {onlineFeatures.map((feature, idx) => (
+            {activeOnlineFeatures.map((feature, idx) => (
               <motion.div
                 key={idx}
                 variants={fadeInUp}
@@ -765,7 +782,7 @@ export default function AIAcademy() {
             viewport={{ once: true }}
           >
             <Button asChild size="lg" className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-bold text-lg px-10 shadow-lg shadow-cyan-500/30">
-              <a href="/apply">Apply for Online Enrollment <ArrowRight className="w-5 h-5 ml-2" /></a>
+              <a href="/apply">{isSpanish ? "Solicita inscripción en línea" : "Apply for Online Enrollment"} <ArrowRight className="w-5 h-5 ml-2" /></a>
             </Button>
           </motion.div>
         </div>
@@ -781,34 +798,12 @@ export default function AIAcademy() {
             viewport={{ once: true }}
           >
             <div className="text-center mb-12">
-              <h2 className="text-4xl font-black mb-4">A Full Day at <span className="text-blue-600">AI Academy</span></h2>
-              <p className="text-gray-600 text-lg">From morning focus to afternoon passion projects — every minute is intentional.</p>
+              <h2 className="text-4xl font-black mb-4">{isSpanish ? "Un día completo en la " : "A Full Day at "}<span className="text-blue-600">{isSpanish ? "Academia de IA" : "AI Academy"}</span></h2>
+              <p className="text-gray-600 text-lg">{isSpanish ? "Desde el enfoque de la mañana hasta los proyectos de la tarde: cada minuto tiene un propósito." : "From morning focus to afternoon passion projects — every minute is intentional."}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                {
-                  time: "8:00 AM – 10:00 AM",
-                  title: "AI Core Block",
-                  color: "from-blue-500 to-indigo-600",
-                  icon: "🧠",
-                  items: ["Math (20 min)", "Reading (20 min)", "Typing (20 min)", "Writing (20 min)", "Languages (20 min)", "3 × 5-min breaks"],
-                },
-                {
-                  time: "10:00 AM – 10:30 AM",
-                  title: "Recess & Nutrition",
-                  color: "from-green-500 to-teal-500",
-                  icon: "🌿",
-                  items: ["Outdoor play", "Healthy snack", "Social time", "Movement & exercise"],
-                },
-                {
-                  time: "10:30 AM – 2:30 PM",
-                  title: "STEAM Workshops",
-                  color: "from-orange-500 to-red-600",
-                  icon: "⚡",
-                  items: ["Choose your electives", "Project-based learning", "Team collaboration", "Expert instructors", "Real deliverables"],
-                },
-              ].map((block, idx) => (
+              {dailyBlocks.map((block, idx) => (
                 <motion.div
                   key={idx}
                   className="rounded-2xl overflow-hidden shadow-lg border border-gray-100"
@@ -850,7 +845,7 @@ export default function AIAcademy() {
               <div>
                 <div className="inline-flex items-center gap-2 text-yellow-600 uppercase text-sm font-bold tracking-widest mb-4">
                   <Star className="w-5 h-5" />
-                  Student Engagement Platform
+                  {isSpanish ? "Plataforma de participación estudiantil" : "Student Engagement Platform"}
                 </div>
                 <h2 className="text-4xl lg:text-5xl font-black mb-6 leading-tight">
                   Uni1{" "}
@@ -864,19 +859,19 @@ export default function AIAcademy() {
                   </a>
                 </h2>
                 <p className="text-gray-600 text-lg leading-relaxed mb-6">
-                  Every student at Universal One earns <strong>Stars</strong> — our school-wide reward currency that recognizes effort, achievement, and great character. Stars are tracked in real time through the <strong>Uni1 Stars Timeback</strong> platform, visible to students, parents, and teachers at all times.
+                  {isSpanish ? <>Cada estudiante de Universal One gana <strong>Estrellas</strong>, nuestra moneda escolar de reconocimiento al esfuerzo, los logros y el buen carácter. Las Estrellas se registran en tiempo real mediante la plataforma <strong>Uni1 Stars Timeback</strong>, visible para estudiantes, familias y docentes.</> : <>Every student at Universal One earns <strong>Stars</strong> — our school-wide reward currency that recognizes effort, achievement, and great character. Stars are tracked in real time through the <strong>Uni1 Stars Timeback</strong> platform, visible to students, parents, and teachers at all times.</>}
                 </p>
                 <p className="text-gray-600 leading-relaxed mb-8">
-                  Parents have their own portal to monitor their child's star balance, view activity logs, and even add or remove stars from home — reinforcing the same values at school and at home. Teachers award stars for completing Pomodoro sessions, excellent work, helping classmates, and demonstrating the school's core values.
+                  {isSpanish ? "Las familias tienen su propio portal para seguir el saldo de Estrellas, revisar la actividad y acompañar los mismos valores desde casa. El equipo docente reconoce sesiones de enfoque completadas, trabajo destacado, ayuda a compañeros y la práctica de los valores escolares." : "Parents have their own portal to monitor their child's star balance, view activity logs, and even add or remove stars from home — reinforcing the same values at school and at home. Teachers award stars for completing Pomodoro sessions, excellent work, helping classmates, and demonstrating the school's core values."}
                 </p>
                 <div className="flex flex-wrap gap-3 mb-8">
                   {[
-                    { emoji: "⭐", label: "Earn Stars Daily" },
-                    { emoji: "👨‍👩‍👧", label: "Parent Portal" },
-                    { emoji: "📊", label: "Live Tracking" },
-                    { emoji: "🎁", label: "Redeem Rewards" },
-                    { emoji: "🏫", label: "Teacher Dashboard" },
-                    { emoji: "🏠", label: "Home + School Sync" },
+                      { emoji: "⭐", label: isSpanish ? "Gana Estrellas cada día" : "Earn Stars Daily" },
+                      { emoji: "👨‍👩‍👧", label: isSpanish ? "Portal familiar" : "Parent Portal" },
+                      { emoji: "📊", label: isSpanish ? "Seguimiento en vivo" : "Live Tracking" },
+                      { emoji: "🎁", label: isSpanish ? "Canjea recompensas" : "Redeem Rewards" },
+                      { emoji: "🏫", label: isSpanish ? "Panel docente" : "Teacher Dashboard" },
+                      { emoji: "🏠", label: isSpanish ? "Conexión hogar y escuela" : "Home + School Sync" },
                   ].map(f => (
                     <span key={f.label} className="flex items-center gap-1.5 bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm font-semibold px-3 py-1.5 rounded-full">
                       {f.emoji} {f.label}
@@ -890,7 +885,7 @@ export default function AIAcademy() {
                   className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-yellow-500/30 transition-all hover:scale-105"
                 >
                   <Star className="w-5 h-5" />
-                  Open Stars Platform
+                  {isSpanish ? "Abrir plataforma de Estrellas" : "Open Stars Platform"}
                   <ArrowRight className="w-4 h-4" />
                 </a>
               </div>
@@ -899,7 +894,7 @@ export default function AIAcademy() {
               <div className="space-y-4">
                 <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-200 rounded-2xl p-6">
                   <h3 className="font-black text-gray-900 text-lg mb-3 flex items-center gap-2">
-                    <span className="text-2xl">⭐</span> How Students Earn Stars
+                    <span className="text-2xl">⭐</span> {isSpanish ? "Cómo gana Estrellas el alumnado" : "How Students Earn Stars"}
                   </h3>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     {[
@@ -920,7 +915,7 @@ export default function AIAcademy() {
 
                 <div className="bg-gradient-to-r from-red-50 to-orange-50 border-2 border-red-200 rounded-2xl p-6">
                   <h3 className="font-black text-gray-900 text-lg mb-3 flex items-center gap-2">
-                    <span className="text-2xl">⚠️</span> Accountability (Minus Stars)
+                    <span className="text-2xl">⚠️</span> {isSpanish ? "Responsabilidad (resta Estrellas)" : "Accountability (Minus Stars)"}
                   </h3>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     {[
@@ -937,7 +932,7 @@ export default function AIAcademy() {
                       </div>
                     ))}
                   </div>
-                  <p className="text-xs text-gray-500 mt-3">Parents can also deduct stars from the Parent Portal for behavior at home.</p>
+                  <p className="text-xs text-gray-500 mt-3">{isSpanish ? "Las familias también pueden registrar consecuencias desde el Portal Familiar para conductas en casa." : "Parents can also deduct stars from the Parent Portal for behavior at home."}</p>
                 </div>
               </div>
             </div>
@@ -954,17 +949,17 @@ export default function AIAcademy() {
           viewport={{ once: true }}
         >
           <h2 className="text-4xl lg:text-5xl font-black text-white mb-4">
-            Ready to Join the AI Academy?
+            {isSpanish ? "¿Listo para unirte a la Academia de IA?" : "Ready to Join the AI Academy?"}
           </h2>
           <p className="text-xl text-white/80 mb-8 max-w-2xl mx-auto">
-            Enrollment is open for in-person and online students. Secure your child's spot today.
+            {isSpanish ? "La inscripción está abierta para estudiantes presenciales y en línea. Comienza el camino de tu estudiante hoy." : "Enrollment is open for in-person and online students. Secure your child's spot today."}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
             <Button asChild size="lg" className="bg-white text-blue-700 hover:bg-gray-100 font-bold text-base shadow-lg">
-              <a href="/apply">Apply Now <ArrowRight className="w-5 h-5 ml-2" /></a>
+              <a href="/apply">{isSpanish ? "Solicitar ahora" : "Apply Now"} <ArrowRight className="w-5 h-5 ml-2" /></a>
             </Button>
             <Button asChild size="lg" className="bg-white/20 text-white hover:bg-white/30 border-2 border-white font-bold text-base">
-              <a href="/contact">Contact Admissions</a>
+              <a href="/contact">{isSpanish ? "Contactar a Admisiones" : "Contact Admissions"}</a>
             </Button>
           </div>
 
@@ -972,10 +967,10 @@ export default function AIAcademy() {
           <div className="max-w-2xl mx-auto bg-white/10 border-2 border-yellow-400/40 rounded-2xl p-8 backdrop-blur-sm">
             <div className="flex items-center justify-center gap-3 mb-4">
               <Star className="w-7 h-7 text-yellow-400" />
-              <h3 className="text-2xl font-black text-white">Already Enrolled?</h3>
+              <h3 className="text-2xl font-black text-white">{isSpanish ? "¿Ya estás inscrito?" : "Already Enrolled?"}</h3>
             </div>
             <p className="text-white/70 text-base mb-6">
-              Access your daily Pomodoro sessions, track your Stars, view your progress, and connect with your teachers — all inside the <strong className="text-yellow-300">Uni1 Stars Timeback</strong> platform. This is where the real learning happens every day.
+              {isSpanish ? <>Accede a tus sesiones diarias de enfoque, sigue tus Estrellas, revisa tu progreso y conéctate con tus docentes dentro de la plataforma <strong className="text-yellow-300">Uni1 Stars Timeback</strong>.</> : <>Access your daily Pomodoro sessions, track your Stars, view your progress, and connect with your teachers — all inside the <strong className="text-yellow-300">Uni1 Stars Timeback</strong> platform. This is where the real learning happens every day.</>}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
               <a
@@ -985,13 +980,13 @@ export default function AIAcademy() {
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-400 hover:to-orange-400 text-white font-black px-8 py-3 rounded-xl shadow-lg shadow-yellow-500/30 transition-all hover:scale-105 text-base"
               >
                 <Star className="w-5 h-5" />
-                Log In to Your Academy
+                {isSpanish ? "Entrar a tu Academia" : "Log In to Your Academy"}
                 <ArrowRight className="w-4 h-4" />
               </a>
-              <span className="text-white/40 text-sm">Opens in a new tab</span>
+              <span className="text-white/40 text-sm">{isSpanish ? "Se abre en una nueva pestaña" : "Opens in a new tab"}</span>
             </div>
             <p className="text-white/40 text-xs mt-4">
-              Not enrolled yet? <a href="/apply" className="text-teal-300 hover:underline">Apply for admission</a> to get your login credentials.
+              {isSpanish ? <>¿Aún no estás inscrito? <a href="/apply" className="text-teal-300 hover:underline">Solicita admisión</a> para recibir tus datos de acceso.</> : <>Not enrolled yet? <a href="/apply" className="text-teal-300 hover:underline">Apply for admission</a> to get your login credentials.</>}
             </p>
           </div>
         </motion.div>

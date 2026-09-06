@@ -389,15 +389,9 @@ export default function Home() {
       {/* ═══════════════════════════════════════════════════════════════════════
           VIDEO CAROUSEL — student & director testimonials
       ═══════════════════════════════════════════════════════════════════════ */}
-      <VideoCarousel />
-
-      <UOIASeekerFeature isSpanish={isSpanish} />
-
-      <SocialMediaHub isSpanish={isSpanish} />
-
-      <UniversityToursCarousel />
-
       <ProgramStats />
+
+      <VideoCarousel />
 
       {/* Future-ready family positioning */}
       <section id="family-pathways" className="relative overflow-hidden bg-slate-950 py-24 lg:py-32">
@@ -430,6 +424,8 @@ export default function Home() {
         </div>
       </section>
 
+      <UniversityToursCarousel />
+
       {/* Campus and flexible learning pathways */}
       <section className="relative overflow-hidden bg-gradient-to-br from-teal-50 via-white to-violet-50 py-24 lg:py-32">
         <div className="container relative z-10">
@@ -454,6 +450,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <UOIASeekerFeature isSpanish={isSpanish} />
 
       {/* ═══════════════════════════════════════════════════════════════════════
           FEATURED AI ACADEMY
@@ -487,6 +485,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <SocialMediaHub isSpanish={isSpanish} />
 
       {/* ═══════════════════════════════════════════════════════════════════════
           DAY IN THE LIFE — Pomodoro schedule preview
