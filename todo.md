@@ -644,3 +644,9 @@
 - [ ] Connect an authorized Instagram latest-media feed when account access is available, with a clear official-profile fallback until then
 - [x] Correct University Tours photo framing so portraits and heads are visible without distortion
 - [x] Verify desktop and mobile social-media freshness and carousel image framing, then save the update
+
+## Sprint: Compact Admissions Route Selection
+- [x] Move the Step 1 route-selection module higher in the admissions flow
+- [x] Move the Mérida tuition module directly under its route-selection heading for a shorter completion path
+- [x] Preserve the existing tuition reveal, scholarship, and student-form behavior across desktop and mobile
+- [x] Verify the refined admissions layout, add regression coverage, and save the update

@@ -383,6 +383,10 @@ export default function Apply() {
   });
 
   const selectedProgram = programsList?.find(p => p.id === selectedProgramId);
+  const meridaProgram = programsList?.find(p => p.location === "merida");
+  const selectMeridaPathway = () => {
+    if (meridaProgram) setSelectedProgramId(meridaProgram.id);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -677,22 +681,29 @@ export default function Apply() {
             })}
           </ol>
         </nav>
+        <section className="mb-6 flex flex-col gap-3 rounded-2xl border border-teal-300/20 bg-teal-400/5 p-4 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="flex items-center gap-2 text-xl font-black text-white">
+              <Globe className="h-5 w-5 text-teal-400" /> {copy.step}
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-white/60">{language === "es" ? "Primero elige la ruta de tu estudiante. No se solicita información personal ni pago en este paso." : "Choose your student's pathway first. No personal information or payment is requested at this step."}</p>
+          </div>
+          {selectedProgram && <Badge className="shrink-0 border-teal-300/30 bg-teal-400/15 px-3 py-1.5 text-teal-100">{copy.selected}: {selectedProgram.name}</Badge>}
+        </section>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Program Cards */}
         <div className="lg:col-span-1 space-y-4">
-          <h2 className="text-white font-bold text-xl mb-2 flex items-center gap-2">
-            <Globe className="w-5 h-5 text-teal-400" /> {copy.step}
-          </h2>
-          <p className="mb-4 text-sm leading-relaxed text-white/55">{language === "es" ? "Sin información personal ni pago en este paso." : "No personal information or payment is requested at this step."}</p>
-
           {/* Mérida School Year Tuition — prices revealed on selection */}
-          <section id="tuition" className="flex flex-col bg-gradient-to-br from-orange-500/20 to-yellow-500/20 border border-orange-400/40 rounded-2xl p-5">
-            <div className="flex items-center gap-2 mb-4">
+          <section id="tuition" className={`flex flex-col rounded-2xl border bg-gradient-to-br from-orange-500/20 to-yellow-500/20 p-4 transition-colors ${selectedProgram?.location === "merida" ? "border-teal-300 shadow-lg shadow-teal-500/10" : "border-orange-400/40"}`}>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2">
               <span className="text-2xl">🇲🇽</span>
               <div>
                 <div className="text-orange-300 font-bold text-sm">UNI1 Mérida School Year — 2026/2027</div>
                 <div className="text-white/45 text-xs">Conkal Campus · Mérida, Yucatán</div>
               </div>
+              </div>
+              {selectedProgram?.location === "merida" && <CheckCircle className="h-5 w-5 shrink-0 text-teal-300" />}
             </div>
 
             {/* Scholarship content appears after both tuition options */}
@@ -712,6 +723,7 @@ export default function Apply() {
                 type="button"
                 size="sm"
                 onClick={() => {
+                  selectMeridaPathway();
                   setScholarshipRequest(true);
                   document.getElementById("application-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
@@ -722,10 +734,10 @@ export default function Apply() {
             </div>
 
             <p className="order-1 text-white/65 text-xs leading-relaxed mb-3">
-              Choose an enrollment option to see monthly tuition. Both options include UOIA's bilingual STEAM curriculum, Polyglot language program, and campus activities.
+              {language === "es" ? "Elige la modalidad diurna o residencial para seleccionar Mérida como la ruta de tu estudiante." : "Choose the day or residential option to select Mérida as your student's pathway."}
             </p>
 
-            <Accordion type="single" collapsible className="order-2 flex flex-col gap-3">
+            <Accordion type="single" collapsible onValueChange={(value) => { if (value) selectMeridaPathway(); }} className="order-2 flex flex-col gap-3">
               <AccordionItem value="residential" className="order-2 rounded-xl border border-white/15 bg-white/5 px-3 last:border-b">
                 <AccordionTrigger className="py-3 hover:no-underline [&>svg]:text-orange-300">
                   <div className="pr-3">
@@ -767,7 +779,7 @@ export default function Apply() {
               Scholarships are awarded at acceptance. Start an application to request a personal scholarship review.
             </p>
           </section>
-          {programsList?.map(prog => (
+          {programsList?.filter(prog => prog.location !== "merida").map(prog => (
             <motion.div
               key={prog.id}
               whileHover={{ scale: 1.02 }}

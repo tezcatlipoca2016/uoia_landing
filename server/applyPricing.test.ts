@@ -29,4 +29,16 @@ describe("Mérida tuition presentation", () => {
     expect(applyPageSource).toContain("Tuition + student housing included");
     expect(applyPageSource).toContain("Housing not included");
   });
+
+  it("keeps the route heading above both columns and lets a Mérida tuition choice complete the pathway", () => {
+    const pathwayHeaderIndex = applyPageSource.indexOf('<section className="mb-6 flex flex-col gap-3 rounded-2xl');
+    const routeGridIndex = applyPageSource.indexOf('<div className="grid grid-cols-1 lg:grid-cols-3 gap-8">');
+
+    expect(pathwayHeaderIndex).toBeGreaterThan(-1);
+    expect(routeGridIndex).toBeGreaterThan(-1);
+    expect(pathwayHeaderIndex).toBeLessThan(routeGridIndex);
+    expect(applyPageSource).toContain('const selectMeridaPathway');
+    expect(applyPageSource).toContain('onValueChange={(value) => { if (value) selectMeridaPathway(); }}');
+    expect(applyPageSource).toContain('filter(prog => prog.location !== "merida")');
+  });
 });
