@@ -1,6 +1,7 @@
 import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { motion } from "framer-motion";
 import { ArrowRight, Bot, Users, BookOpen, Globe, Mic, Zap, Video, Star, Check, ExternalLink, GraduationCap, Languages, Award, Heart } from "lucide-react";
 
@@ -216,13 +217,47 @@ function UoiaLogoMark({ size = 40, className = "" }: { size?: number; className?
 // ─── COMPONENT ───────────────────────────────────────────────────────────────
 
 export default function Polyglot() {
+  const { language } = useLanguage();
+  const isSpanish = language === "es";
+  const heroCopy = isSpanish
+    ? {
+        partnership: "Alianza oficial:",
+        official: "Alianza oficial",
+        system: "Sistema de IA Polyglot de LIOTA · Impulsado por Language Institute of the Americas",
+        titleLead: "Cuatro idiomas.",
+        titleAccent: "Un futuro preparado para el mundo.",
+        overview: "El Programa Polyglot de Universal One Academy ofrece inglés, español, portugués y francés mediante una alianza de aprendizaje de idiomas con el",
+        overviewEnd: "y su equipo educativo especialista en idiomas.",
+        approach: "El enfoque publicado de LIOTA combina práctica digital personalizada, expresión oral y presentaciones activas, apoyo en grupos pequeños y opciones de aprendizaje presencial o en línea. UOIA integra ese aprendizaje de idiomas en una comunidad escolar internacional.",
+        enroll: "Inscríbete con LIOTA",
+        library: "Biblioteca de libros LIOTA",
+        languages: ["🇺🇸 Inglés", "🇲🇽 Español", "🇧🇷 Portugués", "🇫🇷 Francés"],
+        partnerReported: "Datos de socios reportados por LIOTA.",
+        partnerInfo: "Ver la información pública del programa de LIOTA.",
+      }
+    : {
+        partnership: "Official Partnership:",
+        official: "Official Partnership",
+        system: "LIOTA Polyglot AI System · Powered by Language Institute of the Americas",
+        titleLead: "Four languages.",
+        titleAccent: "A world-ready future.",
+        overview: "The Polyglot Program at Universal One Academy offers English, Spanish, Portuguese, and French through a language-learning partnership with the",
+        overviewEnd: "and its language-specialist educational team.",
+        approach: "LIOTA’s published approach combines personalized digital practice, active speaking and presentation, small-group support, and onsite or online learning options. UOIA brings that language learning into an international school community.",
+        enroll: "Enroll at LIOTA",
+        library: "LIOTA Book Library",
+        languages: ["🇺🇸 English", "🇲🇽 Spanish", "🇧🇷 Portuguese", "🇫🇷 French"],
+        partnerReported: "Partner data is reported by LIOTA.",
+        partnerInfo: "View LIOTA’s published program information.",
+      };
+
   return (
     <div className="min-h-screen bg-white">
       <NavBar />
 
       {/* ── PARTNERSHIP ANNOUNCEMENT BANNER ──────────────────────────────── */}
       <div className="bg-gradient-to-r from-[#e63946] via-[#c1121f] to-[#9d0208] text-white py-3 px-4 text-center text-sm font-semibold">
-        <span className="opacity-80">Official Partnership:</span>{" "}
+        <span className="opacity-80">{heroCopy.partnership}</span>{" "}
         <a href="https://universaloneacademy.com" className="underline underline-offset-2 hover:opacity-90">Universal One International Academy</a>
         {" "}×{" "}
         <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-90">Language Institute of the Americas (LIOTA)</a>
@@ -272,7 +307,7 @@ export default function Polyglot() {
             {/* Partnership pill */}
             <div className="flex items-center gap-1.5 bg-[#e63946]/20 border border-[#e63946]/40 text-red-300 px-3 py-1.5 rounded-full text-xs font-bold">
               <Heart className="w-3 h-3" />
-              Official Partnership
+              {heroCopy.official}
             </div>
           </motion.div>
 
@@ -284,16 +319,16 @@ export default function Polyglot() {
                 className="inline-flex items-center gap-2 bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 px-4 py-2 rounded-full text-sm font-semibold mb-6"
               >
                 <Globe className="w-4 h-4" />
-                LIOTA Polyglot AI System · Powered by Language Institute of the Americas
+                {heroCopy.system}
               </motion.div>
 
               <motion.h1
                 variants={fadeInUp}
                 className="text-5xl lg:text-6xl font-black text-white leading-tight mb-5"
               >
-                Four languages. {" "}
+                {heroCopy.titleLead}{" "}
                 <span className="bg-gradient-to-r from-cyan-400 to-yellow-400 bg-clip-text text-transparent">
-                  A world-ready future.
+                  {heroCopy.titleAccent}
                 </span>
               </motion.h1>
 
@@ -301,22 +336,22 @@ export default function Polyglot() {
                 variants={fadeInUp}
                 className="text-lg text-white/75 leading-relaxed mb-4 max-w-lg"
               >
-                The Polyglot Program at Universal One Academy offers English, Spanish, Portuguese, and French through a language-learning partnership with the{" "}
+                {heroCopy.overview}{" "}
                 <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="text-red-300 font-bold hover:text-red-200 underline underline-offset-2">
                   Language Institute of the Americas (LIOTA)
                 </a>{" "}
-                and its language-specialist educational team.
+                {heroCopy.overviewEnd}
               </motion.p>
               <motion.p
                 variants={fadeInUp}
                 className="text-base text-white/60 leading-relaxed mb-8 max-w-lg"
               >
-                LIOTA’s published approach combines personalized digital practice, active speaking and presentation, small-group support, and onsite or online learning options. UOIA brings that language learning into an international school community.
+                {heroCopy.approach}
               </motion.p>
 
               {/* Language pills */}
               <motion.div variants={fadeInUp} className="flex flex-wrap gap-2 mb-8">
-                {["🇺🇸 English", "🇲🇽 Spanish", "🇧🇷 Portuguese", "🇫🇷 French"].map((l) => (
+                {heroCopy.languages.map((l) => (
                   <span
                     key={l}
                     className="bg-white/10 border border-white/20 text-white px-4 py-1.5 rounded-full text-sm font-medium"
@@ -330,13 +365,13 @@ export default function Polyglot() {
               <motion.div variants={fadeInUp} className="flex flex-wrap gap-4 mb-10">
                 <Button asChild size="lg" className="bg-gradient-to-r from-[#e63946] to-[#c1121f] hover:from-[#c1121f] hover:to-[#9d0208] text-white font-bold shadow-lg shadow-red-500/30">
                   <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer">
-                    Enroll at LIOTA <ArrowRight className="w-5 h-5 ml-2" />
+                    {heroCopy.enroll} <ArrowRight className="w-5 h-5 ml-2" />
                   </a>
                 </Button>
                 <Button asChild size="lg" className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white font-bold">
                   <a href="https://liota.institute" target="_blank" rel="noopener noreferrer">
                     <BookOpen className="w-5 h-5 mr-2" />
-                    LIOTA Book Library
+                    {heroCopy.library}
                   </a>
                 </Button>
               </motion.div>
@@ -356,7 +391,7 @@ export default function Polyglot() {
                 ))}
               </motion.div>
               <motion.p variants={fadeInUp} className="mt-4 max-w-md text-xs leading-relaxed text-white/45">
-                Partner data is reported by LIOTA. <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white/75">View LIOTA’s published program information.</a>
+                {heroCopy.partnerReported} <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white/75">{heroCopy.partnerInfo}</a>
               </motion.p>
             </motion.div>
 

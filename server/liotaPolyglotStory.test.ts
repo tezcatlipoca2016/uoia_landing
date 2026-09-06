@@ -13,6 +13,14 @@ describe("LIOTA-led Polyglot story", () => {
     expect(polyglotPage).toContain("English, Spanish, Portuguese, and French");
   });
 
+  it("uses the active language setting for the priority partnership hero", () => {
+    expect(polyglotPage).toContain('const { language } = useLanguage()');
+    expect(polyglotPage).toContain('titleLead: "Cuatro idiomas."');
+    expect(polyglotPage).toContain('titleAccent: "Un futuro preparado para el mundo."');
+    expect(polyglotPage).toContain('partnership: "Alianza oficial:"');
+    expect(polyglotPage).toContain('partnerReported: "Datos de socios reportados por LIOTA."');
+  });
+
   it("keeps LIOTA partner statistics and program information clearly attributed", () => {
     expect(polyglotPage).toContain("LIOTA-reported learners");
     expect(polyglotPage).toContain("the figures are LIOTA partner data, not UOIA results");

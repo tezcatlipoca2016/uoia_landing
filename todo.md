@@ -633,3 +633,8 @@
 - [x] Localize Google administrator whitelist controls, guidance, confirmations, and role management
 - [x] Localize email-template management forms, category filters, metadata, confirmations, and feedback
 - [x] Add regression coverage for the translated internal CRM panels without changing staff permissions or email behavior
+
+## Sprint: Polyglot Partnership Hero Localization
+- [x] Add Spanish partnership, language-offering, partner-data, and call-to-action copy to the priority Polyglot hero
+- [x] Preserve explicit UOIA × LIOTA attribution and partner-data source context in both languages
+- [x] Add regression coverage and validate the bilingual hero without changing program facts
