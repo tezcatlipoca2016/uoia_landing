@@ -669,10 +669,20 @@
 - [x] Add a clear inquiry action without enabling purchase checkout or implying product availability beyond the supplied catalogue
 - [x] Add a public navigation entry, verify desktop and mobile layouts, test, and save the update
 
+## Sprint: Homepage Merchandise Preview
+- [x] Select a natural homepage placement for a compact LIOTA × UOIA merchandise module
+- [x] Add a responsive slider previewing three supplied products with a link to the full `/merch` catalogue
+- [x] Add regression coverage, verify desktop and mobile layouts, and publish the homepage update
+
 ## Sprint: Instagram and TikTok Content Visibility
 - [x] Review the current Instagram and TikTok presentation and retain only authentic UOIA social-media content
 - [x] Replace empty profile-link panels with responsive on-page visual highlights that direct families to the official Instagram and TikTok profiles
 - [x] Add regression coverage, verify the social layout on desktop and mobile, and save the update
+
+## Sprint: Social Highlight Interaction Refinements
+- [x] Add smooth, reduced-motion-safe hover feedback to Instagram and TikTok highlight cards
+- [x] Add a clear “View more” action for each platform that opens its official profile
+- [x] Extend regression coverage, verify the interaction polish, and publish the update
 
 ## Sprint: Homepage Visual-and-Data Rhythm
 - [x] Reorder the homepage so its strongest authentic image sections alternate with verified learning-proof/data sections

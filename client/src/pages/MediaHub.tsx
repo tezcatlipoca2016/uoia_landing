@@ -75,22 +75,25 @@ function VisualHighlights({ platform, profileUrl, profileHandle }: VisualHighlig
   const PlatformIcon = platform === "Instagram" ? Instagram : Music2;
   const accent = platform === "Instagram" ? "from-fuchsia-600 via-pink-600 to-orange-500" : "from-cyan-400 via-slate-100 to-pink-500";
   const badgeText = platform === "Instagram" ? "Instagram highlights" : "TikTok highlights";
+  const viewMoreLabel = `View more on ${platform}`;
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-3 gap-2" aria-label={`${platform} visual highlights`}>
         {highlights.map((highlight, index) => (
-          <a key={highlight.src} href={profileUrl} target="_blank" rel="noopener noreferrer" className="group relative aspect-[4/5] overflow-hidden rounded-xl bg-slate-900 focus:outline-none focus:ring-2 focus:ring-white" aria-label={`${highlight.label} — view ${platform} profile`}>
-            <img src={highlight.src} alt={highlight.alt} className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-transparent px-2 pb-2 pt-8"><p className="text-[10px] font-bold leading-tight text-white">{highlight.label}</p></div>
-            {index === 2 && <div className="absolute inset-0 grid place-items-center bg-slate-950/35 opacity-0 transition-opacity group-hover:opacity-100"><ExternalLink className="h-5 w-5 text-white" /></div>}
+          <a key={highlight.src} href={profileUrl} target="_blank" rel="noopener noreferrer" className="group relative aspect-[4/5] overflow-hidden rounded-xl bg-slate-900 shadow-sm transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:shadow-black/30 focus:outline-none focus:ring-2 focus:ring-white motion-reduce:transform-none motion-reduce:transition-none" aria-label={`${highlight.label} — view ${platform} profile`}>
+            <img src={highlight.src} alt={highlight.alt} className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.08] motion-reduce:transform-none motion-reduce:transition-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-white/10 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 motion-reduce:transition-none" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-transparent px-2 pb-2 pt-8"><p className="translate-y-1 text-[10px] font-bold leading-tight text-white transition-transform duration-300 ease-out group-hover:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none">{highlight.label}</p></div>
+            <div className="absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 motion-reduce:transition-none"><span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/60 bg-slate-950/75 text-white shadow-lg backdrop-blur-sm"><ExternalLink className="h-4 w-4" /></span></div>
           </a>
         ))}
       </div>
-      <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-center">
+      <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-center transition-colors duration-300 hover:border-white/25 motion-reduce:transition-none">
         <div className="flex items-center justify-center gap-2 text-sm font-black text-white"><PlatformIcon className={platform === "Instagram" ? "h-4 w-4 text-fuchsia-400" : "h-4 w-4 text-cyan-300"} /> {badgeText}</div>
         <p className="mt-1.5 text-xs leading-relaxed text-slate-400">A selection of authentic UOIA campus moments. Visit the official profile for the complete, current feed.</p>
-        <a href={profileUrl} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r ${accent} px-4 py-2.5 text-xs font-black text-white shadow-lg transition-transform hover:scale-[1.02]`}><PlatformIcon className="h-4 w-4" /> View {profileHandle} <ExternalLink className="h-3.5 w-3.5" /></a>
+        <a href={profileUrl} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r ${accent} px-4 py-2.5 text-xs font-black text-white shadow-lg transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-xl active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-slate-900 motion-reduce:transform-none motion-reduce:transition-none`}><PlatformIcon className="h-4 w-4" /> {viewMoreLabel} <ExternalLink className="h-3.5 w-3.5" /></a>
+        <p className="mt-2 text-[10px] font-semibold text-slate-500">{profileHandle}</p>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import Footer from "@/components/Footer";
 import CommunitySlideshow from "@/components/CommunitySlideshow";
+import HomeMerchSlider from "@/components/HomeMerchSlider";
 import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
 import ProgramStats from "@/components/ProgramStats";
@@ -425,6 +426,8 @@ export default function Home() {
       </section>
 
       <UniversityToursCarousel />
+
+      <HomeMerchSlider isSpanish={isSpanish} />
 
       {/* Campus and flexible learning pathways */}
       <section className="relative overflow-hidden bg-gradient-to-br from-teal-50 via-white to-violet-50 py-24 lg:py-32">

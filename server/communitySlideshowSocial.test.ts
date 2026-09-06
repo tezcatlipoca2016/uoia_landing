@@ -53,5 +53,9 @@ describe("authentic community slideshow and social media", () => {
     expect(mediaHubSource).toContain("Campus community");
     expect(mediaHubSource).toContain("Team spirit");
     expect(mediaHubSource).toContain('className="h-full w-full object-contain');
+    expect(mediaHubSource).toContain("View more on ${platform}");
+    expect(mediaHubSource).toContain("group-hover:scale-[1.08]");
+    expect(mediaHubSource).toContain("hover:-translate-y-1");
+    expect(mediaHubSource).toContain("motion-reduce:transition-none");
   });
 });
