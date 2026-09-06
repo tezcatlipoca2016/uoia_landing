@@ -472,7 +472,7 @@ export default function AIAcademy() {
             </div>
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
               {isSpanish ? "4 horas de " : "4 Hours of "}
-              <span className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">STEAM Workshops</span>
+              <span className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">{isSpanish ? "talleres S.T.E.A.M." : "STEAM Workshops"}</span>
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
               {isSpanish ? "Cada estudiante elige lo que le entusiasma. Sin una ruta única impuesta: aprendizaje profundo y significativo que desarrolla habilidades para el mundo real." : "Every student chooses what they love. No forced curriculum — just deep, joyful learning that builds real-world skills."}

@@ -51,6 +51,51 @@ const FEATURED_VIDEOS = [
   },
 ];
 
+const SOCIAL_VISUAL_HIGHLIGHTS = {
+  instagram: [
+    { src: "/manus-storage/WhatsAppImage2026-06-23at9.05.07PM_b5b5963b.jpeg", alt: "UOIA educator with students on the Mérida campus", label: "Campus community" },
+    { src: "/manus-storage/WhatsAppImage2026-06-22at2.58.23PM(1)_1d27fb78.jpeg", alt: "UOIA students creating with a hands-on classroom project", label: "Learning in action" },
+    { src: "/manus-storage/uni1vday_4dbc8069.jpg", alt: "UOIA students celebrating a community event", label: "Student moments" },
+  ],
+  tiktok: [
+    { src: "/manus-storage/740462135_1461814692647883_4355354669969808036_n_a96aba37.jpg", alt: "UOIA students playing football together", label: "Team spirit" },
+    { src: "/manus-storage/740343477_1461815379314481_5096174174334504212_n_9a838419.jpg", alt: "UOIA student community activity", label: "Campus life" },
+    { src: "/manus-storage/WhatsAppImage2026-07-16at4.59.47PM_aa048ef9.jpeg", alt: "UOIA students and educators enjoying campus life", label: "Community energy" },
+  ],
+};
+
+type VisualHighlightProps = {
+  platform: "Instagram" | "TikTok";
+  profileUrl: string;
+  profileHandle: string;
+};
+
+function VisualHighlights({ platform, profileUrl, profileHandle }: VisualHighlightProps) {
+  const highlights = platform === "Instagram" ? SOCIAL_VISUAL_HIGHLIGHTS.instagram : SOCIAL_VISUAL_HIGHLIGHTS.tiktok;
+  const PlatformIcon = platform === "Instagram" ? Instagram : Music2;
+  const accent = platform === "Instagram" ? "from-fuchsia-600 via-pink-600 to-orange-500" : "from-cyan-400 via-slate-100 to-pink-500";
+  const badgeText = platform === "Instagram" ? "Instagram highlights" : "TikTok highlights";
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-3 gap-2" aria-label={`${platform} visual highlights`}>
+        {highlights.map((highlight, index) => (
+          <a key={highlight.src} href={profileUrl} target="_blank" rel="noopener noreferrer" className="group relative aspect-[4/5] overflow-hidden rounded-xl bg-slate-900 focus:outline-none focus:ring-2 focus:ring-white" aria-label={`${highlight.label} — view ${platform} profile`}>
+            <img src={highlight.src} alt={highlight.alt} className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-transparent px-2 pb-2 pt-8"><p className="text-[10px] font-bold leading-tight text-white">{highlight.label}</p></div>
+            {index === 2 && <div className="absolute inset-0 grid place-items-center bg-slate-950/35 opacity-0 transition-opacity group-hover:opacity-100"><ExternalLink className="h-5 w-5 text-white" /></div>}
+          </a>
+        ))}
+      </div>
+      <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-center">
+        <div className="flex items-center justify-center gap-2 text-sm font-black text-white"><PlatformIcon className={platform === "Instagram" ? "h-4 w-4 text-fuchsia-400" : "h-4 w-4 text-cyan-300"} /> {badgeText}</div>
+        <p className="mt-1.5 text-xs leading-relaxed text-slate-400">A selection of authentic UOIA campus moments. Visit the official profile for the complete, current feed.</p>
+        <a href={profileUrl} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r ${accent} px-4 py-2.5 text-xs font-black text-white shadow-lg transition-transform hover:scale-[1.02]`}><PlatformIcon className="h-4 w-4" /> View {profileHandle} <ExternalLink className="h-3.5 w-3.5" /></a>
+      </div>
+    </div>
+  );
+}
+
 const PLATFORMS = [
   {
     name: "YouTube",
@@ -370,53 +415,11 @@ export default function MediaHub() {
                     )}
 
                     {platform.name === "Instagram" && (
-                      <div className="space-y-4">
-                        <div className={`rounded-2xl ${platform.bgLight} border ${platform.borderColor} p-6 text-center`}>
-                          <Instagram className={`w-10 h-10 ${platform.textColor} mx-auto mb-3`} />
-                          <p className="text-white font-semibold mb-1">@uone.international.academy</p>
-                          <p className="text-slate-400 text-sm mb-4">
-                            Daily campus life, STEAM projects, student achievements, and global adventures from our academies worldwide.
-                          </p>
-                          <a
-                            href={SOCIAL_LINKS.instagram}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 text-white px-6 py-2.5 rounded-xl font-semibold text-sm hover:opacity-90 transition-all"
-                          >
-                            <Instagram className="w-4 h-4" />
-                            Open Instagram Feed
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
-                        <p className="text-slate-500 text-xs text-center">
-                          Instagram's privacy policy requires visiting their platform directly to view the full feed.
-                        </p>
-                      </div>
+                      <VisualHighlights platform="Instagram" profileUrl={SOCIAL_LINKS.instagram} profileHandle="@uone.international.academy" />
                     )}
 
                     {platform.name === "TikTok" && (
-                      <div className="space-y-4">
-                        <div className={`rounded-2xl ${platform.bgLight} border ${platform.borderColor} p-6 text-center`}>
-                          <Music2 className={`w-10 h-10 ${platform.textColor} mx-auto mb-3`} />
-                          <p className="text-white font-semibold mb-1">@universaloneacademy</p>
-                          <p className="text-slate-400 text-sm mb-4">
-                            Short-form highlights of student life, athletic moments, language learning, and the vibrant energy of our global academy.
-                          </p>
-                          <a
-                            href={SOCIAL_LINKS.tiktok}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 bg-slate-800 border border-cyan-400/30 text-cyan-400 px-6 py-2.5 rounded-xl font-semibold text-sm hover:bg-slate-700 transition-all"
-                          >
-                            <Music2 className="w-4 h-4" />
-                            Open TikTok Profile
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
-                        <p className="text-slate-500 text-xs text-center">
-                          TikTok's privacy policy requires visiting their platform directly to view the full feed.
-                        </p>
-                      </div>
+                      <VisualHighlights platform="TikTok" profileUrl={SOCIAL_LINKS.tiktok} profileHandle="@universaloneacademy" />
                     )}
 
                     {platform.name === "YouTube" && (

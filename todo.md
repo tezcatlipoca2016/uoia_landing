@@ -130,7 +130,7 @@
 - [x] Build /polyglot public program page (LIOTA Institute books + Language Institute of the Americas)
 - [x] Verify /ai-academy includes morning focused blocks, afternoon S.T.E.A.M. electives, and a clear online-learning pathway
 - [x] Add both pages to NavBar Academy dropdown (implemented in the streamlined Programs grouping)
-- [ ] Add EN/ES translations for both new pages
+- [x] Add EN/ES translations for both new pages
 - [x] Add regression coverage for the complete AI Academy morning, electives, and online-learning pathway
 
 ## STEAM & Gamer Camps
@@ -662,6 +662,17 @@
 - [x] Display a clear MXN equivalent alongside the USD monthly tuition with an exchange-rate note
 - [x] Add the Online Academy as an easy-to-select admissions pathway without disrupting Mérida or residency choices
 - [x] Update approved public program references and validate the bilingual admissions flow, then save the update
+
+## Sprint: LIOTA × UOIA Merchandise Catalogue
+- [ ] Upload the supplied LIOTA and UOIA merchandise images to project-managed storage
+- [ ] Build a bilingual `/merch` catalogue page showing shirts at MX$250 and hats at MX$150
+- [ ] Add a clear inquiry action without enabling purchase checkout or implying product availability beyond the supplied catalogue
+- [ ] Add a public navigation entry, verify desktop and mobile layouts, test, and save the update
+
+## Sprint: Instagram and TikTok Content Visibility
+- [x] Review the current Instagram and TikTok presentation and retain only authentic UOIA social-media content
+- [x] Replace empty profile-link panels with responsive on-page visual highlights that direct families to the official Instagram and TikTok profiles
+- [x] Add regression coverage, verify the social layout on desktop and mobile, and save the update
 
 ## Sprint: Homepage Visual-and-Data Rhythm
 - [x] Reorder the homepage so its strongest authentic image sections alternate with verified learning-proof/data sections

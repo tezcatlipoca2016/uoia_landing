@@ -23,4 +23,12 @@ describe("AI Academy learning pathways", () => {
     expect(source).toContain("Learn From");
     expect(source).toContain("Apply for Online Enrollment");
   });
+
+  it("keeps the public academic and online-learning journey available in native Spanish", () => {
+    expect(source).toContain("Bloque de la tarde");
+    expect(source).toContain("talleres S.T.E.A.M.");
+    expect(source).toContain("Disponible totalmente en línea");
+    expect(source).toContain("Clases virtuales en vivo");
+    expect(source).toContain("¿Listo para unirte a la Academia de IA?");
+  });
 });

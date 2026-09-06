@@ -3,7 +3,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar, ShoppingBag } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const NAV_LINKS = [
@@ -43,6 +43,7 @@ const NAV_LINKS = [
     children: [
       { label: "Our Academy", href: "/about", icon: Users, desc: "Our mission, team, campuses, and story" },
       { label: "Gallery & Videos", href: "/media", icon: Camera, desc: "A look at UOIA learning and community life" },
+      { label: "LIOTA × UOIA Merch", href: "/merch", icon: ShoppingBag, desc: "Shirts and hats for our learning community" },
       { label: "News & Updates", href: "/blog", icon: BookOpen, desc: "Stories and updates from the academy" },
       { label: "Join Our Team", href: "/careers", icon: GraduationCap, desc: "Lead Learning Guide and educator opportunities" },
       { label: "Coach Training", href: "/international-coach-training", icon: GraduationCap, desc: "Professional ESL and STEAM development" },

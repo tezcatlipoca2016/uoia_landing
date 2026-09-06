@@ -43,6 +43,7 @@ import AdminSetup from "./pages/AdminSetup";
 import TrackSelection from "./pages/TrackSelection";
 import EnglishPlacement from "./pages/EnglishPlacement";
 import Careers from "./pages/Careers";
+import Merch from "./pages/Merch";
 import StaffGuard from "./components/StaffGuard";
 
 function Router() {
@@ -87,6 +88,7 @@ function Router() {
       <Route path={"/english-placement"} component={EnglishPlacement} />
       <Route path={"/english-level-check"} component={EnglishPlacement} />
       <Route path={"/careers"} component={Careers} />
+      <Route path={"/merch"} component={Merch} />
       {/* Student Journal */}
       <Route path={"/journal"} component={StudentJournal} />
       <Route path={"/journal/:id"} component={JournalEntry} />

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const slideshowSource = readFileSync(resolve(process.cwd(), "client/src/components/CommunitySlideshow.tsx"), "utf8");
 const socialSource = readFileSync(resolve(process.cwd(), "client/src/components/SocialMediaHub.tsx"), "utf8");
+const mediaHubSource = readFileSync(resolve(process.cwd(), "client/src/pages/MediaHub.tsx"), "utf8");
 const homeSource = readFileSync(resolve(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
 
 describe("authentic community slideshow and social media", () => {
@@ -39,5 +40,18 @@ describe("authentic community slideshow and social media", () => {
     expect(socialSource).not.toContain("My Kids start understanding");
     expect(homeSource).toContain("<CommunitySlideshow isSpanish={isSpanish} />");
     expect(homeSource).toContain("<SocialMediaHub isSpanish={isSpanish} />");
+  });
+
+  it("shows approved on-page Instagram and TikTok visual highlights with official profile links", () => {
+    expect(mediaHubSource).toContain("function VisualHighlights");
+    expect(mediaHubSource).toContain("SOCIAL_VISUAL_HIGHLIGHTS");
+    expect(mediaHubSource).toContain("https://www.tiktok.com/@universaloneacademy");
+    expect(mediaHubSource).toContain('platform="Instagram"');
+    expect(mediaHubSource).toContain('platform="TikTok"');
+    expect(mediaHubSource).toContain('aria-label={`${platform} visual highlights`}');
+    expect(mediaHubSource).toContain("Visit the official profile for the complete, current feed.");
+    expect(mediaHubSource).toContain("Campus community");
+    expect(mediaHubSource).toContain("Team spirit");
+    expect(mediaHubSource).toContain('className="h-full w-full object-contain');
   });
 });
