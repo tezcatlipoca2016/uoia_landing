@@ -19,6 +19,9 @@ describe("LIOTA-led Polyglot story", () => {
     expect(polyglotPage).toContain('titleAccent: "Un futuro preparado para el mundo."');
     expect(polyglotPage).toContain('partnership: "Alianza oficial:"');
     expect(polyglotPage).toContain('partnerReported: "Datos de socios reportados por LIOTA."');
+    expect(polyglotPage).toContain('magic: "Polyglot Magic de LIOTA"');
+    expect(polyglotPage).toContain('titleLead: "La ciencia detrás de"');
+    expect(polyglotPage).toContain('title: "Motor de personalización con IA"');
   });
 
   it("keeps LIOTA partner statistics and program information clearly attributed", () => {

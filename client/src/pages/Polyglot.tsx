@@ -285,6 +285,46 @@ export default function Polyglot() {
         languages: "Four UOIA languages",
         languagesSub: "English, Spanish, Portuguese, French",
       };
+  const methodCopy = isSpanish
+    ? {
+        magic: "Polyglot Magic de LIOTA",
+        magicSub: "La metodología detrás de la fluidez",
+        metrics: ["Estudiantes reportados por LIOTA", "Satisfacción reportada por LIOTA", "Años reportados por LIOTA", "Idiomas Polyglot de UOIA"],
+        access: "Acceso al aprendizaje LIOTA",
+        accessItems: [
+          { icon: "🏫", label: "Aprendizaje en el campus de UOIA", sub: "Comunidad de Mérida / Conkal" },
+          { icon: "💻", label: "Estudio flexible en línea", sub: "Aprendizaje de idiomas desde cualquier lugar" },
+          { icon: "🌐", label: "Información de la alianza", sub: "languageinstituteoftheamericas.com" },
+        ],
+        visit: "Visitar el sitio web de LIOTA",
+        label: "Metodología de LIOTA",
+        titleLead: "La ciencia detrás de",
+        titleAccent: "la fluidez",
+      }
+    : {
+        magic: "LIOTA Polyglot Magic",
+        magicSub: "The Methodology Behind Fluency",
+        metrics: ["LIOTA-reported learners", "LIOTA-reported satisfaction", "LIOTA-reported years", "UOIA Polyglot languages"],
+        access: "LIOTA learning access",
+        accessItems: [
+          { icon: "🏫", label: "UOIA campus learning", sub: "Mérida / Conkal community" },
+          { icon: "💻", label: "Flexible online study", sub: "Language learning from anywhere" },
+          { icon: "🌐", label: "Partner information", sub: "languageinstituteoftheamericas.com" },
+        ],
+        visit: "Visit LIOTA Website",
+        label: "LIOTA's Methodology",
+        titleLead: "The Science Behind",
+        titleAccent: "Fluency",
+      };
+  const localizedMethodSteps = isSpanish
+    ? [
+        { icon: "🤖", color: "bg-cyan-100", title: "Motor de personalización con IA", desc: "La IA adaptativa analiza el ritmo de aprendizaje, el acento y los puntos por fortalecer para crear una práctica diaria que evoluciona con cada estudiante." },
+        { icon: "💬", color: "bg-yellow-100", title: "Método de enseñanza comunicativa", desc: "El enfoque de enseñanza comunicativa prioriza el uso del idioma desde el primer día mediante conversación y práctica significativa." },
+        { icon: "🌐", color: "bg-purple-100", title: "Tutorías en vivo bajo demanda", desc: "Reserva sesiones individuales con hablantes nativos certificados y recibe retroalimentación sobre pronunciación, gramática y fluidez." },
+        { icon: "🔥", color: "bg-orange-100", title: "Sistema de retos y progreso", desc: "Los retos diarios, los puntos de experiencia y los logros ayudan a mantener una práctica constante a largo plazo." },
+        { icon: "🌱", color: "bg-green-100", title: "Contenido de inmersión cultural", desc: "Aprende con videos, pódcasts, noticias y literatura auténticos de comunidades que hablan el idioma." },
+      ]
+    : methodSteps;
 
   return (
     <div className="min-h-screen bg-white">
@@ -563,16 +603,16 @@ export default function Polyglot() {
                 <div className="flex items-center gap-3 mb-6">
                   <LiotaLogoMark size={40} />
                   <div>
-                    <div className="font-black text-lg">LIOTA Polyglot Magic</div>
-                    <div className="text-red-200 text-sm">The Methodology Behind Fluency</div>
+                    <div className="font-black text-lg">{methodCopy.magic}</div>
+                    <div className="text-red-200 text-sm">{methodCopy.magicSub}</div>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   {[
-                    { n: "500+", l: "LIOTA-reported learners" },
-                    { n: "95%", l: "LIOTA-reported satisfaction" },
-                    { n: "15+", l: "LIOTA-reported years" },
-                    { n: "4", l: "UOIA Polyglot languages" },
+                    { n: "500+", l: methodCopy.metrics[0] },
+                    { n: "95%", l: methodCopy.metrics[1] },
+                    { n: "15+", l: methodCopy.metrics[2] },
+                    { n: "4", l: methodCopy.metrics[3] },
                   ].map(s => (
                     <div key={s.l} className="bg-white/10 rounded-2xl p-4 text-center">
                       <div className="text-2xl font-black">{s.n}</div>
@@ -582,12 +622,8 @@ export default function Polyglot() {
                 </div>
               </div>
               <div className="bg-white p-6 flex flex-col gap-3">
-                <div className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">LIOTA learning access</div>
-                {[
-                  { icon: "🏫", label: "UOIA campus learning", sub: "Mérida / Conkal community" },
-                  { icon: "💻", label: "Flexible online study", sub: "Language learning from anywhere" },
-                  { icon: "🌐", label: "Partner information", sub: "languageinstituteoftheamericas.com" },
-                ].map(loc => (
+                <div className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">{methodCopy.access}</div>
+                {methodCopy.accessItems.map(loc => (
                   <div key={loc.label} className="flex items-center gap-3">
                     <span className="text-lg">{loc.icon}</span>
                     <div>
@@ -597,7 +633,7 @@ export default function Polyglot() {
                   </div>
                 ))}
                 <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center gap-1.5 text-[#e63946] text-sm font-bold hover:underline">
-                  Visit LIOTA Website <ExternalLink className="w-3.5 h-3.5" />
+                  {methodCopy.visit} <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
             </motion.div>
@@ -611,17 +647,17 @@ export default function Polyglot() {
             >
               <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 text-cyan-600 uppercase text-sm font-bold tracking-widest mb-4">
                 <Zap className="w-4 h-4" />
-                LIOTA's Methodology
+                {methodCopy.label}
               </motion.div>
               <motion.h2 variants={fadeInUp} className="text-4xl lg:text-5xl font-black text-slate-900 mb-10 leading-tight">
-                The Science Behind{" "}
+                {methodCopy.titleLead}{" "}
                 <span className="bg-gradient-to-r from-[#e63946] to-cyan-600 bg-clip-text text-transparent">
-                  Fluency
+                  {methodCopy.titleAccent}
                 </span>
               </motion.h2>
 
               <div className="flex flex-col gap-7">
-                {methodSteps.map((step, i) => (
+                {localizedMethodSteps.map((step, i) => (
                   <motion.div key={i} variants={fadeInUp} className="flex gap-5 items-start">
                     <div className={`w-12 h-12 rounded-2xl ${step.color} flex items-center justify-center text-2xl flex-shrink-0 shadow-sm`}>
                       {step.icon}
