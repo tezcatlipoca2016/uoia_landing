@@ -756,11 +756,17 @@ export default function Apply() {
                 </AccordionContent>
               </AccordionItem>
 
-              <AccordionItem value="day-student" className="order-1 rounded-xl border border-white/15 bg-white/5 px-3 last:border-b">
+              <AccordionItem value="day-student" className="order-1 rounded-xl border-2 border-teal-300/70 bg-teal-400/10 px-3 shadow-lg shadow-teal-500/10 last:border-b">
                 <AccordionTrigger className="py-3 hover:no-underline [&>svg]:text-orange-300">
-                  <div className="pr-3">
+                  <div className="pr-3 text-left">
+                    <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-teal-300 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-slate-950">
+                      <CheckCircle className="h-3 w-3" /> {language === "es" ? "La opción más elegida" : "Most families start here"}
+                    </div>
                     <div className="text-white text-sm font-black">🏫 UNI1 Mérida Campus — Day Student</div>
                     <div className="text-white/50 text-xs mt-1 font-normal">For students who commute from home · Housing not included</div>
+                    <div className="mt-2 text-xs font-black text-teal-200">
+                      {language === "es" ? "↓ Haz clic aquí para explorar gratis · MX$15,000/mes" : "↓ Click here to explore free · MX$15,000/month"}
+                    </div>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent className="pb-3">
@@ -771,6 +777,19 @@ export default function Apply() {
                     </div>
                     <p className="text-white/65 text-xs mt-1.5">Monthly academic tuition. Students attend campus each day and commute from home.</p>
                   </div>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      selectMeridaPathway();
+                      document.getElementById("application-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className="mt-3 w-full bg-teal-400 font-black text-slate-950 shadow-md hover:bg-teal-300"
+                  >
+                    {language === "es" ? "Haz clic aquí para explorar gratis" : "Click here to start exploring free"} <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                  <p className="mt-2 text-center text-[11px] font-semibold text-teal-100/80">
+                    {language === "es" ? "Sin pago ni información personal en este paso." : "No payment or personal information is needed at this step."}
+                  </p>
                 </AccordionContent>
               </AccordionItem>
             </Accordion>

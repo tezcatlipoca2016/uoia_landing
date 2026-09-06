@@ -651,6 +651,12 @@
 - [x] Preserve the existing tuition reveal, scholarship, and student-form behavior across desktop and mobile
 - [x] Verify the refined admissions layout, add regression coverage, and save the update
 
+## Sprint: Mérida Day-Student Free Exploration
+- [x] Make the MX$15,000 day-student option visibly recommended as the primary Mérida pathway
+- [x] Add a clear “click here / start free” indicator confirming that no payment or personal information is required to explore
+- [x] Preserve the existing route-selection, tuition, scholarship, and admissions-form behavior
+- [x] Verify the low-friction entry path, add regression coverage, and save the update
+
 ## Sprint: Polyglot Translation Completion
 - [x] Localize the remaining Polyglot hero metric labels and partnership-card sublabels
 - [x] Audit every remaining visible Polyglot string in Spanish mode and add regression coverage for a complete bilingual page

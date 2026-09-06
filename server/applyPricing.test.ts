@@ -41,4 +41,17 @@ describe("Mérida tuition presentation", () => {
     expect(applyPageSource).toContain('onValueChange={(value) => { if (value) selectMeridaPathway(); }}');
     expect(applyPageSource).toContain('filter(prog => prog.location !== "merida")');
   });
+
+  it("makes the MX$15,000 day-student option the visible free-exploration entry point", () => {
+    const dayStudentIndex = applyPageSource.indexOf('<AccordionItem value="day-student"');
+    const residentialIndex = applyPageSource.indexOf('<AccordionItem value="residential"');
+
+    expect(dayStudentIndex).toBeGreaterThan(-1);
+    expect(residentialIndex).toBeGreaterThan(-1);
+    expect(dayStudentIndex).toBeGreaterThan(residentialIndex);
+    expect(applyPageSource).toContain('Most families start here');
+    expect(applyPageSource).toContain('Click here to start exploring free');
+    expect(applyPageSource).toContain('No payment or personal information is needed at this step.');
+    expect(applyPageSource).toContain('document.getElementById("application-form")?.scrollIntoView');
+  });
 });
