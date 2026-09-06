@@ -232,6 +232,7 @@ export default function Polyglot() {
         enroll: "Inscríbete con LIOTA",
         library: "Biblioteca de libros LIOTA",
         languages: ["🇺🇸 Inglés", "🇲🇽 Español", "🇧🇷 Portugués", "🇫🇷 Francés"],
+        stats: ["Idiomas Polyglot", "Estudiantes reportados por LIOTA", "Años reportados por LIOTA", "Satisfacción reportada por LIOTA"],
         partnerReported: "Datos de socios reportados por LIOTA.",
         partnerInfo: "Ver la información pública del programa de LIOTA.",
       }
@@ -247,6 +248,7 @@ export default function Polyglot() {
         enroll: "Enroll at LIOTA",
         library: "LIOTA Book Library",
         languages: ["🇺🇸 English", "🇲🇽 Spanish", "🇧🇷 Portuguese", "🇫🇷 French"],
+        stats: ["Polyglot Languages", "LIOTA-Reported Learners", "LIOTA-Reported Years", "LIOTA-Reported Satisfaction"],
         partnerReported: "Partner data is reported by LIOTA.",
         partnerInfo: "View LIOTA’s published program information.",
       };
@@ -259,6 +261,7 @@ export default function Polyglot() {
         liotaDescription: "LIOTA imparte las clases de inglés, español, portugués y francés en esta alianza. LIOTA reporta más de 15 años de experiencia en aprendizaje de idiomas, más de 500 estudiantes y 95 % de satisfacción; estas cifras son datos de LIOTA, no resultados de UOIA.",
         liotaTags: ["Inglés", "Español", "Portugués", "Francés"],
         providedBy: "Equipo especialista en idiomas",
+        providedBySub: "Aprendizaje de idiomas dirigido por LIOTA",
         communication: "Comunicación activa",
         communicationSub: "Expresión oral, presentaciones y práctica",
         delivery: "Modalidad flexible",
@@ -276,6 +279,7 @@ export default function Polyglot() {
         liotaDescription: "LIOTA delivers the English, Spanish, Portuguese, and French language classes in this partnership. LIOTA reports 15+ years of language-learning experience, 500+ learners, and 95% satisfaction; the figures are LIOTA partner data, not UOIA results.",
         liotaTags: ["English", "Spanish", "Portuguese", "French"],
         providedBy: "Language specialist team",
+        providedBySub: "LIOTA-led language learning",
         communication: "Active communication",
         communicationSub: "Speaking, presentation, and practice",
         delivery: "Flexible delivery",
@@ -345,6 +349,50 @@ export default function Polyglot() {
         intro: "English, Spanish, Portuguese, and French are delivered by LIOTA’s language-specialist educational team as part of the UOIA Polyglot pathway.",
         offerings: languages,
       };
+  const tracksCopy = isSpanish
+    ? {
+        label: "Rutas de aprendizaje",
+        titleLead: "Una ruta para",
+        titleAccent: "cada estudiante",
+        intro: "Ya sea para una niña o niño, una persona profesional o una institución, LIOTA ofrece una ruta centrada en objetivos de aprendizaje concretos.",
+        deliveredBy: "Impartido por LIOTA",
+        items: [
+          { badge: "Ruta 1", title: "Jóvenes estudiantes (5–14 años)", desc: "Esta ruta combina aprendizaje basado en el juego, historias animadas y retos guiados para construir una base multilingüe sólida durante los años clave de adquisición del idioma.", features: ["Lecciones animadas adecuadas para la edad", "Panel de progreso para familias", "Entorno seguro y sin publicidad", "Alineado con el currículo S.T.E.A.M. de UOIA", "Módulo cultural de lengua maya"], gradient: "from-cyan-500 to-blue-600" },
+          { badge: "Ruta 2", title: "Estudiantes y profesionales (15+ años)", desc: "Para estudiantes de secundaria, universitarios y personas profesionales que necesitan habilidades reales de idioma para el éxito académico, el crecimiento profesional o la comunicación internacional.", features: ["Preparación de certificación alineada con MCER", "Vocabulario académico y profesional", "Sesiones con tutores en vivo", "Coach de escritura y expresión oral con IA", "Horario flexible y a tu propio ritmo"], gradient: "from-violet-500 to-purple-700" },
+          { badge: "Ruta 3", title: "Programas institucionales y escolares", desc: "Programas multilingües para escuelas, academias y organizaciones, con herramientas de integración curricular y acompañamiento para la gestión de cuentas.", features: ["Portal de gestión multiestudiante", "Apoyo para integración curricular", "Paneles para docentes y administración", "Opciones de identidad institucional", "Gestión de cuenta dedicada"], gradient: "from-emerald-500 to-teal-600" },
+        ],
+      }
+    : { label: "Learner Tracks", titleLead: "A Path for", titleAccent: "Every Learner", intro: "Whether you're a child, a professional, or an institution — LIOTA has a dedicated track built for your specific goals.", deliveredBy: "Delivered by LIOTA", items: tracks };
+  const libraryCopy = isSpanish
+    ? {
+        partner: "Socio de aprendizaje de idiomas de UOIA",
+        titleLead: "El lado académico:",
+        titleAccent: "libros y recursos",
+        body: "es el centro académico de la biblioteca de LIOTA con cuadernos profesionales, práctica de fluidez, guías de gramática y lecturas complementarias para estudiantes de todo el continente americano.",
+        resources: [{ icon: "📖", label: "Cuadernos de ESL", sub: "Inicial → C2" }, { icon: "✍️", label: "Guías de gramática", sub: "Estudio detallado de más de 300 páginas" }, { icon: "🌎", label: "Español y portugués", sub: "Clases de idiomas Polyglot" }, { icon: "🗣️", label: "Práctica de francés", sub: "Comunicación y cultura" }],
+        browse: "Explorar biblioteca LIOTA",
+        starter: "Obtener libro inicial gratuito",
+        books: [{ title: "Libro de gramática LIOTA, parte 2", level: "B2 · Inglés", price: "$14.99", color: "from-red-500 to-red-700" }, { title: "Libro de gramática LIOTA, parte 1", level: "B1 · Inglés", price: "$14.99", color: "from-orange-500 to-red-600" }, { title: "Libro inicial ESL", level: "Inicial · Gratis", price: "GRATIS", color: "from-teal-500 to-emerald-600" }, { title: "Libro ABC para preescolar", level: "Inicial · Inglés", price: "$4.99", color: "from-blue-500 to-indigo-600" }],
+      }
+    : { partner: "UOIA language-learning partner", titleLead: "The Academic Side:", titleAccent: "Books & Resources", body: "is the academic hub for LIOTA's complete library of professional workbooks, fluency drills, grammar guides, and supplementary readers — crafted for learners across the Americas.", resources: [{ icon: "📖", label: "ESL Workbooks", sub: "Starter → C2" }, { icon: "✍️", label: "Grammar Guides", sub: "300+ page deep dives" }, { icon: "🌎", label: "Spanish / Portuguese", sub: "Polyglot language classes" }, { icon: "🗣️", label: "French practice", sub: "Communication and culture" }], browse: "Browse LIOTA Library", starter: "Get Free Starter Book", books: [{ title: "LIOTA Grammar Book Pt. 2", level: "B2 · English", price: "$14.99", color: "from-red-500 to-red-700" }, { title: "LIOTA Grammar Book Pt. 1", level: "B1 · English", price: "$14.99", color: "from-orange-500 to-red-600" }, { title: "ESL Starter Book", level: "Starter · Free", price: "FREE", color: "from-teal-500 to-emerald-600" }, { title: "ABC Book for Kinder", level: "Starter · English", price: "$4.99", color: "from-blue-500 to-indigo-600" }] };
+  const featuresCopy = isSpanish
+    ? {
+        label: "Funciones de la plataforma",
+        titleLead: "Todo lo que necesitas para",
+        titleAccent: "avanzar con fluidez",
+        intro: "Las funciones se ofrecen a través de la plataforma LIOTA y se incluyen con el acceso de cada estudiante UOIA.",
+        items: [{ icon: "🤖", title: "Compañero de conversación con IA", desc: "Practica expresión oral con un tutor de IA que simula conversaciones y adapta la práctica a tu nivel." }, { icon: "🎤", title: "Coach de pronunciación con IA", desc: "El reconocimiento de voz analiza la pronunciación y propone ejercicios específicos para fortalecerla." }, { icon: "📚", title: "Biblioteca de libros LIOTA", desc: "Accede a la biblioteca digital de Language Institute of the Americas con textos, cuadernos y lecturas complementarias." }, { icon: "🌍", title: "Comunidad global de pares", desc: "Conecta con estudiantes de idiomas mediante intercambio de conversación, grupos de estudio y eventos culturales moderados." }, { icon: "📊", title: "Análisis de progreso", desc: "Los paneles detallados registran vocabulario, práctica oral, gramática y progreso del nivel MCER." }, { icon: "🎮", title: "Aprendizaje gamificado", desc: "Los puntos de experiencia, logros y retos diarios ayudan a sostener una práctica constante." }, { icon: "📱", title: "Diseño pensado para móvil", desc: "Estudia desde iOS, Android o navegador web, con opciones de aprendizaje flexible." }, { icon: "🏆", title: "Evaluaciones alineadas con MCER", desc: "Realiza evaluaciones alineadas con el MCER y recibe certificados digitales de la plataforma." }],
+      }
+    : { label: "Platform Features", titleLead: "Everything You Need to", titleAccent: "Become Fluent", intro: "All features are delivered through the LIOTA platform — included with every UOIA enrollment.", items: features };
+  const communityCopy = isSpanish
+    ? { label: "Comunidad global", titleLead: "Nunca aprendes", titleAccent: "a solas", bodyOne: "Únete a la comunidad global de LIOTA, con estudiantes de idiomas, hablantes nativos y embajadores culturales. Practica con personas reales, comparte tus avances y celebra logros en conjunto.", bodyTwo: "Desde clubes semanales de conversación hasta intercambio de idiomas y eventos culturales, LIOTA propone que el aprendizaje del idioma sea social y significativo.", join: "Unirse a la comunidad LIOTA", about: "Sobre UOIA + LIOTA", partnerInfo: "Información de la alianza LIOTA", partnerBody: "Explora directamente en el sitio oficial de LIOTA información sobre aprendizaje de idiomas, recursos y detalles vigentes del programa.", visit: "Visitar Language Institute of the Americas" }
+    : { label: "Global Community", titleLead: "You're Never Learning", titleAccent: "Alone", bodyOne: "Join the LIOTA global community of language learners, native speakers, and cultural ambassadors. Practice with real people, share your progress, and celebrate milestones together.", bodyTwo: "From weekly conversation clubs to language exchange partnerships and cultural events — LIOTA makes language learning a social, joyful experience.", join: "Join LIOTA Community", about: "About UOIA + LIOTA", partnerInfo: "LIOTA Partner Information", partnerBody: "Explore LIOTA’s language-learning information, resources, and current program details directly on the partner’s official website.", visit: "Visit Language Institute of the Americas" };
+  const pricingCopy = isSpanish
+    ? { label: "Precios · mediante LIOTA", titleLead: "Elige tu", titleAccent: "plan de aprendizaje", intro: "Planes flexibles para estudiantes individuales, familias e instituciones, gestionados mediante la plataforma LIOTA. El estudiantado UOIA recibe acceso especial como parte de su inscripción.", popular: "Más solicitado", tiers: [{ ...pricingTiers[0], name: "Inicial", period: "/ mes", desc: "Para estudiantes individuales que comienzan su camino multilingüe.", features: ["Acceso a 2 idiomas", "Compañero de conversación con IA", "Acceso a biblioteca digital LIOTA", "Panel de análisis de progreso", "Aplicación móvil incluida"], cta: "Comenzar prueba gratuita" }, { ...pricingTiers[1], name: "Polyglot Pro", period: "/ mes", desc: "Para estudiantes que quieren los cuatro idiomas y acceso a tutorías en vivo.", features: ["Cuatro idiomas desbloqueados", "4 tutorías en vivo / mes", "Biblioteca completa de LIOTA", "Preparación para certificación MCER", "Coaching de IA prioritario", "Modo sin conexión"], cta: "Obtener Polyglot Pro" }, { ...pricingTiers[2], name: "Institucional", price: "Personalizado", period: "precios", desc: "Para escuelas, academias y organizaciones con 10+ estudiantes.", features: ["Estudiantes sin límite", "Paneles para docentes y administración", "Herramientas de integración curricular", "Gestión de cuenta dedicada", "Opciones de identidad institucional", "Acceso a API"], cta: "Contáctanos" }] }
+    : { label: "Pricing · via LIOTA", titleLead: "Choose Your", titleAccent: "Learning Plan", intro: "Flexible plans for individual learners, families, and institutions — managed through the LIOTA platform. UOIA students receive special access as part of enrollment.", popular: "Most Popular", tiers: pricingTiers };
+  const finalCopy = isSpanish
+    ? { titleLead: "Tu futuro multilingüe", titleAccent: "comienza hoy", body: "Únete a estudiantes que desarrollan nuevos idiomas a través de la alianza Polyglot UOIA × LIOTA. Inscríbete en Universal One Academy y recibe acceso completo a la plataforma de idiomas LIOTA.", languages: ["🇺🇸 Inglés", "🇲🇽 Español", "🇧🇷 Portugués", "🇫🇷 Francés"], enroll: "Inscríbete con LIOTA", apply: "Inscríbete en UOIA", library: "Biblioteca de libros LIOTA", questions: "¿Preguntas? Escribe a" }
+    : { titleLead: "Your Multilingual Future", titleAccent: "Starts Today", body: "Join learners developing new languages through the UOIA × LIOTA Polyglot Partnership. Enroll at Universal One Academy and get full access to the LIOTA language platform.", languages: ["🇺🇸 English", "🇲🇽 Español", "🇧🇷 Português", "🇫🇷 Français"], enroll: "Enroll at LIOTA", apply: "Apply to UOIA", library: "LIOTA Book Library", questions: "Questions? Email" };
 
   return (
     <div className="min-h-screen bg-white">
@@ -474,10 +522,10 @@ export default function Polyglot() {
               {/* Stats */}
               <motion.div variants={fadeInUp} className="flex flex-wrap gap-8">
                 {[
-                  { num: "4", label: "Polyglot Languages" },
-                  { num: "500+", label: "LIOTA-Reported Learners" },
-                  { num: "15+", label: "LIOTA-Reported Years" },
-                  { num: "95%", label: "LIOTA-Reported Satisfaction" },
+                  { num: "4", label: heroCopy.stats[0] },
+                  { num: "500+", label: heroCopy.stats[1] },
+                  { num: "15+", label: heroCopy.stats[2] },
+                  { num: "95%", label: heroCopy.stats[3] },
                 ].map((s) => (
                   <div key={s.label} className="text-center">
                     <div className="text-3xl font-black text-cyan-400 leading-none">{s.num}</div>
@@ -518,7 +566,7 @@ export default function Polyglot() {
                 {/* Body: what LIOTA provides */}
                 <div className="px-8 py-6 space-y-4">
                   {[
-                    { icon: "👩‍🏫", label: partnershipCopy.providedBy, sub: "LIOTA-led language learning" },
+                    { icon: "👩‍🏫", label: partnershipCopy.providedBy, sub: partnershipCopy.providedBySub },
                     { icon: "💬", label: partnershipCopy.communication, sub: partnershipCopy.communicationSub },
                     { icon: "💻", label: partnershipCopy.delivery, sub: partnershipCopy.deliverySub },
                     { icon: "📚", label: partnershipCopy.library, sub: partnershipCopy.librarySub },
@@ -761,21 +809,21 @@ export default function Polyglot() {
           >
             <div className="inline-flex items-center gap-2 text-violet-600 uppercase text-sm font-bold tracking-widest mb-4">
               <Users className="w-4 h-4" />
-              Learner Tracks
+              {tracksCopy.label}
             </div>
             <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mb-4">
-              A Path for{" "}
+              {tracksCopy.titleLead}{" "}
               <span className="bg-gradient-to-r from-violet-600 to-purple-700 bg-clip-text text-transparent">
-                Every Learner
+                {tracksCopy.titleAccent}
               </span>
             </h2>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">
-              Whether you're a child, a professional, or an institution — LIOTA has a dedicated track built for your specific goals.
+              {tracksCopy.intro}
             </p>
           </motion.div>
 
           <div className="flex flex-col gap-10">
-            {tracks.map((track, i) => (
+            {tracksCopy.items.map((track, i) => (
               <motion.div
                 key={i}
                 className="bg-white rounded-3xl shadow-lg overflow-hidden grid grid-cols-1 lg:grid-cols-2"
@@ -792,7 +840,7 @@ export default function Polyglot() {
                   <GraduationCap className="w-20 h-20 text-white opacity-30" />
                   <div className="flex items-center gap-2 bg-white/20 rounded-xl px-4 py-2">
                     <LiotaLogoMark size={24} />
-                    <span className="text-white text-xs font-bold">Delivered by LIOTA</span>
+                    <span className="text-white text-xs font-bold">{tracksCopy.deliveredBy}</span>
                   </div>
                 </div>
                 {/* Content */}
@@ -827,25 +875,22 @@ export default function Polyglot() {
                 <LiotaLogoMark size={48} />
                 <div>
                   <div className="text-white font-black text-xl">LIOTA Institute</div>
-                  <div className="text-white/50 text-sm">UOIA language-learning partner</div>
+                  <div className="text-white/50 text-sm">{libraryCopy.partner}</div>
                 </div>
               </div>
               <h2 className="text-4xl font-black text-white mb-5 leading-tight">
-                The Academic Side:{" "}
+                {libraryCopy.titleLead}{" "}
                 <span className="bg-gradient-to-r from-yellow-400 to-orange-400 bg-clip-text text-transparent">
-                  Books & Resources
+                  {libraryCopy.titleAccent}
                 </span>
               </h2>
               <p className="text-white/70 text-base leading-relaxed mb-6">
                 <a href="https://liota.institute" target="_blank" rel="noopener noreferrer" className="text-yellow-300 font-bold hover:text-yellow-200 underline underline-offset-2">liota.institute</a>{" "}
-                is the academic hub for LIOTA's complete library of professional workbooks, fluency drills, grammar guides, and supplementary readers — crafted for learners across the Americas.
+                {libraryCopy.body}
               </p>
               <div className="grid grid-cols-2 gap-4 mb-8">
                 {[
-                  { icon: "📖", label: "ESL Workbooks", sub: "Starter → C2" },
-                  { icon: "✍️", label: "Grammar Guides", sub: "300+ page deep dives" },
-                  { icon: "🌎", label: "Spanish / Portuguese", sub: "Polyglot language classes" },
-                  { icon: "🗣️", label: "French practice", sub: "Communication and culture" },
+                  ...libraryCopy.resources,
                 ].map(item => (
                   <div key={item.label} className="bg-white/10 rounded-2xl p-4 flex items-start gap-3">
                     <span className="text-2xl">{item.icon}</span>
@@ -860,12 +905,12 @@ export default function Polyglot() {
                 <Button asChild size="lg" className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white font-bold">
                   <a href="https://liota.institute" target="_blank" rel="noopener noreferrer">
                     <BookOpen className="w-5 h-5 mr-2" />
-                    Browse LIOTA Library
+                    {libraryCopy.browse}
                   </a>
                 </Button>
                 <Button asChild size="lg" className="bg-white/10 border border-white/20 text-white hover:bg-white/20 font-semibold">
                   <a href="https://liota.institute" target="_blank" rel="noopener noreferrer">
-                    Get Free Starter Book
+                    {libraryCopy.starter}
                   </a>
                 </Button>
               </div>
@@ -877,12 +922,7 @@ export default function Polyglot() {
               viewport={{ once: true }}
               className="grid grid-cols-2 gap-4"
             >
-              {[
-                { title: "LIOTA Grammar Book Pt. 2", level: "B2 · English", price: "$14.99", color: "from-red-500 to-red-700" },
-                { title: "LIOTA Grammar Book Pt. 1", level: "B1 · English", price: "$14.99", color: "from-orange-500 to-red-600" },
-                { title: "ESL Starter Book", level: "Starter · Free", price: "FREE", color: "from-teal-500 to-emerald-600" },
-                { title: "ABC Book for Kinder", level: "Starter · English", price: "$4.99", color: "from-blue-500 to-indigo-600" },
-              ].map((book, i) => (
+              {libraryCopy.books.map((book, i) => (
                 <motion.a
                   key={i}
                   href="https://liota.institute"
@@ -914,16 +954,16 @@ export default function Polyglot() {
           >
             <div className="inline-flex items-center gap-2 text-cyan-600 uppercase text-sm font-bold tracking-widest mb-4">
               <Star className="w-4 h-4" />
-              Platform Features
+              {featuresCopy.label}
             </div>
             <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mb-4">
-              Everything You Need to{" "}
+              {featuresCopy.titleLead}{" "}
               <span className="bg-gradient-to-r from-cyan-600 to-blue-700 bg-clip-text text-transparent">
-                Become Fluent
+                {featuresCopy.titleAccent}
               </span>
             </h2>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">
-              All features are delivered through the LIOTA platform — included with every UOIA enrollment.
+              {featuresCopy.intro}
             </p>
           </motion.div>
 
@@ -934,7 +974,7 @@ export default function Polyglot() {
             whileInView="animate"
             viewport={{ once: true }}
           >
-            {features.map((feat, i) => (
+            {featuresCopy.items.map((feat, i) => (
               <motion.div
                 key={i}
                 variants={fadeInUp}
@@ -961,28 +1001,28 @@ export default function Polyglot() {
             >
               <div className="inline-flex items-center gap-2 bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 px-4 py-2 rounded-full text-sm font-semibold mb-6">
                 <Users className="w-4 h-4" />
-                Global Community
+                {communityCopy.label}
               </div>
               <h2 className="text-4xl lg:text-5xl font-black text-white mb-6 leading-tight">
-                You're Never Learning{" "}
+                {communityCopy.titleLead}{" "}
                 <span className="bg-gradient-to-r from-cyan-400 to-yellow-400 bg-clip-text text-transparent">
-                  Alone
+                  {communityCopy.titleAccent}
                 </span>
               </h2>
               <p className="text-white/75 text-lg leading-relaxed mb-5">
-                Join the LIOTA global community of language learners, native speakers, and cultural ambassadors. Practice with real people, share your progress, and celebrate milestones together.
+                {communityCopy.bodyOne}
               </p>
               <p className="text-white/75 text-lg leading-relaxed mb-8">
-                From weekly conversation clubs to language exchange partnerships and cultural events — LIOTA makes language learning a social, joyful experience.
+                {communityCopy.bodyTwo}
               </p>
               <div className="flex flex-wrap gap-4">
                 <Button asChild size="lg" className="bg-gradient-to-r from-[#e63946] to-[#c1121f] hover:from-[#c1121f] hover:to-[#9d0208] text-white font-bold">
                   <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer">
-                    Join LIOTA Community <ArrowRight className="w-5 h-5 ml-2" />
+                    {communityCopy.join} <ArrowRight className="w-5 h-5 ml-2" />
                   </a>
                 </Button>
                 <Button asChild size="lg" className="bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 font-semibold">
-                  <a href="/about">About UOIA + LIOTA</a>
+                  <a href="/about">{communityCopy.about}</a>
                 </Button>
               </div>
             </motion.div>
@@ -993,13 +1033,13 @@ export default function Polyglot() {
               viewport={{ once: true }}
               className="rounded-3xl bg-white/5 border border-white/10 p-8 shadow-2xl"
             >
-              <div className="text-white/50 text-xs font-bold uppercase tracking-widest mb-4">LIOTA Partner Information</div>
+              <div className="text-white/50 text-xs font-bold uppercase tracking-widest mb-4">{communityCopy.partnerInfo}</div>
               <p className="text-white/75 text-sm leading-relaxed mb-6 text-center">
-                Explore LIOTA’s language-learning information, resources, and current program details directly on the partner’s official website.
+                {communityCopy.partnerBody}
               </p>
               <div className="text-center">
                 <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-red-300 text-sm font-bold hover:text-red-200 underline underline-offset-2">
-                  Visit Language Institute of the Americas <ExternalLink className="w-4 h-4" />
+                  {communityCopy.visit} <ExternalLink className="w-4 h-4" />
                 </a>
               </div>
             </motion.div>
@@ -1019,16 +1059,16 @@ export default function Polyglot() {
           >
             <div className="inline-flex items-center gap-2 text-emerald-600 uppercase text-sm font-bold tracking-widest mb-4">
               <Mic className="w-4 h-4" />
-              Pricing · via LIOTA
+              {pricingCopy.label}
             </div>
             <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mb-4">
-              Choose Your{" "}
+              {pricingCopy.titleLead}{" "}
               <span className="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
-                Learning Plan
+                {pricingCopy.titleAccent}
               </span>
             </h2>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">
-              Flexible plans for individual learners, families, and institutions — managed through the LIOTA platform. UOIA students receive special access as part of enrollment.
+              {pricingCopy.intro}
             </p>
           </motion.div>
 
@@ -1039,7 +1079,7 @@ export default function Polyglot() {
             whileInView="animate"
             viewport={{ once: true }}
           >
-            {pricingTiers.map((tier, i) => (
+            {pricingCopy.tiers.map((tier, i) => (
               <motion.div
                 key={i}
                 variants={fadeInUp}
@@ -1052,7 +1092,7 @@ export default function Polyglot() {
               >
                 {tier.highlight && (
                   <div className="bg-gradient-to-r from-[#e63946] to-[#c1121f] text-white text-xs font-black uppercase tracking-widest px-4 py-1.5 rounded-full mb-4 mx-auto">
-                    Most Popular
+                    {pricingCopy.popular}
                   </div>
                 )}
                 <span className="text-5xl mb-4 block">{tier.icon}</span>
@@ -1108,18 +1148,18 @@ export default function Polyglot() {
             </div>
 
             <h2 className="text-4xl lg:text-5xl font-black text-white mb-5 leading-tight">
-              Your Multilingual Future{" "}
+              {finalCopy.titleLead}{" "}
               <span className="bg-gradient-to-r from-cyan-400 to-yellow-400 bg-clip-text text-transparent">
-                Starts Today
+                {finalCopy.titleAccent}
               </span>
             </h2>
             <p className="text-white/75 text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
-              Join thousands of learners who are already mastering new languages through the UOIA × LIOTA Polyglot Partnership. Enroll at Universal One Academy and get full access to the LIOTA language platform.
+              {finalCopy.body}
             </p>
 
             {/* Language flags */}
             <div className="flex justify-center gap-5 flex-wrap mb-10 text-xl font-bold text-cyan-400">
-              {["🇺🇸 English", "🇲🇽 Español", "🇧🇷 Português", "🏛️ Maya", "🇨🇳 中文", "🇫🇷 Français"].map((l) => (
+              {finalCopy.languages.map((l) => (
                 <span key={l}>{l}</span>
               ))}
             </div>
@@ -1127,23 +1167,23 @@ export default function Polyglot() {
             <div className="flex flex-wrap justify-center gap-5 mb-6">
               <Button asChild size="lg" className="bg-gradient-to-r from-[#e63946] to-[#c1121f] hover:from-[#c1121f] hover:to-[#9d0208] text-white font-bold text-base shadow-lg shadow-red-500/30 px-8">
                 <a href="https://languageinstituteoftheamericas.com" target="_blank" rel="noopener noreferrer">
-                  Enroll at LIOTA <ArrowRight className="w-5 h-5 ml-2" />
+                  {finalCopy.enroll} <ArrowRight className="w-5 h-5 ml-2" />
                 </a>
               </Button>
               <Button asChild size="lg" className="bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white font-bold text-base px-8">
                 <a href="/apply">
-                  Apply to UOIA
+                  {finalCopy.apply}
                 </a>
               </Button>
               <Button asChild size="lg" className="bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 font-bold text-base px-8">
                 <a href="https://liota.institute" target="_blank" rel="noopener noreferrer">
                   <BookOpen className="w-5 h-5 mr-2" />
-                  LIOTA Book Library
+                  {finalCopy.library}
                 </a>
               </Button>
             </div>
             <p className="text-white/40 text-sm">
-              Questions? Email{" "}
+              {finalCopy.questions}{" "}
               <a href="mailto:info@liota.institute" className="text-white/60 hover:text-white underline">info@liota.institute</a>
               {" "}· Conkal, Mérida, Yucatán · Dallas, Texas
             </p>

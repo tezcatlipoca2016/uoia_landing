@@ -109,7 +109,7 @@
 - [x] Research LIOTA Institute books and Language Institute of the Americas
 - [x] Build /polyglot public program page
 - [x] Add Polyglot link to NavBar Academy dropdown (implemented in the streamlined Programs grouping)
-- [ ] Add EN/ES translations for Polyglot page
+- [x] Add EN/ES translations for Polyglot page
 
 ## Sprint: LIOTA-Led Polyglot Story
 - [x] Review LIOTA’s published language-program approach and recommended public positioning
@@ -650,3 +650,7 @@
 - [x] Move the Mérida tuition module directly under its route-selection heading for a shorter completion path
 - [x] Preserve the existing tuition reveal, scholarship, and student-form behavior across desktop and mobile
 - [x] Verify the refined admissions layout, add regression coverage, and save the update
+
+## Sprint: Polyglot Translation Completion
+- [x] Localize the remaining Polyglot hero metric labels and partnership-card sublabels
+- [x] Audit every remaining visible Polyglot string in Spanish mode and add regression coverage for a complete bilingual page

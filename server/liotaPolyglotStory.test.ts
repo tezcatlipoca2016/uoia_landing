@@ -25,6 +25,17 @@ describe("LIOTA-led Polyglot story", () => {
     expect(polyglotPage).toContain('label: "Cuatro idiomas · impartidos por LIOTA"');
     expect(polyglotPage).toContain('name: "Inglés"');
     expect(polyglotPage).toContain('name: "Francés"');
+    expect(polyglotPage).toContain('label: "Rutas de aprendizaje"');
+    expect(polyglotPage).toContain('title: "Jóvenes estudiantes (5–14 años)"');
+    expect(polyglotPage).toContain('titleLead: "El lado académico:"');
+    expect(polyglotPage).toContain('label: "Funciones de la plataforma"');
+    expect(polyglotPage).toContain('label: "Comunidad global"');
+    expect(polyglotPage).toContain('label: "Precios · mediante LIOTA"');
+    expect(polyglotPage).toContain('titleLead: "Tu futuro multilingüe"');
+    expect(polyglotPage).toContain('stats: ["Idiomas Polyglot", "Estudiantes reportados por LIOTA", "Años reportados por LIOTA", "Satisfacción reportada por LIOTA"]');
+    expect(polyglotPage).toContain('providedBySub: "Aprendizaje de idiomas dirigido por LIOTA"');
+    expect(polyglotPage).toContain('label: heroCopy.stats[0]');
+    expect(polyglotPage).toContain('sub: partnershipCopy.providedBySub');
   });
 
   it("keeps LIOTA partner statistics and program information clearly attributed", () => {
