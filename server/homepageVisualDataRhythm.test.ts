@@ -6,10 +6,11 @@ const homeSource = readFileSync(join(process.cwd(), "client/src/pages/Home.tsx")
 const merchSliderSource = readFileSync(join(process.cwd(), "client/src/components/HomeMerchSlider.tsx"), "utf8");
 
 describe("homepage visual-and-data rhythm", () => {
-  it("places the verified learning proof before the first video visual", () => {
+  it("places the verified learning proof immediately after the six-program pathway section", () => {
     expect(homeSource.indexOf("<ProgramStats />")).toBeGreaterThan(-1);
     expect(homeSource.indexOf("<VideoCarousel />")).toBeGreaterThan(-1);
-    expect(homeSource.indexOf("<ProgramStats />")).toBeLessThan(homeSource.indexOf("<VideoCarousel />"));
+    expect(homeSource.indexOf("<ProgramStats />")).toBeGreaterThan(homeSource.indexOf("{/* ═══════════════════════════════════════════════════════════════════════\n          PROGRAM CARDS"));
+    expect(homeSource.indexOf("<ProgramStats />")).toBeLessThan(homeSource.indexOf("{/* ═══════════════════════════════════════════════════════════════════════\n          PHILOSOPHY"));
   });
 
   it("alternates the university-tour visual, community merchandise feature, family pathway data, mascot visual, and AI Academy learning data", () => {
@@ -39,5 +40,19 @@ describe("homepage visual-and-data rhythm", () => {
     expect(merchSliderSource).toContain("Ver catálogo completo");
     expect(merchSliderSource).toContain('className="h-full w-full object-contain');
     expect(merchSliderSource).toContain("scrollBy({ left:");
+  });
+
+  it("autoplays every five seconds, pauses for hover and focus, and provides Quick View details", () => {
+    expect(merchSliderSource).toContain("window.setInterval(() => scrollProducts(1), 5000)");
+    expect(merchSliderSource).toContain("onMouseEnter={() => setIsPaused(true)}");
+    expect(merchSliderSource).toContain("onMouseLeave={() => setIsPaused(false)}");
+    expect(merchSliderSource).toContain("onFocusCapture={() => setIsPaused(true)}");
+    expect(merchSliderSource).toContain("onBlurCapture={resumeOnBlur}");
+    expect(merchSliderSource).toContain("Quick View");
+    expect(merchSliderSource).toContain("Vista rápida");
+    expect(merchSliderSource).toContain("<Dialog open={Boolean(quickViewProduct)}");
+    expect(merchSliderSource).toContain('id="quick-view-description"');
+    expect(merchSliderSource).toContain("Check availability");
+    expect(merchSliderSource).toContain("Consultar disponibilidad");
   });
 });

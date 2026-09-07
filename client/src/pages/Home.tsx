@@ -390,8 +390,6 @@ export default function Home() {
       {/* ═══════════════════════════════════════════════════════════════════════
           VIDEO CAROUSEL — student & director testimonials
       ═══════════════════════════════════════════════════════════════════════ */}
-      <ProgramStats />
-
       <VideoCarousel />
 
       {/* Future-ready family positioning */}
@@ -686,6 +684,9 @@ export default function Home() {
           </motion.div>
         </div>
       </section>
+
+      {/* Two-hour learning proof — placed beside program choice to show the model behind every pathway */}
+      <ProgramStats />
 
       {/* ═══════════════════════════════════════════════════════════════════════
           PHILOSOPHY

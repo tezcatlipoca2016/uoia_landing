@@ -1,6 +1,7 @@
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react";
 import { Link } from "wouter";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 type HomeMerchSliderProps = {
   isSpanish: boolean;
@@ -16,6 +17,8 @@ const featuredProducts = [
     price: "MX$250",
     kindEn: "T-shirt",
     kindEs: "Playera",
+    detailsEn: "A black LIOTA logo tee celebrating language learning and the LIOTA learning community.",
+    detailsEs: "Una playera negra con logo LIOTA que celebra el aprendizaje de idiomas y la comunidad LIOTA.",
     accent: "from-cyan-500 to-blue-600",
   },
   {
@@ -27,6 +30,8 @@ const featuredProducts = [
     price: "MX$250",
     kindEn: "T-shirt",
     kindEs: "Playera",
+    detailsEn: "A white UOIA Knowledge Seeker tee featuring the academy crest for learners and families.",
+    detailsEs: "Una playera blanca UOIA Knowledge Seeker con el escudo de la academia para estudiantes y familias.",
     accent: "from-teal-500 to-emerald-600",
   },
   {
@@ -38,12 +43,18 @@ const featuredProducts = [
     price: "MX$150",
     kindEn: "Cap",
     kindEs: "Gorra",
+    detailsEn: "A black UOIA Knowledge Seeker cap featuring the academy crest for campus days and community events.",
+    detailsEs: "Una gorra negra UOIA Knowledge Seeker con el escudo de la academia para el campus y eventos comunitarios.",
     accent: "from-violet-600 to-indigo-700",
   },
 ];
 
+type FeaturedProduct = (typeof featuredProducts)[number];
+
 export default function HomeMerchSlider({ isSpanish }: HomeMerchSliderProps) {
   const railRef = useRef<HTMLDivElement>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<FeaturedProduct | null>(null);
   const copy = isSpanish
     ? {
         eyebrow: "LIOTA × UOIA",
@@ -54,6 +65,12 @@ export default function HomeMerchSlider({ isSpanish }: HomeMerchSliderProps) {
         next: "Ver más productos",
         priceLabel: "Precio en pesos mexicanos",
         catalog: "Catálogo oficial",
+        quickView: "Vista rápida",
+        quickViewLabel: "Vista rápida de",
+        productDetails: "Detalles del producto",
+        availability: "Consulta color, talla y disponibilidad con la academia antes de comprar.",
+        checkAvailability: "Consultar disponibilidad",
+        closeQuickView: "Cerrar vista rápida",
       }
     : {
         eyebrow: "LIOTA × UOIA",
@@ -64,10 +81,34 @@ export default function HomeMerchSlider({ isSpanish }: HomeMerchSliderProps) {
         next: "View more products",
         priceLabel: "Price in Mexican pesos",
         catalog: "Official catalogue",
+        quickView: "Quick View",
+        quickViewLabel: "Quick View for",
+        productDetails: "Product details",
+        availability: "Please check color, size, and availability with the academy before purchasing.",
+        checkAvailability: "Check availability",
+        closeQuickView: "Close Quick View",
       };
 
-  const scrollProducts = (direction: number) => {
-    railRef.current?.scrollBy({ left: direction * railRef.current.clientWidth * 0.86, behavior: "smooth" });
+  const scrollProducts = useCallback((direction: number) => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const step = rail.clientWidth * 0.86;
+    const hasReachedEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 16;
+    if (direction > 0 && hasReachedEnd) {
+      rail.scrollTo({ left: 0, behavior: "smooth" });
+      return;
+    }
+    rail.scrollBy({ left: direction * step, behavior: "smooth" });
+  }, []);
+
+  useEffect(() => {
+    if (isPaused || quickViewProduct) return;
+    const autoplayTimer = window.setInterval(() => scrollProducts(1), 5000);
+    return () => window.clearInterval(autoplayTimer);
+  }, [isPaused, quickViewProduct, scrollProducts]);
+
+  const resumeOnBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsPaused(false);
   };
 
   return (
@@ -83,7 +124,7 @@ export default function HomeMerchSlider({ isSpanish }: HomeMerchSliderProps) {
             <Link href="/merch" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-black text-white shadow-lg transition-[transform,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-teal-700 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none">{copy.browse}<ArrowRight className="h-4 w-4" /></Link>
           </div>
 
-          <div className="relative">
+          <div className="relative" onMouseEnter={() => setIsPaused(true)} onMouseLeave={() => setIsPaused(false)} onFocusCapture={() => setIsPaused(true)} onBlurCapture={resumeOnBlur}>
             <div className="mb-3 flex items-center justify-between px-1">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">{copy.catalog}</p>
               <div className="flex items-center gap-2">
@@ -102,6 +143,7 @@ export default function HomeMerchSlider({ isSpanish }: HomeMerchSliderProps) {
                     <p className="text-[10px] font-black uppercase tracking-[0.16em] text-teal-700">{isSpanish ? product.kindEs : product.kindEn}</p>
                     <h3 className="mt-1 min-h-10 text-sm font-black leading-tight text-slate-900">{isSpanish ? product.nameEs : product.nameEn}</h3>
                     <div className="mt-3 flex items-end justify-between gap-2"><span className="text-base font-black text-slate-950">{product.price}</span><span className="text-[10px] font-semibold text-slate-500">{copy.priceLabel}</span></div>
+                    <button type="button" onClick={() => setQuickViewProduct(product)} aria-label={`${copy.quickViewLabel} ${isSpanish ? product.nameEs : product.nameEn}`} className="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-black text-slate-800 transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-900 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-teal-600 motion-reduce:transform-none motion-reduce:transition-none">{copy.quickView}</button>
                   </div>
                 </article>
               ))}
@@ -109,6 +151,25 @@ export default function HomeMerchSlider({ isSpanish }: HomeMerchSliderProps) {
           </div>
         </div>
       </div>
+      <Dialog open={Boolean(quickViewProduct)} onOpenChange={(open) => !open && setQuickViewProduct(null)}>
+        {quickViewProduct && (
+          <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto rounded-3xl border-slate-200 bg-white p-0 text-slate-900 shadow-2xl sm:max-w-xl" aria-describedby="quick-view-description">
+            <div className="grid sm:grid-cols-[0.9fr_1.1fr]">
+              <div className="bg-gradient-to-br from-slate-50 to-slate-200 p-5 sm:p-6"><img src={quickViewProduct.image} alt={quickViewProduct.alt} className="aspect-square h-full w-full object-contain" /></div>
+              <div className="p-6 pr-12 sm:p-7 sm:pr-12">
+                <DialogHeader className="text-left">
+                  <p className="text-[10px] font-black uppercase tracking-[0.16em] text-teal-700">{quickViewProduct.brand} · {isSpanish ? quickViewProduct.kindEs : quickViewProduct.kindEn}</p>
+                  <DialogTitle className="mt-1 text-2xl font-black leading-tight text-slate-900">{isSpanish ? quickViewProduct.nameEs : quickViewProduct.nameEn}</DialogTitle>
+                  <DialogDescription id="quick-view-description" className="mt-3 text-sm leading-relaxed text-slate-600">{isSpanish ? quickViewProduct.detailsEs : quickViewProduct.detailsEn}</DialogDescription>
+                </DialogHeader>
+                <div className="mt-6 border-y border-slate-100 py-4"><p className="text-xl font-black text-slate-950">{quickViewProduct.price}</p><p className="mt-1 text-xs font-semibold text-slate-500">{copy.priceLabel}</p></div>
+                <p className="mt-5 text-xs leading-relaxed text-slate-600">{copy.availability}</p>
+                <DialogFooter className="mt-6 sm:justify-start"><Link href="/contact" className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-black text-white transition-[transform,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-teal-700 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none">{copy.checkAvailability}<ArrowRight className="h-4 w-4" /></Link></DialogFooter>
+              </div>
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
     </section>
   );
 }

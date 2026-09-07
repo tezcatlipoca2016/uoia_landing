@@ -674,6 +674,16 @@
 - [x] Add a responsive slider previewing three supplied products with a link to the full `/merch` catalogue
 - [x] Add regression coverage, verify desktop and mobile layouts, and publish the homepage update
 
+## Sprint: Homepage Merchandise Slider Interactions
+- [x] Auto-advance the merchandise slider every five seconds and pause it when a visitor hovers or focuses within the slider
+- [x] Add an accessible Quick View dialog for each featured product without navigating away from the homepage
+- [x] Add regression coverage, verify interaction behavior, and publish the update
+
+## Sprint: Program-to-Results Homepage Hierarchy
+- [x] Place the two-hour learning-results section immediately after the program-pathways section
+- [x] Preserve the program cards, learning proof, bilingual behavior, and responsive styling during the reorder
+- [x] Add regression coverage, verify the revised hierarchy, and publish the update
+
 ## Sprint: Instagram and TikTok Content Visibility
 - [x] Review the current Instagram and TikTok presentation and retain only authentic UOIA social-media content
 - [x] Replace empty profile-link panels with responsive on-page visual highlights that direct families to the official Instagram and TikTok profiles
