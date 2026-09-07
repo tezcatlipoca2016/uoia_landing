@@ -669,6 +669,12 @@
 - [x] Add a clear inquiry action without enabling purchase checkout or implying product availability beyond the supplied catalogue
 - [x] Add a public navigation entry, verify desktop and mobile layouts, test, and save the update
 
+## Sprint: Merchandise Book Expansion
+- [x] Prepare the supplied L2 Español and Magicbook book covers as managed catalogue assets
+- [x] Add both books at MX$500 each and complete the three-row, three-column merchandise grid
+- [x] Preserve bilingual catalogue language and inquiry-only availability actions
+- [x] Add regression coverage, verify desktop and mobile layouts, and publish the update
+
 ## Sprint: Homepage Merchandise Preview
 - [x] Select a natural homepage placement for a compact LIOTA × UOIA merchandise module
 - [x] Add a responsive slider previewing three supplied products with a link to the full `/merch` catalogue

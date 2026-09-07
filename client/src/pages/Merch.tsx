@@ -1,11 +1,11 @@
-import { ArrowRight, CheckCircle2, Glasses, Shirt, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Glasses, Shirt, Sparkles } from "lucide-react";
 import { Link } from "wouter";
 import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 type MerchProduct = {
-  kind: "shirt" | "hat";
+  kind: "shirt" | "hat" | "book";
   brand: "LIOTA" | "UOIA";
   titleEn: string;
   titleEs: string;
@@ -102,13 +102,35 @@ const products: MerchProduct[] = [
     alt: "Black UOIA Knowledge Seeker crest cap",
     tone: "from-violet-700 to-indigo-900",
   },
+  {
+    kind: "book",
+    brand: "LIOTA",
+    titleEn: "L2 Español — Spanish as a Second Language",
+    titleEs: "L2 Español — Español como Segunda Lengua",
+    descriptionEn: "Spanish as a Second Language learning book by Sarah Lopes, with LIOTA and SSL cover branding.",
+    descriptionEs: "Libro de aprendizaje de Español como Segunda Lengua de Sarah Lopes, con identidad gráfica de LIOTA y SSL.",
+    price: 500,
+    image: "/manus-storage/l2-espanol-cover-001_ca9a72e1.png",
+    alt: "L2 Español Spanish as a Second Language book by Sarah Lopes",
+    tone: "from-orange-600 to-red-700",
+  },
+  {
+    kind: "book",
+    brand: "LIOTA",
+    titleEn: "LIOTA Magic — Spanish Class",
+    titleEs: "LIOTA Magic — Clase de Español",
+    descriptionEn: "LIOTA Magic Spanish Class learning book featuring a joyful multilingual learning community.",
+    descriptionEs: "Libro LIOTA Magic para clase de español con una alegre comunidad de aprendizaje multilingüe.",
+    price: 500,
+    image: "/manus-storage/liota-magic-cover-001_76950735.png",
+    alt: "LIOTA Magic Spanish Class learning book cover",
+    tone: "from-sky-500 to-cyan-700",
+  },
 ];
 
 export default function Merch() {
   const { language } = useLanguage();
   const isSpanish = language === "es";
-  const shirts = products.filter(product => product.kind === "shirt");
-  const hats = products.filter(product => product.kind === "hat");
 
   const copy = isSpanish
     ? {
@@ -117,8 +139,11 @@ export default function Merch() {
         intro: "Colecciones LIOTA × UOIA para estudiantes, familias, educadores y Knowledge Seekers.",
         shirts: "Playeras",
         hats: "Gorras",
+        books: "Libros",
         shirtPrice: "MX$250 c/u",
         hatPrice: "MX$150 c/u",
+        bookPrice: "MX$500 c/u",
+        collection: "Colección completa",
         inquiry: "Consulta disponibilidad",
         inquiryHint: "Los artículos se solicitan a través de la academia. Consulta colores, tallas y disponibilidad antes de comprar.",
         noteTitle: "Una colección para la comunidad",
@@ -132,8 +157,11 @@ export default function Merch() {
         intro: "LIOTA × UOIA collections for learners, families, educators, and Knowledge Seekers.",
         shirts: "T-Shirts",
         hats: "Caps",
+        books: "Books",
         shirtPrice: "MX$250 each",
         hatPrice: "MX$150 each",
+        bookPrice: "MX$500 each",
+        collection: "Complete collection",
         inquiry: "Check availability",
         inquiryHint: "Items are requested through the academy. Please check color, size, and availability before purchasing.",
         noteTitle: "A collection for the community",
@@ -143,7 +171,8 @@ export default function Merch() {
       };
 
   const renderProduct = (product: MerchProduct) => {
-    const Icon = product.kind === "shirt" ? Shirt : Glasses;
+    const Icon = product.kind === "shirt" ? Shirt : product.kind === "hat" ? Glasses : BookOpen;
+    const kindLabel = product.kind === "shirt" ? copy.shirts : product.kind === "hat" ? copy.hats : copy.books;
     return (
       <article key={`${product.brand}-${product.titleEn}`} className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
         <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-slate-50 to-slate-200 p-3">
@@ -153,7 +182,7 @@ export default function Merch() {
           </div>
         </div>
         <div className="p-5">
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-teal-700">{product.brand} · {product.kind === "shirt" ? copy.shirts : copy.hats}</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-teal-700">{product.brand} · {kindLabel}</p>
           <h2 className="mt-2 min-h-12 text-lg font-black leading-tight text-slate-900">{isSpanish ? product.titleEs : product.titleEn}</h2>
           <p className="mt-2 min-h-12 text-sm leading-relaxed text-slate-600">{isSpanish ? product.descriptionEs : product.descriptionEn}</p>
           <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
@@ -180,6 +209,7 @@ export default function Merch() {
             <div className="mx-auto mt-8 flex max-w-xl flex-wrap justify-center gap-3 text-sm font-bold">
               <span className="rounded-xl bg-white/10 px-4 py-2"><Shirt className="mr-2 inline h-4 w-4 text-amber-300" />{copy.shirtPrice}</span>
               <span className="rounded-xl bg-white/10 px-4 py-2"><Glasses className="mr-2 inline h-4 w-4 text-teal-300" />{copy.hatPrice}</span>
+              <span className="rounded-xl bg-white/10 px-4 py-2"><BookOpen className="mr-2 inline h-4 w-4 text-sky-300" />{copy.bookPrice}</span>
             </div>
           </div>
         </section>
@@ -188,20 +218,11 @@ export default function Merch() {
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-black tracking-[0.2em] text-teal-700">LIOTA × UOIA</p>
-              <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">{copy.shirts}</h2>
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">{copy.collection}</h2>
             </div>
-            <span className="rounded-full bg-amber-100 px-4 py-2 text-sm font-black text-amber-900">{copy.shirtPrice}</span>
+            <span className="rounded-full bg-amber-100 px-4 py-2 text-sm font-black text-amber-900">9 {isSpanish ? "artículos" : "items"}</span>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{shirts.map(renderProduct)}</div>
-
-          <div className="mb-8 mt-16 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-black tracking-[0.2em] text-teal-700">LIOTA × UOIA</p>
-              <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">{copy.hats}</h2>
-            </div>
-            <span className="rounded-full bg-teal-100 px-4 py-2 text-sm font-black text-teal-900">{copy.hatPrice}</span>
-          </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{hats.map(renderProduct)}</div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{products.map(renderProduct)}</div>
         </section>
 
         <section className="px-4 pb-20 sm:px-6 lg:px-8">

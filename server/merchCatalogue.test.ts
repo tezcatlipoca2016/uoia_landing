@@ -14,7 +14,7 @@ describe("LIOTA × UOIA merchandise catalogue", () => {
     expect(navSource).toContain('href: "/merch"');
   });
 
-  it("shows all supplied LIOTA and UOIA items with the requested Mexican-peso pricing", () => {
+  it("shows all supplied LIOTA and UOIA items, including both books, with the requested Mexican-peso pricing", () => {
     expect(merchSource).toContain("liota-black-shirt_372adec6.jpeg");
     expect(merchSource).toContain("liota-white-shirt_e3e98ab4.jpeg");
     expect(merchSource).toContain("liota-white-hat_4270b7d3.jpeg");
@@ -22,16 +22,25 @@ describe("LIOTA × UOIA merchandise catalogue", () => {
     expect(merchSource).toContain("uoia-white-shirt_8ba59fc2.jpeg");
     expect(merchSource).toContain("uoia-white-hat_0dac8ce2.jpeg");
     expect(merchSource).toContain("uoia-black-hat_85ad0907.jpeg");
+    expect(merchSource).toContain("l2-espanol-cover-001_ca9a72e1.png");
+    expect(merchSource).toContain("liota-magic-cover-001_76950735.png");
     expect(merchSource.match(/price: 250/g)).toHaveLength(4);
     expect(merchSource.match(/price: 150/g)).toHaveLength(3);
+    expect(merchSource.match(/price: 500/g)).toHaveLength(2);
     expect(merchSource).toContain('product.kind === "shirt"');
     expect(merchSource).toContain('product.kind === "hat"');
+    expect(merchSource).toContain("copy.books");
+    expect(merchSource).toContain('kind: "book"');
+    expect(merchSource).toContain('className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{products.map(renderProduct)}</div>');
+    expect(merchSource).toContain('9 {isSpanish ? "artículos" : "items"}');
   });
 
   it("supports English and Spanish catalogue content, fully frames products, and sends inquiries to Contact without checkout", () => {
     expect(merchSource).toContain('const isSpanish = language === "es"');
     expect(merchSource).toContain("Carry the learning with you.");
     expect(merchSource).toContain("Lleva el aprendizaje contigo.");
+    expect(merchSource).toContain("L2 Español — Spanish as a Second Language");
+    expect(merchSource).toContain("LIOTA Magic — Spanish Class");
     expect(merchSource).toContain('className="h-full w-full object-contain');
     expect(merchSource).toContain('Link href="/contact"');
     expect(merchSource).toContain("Check availability");
