@@ -19,6 +19,7 @@ describe("authentic community slideshow and social media", () => {
     expect(slideshowSource).toContain("Pause slideshow");
     expect(slideshowSource).toContain("Previous photo");
     expect(slideshowSource).toContain("Next photo");
+    expect(slideshowSource).toContain('object-contain sm:object-cover');
   });
 
   it("links families to the official Facebook feed, live recommendations, and official Instagram", () => {

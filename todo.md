@@ -675,6 +675,11 @@
 - [x] Preserve bilingual catalogue language and inquiry-only availability actions
 - [x] Add regression coverage, verify desktop and mobile layouts, and publish the update
 
+## Sprint: Mobile Image Placement Audit
+- [x] Review public homepage, media, programme, admissions, and merchandise pages at phone width for cropped or misaligned images
+- [x] Correct affected image containers while preserving full product and people framing
+- [x] Add regression coverage, verify the corrected mobile layouts, and publish the update
+
 ## Sprint: Homepage Merchandise Preview
 - [x] Select a natural homepage placement for a compact LIOTA × UOIA merchandise module
 - [x] Add a responsive slider previewing three supplied products with a link to the full `/merch` catalogue

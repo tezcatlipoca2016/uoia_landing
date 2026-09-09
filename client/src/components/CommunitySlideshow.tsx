@@ -72,7 +72,7 @@ export default function CommunitySlideshow({ isSpanish }: CommunitySlideshowProp
         key={activeSlide.src}
         src={activeSlide.src}
         alt={activeSlide.alt}
-        className="h-full w-full object-cover animate-in fade-in duration-500"
+        className="h-full w-full object-contain sm:object-cover animate-in fade-in duration-500"
       />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-transparent px-6 pb-6 pt-20">
         <p className="max-w-md text-lg font-black leading-tight text-white sm:text-xl">{copy.title}</p>
