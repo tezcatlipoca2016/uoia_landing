@@ -20,6 +20,13 @@ describe("authentic community slideshow and social media", () => {
     expect(slideshowSource).toContain("Previous photo");
     expect(slideshowSource).toContain("Next photo");
     expect(slideshowSource).toContain('object-contain sm:object-cover');
+    expect(slideshowSource).toContain('onTouchStart={(event) => setTouchStartX(event.touches[0]?.clientX ?? null)}');
+    expect(slideshowSource).toContain('onTouchEnd={(event) => {');
+    expect(slideshowSource).toContain('Math.abs(horizontalDistance) >= 48');
+    expect(slideshowSource).toContain('horizontalDistance > 0 ? -1 : 1');
+    expect(slideshowSource).toContain('onTouchCancel={() => setTouchStartX(null)}');
+    expect(slideshowSource).toContain('aria-describedby="community-swipe-instructions"');
+    expect(slideshowSource).toContain('Swipe left or right to change photos.');
   });
 
   it("links families to the official Facebook feed, live recommendations, and official Instagram", () => {

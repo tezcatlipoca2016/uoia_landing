@@ -680,6 +680,11 @@
 - [x] Correct affected image containers while preserving full product and people framing
 - [x] Add regression coverage, verify the corrected mobile layouts, and publish the update
 
+## Sprint: Mobile Community Slideshow Swipe Support
+- [x] Add horizontal touch-swipe navigation for community photos on phone-sized screens
+- [x] Preserve visible controls, automatic rotation, pause behavior, and keyboard accessibility
+- [x] Add regression coverage, verify the mobile interaction, and publish the update
+
 ## Sprint: Homepage Merchandise Preview
 - [x] Select a natural homepage placement for a compact LIOTA × UOIA merchandise module
 - [x] Add a responsive slider previewing three supplied products with a link to the full `/merch` catalogue

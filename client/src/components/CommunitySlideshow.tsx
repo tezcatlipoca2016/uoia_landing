@@ -47,6 +47,7 @@ const slides = [
 export default function CommunitySlideshow({ isSpanish }: CommunitySlideshowProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const activeSlide = slides[activeIndex];
   const copy = isSpanish ? activeSlide.es : activeSlide.en;
 
@@ -61,13 +62,24 @@ export default function CommunitySlideshow({ isSpanish }: CommunitySlideshowProp
 
   return (
     <div
-      className="relative aspect-[4/3] overflow-hidden rounded-3xl border-4 border-white bg-slate-950 shadow-2xl"
+      className="relative aspect-[4/3] touch-pan-y select-none overflow-hidden rounded-3xl border-4 border-white bg-slate-950 shadow-2xl"
       role="region"
       aria-roledescription="carousel"
       aria-label={isSpanish ? "Momentos de la comunidad UOIA" : "UOIA community moments"}
+      aria-describedby="community-swipe-instructions"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={(event) => setTouchStartX(event.touches[0]?.clientX ?? null)}
+      onTouchEnd={(event) => {
+        if (touchStartX === null) return;
+        const touchEndX = event.changedTouches[0]?.clientX ?? touchStartX;
+        const horizontalDistance = touchEndX - touchStartX;
+        if (Math.abs(horizontalDistance) >= 48) goToSlide(activeIndex + (horizontalDistance > 0 ? -1 : 1));
+        setTouchStartX(null);
+      }}
+      onTouchCancel={() => setTouchStartX(null)}
     >
+      <p id="community-swipe-instructions" className="sr-only">{isSpanish ? "Desliza hacia la izquierda o la derecha para cambiar de foto." : "Swipe left or right to change photos."}</p>
       <img
         key={activeSlide.src}
         src={activeSlide.src}
