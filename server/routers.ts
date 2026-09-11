@@ -16,6 +16,7 @@ import { TRPCError } from "@trpc/server";
 import Stripe from "stripe";
 import { payments } from "../drizzle/schema";
 import { PROGRAMS, getProgramById, getPriceForCurrency, type ProgramCurrency } from "./stripeProducts";
+import { getMerchCheckoutProduct } from "./merchProducts";
 import { invokeLLM } from "./_core/llm";
 import { COMPANY_CHAT_SYSTEM_PROMPT } from "./companyKnowledge";
 import { getChatLanguageInstruction } from "@shared/chatLanguage";
@@ -356,6 +357,81 @@ export const appRouter = router({
   }),
 
   payment: router({
+    createMerchCheckout: publicProcedure
+      .input(z.object({
+        items: z.array(z.object({
+          productId: z.string(),
+          quantity: z.number().int().min(1).max(10),
+        })).min(1).max(9),
+        origin: z.string().url(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const selectedItems = new Map<string, number>();
+        for (const item of input.items) {
+          const product = getMerchCheckoutProduct(item.productId);
+          if (!product) throw new TRPCError({ code: "BAD_REQUEST", message: "A selected merchandise item is no longer available." });
+          selectedItems.set(product.id, (selectedItems.get(product.id) || 0) + item.quantity);
+        }
+
+        const quantityTotal = Array.from(selectedItems.values()).reduce((total, quantity) => total + quantity, 0);
+        if (quantityTotal > 20) throw new TRPCError({ code: "BAD_REQUEST", message: "Please limit each order to 20 items." });
+
+        const selectedProducts = Array.from(selectedItems.entries()).map(([productId, quantity]) => ({
+          product: getMerchCheckoutProduct(productId)!,
+          quantity,
+        }));
+        const totalAmount = selectedProducts.reduce((total, item) => total + item.product.price * item.quantity, 0);
+        const orderSummary = selectedProducts.map(item => `${item.product.name} × ${item.quantity}`).join(" · ");
+        const requestOrigin = ctx.req.headers.origin || input.origin;
+        const originUrl = new URL(requestOrigin);
+        const isApprovedCheckoutOrigin = ["universaloneacademy.com", "www.universaloneacademy.com", "localhost"].includes(originUrl.hostname)
+          || originUrl.hostname.endsWith(".manus.space")
+          || originUrl.hostname.endsWith(".manus.computer");
+        if (!isApprovedCheckoutOrigin) throw new TRPCError({ code: "FORBIDDEN", message: "Unapproved checkout return origin." });
+        const origin = originUrl.origin;
+        const stripe = getStripe();
+        const db = await getDb();
+
+        const session = await stripe.checkout.sessions.create({
+          payment_method_types: ["card"],
+          mode: "payment",
+          allow_promotion_codes: true,
+          customer_creation: "always",
+          line_items: selectedProducts.map(({ product, quantity }) => ({
+            price_data: {
+              currency: "mxn",
+              unit_amount: product.price,
+              product_data: {
+                name: product.name,
+                description: product.description,
+              },
+            },
+            quantity,
+          })),
+          metadata: {
+            payment_type: "merchandise",
+            merchandise_summary: orderSummary.slice(0, 450),
+            merchandise_item_count: String(quantityTotal),
+          },
+          success_url: `${origin}/payment-success?session_id={CHECKOUT_SESSION_ID}&type=merch`,
+          cancel_url: `${origin}/payment-cancel?type=merch`,
+        });
+
+        if (db) {
+          await db.insert(payments).values({
+            stripeSessionId: session.id,
+            programId: "merchandise",
+            programName: "LIOTA × UOIA Merchandise",
+            currency: "mxn",
+            amount: totalAmount,
+            status: "pending",
+          });
+        }
+
+        if (!session.url) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Stripe did not return a checkout link." });
+        return { checkoutUrl: session.url };
+      }),
+
     createCheckout: publicProcedure
       .input(z.object({
         programId: z.string(),

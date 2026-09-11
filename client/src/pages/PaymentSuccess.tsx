@@ -3,12 +3,15 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle, ArrowRight, Home, FileText } from "lucide-react";
 import { Link, useSearch } from "wouter";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function PaymentSuccess() {
   const search = useSearch();
+  const { language } = useLanguage();
   const params = new URLSearchParams(search);
   const leadId = params.get("lead_id");
   const isAssessment = params.get("type") === "assessment";
+  const isMerchandise = params.get("type") === "merch";
 
   const assessmentSteps = [
     { step: "1", icon: "✅", text: "Your $99 Application & Assessment Fee has been received and your registration for the 2026–2027 school year is confirmed." },
@@ -24,6 +27,27 @@ export default function PaymentSuccess() {
     { step: "3", text: "An admissions counselor will contact you to schedule your welcome call." },
     { step: "4", text: "You'll receive your official Student ID and program start details." },
   ];
+  const merchandiseSteps = language === "es"
+    ? [
+        { step: "1", text: "Stripe confirmó tu pago de forma segura." },
+        { step: "2", text: "La academia revisará tu pedido y confirmará la entrega o recolección." },
+        { step: "3", text: "Te contactaremos con cualquier detalle adicional sobre disponibilidad, tallas o entrega." },
+      ]
+    : [
+        { step: "1", text: "Stripe confirmed your payment securely." },
+        { step: "2", text: "The academy will review your order and confirm delivery or pickup." },
+        { step: "3", text: "We will contact you with any remaining availability, sizing, or delivery details." },
+      ];
+
+  const heading = isMerchandise
+    ? (language === "es" ? "¡Pedido confirmado!" : "Order confirmed!")
+    : isAssessment ? "Assessment Fee Paid! 🎉" : "Payment Confirmed!";
+  const intro = isMerchandise
+    ? (language === "es" ? "Gracias por apoyar a la comunidad LIOTA × UOIA. Hemos recibido tu pago." : "Thank you for supporting the LIOTA × UOIA community. We received your payment.")
+    : isAssessment
+      ? "Your registration for the 2026–2027 school year is confirmed. Your child's assessment will be scheduled within 24–48 hours."
+      : "Your enrollment deposit has been received. Welcome to the Universal One International Academy family!";
+  const nextSteps = isMerchandise ? merchandiseSteps : isAssessment ? assessmentSteps : depositSteps;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50">
@@ -45,7 +69,7 @@ export default function PaymentSuccess() {
             <div className={`w-24 h-24 rounded-full flex items-center justify-center shadow-2xl ${
               isAssessment
                 ? "bg-gradient-to-br from-amber-400 to-orange-500"
-                : "bg-gradient-to-br from-teal-400 to-emerald-500"
+                : isMerchandise ? "bg-gradient-to-br from-sky-500 to-teal-600" : "bg-gradient-to-br from-teal-400 to-emerald-500"
             }`}>
               {isAssessment ? (
                 <span className="text-5xl">📋</span>
@@ -62,7 +86,7 @@ export default function PaymentSuccess() {
             transition={{ delay: 0.4 }}
             className="text-4xl font-bold text-gray-900 mb-3"
           >
-            {isAssessment ? "Assessment Fee Paid! 🎉" : "Payment Confirmed!"}
+            {heading}
           </motion.h1>
 
           <motion.p
@@ -71,9 +95,7 @@ export default function PaymentSuccess() {
             transition={{ delay: 0.5 }}
             className="text-lg text-gray-600 mb-8"
           >
-            {isAssessment
-              ? "Your registration for the 2026–2027 school year is confirmed. Your child's assessment will be scheduled within 24–48 hours."
-              : "Your enrollment deposit has been received. Welcome to the Universal One International Academy family!"}
+            {intro}
           </motion.p>
 
           {/* Assessment subjects banner */}
@@ -130,7 +152,7 @@ export default function PaymentSuccess() {
           >
             <h2 className="text-lg font-bold text-gray-900 mb-4">What Happens Next?</h2>
             <div className="space-y-3">
-              {(isAssessment ? assessmentSteps : depositSteps).map((item) => (
+              {nextSteps.map((item) => (
                 <div key={item.step} className="flex items-start gap-3">
                   <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5 ${
                     isAssessment ? "bg-amber-100 text-amber-700" : "bg-teal-100 text-teal-700"
@@ -155,6 +177,14 @@ export default function PaymentSuccess() {
                 <Button className="bg-teal-600 hover:bg-teal-700 text-white gap-2 w-full sm:w-auto">
                   <FileText className="w-4 h-4" />
                   Track My Application
+                </Button>
+              </Link>
+            )}
+            {isMerchandise && (
+              <Link href="/merch">
+                <Button className="bg-teal-600 hover:bg-teal-700 text-white gap-2 w-full sm:w-auto">
+                  <ArrowRight className="w-4 h-4" />
+                  {language === "es" ? "Volver a la tienda" : "Back to the shop"}
                 </Button>
               </Link>
             )}

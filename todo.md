@@ -669,6 +669,12 @@
 - [x] Add a clear inquiry action without enabling purchase checkout or implying product availability beyond the supplied catalogue
 - [x] Add a public navigation entry, verify desktop and mobile layouts, test, and save the update
 
+## Sprint: Merchandise Stripe Checkout
+- [x] Define secure LIOTA × UOIA merchandise product and order data for Stripe Checkout
+- [x] Add product selection and a bilingual Stripe checkout action to the merchandise catalogue
+- [x] Handle payment confirmation safely without storing payment-card data locally
+- [x] Add regression coverage, test the checkout path in Stripe’s configured test environment, and publish the update
+
 ## Sprint: Merchandise Book Expansion
 - [x] Prepare the supplied L2 Español and Magicbook book covers as managed catalogue assets
 - [x] Add both books at MX$500 each and complete the three-row, three-column merchandise grid

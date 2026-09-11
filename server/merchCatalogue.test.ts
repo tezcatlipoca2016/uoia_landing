@@ -35,7 +35,7 @@ describe("LIOTA × UOIA merchandise catalogue", () => {
     expect(merchSource).toContain('9 {isSpanish ? "artículos" : "items"}');
   });
 
-  it("supports English and Spanish catalogue content, fully frames products, and sends inquiries to Contact without checkout", () => {
+  it("supports English and Spanish catalogue content, fully frames products, and retains availability inquiries", () => {
     expect(merchSource).toContain('const isSpanish = language === "es"');
     expect(merchSource).toContain("Carry the learning with you.");
     expect(merchSource).toContain("Lleva el aprendizaje contigo.");
@@ -45,6 +45,6 @@ describe("LIOTA × UOIA merchandise catalogue", () => {
     expect(merchSource).toContain('Link href="/contact"');
     expect(merchSource).toContain("Check availability");
     expect(merchSource).toContain("Consulta disponibilidad");
-    expect(merchSource).not.toContain("checkout");
+    expect(merchSource).toContain('Link href="/contact"');
   });
 });

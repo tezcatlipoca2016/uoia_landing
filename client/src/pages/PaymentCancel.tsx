@@ -1,10 +1,18 @@
 import NavBar from "@/components/NavBar";
 import { Button } from "@/components/ui/button";
 import { XCircle, ArrowLeft, CreditCard, MessageCircle } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { motion } from "framer-motion";
 
 export default function PaymentCancel() {
+  const params = new URLSearchParams(useSearch());
+  const isMerchandise = params.get("type") === "merch";
+  const heading = isMerchandise ? "Checkout Cancelled" : "Payment Cancelled";
+  const intro = isMerchandise
+    ? "No payment was completed. Your selected LIOTA × UOIA merchandise remains available whenever you are ready."
+    : "No worries — your application is still saved and your spot is still available. You can complete your deposit whenever you are ready.";
+  const returnPath = isMerchandise ? "/merch" : "/apply";
+  const retryLabel = isMerchandise ? "Return to Shop" : "Try Payment Again";
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-orange-50">
       <NavBar />
@@ -34,7 +42,7 @@ export default function PaymentCancel() {
             transition={{ delay: 0.4 }}
             className="text-4xl font-bold text-gray-900 mb-3"
           >
-            Payment Cancelled
+            {heading}
           </motion.h1>
 
           <motion.p
@@ -43,7 +51,7 @@ export default function PaymentCancel() {
             transition={{ delay: 0.5 }}
             className="text-lg text-gray-600 mb-8"
           >
-            No worries — your application is still saved and your spot is still available. You can complete your deposit whenever you are ready.
+            {intro}
           </motion.p>
 
           {/* Info Card */}
@@ -53,14 +61,18 @@ export default function PaymentCancel() {
             transition={{ delay: 0.6 }}
             className="bg-white border border-orange-100 rounded-2xl p-6 mb-8 shadow-lg text-left"
           >
-            <h2 className="text-lg font-bold text-gray-900 mb-4">Your Application is Safe</h2>
+            <h2 className="text-lg font-bold text-gray-900 mb-4">{isMerchandise ? "Your Cart Is Ready When You Are" : "Your Application is Safe"}</h2>
             <div className="space-y-3">
-              {[
+              {(isMerchandise ? [
+                "No charge was made to your card.",
+                "You can return to the shop and select products again at any time.",
+                "Contact the academy if you have a question about availability, sizing, delivery, or pickup.",
+              ] : [
                 "Your application details have been saved in our system.",
                 "Our admissions team will still review your application.",
                 "You can return to pay your deposit at any time.",
                 "Contact us if you need help with payment or have questions.",
-              ].map((text, i) => (
+              ]).map((text, i) => (
                 <div key={i} className="flex items-start gap-3">
                   <div className="w-2 h-2 rounded-full bg-teal-500 mt-2 flex-shrink-0" />
                   <p className="text-gray-600 text-sm">{text}</p>
@@ -76,10 +88,10 @@ export default function PaymentCancel() {
             transition={{ delay: 0.7 }}
             className="flex flex-col sm:flex-row gap-3 justify-center"
           >
-            <Link href="/apply">
+            <Link href={returnPath}>
               <Button className="bg-teal-600 hover:bg-teal-700 text-white gap-2 w-full sm:w-auto">
                 <CreditCard className="w-4 h-4" />
-                Try Payment Again
+                {retryLabel}
               </Button>
             </Link>
             <Link href="/contact">

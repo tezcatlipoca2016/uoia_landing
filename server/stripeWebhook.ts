@@ -57,6 +57,8 @@ export function registerStripeWebhook(app: Express) {
             .set({
               status: "completed",
               stripePaymentIntentId: session.payment_intent as string || null,
+              customerEmail: session.customer_details?.email || null,
+              customerName: session.customer_details?.name || null,
               completedAt: new Date(),
             })
             .where(eq(payments.stripeSessionId, session.id));
@@ -78,14 +80,17 @@ export function registerStripeWebhook(app: Express) {
           }
 
           // Notify owner
-          const programName = session.metadata?.program_name || "Unknown Program";
+          const paymentType = session.metadata?.payment_type;
+          const programName = paymentType === "merchandise"
+            ? `Merchandise order: ${session.metadata?.merchandise_summary || "LIOTA × UOIA products"}`
+            : session.metadata?.program_name || "Unknown Program";
           const customerEmail = session.customer_details?.email || session.metadata?.customer_email || "Unknown";
           const customerName = session.customer_details?.name || session.metadata?.customer_name || "Unknown";
           const amountTotal = session.amount_total ? (session.amount_total / 100).toFixed(2) : "N/A";
           const currency = (session.currency || "usd").toUpperCase();
 
           await notifyOwner({
-            title: "💳 New Payment Received!",
+            title: paymentType === "merchandise" ? "🛍️ New Merchandise Order Paid" : "💳 New Payment Received!",
             content: `Payment confirmed for ${programName}.\nStudent/Family: ${customerName} (${customerEmail})\nAmount: ${currency} ${amountTotal}\nLead ID: ${leadId || "N/A"}\nSession: ${session.id}`,
           });
         }

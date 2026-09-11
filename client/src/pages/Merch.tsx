@@ -1,10 +1,15 @@
-import { ArrowRight, BookOpen, CheckCircle2, Glasses, Shirt, Sparkles } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowRight, BookOpen, CheckCircle2, Glasses, Loader2, Minus, Plus, Shirt, ShoppingBag, Sparkles } from "lucide-react";
 import { Link } from "wouter";
 import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Button } from "@/components/ui/button";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
 
 type MerchProduct = {
+  id: string;
   kind: "shirt" | "hat" | "book";
   brand: "LIOTA" | "UOIA";
   titleEn: string;
@@ -22,6 +27,7 @@ const products: MerchProduct[] = [
     kind: "shirt",
     brand: "LIOTA",
     titleEn: "LIOTA Institute Logo Tee — Black",
+    id: "liota-black-shirt",
     titleEs: "Playera con logo LIOTA Institute — Negra",
     descriptionEn: "Black cotton-style logo tee featuring the LIOTA Institute mark.",
     descriptionEs: "Playera negra con estilo de algodón y el logo de LIOTA Institute.",
@@ -34,6 +40,7 @@ const products: MerchProduct[] = [
     kind: "shirt",
     brand: "LIOTA",
     titleEn: "LIOTA Institute Logo Tee — White",
+    id: "liota-white-shirt",
     titleEs: "Playera con logo LIOTA Institute — Blanca",
     descriptionEn: "White logo tee for learners, educators, and the LIOTA community.",
     descriptionEs: "Playera blanca con logo para estudiantes, educadores y la comunidad LIOTA.",
@@ -46,6 +53,7 @@ const products: MerchProduct[] = [
     kind: "hat",
     brand: "LIOTA",
     titleEn: "LIOTA Institute Cap — White",
+    id: "liota-white-hat",
     titleEs: "Gorra LIOTA Institute — Blanca",
     descriptionEn: "A white cap featuring the LIOTA Institute multilingual mark.",
     descriptionEs: "Gorra blanca con el emblema multilingüe de LIOTA Institute.",
@@ -58,6 +66,7 @@ const products: MerchProduct[] = [
     kind: "shirt",
     brand: "UOIA",
     titleEn: "UOIA Knowledge Seeker Tee — Black",
+    id: "uoia-black-shirt",
     titleEs: "Playera UOIA Knowledge Seeker — Negra",
     descriptionEn: "Black academy tee with the UOIA Knowledge Seeker crest.",
     descriptionEs: "Playera negra de la academia con el escudo UOIA Knowledge Seeker.",
@@ -70,6 +79,7 @@ const products: MerchProduct[] = [
     kind: "shirt",
     brand: "UOIA",
     titleEn: "UOIA Knowledge Seeker Tee — White",
+    id: "uoia-white-shirt",
     titleEs: "Playera UOIA Knowledge Seeker — Blanca",
     descriptionEn: "White academy tee with the UOIA Knowledge Seeker crest.",
     descriptionEs: "Playera blanca de la academia con el escudo UOIA Knowledge Seeker.",
@@ -82,6 +92,7 @@ const products: MerchProduct[] = [
     kind: "hat",
     brand: "UOIA",
     titleEn: "UOIA Knowledge Seeker Cap — White",
+    id: "uoia-white-hat",
     titleEs: "Gorra UOIA Knowledge Seeker — Blanca",
     descriptionEn: "White cap featuring the academy's Knowledge Seeker crest.",
     descriptionEs: "Gorra blanca con el escudo Knowledge Seeker de la academia.",
@@ -94,6 +105,7 @@ const products: MerchProduct[] = [
     kind: "hat",
     brand: "UOIA",
     titleEn: "UOIA Knowledge Seeker Cap — Black",
+    id: "uoia-black-hat",
     titleEs: "Gorra UOIA Knowledge Seeker — Negra",
     descriptionEn: "Black cap featuring the academy's Knowledge Seeker crest.",
     descriptionEs: "Gorra negra con el escudo Knowledge Seeker de la academia.",
@@ -106,6 +118,7 @@ const products: MerchProduct[] = [
     kind: "book",
     brand: "LIOTA",
     titleEn: "L2 Español — Spanish as a Second Language",
+    id: "l2-espanol-book",
     titleEs: "L2 Español — Español como Segunda Lengua",
     descriptionEn: "Spanish as a Second Language learning book by Sarah Lopes, with LIOTA and SSL cover branding.",
     descriptionEs: "Libro de aprendizaje de Español como Segunda Lengua de Sarah Lopes, con identidad gráfica de LIOTA y SSL.",
@@ -118,6 +131,7 @@ const products: MerchProduct[] = [
     kind: "book",
     brand: "LIOTA",
     titleEn: "LIOTA Magic — Spanish Class",
+    id: "liota-magic-book",
     titleEs: "LIOTA Magic — Clase de Español",
     descriptionEn: "LIOTA Magic Spanish Class learning book featuring a joyful multilingual learning community.",
     descriptionEs: "Libro LIOTA Magic para clase de español con una alegre comunidad de aprendizaje multilingüe.",
@@ -131,6 +145,8 @@ const products: MerchProduct[] = [
 export default function Merch() {
   const { language } = useLanguage();
   const isSpanish = language === "es";
+  const [cart, setCart] = useState<Record<string, number>>({});
+  const checkout = trpc.payment.createMerchCheckout.useMutation();
 
   const copy = isSpanish
     ? {
@@ -144,6 +160,16 @@ export default function Merch() {
         hatPrice: "MX$150 c/u",
         bookPrice: "MX$500 c/u",
         collection: "Colección completa",
+        cart: "Tu carrito",
+        cartEmpty: "Agrega artículos para iniciar un pedido.",
+        cartCount: "artículos",
+        addToCart: "Agregar al carrito",
+        remove: "Quitar uno",
+        checkout: "Pagar de forma segura",
+        processing: "Preparando pago seguro…",
+        checkoutNote: "Los precios se muestran en MXN. La academia confirmará la entrega o recolección después del pago.",
+        redirecting: "Abrimos Stripe Checkout en una pestaña nueva.",
+        checkoutError: "No pudimos iniciar el pago. Inténtalo nuevamente o contacta a la academia.",
         inquiry: "Consulta disponibilidad",
         inquiryHint: "Los artículos se solicitan a través de la academia. Consulta colores, tallas y disponibilidad antes de comprar.",
         noteTitle: "Una colección para la comunidad",
@@ -162,6 +188,16 @@ export default function Merch() {
         hatPrice: "MX$150 each",
         bookPrice: "MX$500 each",
         collection: "Complete collection",
+        cart: "Your cart",
+        cartEmpty: "Add items to begin an order.",
+        cartCount: "items",
+        addToCart: "Add to cart",
+        remove: "Remove one",
+        checkout: "Secure checkout",
+        processing: "Preparing secure checkout…",
+        checkoutNote: "Prices are shown in MXN. The academy will confirm delivery or pickup after payment.",
+        redirecting: "We opened Stripe Checkout in a new tab.",
+        checkoutError: "We could not start checkout. Please try again or contact the academy.",
         inquiry: "Check availability",
         inquiryHint: "Items are requested through the academy. Please check color, size, and availability before purchasing.",
         noteTitle: "A collection for the community",
@@ -169,6 +205,41 @@ export default function Merch() {
         contact: "Contact the academy",
         catalogOnly: "Product catalogue",
       };
+
+  const cartItems = useMemo(
+    () => products.flatMap(product => {
+      const quantity = cart[product.id] || 0;
+      return quantity > 0 ? [{ product, quantity }] : [];
+    }),
+    [cart],
+  );
+  const cartItemCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+  const cartTotal = cartItems.reduce((total, item) => total + item.product.price * item.quantity, 0);
+
+  const updateQuantity = (productId: string, delta: number) => {
+    setCart(current => {
+      const nextQuantity = Math.max(0, Math.min(10, (current[productId] || 0) + delta));
+      const next = { ...current };
+      if (nextQuantity === 0) delete next[productId];
+      else next[productId] = nextQuantity;
+      return next;
+    });
+  };
+
+  const beginCheckout = async () => {
+    if (cartItems.length === 0) return;
+    try {
+      const { checkoutUrl } = await checkout.mutateAsync({
+        items: cartItems.map(({ product, quantity }) => ({ productId: product.id, quantity })),
+        origin: window.location.origin,
+      });
+      toast.success(copy.redirecting);
+      const checkoutWindow = window.open(checkoutUrl, "_blank", "noopener,noreferrer");
+      if (!checkoutWindow) window.location.assign(checkoutUrl);
+    } catch {
+      toast.error(copy.checkoutError);
+    }
+  };
 
   const renderProduct = (product: MerchProduct) => {
     const Icon = product.kind === "shirt" ? Shirt : product.kind === "hat" ? Glasses : BookOpen;
@@ -187,10 +258,11 @@ export default function Merch() {
           <p className="mt-2 min-h-12 text-sm leading-relaxed text-slate-600">{isSpanish ? product.descriptionEs : product.descriptionEn}</p>
           <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <span className="text-xl font-black text-slate-900">MX${product.price.toLocaleString("es-MX")}</span>
-            <Link href="/contact" className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-teal-700">
-              {copy.inquiry} <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <Button type="button" size="sm" onClick={() => updateQuantity(product.id, 1)} className="bg-slate-900 text-xs font-bold hover:bg-teal-700"><ShoppingBag className="mr-1.5 h-3.5 w-3.5" />{copy.addToCart}</Button>
           </div>
+          <Link href="/contact" className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 transition-colors hover:text-teal-900">
+            {copy.inquiry} <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </article>
     );
@@ -222,6 +294,16 @@ export default function Merch() {
             </div>
             <span className="rounded-full bg-amber-100 px-4 py-2 text-sm font-black text-amber-900">9 {isSpanish ? "artículos" : "items"}</span>
           </div>
+          <aside className="mb-10 rounded-3xl border border-teal-200 bg-gradient-to-r from-teal-50 via-white to-amber-50 p-5 shadow-sm sm:p-6" aria-label={copy.cart}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-slate-900 text-white"><ShoppingBag className="h-5 w-5" /></span><div><h3 className="text-lg font-black text-slate-900">{copy.cart}</h3><p className="text-sm font-medium text-slate-600">{cartItemCount} {copy.cartCount} · MX${cartTotal.toLocaleString("es-MX")}</p></div></div>
+              <Button type="button" onClick={beginCheckout} disabled={cartItems.length === 0 || checkout.isPending} className="bg-gradient-to-r from-teal-600 to-emerald-600 font-black text-white hover:from-teal-700 hover:to-emerald-700">
+                {checkout.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShoppingBag className="mr-2 h-4 w-4" />}{checkout.isPending ? copy.processing : copy.checkout}
+              </Button>
+            </div>
+            {cartItems.length === 0 ? <p className="mt-4 text-sm text-slate-600">{copy.cartEmpty}</p> : <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{cartItems.map(({ product, quantity }) => <div key={product.id} className="flex items-center justify-between gap-3 rounded-xl border border-white bg-white/90 px-3 py-2.5"><span className="min-w-0 truncate text-sm font-bold text-slate-800">{isSpanish ? product.titleEs : product.titleEn}</span><div className="flex shrink-0 items-center gap-1"><Button type="button" variant="outline" size="icon" onClick={() => updateQuantity(product.id, -1)} className="h-7 w-7 border-slate-200 bg-white text-slate-700" aria-label={`${copy.remove}: ${isSpanish ? product.titleEs : product.titleEn}`}><Minus className="h-3.5 w-3.5" /></Button><span className="w-5 text-center text-sm font-black">{quantity}</span><Button type="button" variant="outline" size="icon" onClick={() => updateQuantity(product.id, 1)} className="h-7 w-7 border-slate-200 bg-white text-slate-700" aria-label={`${copy.addToCart}: ${isSpanish ? product.titleEs : product.titleEn}`}><Plus className="h-3.5 w-3.5" /></Button></div></div>)}</div>}
+            <p className="mt-4 flex items-start gap-2 text-xs font-medium leading-relaxed text-slate-600"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />{copy.checkoutNote}</p>
+          </aside>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{products.map(renderProduct)}</div>
         </section>
 
