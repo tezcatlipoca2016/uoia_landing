@@ -8,13 +8,18 @@ const mediaHubSource = readFileSync(resolve(process.cwd(), "client/src/pages/Med
 const homeSource = readFileSync(resolve(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
 
 describe("authentic community slideshow and social media", () => {
-  it("uses the six supplied UOIA images with accessible slideshow controls", () => {
+  it("uses supplied UOIA community imagery with accessible slideshow controls", () => {
     expect(slideshowSource).toContain("WhatsAppImage2026-06-23at9.05.07PM_b5b5963b.jpeg");
     expect(slideshowSource).toContain("WhatsAppImage2026-06-22at2.58.23PM(1)_1d27fb78.jpeg");
     expect(slideshowSource).toContain("WhatsAppImage2026-07-16at4.59.47PM_aa048ef9.jpeg");
     expect(slideshowSource).toContain("740343477_1461815379314481_5096174174334504212_n_9a838419.jpg");
     expect(slideshowSource).toContain("740462135_1461814692647883_4355354669969808036_n_a96aba37.jpg");
     expect(slideshowSource).toContain("uni1vday_4dbc8069.jpg");
+    expect(slideshowSource).toContain("student-community-moment_5afc1231.jpg");
+    expect(slideshowSource).toContain("welcome-back-family_e54aead4.jpg");
+    expect(slideshowSource).toContain("welcome-back-student_a382c349.jpg");
+    expect(slideshowSource).toContain("mindfulness-mural_ca80e055.jpg");
+    expect(slideshowSource).toContain("investigate-experiment-learn_0d7d80b9.jpg");
     expect(slideshowSource).toContain('aria-roledescription="carousel"');
     expect(slideshowSource).toContain("Pause slideshow");
     expect(slideshowSource).toContain("Previous photo");

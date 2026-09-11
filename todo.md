@@ -728,6 +728,18 @@
 - [x] Preserve admissions calls to action, bilingual behavior, official social links, and all existing homepage content
 - [x] Verify the reorganized desktop and mobile content hierarchy, add regression coverage, and save the update
 
+## Sprint: First-Week Individualized Learning Proof
+- [x] Present the supplied first-week reading-performance aggregates as a clear, powerful individualized-learning proof section
+- [x] Exclude student names, roster rows, and individual performance details from the public site
+- [x] Add bilingual context describing knowledge points, completed quizzes, reading-level indicators, and next-step learning planning
+- [x] Add regression coverage, verify desktop and mobile presentation, and publish the update
+
+## Sprint: Supplied Campus and Student Image Storytelling
+- [x] Upload the supplied authentic school, student, faculty-visit, and sports images to managed project storage
+- [x] Add suitable images to community, micro-academy international-learning, and sports storytelling without using roster or performance screenshots
+- [x] Preserve full image framing, readable overlaid text, and responsive mobile presentation
+- [x] Add regression coverage, verify desktop and mobile image placement, and publish the update
+
 ## Sprint: Polyglot Translation Completion
 - [x] Localize the remaining Polyglot hero metric labels and partnership-card sublabels
 - [x] Audit every remaining visible Polyglot string in Spanish mode and add regression coverage for a complete bilingual page

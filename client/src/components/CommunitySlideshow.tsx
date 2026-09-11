@@ -42,6 +42,36 @@ const slides = [
     en: { title: "A vibrant global community", body: "Families choose UOIA for learning with heart, purpose, and possibility." },
     es: { title: "Una comunidad global vibrante", body: "Las familias eligen UOIA por un aprendizaje con corazón, propósito y posibilidades." },
   },
+  {
+    src: "/manus-storage/student-community-moment_5afc1231.jpg",
+    alt: "UOIA students spending time together on campus",
+    en: { title: "Belonging is part of learning", body: "A warm school day includes friendships, conversation, and time to reset." },
+    es: { title: "Pertenecer también es aprender", body: "Un día escolar cálido incluye amistades, conversación y tiempo para recargar energía." },
+  },
+  {
+    src: "/manus-storage/welcome-back-family_e54aead4.jpg",
+    alt: "UOIA family at a welcome back to school celebration",
+    en: { title: "Families are part of the journey", body: "Every return to school starts with a community ready to welcome each learner." },
+    es: { title: "Las familias son parte del camino", body: "Cada regreso a clases comienza con una comunidad lista para recibir a cada estudiante." },
+  },
+  {
+    src: "/manus-storage/welcome-back-student_a382c349.jpg",
+    alt: "UOIA student at a welcome back to school celebration",
+    en: { title: "A confident start", body: "Students arrive ready to learn, connect, and build the next chapter together." },
+    es: { title: "Un inicio con confianza", body: "Los estudiantes llegan listos para aprender, conectar y construir juntos el siguiente capítulo." },
+  },
+  {
+    src: "/manus-storage/mindfulness-mural_ca80e055.jpg",
+    alt: "UOIA students practicing mindfulness in front of a colorful campus mural",
+    en: { title: "Mind, body, and attention", body: "Well-being practices help students arrive present for learning and community." },
+    es: { title: "Mente, cuerpo y atención", body: "Las prácticas de bienestar ayudan a los estudiantes a estar presentes para aprender y convivir." },
+  },
+  {
+    src: "/manus-storage/investigate-experiment-learn_0d7d80b9.jpg",
+    alt: "UOIA educator in front of a colorful campus learning mural",
+    en: { title: "Investigate, experiment, and learn", body: "The campus reinforces curiosity as a daily learning habit." },
+    es: { title: "Investiga, experimenta y aprende", body: "El campus refuerza la curiosidad como un hábito diario de aprendizaje." },
+  },
 ];
 
 export default function CommunitySlideshow({ isSpanish }: CommunitySlideshowProps) {

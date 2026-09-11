@@ -5,6 +5,7 @@ import { join } from "node:path";
 const homeSource = readFileSync(join(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
 const merchSliderSource = readFileSync(join(process.cwd(), "client/src/components/HomeMerchSlider.tsx"), "utf8");
 const microAcademySource = readFileSync(join(process.cwd(), "client/src/components/MicroAcademyPathways.tsx"), "utf8");
+const firstWeekProofSource = readFileSync(join(process.cwd(), "client/src/components/FirstWeekLearningProof.tsx"), "utf8");
 
 describe("homepage visual-and-data rhythm", () => {
   it("places the verified learning proof immediately after the six-program pathway section", () => {
@@ -25,6 +26,25 @@ describe("homepage visual-and-data rhythm", () => {
     expect(microAcademySource).toContain("U.S. high-school graduation track");
     expect(microAcademySource).toContain("Homeschool and worldschool");
     expect(microAcademySource).toContain("Sports and international camps");
+    expect(microAcademySource).toContain("integral-sports-training_d0ccc1cf.jpg");
+    expect(microAcademySource).toContain("student-football_d00eafba.jpg");
+    expect(microAcademySource).toContain("faculty-mathematics-visit_76a5b5d9.jpg");
+    expect(microAcademySource).toContain('object-contain');
+  });
+
+  it("places de-identified first-week learning proof after program results and before micro-academy pathways", () => {
+    const programStats = homeSource.indexOf("<ProgramStats />");
+    const firstWeekProof = homeSource.indexOf("<FirstWeekLearningProof isSpanish={isSpanish} />");
+    const microAcademy = homeSource.indexOf("<MicroAcademyPathways isSpanish={isSpanish} />");
+    expect(firstWeekProof).toBeGreaterThan(programStats);
+    expect(firstWeekProof).toBeLessThan(microAcademy);
+    expect(firstWeekProofSource).toContain("FIRST WEEK OF SCHOOL · REAL DATA");
+    expect(firstWeekProofSource).toContain('value: "8"');
+    expect(firstWeekProofSource).toContain('value: "824"');
+    expect(firstWeekProofSource).toContain('value: "56"');
+    expect(firstWeekProofSource).toContain('value: "113L–277L"');
+    expect(firstWeekProofSource).toContain("We do not publish names, roster rows, individual grades, or identifiable student results.");
+    expect(firstWeekProofSource).toContain("No publicamos nombres, filas de roster, calificaciones individuales ni resultados identificables de estudiantes.");
   });
 
   it("alternates the university-tour visual, community merchandise feature, family pathway data, mascot visual, and AI Academy learning data", () => {

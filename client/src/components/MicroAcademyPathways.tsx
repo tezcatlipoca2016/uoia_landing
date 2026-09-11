@@ -84,6 +84,10 @@ export default function MicroAcademyPathways({ isSpanish }: MicroAcademyPathways
             <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 shadow-lg"><Trophy className="h-6 w-6 text-white" /></span>
             <h3 className="mt-5 text-2xl font-black">{copy.sportTitle}</h3>
             <p className="mt-3 max-w-2xl leading-relaxed text-slate-200">{copy.sportBody}</p>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <img src="/manus-storage/integral-sports-training_d0ccc1cf.jpg" alt="UOIA students participating in integral sports training" className="aspect-[4/3] w-full rounded-2xl border border-white/20 bg-slate-900 object-contain" />
+              <img src="/manus-storage/student-football_d00eafba.jpg" alt="UOIA students playing football together" className="aspect-[4/3] w-full rounded-2xl border border-white/20 bg-slate-900 object-contain" />
+            </div>
             <div className="mt-6 border-t border-white/15 pt-6">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-violet-700 shadow-lg"><GraduationCap className="h-5 w-5 text-white" /></span>
               <h4 className="mt-3 text-lg font-black">{copy.graduationTitle}</h4>
@@ -91,6 +95,7 @@ export default function MicroAcademyPathways({ isSpanish }: MicroAcademyPathways
             </div>
           </article>
           <article className="rounded-3xl border border-amber-200/30 bg-gradient-to-br from-amber-300/15 to-orange-500/10 p-6 sm:p-8">
+            <img src="/manus-storage/faculty-mathematics-visit_76a5b5d9.jpg" alt="UOIA students and educators on an academic visit to the Faculty of Mathematics in Yucatán" className="mb-6 aspect-video w-full rounded-2xl border border-white/20 bg-slate-900 object-contain" />
             <p className="text-xs font-black tracking-[0.18em] text-amber-200">{copy.destinationLabel}</p>
             <h3 className="mt-3 text-2xl font-black">{copy.destinationTitle}</h3>
             <p className="mt-3 text-sm leading-relaxed text-slate-100">{copy.destinationBody}</p>
