@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 const homeSource = readFileSync(join(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
 const merchSliderSource = readFileSync(join(process.cwd(), "client/src/components/HomeMerchSlider.tsx"), "utf8");
+const microAcademySource = readFileSync(join(process.cwd(), "client/src/components/MicroAcademyPathways.tsx"), "utf8");
 
 describe("homepage visual-and-data rhythm", () => {
   it("places the verified learning proof immediately after the six-program pathway section", () => {
@@ -11,6 +12,19 @@ describe("homepage visual-and-data rhythm", () => {
     expect(homeSource.indexOf("<VideoCarousel />")).toBeGreaterThan(-1);
     expect(homeSource.indexOf("<ProgramStats />")).toBeGreaterThan(homeSource.indexOf("{/* ═══════════════════════════════════════════════════════════════════════\n          PROGRAM CARDS"));
     expect(homeSource.indexOf("<ProgramStats />")).toBeLessThan(homeSource.indexOf("{/* ═══════════════════════════════════════════════════════════════════════\n          PHILOSOPHY"));
+  });
+
+  it("places the micro-academy pathways after learning proof and distinguishes locations from Vienna travel experiences", () => {
+    expect(homeSource.indexOf("<MicroAcademyPathways isSpanish={isSpanish} />")).toBeGreaterThan(homeSource.indexOf("<ProgramStats />"));
+    expect(homeSource.indexOf("<MicroAcademyPathways isSpanish={isSpanish} />")).toBeLessThan(homeSource.indexOf("PHILOSOPHY"));
+    expect(microAcademySource).toContain("Mérida, Yucatán, Mexico");
+    expect(microAcademySource).toContain("Dallas, Texas, USA");
+    expect(microAcademySource).toContain("Denver, Colorado, USA");
+    expect(microAcademySource).toContain("Vienna, Austria");
+    expect(microAcademySource).toContain("not presented as an active UOIA campus");
+    expect(microAcademySource).toContain("U.S. high-school graduation track");
+    expect(microAcademySource).toContain("Homeschool and worldschool");
+    expect(microAcademySource).toContain("Sports and international camps");
   });
 
   it("alternates the university-tour visual, community merchandise feature, family pathway data, mascot visual, and AI Academy learning data", () => {

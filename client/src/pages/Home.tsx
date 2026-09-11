@@ -2,6 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import Footer from "@/components/Footer";
 import CommunitySlideshow from "@/components/CommunitySlideshow";
 import HomeMerchSlider from "@/components/HomeMerchSlider";
+import MicroAcademyPathways from "@/components/MicroAcademyPathways";
 import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
 import ProgramStats from "@/components/ProgramStats";
@@ -687,6 +688,9 @@ export default function Home() {
 
       {/* Two-hour learning proof — placed beside program choice to show the model behind every pathway */}
       <ProgramStats />
+
+      {/* The micro-academy pathways show where students learn, camp, play, and graduate after the model proof. */}
+      <MicroAcademyPathways isSpanish={isSpanish} />
 
       {/* ═══════════════════════════════════════════════════════════════════════
           PHILOSOPHY

@@ -706,6 +706,12 @@
 - [x] Preserve the program cards, learning proof, bilingual behavior, and responsive styling during the reorder
 - [x] Add regression coverage, verify the revised hierarchy, and publish the update
 
+## Sprint: Micro-Academy Pathways and Destinations
+- [x] Add a bilingual parent-facing section explaining micro-academy study, sport, camp, and graduation pathways
+- [x] Distinguish current learning locations in Mérida, Dallas, and Denver from Vienna as a student travel and camp destination
+- [x] Present homeschool, worldschool, middle school, high school, seasonal camps, sports camps, international camps, and academy options without overstating outcomes
+- [x] Add regression coverage, verify desktop and mobile placement, and publish the update
+
 ## Sprint: Instagram and TikTok Content Visibility
 - [x] Review the current Instagram and TikTok presentation and retain only authentic UOIA social-media content
 - [x] Replace empty profile-link panels with responsive on-page visual highlights that direct families to the official Instagram and TikTok profiles
