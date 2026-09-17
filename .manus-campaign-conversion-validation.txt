@@ -1,0 +1,5 @@
+2026-09-17 campaign conversion update validation
+
+The campaign now has a high-contrast sticky admissions bar with the supplied 12-space message, a revised evaluation-first hero for ages 5–17, and the retained muted autoplay VSL with an evaluation CTA. The lead form validates and passes the parent-selected main school challenge to the existing Beca Pioneros CRM record in readable Spanish. A parent-friendly program comparison, measured Dallas and Denver pathway context, and a transparent three-step evaluation process are present. The supplied unsupported rankings, numeric outcome promises, and 14-day refund guarantee were intentionally excluded.
+
+Validation completed successfully: full Vitest suite, TypeScript type check, production build, desktop review, and mobile review.

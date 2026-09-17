@@ -32,8 +32,9 @@ export const becaPionerosInput = z.object({
   email: z.string().trim().email().max(320),
   phone: z.string().trim().min(8).max(50),
   childName: z.string().trim().min(2).max(200),
-  childAge: z.number().int().min(5).max(18),
+  childAge: z.number().int().min(5).max(17),
   city: z.string().trim().min(2).max(140),
+  schoolChallenge: z.enum(["morning_motivation", "math_stem", "academic_challenge", "languages", "other"]),
   motivation: z.string().trim().min(12).max(1500),
   consent: z.literal(true),
   website: z.string().max(200).optional(),
@@ -239,6 +240,14 @@ export const appRouter = router({
       const studentFirstName = nameParts.shift() || input.childName.trim();
       const studentLastName = nameParts.join(" ") || "No indicado";
       const leadId = `BPIA-${nanoid(10).toUpperCase()}`;
+      const schoolChallengeLabels = {
+        morning_motivation: "Motivación en las mañanas",
+        math_stem: "Matemáticas o S.T.E.M.",
+        academic_challenge: "Necesita mayor reto académico",
+        languages: "Aprendizaje de idiomas",
+        other: "Otro desafío",
+      } as const;
+      const schoolChallenge = schoolChallengeLabels[input.schoolChallenge];
 
       await db.insert(applications).values({
         leadId,
@@ -253,7 +262,7 @@ export const appRouter = router({
         entryPoint: "beca-pioneros-ia",
         scholarshipRequest: true,
         scholarshipEssay: input.motivation,
-        message: `Solicitud Beca Pioneros en IA. Ciudad: ${input.city}\n\nMotivación de la familia:\n${input.motivation}`,
+        message: `Solicitud Beca Pioneros en IA. Ciudad: ${input.city}\nPrincipal desafío escolar: ${schoolChallenge}\n\nMotivación de la familia:\n${input.motivation}`,
         utmSource: input.utmSource,
         utmMedium: input.utmMedium,
         utmCampaign: input.utmCampaign,
@@ -262,7 +271,7 @@ export const appRouter = router({
 
       await notifyOwner({
         title: "Nueva solicitud · Beca Pioneros en IA",
-        content: `Solicitud de ${input.parentName} para ${input.childName}. Lead ID: ${leadId}. Ciudad: ${input.city}.`,
+        content: `Solicitud de ${input.parentName} para ${input.childName}. Lead ID: ${leadId}. Ciudad: ${input.city}. Desafío: ${schoolChallenge}.`,
       });
 
       return { leadId, success: true } as const;

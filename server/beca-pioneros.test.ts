@@ -18,6 +18,7 @@ const validLead = {
   childName: "Sofía García",
   childAge: 13,
   city: "Mérida",
+  schoolChallenge: "math_stem" as const,
   motivation: "Quiere aprender programación y desarrollar proyectos creativos.",
   consent: true as const,
   website: "",
@@ -40,7 +41,12 @@ describe("Beca Pioneros en IA lead validation", () => {
   });
 
   it("rejects students outside the campaign age range", () => {
-    expect(becaPionerosInput.safeParse({ ...validLead, childAge: 19 }).success).toBe(false);
+    expect(becaPionerosInput.safeParse({ ...validLead, childAge: 18 }).success).toBe(false);
+  });
+
+  it("requires the family to identify the student’s main school challenge", () => {
+    const { schoolChallenge: _schoolChallenge, ...leadWithoutChallenge } = validLead;
+    expect(becaPionerosInput.safeParse(leadWithoutChallenge).success).toBe(false);
   });
 
   it("requires contact consent", () => {

@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Clock3,
   Code2,
+  Globe,
   GraduationCap,
   Loader2,
   Mic2,
@@ -47,6 +48,7 @@ type FormData = {
   childName: string;
   childAge: string;
   city: string;
+  schoolChallenge: "" | "morning_motivation" | "math_stem" | "academic_challenge" | "languages" | "other";
   motivation: string;
   consent: boolean;
   website: string;
@@ -59,35 +61,42 @@ const initialForm: FormData = {
   childName: "",
   childAge: "",
   city: "",
+  schoolChallenge: "",
   motivation: "",
   consent: false,
   website: "",
 };
 
-const valueItems = [
-  {
-    icon: GraduationCap,
-    title: "Un año de colegiatura",
-    text: "Los 10 meses académicos con colegiatura cubierta al 100%.",
-    tag: "$150,000 MXN",
-  },
+const programExperienceRows = [
   {
     icon: BrainCircuit,
-    title: "Dominio EdTech diario",
-    text: "IA aplicada, programación, diseño 3D y producción de medios digitales.",
-    tag: "2 h diarias",
+    component: "Núcleo académico adaptativo",
+    learning: "Matemáticas, lectura, escritura y práctica guiada que responde al progreso de cada estudiante.",
+    approach: "Bloques académicos enfocados de tecnología educativa.",
+  },
+  {
+    icon: Code2,
+    component: "Tecnología, IA y creación digital",
+    learning: "Programación, robótica, diseño, medios digitales y proyectos creados en equipo.",
+    approach: "Exploración práctica S.T.E.A.M. con acompañamiento docente.",
   },
   {
     icon: Mic2,
-    title: "Habilidades para la vida",
-    text: "Liderazgo, finanzas, oratoria, colaboración y acondicionamiento físico.",
-    tag: "4 h de talleres",
+    component: "Idiomas, comunicación y comunidad",
+    learning: "Práctica diaria de idiomas, colaboración, presentaciones y comunicación con propósito.",
+    approach: "Aprendizaje internacional que conecta habilidades y confianza.",
   },
   {
-    icon: Bot,
-    title: "Electivas S.T.E.A.M.",
-    text: "Robótica, videojuegos, arte con IA y arquitectura sostenible.",
-    tag: "A su elección",
+    icon: Palette,
+    component: "Arte, movimiento y bienestar",
+    learning: "Música, artes creativas, movimiento, deporte y espacios de atención plena.",
+    approach: "Un ritmo escolar que cuida mente, cuerpo y curiosidad.",
+  },
+  {
+    icon: Globe,
+    component: "Rutas internacionales",
+    learning: "Una comunidad conectada con experiencias de aprendizaje en Mérida, Dallas y Denver.",
+    approach: "Orientación individual para explorar el siguiente paso de cada familia.",
   },
 ];
 
@@ -150,6 +159,7 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
       const age = Number(form.childAge);
       if (!Number.isInteger(age) || age < 5 || age > 18) next.childAge = "La edad debe estar entre 5 y 18 años.";
       if (form.city.trim().length < 2) next.city = "Escribe tu ciudad.";
+      if (!form.schoolChallenge) next.schoolChallenge = "Elige el desafío principal de tu estudiante.";
       if (form.motivation.trim().length < 12) next.motivation = "Cuéntanos un poco más (mínimo 12 caracteres).";
       if (!form.consent) next.consent = "Necesitamos tu autorización para contactarte.";
     }
@@ -167,6 +177,7 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
       childName: form.childName.trim(),
       childAge: Number(form.childAge),
       city: form.city.trim(),
+      schoolChallenge: form.schoolChallenge as Exclude<FormData["schoolChallenge"], "">,
       motivation: form.motivation.trim(),
       consent: true,
       website: form.website,
@@ -180,9 +191,9 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
         <div className="mb-6 grid h-16 w-16 place-items-center rounded-full bg-lime-300 text-slate-950 shadow-[0_0_0_10px_rgba(190,242,100,.23)]">
           <Check className="h-8 w-8" strokeWidth={3} />
         </div>
-        <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">Solicitud recibida</p>
+        <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">Solicitud de evaluación recibida</p>
         <h3 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-slate-950">Ya diste el primer paso.</h3>
-        <p className="mt-4 max-w-sm text-sm leading-6 text-slate-600">Nuestro equipo de Admisiones revisará el perfil y se pondrá en contacto contigo con los siguientes pasos.</p>
+        <p className="mt-4 max-w-sm text-sm leading-6 text-slate-600">Nuestro equipo de Admisiones revisará el perfil y se pondrá en contacto contigo para conocer a tu estudiante y compartir los siguientes pasos.</p>
         <a href="/ai-academy" className="mt-7 inline-flex items-center gap-2 text-sm font-extrabold text-slate-900 underline decoration-lime-400 decoration-4 underline-offset-4">
           Conocer la Academia de IA <ArrowRight className="h-4 w-4" />
         </a>
@@ -196,8 +207,8 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
       <input value={form.website} onChange={event => setValue("website", event.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <div className="mb-6 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">Perfil de 2 minutos</p>
-          <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-slate-950">Solicita la beca</h2>
+          <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">Evaluación en aproximadamente 2 minutos</p>
+          <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-slate-950">Conozcamos a tu estudiante</h2>
         </div>
         <span className="shrink-0 rounded-full bg-slate-950/5 px-3 py-1 text-xs font-extrabold text-slate-900">Paso {step} de 2</span>
       </div>
@@ -238,7 +249,7 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
             </div>
             <div>
               <Label htmlFor={`${fieldPrefix}childAge`}>Edad</Label>
-              <Input id={`${fieldPrefix}childAge`} type="number" min="5" max="18" value={form.childAge} onChange={event => setValue("childAge", event.target.value)} placeholder="12" className="mt-2 h-12 border-slate-200 bg-white" />
+              <Input id={`${fieldPrefix}childAge`} type="number" min="5" max="17" value={form.childAge} onChange={event => setValue("childAge", event.target.value)} placeholder="12" className="mt-2 h-12 border-slate-200 bg-white" />
               <FieldError>{errors.childAge}</FieldError>
             </div>
           </div>
@@ -247,8 +258,26 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
             <Input id={`${fieldPrefix}city`} value={form.city} onChange={event => setValue("city", event.target.value)} placeholder="Mérida, Yucatán" className="mt-2 h-12 border-slate-200 bg-white" autoComplete="address-level2" />
             <FieldError>{errors.city}</FieldError>
           </div>
+          <fieldset>
+            <legend className="text-sm font-medium leading-none">¿Cuál es el mayor desafío de tu estudiante en su escuela actual?</legend>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {[
+                ["morning_motivation", "Motivación en las mañanas"],
+                ["math_stem", "Matemáticas o S.T.E.M."],
+                ["academic_challenge", "Necesita mayor reto académico"],
+                ["languages", "Aprendizaje de idiomas"],
+                ["other", "Otro desafío"],
+              ].map(([value, label]) => (
+                <label key={value} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${form.schoolChallenge === value ? "border-emerald-600 bg-emerald-50 text-emerald-950" : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300"}`}>
+                  <input type="radio" name={`${fieldPrefix}schoolChallenge`} value={value} checked={form.schoolChallenge === value} onChange={event => setValue("schoolChallenge", event.target.value)} className="accent-emerald-700" />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <FieldError>{errors.schoolChallenge}</FieldError>
+          </fieldset>
           <div>
-            <Label htmlFor={`${fieldPrefix}motivation`}>¿Por qué esta oportunidad sería importante para su futuro?</Label>
+            <Label htmlFor={`${fieldPrefix}motivation`}>¿Qué esperas que cambie para tu estudiante?</Label>
             <Textarea id={`${fieldPrefix}motivation`} value={form.motivation} onChange={event => setValue("motivation", event.target.value)} placeholder="Cuéntanos brevemente..." className="mt-2 min-h-24 resize-none border-slate-200 bg-white" />
             <FieldError>{errors.motivation}</FieldError>
           </div>
@@ -262,7 +291,7 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
             <Button type="button" variant="outline" onClick={() => setStep(1)} className="h-14 border-slate-300 bg-white px-5 text-slate-900">Atrás</Button>
             <Button type="submit" disabled={submitLead.isPending} className="h-14 bg-lime-300 text-base font-extrabold text-slate-950 shadow-xl shadow-lime-300/20 hover:bg-lime-200">
               {submitLead.isPending ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Rocket className="mr-2 h-5 w-5" />}
-              Enviar solicitud
+              Enviar solicitud de evaluación
             </Button>
           </div>
         </div>
@@ -274,10 +303,10 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
 function ApplicationCard() {
   return (
     <div id="solicitud" className="relative z-20 scroll-mt-24 rounded-[28px] border border-white/50 bg-[#faf9f3] p-5 text-slate-950 shadow-[0_30px_90px_rgba(2,20,35,.28)] sm:p-7">
-      <div className="absolute -right-3 -top-3 rotate-3 rounded-full bg-lime-300 px-4 py-2 text-xs font-black uppercase tracking-wider text-slate-950 shadow-lg">1 sola beca</div>
+      <div className="absolute -right-3 -top-3 rotate-3 rounded-full bg-lime-300 px-4 py-2 text-xs font-black uppercase tracking-wider text-slate-950 shadow-lg">Evaluación individual</div>
       <div className="mb-5 flex items-center gap-3 border-b border-slate-950/10 pb-4">
         <img src={MEDIA.logo} alt="" aria-hidden="true" className="h-12 w-12 rounded-lg bg-white object-contain" />
-        <div><p className="text-[10px] font-black uppercase tracking-[.16em] text-emerald-700">Convocatoria oficial</p><p className="mt-1 text-xs font-bold text-slate-950">Universal One International Academy</p></div>
+        <div><p className="text-[10px] font-black uppercase tracking-[.16em] text-emerald-700">Admisiones 2026</p><p className="mt-1 text-xs font-bold text-slate-950">Universal One International Academy</p></div>
       </div>
       <ScholarshipForm />
     </div>
@@ -305,40 +334,46 @@ export default function BecaPionerosIA() {
 
   return (
     <div id="top" className="min-h-screen overflow-x-hidden bg-[#faf9f3] text-slate-950">
-      <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-200 ${scrolled ? "bg-slate-950/95 py-3 shadow-xl backdrop-blur-xl" : "bg-transparent py-5"}`}>
-        <div className="container flex items-center justify-between">
+      <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-200 ${scrolled ? "bg-slate-950/95 shadow-xl backdrop-blur-xl" : "bg-slate-950/75 backdrop-blur-md"}`}>
+        <div className="border-b border-slate-950/15 bg-lime-300 text-slate-950">
+          <div className="container flex min-h-10 items-center justify-center gap-2 py-2 text-center text-[11px] font-black uppercase tracking-[.08em] sm:text-xs">
+            <span>Admisiones ciclo escolar 2026 · quedan 12 espacios de evaluación individualizada</span>
+            <button onClick={scrollToForm} className="hidden shrink-0 underline decoration-2 underline-offset-4 hover:text-emerald-900 sm:inline-flex">Solicitar evaluación 1 a 1 <ArrowRight className="ml-1 h-3.5 w-3.5" /></button>
+          </div>
+        </div>
+        <div className="container flex items-center justify-between py-3">
           <BrandMark />
           <button onClick={scrollToForm} className="hidden items-center gap-2 rounded-full bg-lime-300 px-5 py-3 text-sm font-extrabold text-slate-950 transition-transform hover:bg-lime-200 active:scale-[.97] sm:inline-flex">
-            Solicitar ahora <ArrowRight className="h-4 w-4" />
+            Solicitar evaluación <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       </header>
 
       <main>
-        <section className="relative min-h-[900px] overflow-hidden bg-slate-950 pt-28 text-white lg:min-h-[790px] lg:pt-32">
+        <section className="relative min-h-[960px] overflow-hidden bg-slate-950 pt-40 text-white lg:min-h-[850px] lg:pt-40">
           <div className="absolute inset-0 opacity-[.16] [background-image:linear-gradient(rgba(255,255,255,.18)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.18)_1px,transparent_1px)] [background-size:52px_52px]" />
           <div className="absolute -left-32 top-28 h-96 w-96 rounded-full bg-lime-300/10 blur-3xl" />
           <div className="container relative z-10 grid items-center gap-12 pb-20 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
             <div className="relative pt-5">
               <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-lime-300/30 bg-lime-300/10 px-4 py-2 text-xs font-extrabold uppercase tracking-[.16em] text-lime-300">
-                <Sparkles className="h-4 w-4" /> Convocatoria 2026 abierta
+                <Sparkles className="h-4 w-4" /> Para estudiantes de 5 a 17 años
               </div>
-              <p className="mb-3 font-serif text-2xl italic text-white/70">Imagina a tu hija…</p>
-              <h1 className="max-w-3xl font-serif text-[clamp(3.25rem,7vw,6.4rem)] font-semibold leading-[.87] tracking-[-.055em]">
-                Un año para <span className="text-lime-300">crear</span> su futuro.
+              <p className="mb-3 font-serif text-2xl italic text-white/70">Imagina una mañana diferente…</p>
+              <h1 className="max-w-3xl font-serif text-[clamp(3.1rem,6.3vw,5.8rem)] font-semibold leading-[.9] tracking-[-.055em]">
+                Que tu hijo quiera <span className="text-lime-300">ir a la escuela.</span>
               </h1>
-              <p className="mt-7 max-w-xl text-lg leading-8 text-white/70 sm:text-xl">Una familia recibirá la <strong className="font-extrabold text-white">Beca Pioneros en IA</strong>: un año completo en Universal One International Academy, con la colegiatura cubierta al 100%.</p>
+              <p className="mt-7 max-w-xl text-lg leading-8 text-white/70 sm:text-xl">Una micro-academia con núcleo académico adaptativo, idiomas diarios y exploración S.T.E.A.M. práctica. Solicita una <strong className="font-extrabold text-white">evaluación individualizada</strong> para conocer la ruta que mejor acompaña a tu estudiante.</p>
               <div className="mt-8 grid max-w-xl grid-cols-3 gap-3">
                 <div className="border-l border-white/20 pl-4"><strong className="block text-2xl font-black text-white">$150K</strong><span className="text-xs text-white/55">valor MXN</span></div>
                 <div className="border-l border-white/20 pl-4"><strong className="block text-2xl font-black text-white">10</strong><span className="text-xs text-white/55">meses</span></div>
                 <div className="border-l border-white/20 pl-4"><strong className="block text-2xl font-black text-white">$0</strong><span className="text-xs text-white/55">colegiatura</span></div>
               </div>
               <button onClick={scrollToForm} className="mt-9 inline-flex h-14 items-center gap-3 rounded-full bg-lime-300 px-7 text-base font-black text-slate-950 shadow-[0_14px_40px_rgba(190,242,100,.22)] transition-transform hover:bg-lime-200 active:scale-[.97] lg:hidden">
-                Quiero solicitar la beca <ArrowRight className="h-5 w-5" />
+                Reclamar evaluación individual <ArrowRight className="h-5 w-5" />
               </button>
               <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold text-white/70">
-                <span className="inline-flex items-center gap-2"><Clock3 className="h-4 w-4 text-lime-300" /> Solo 2 minutos</span>
-                <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-lime-300" /> Sin costo para solicitar</span>
+                <span className="inline-flex items-center gap-2"><Clock3 className="h-4 w-4 text-lime-300" /> Toma aproximadamente 2 minutos</span>
+                <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-lime-300" /> Sin costo ni compromiso</span>
               </div>
             </div>
             <div className="relative mx-auto w-full max-w-[430px]">
@@ -362,7 +397,7 @@ export default function BecaPionerosIA() {
               </div>
               <p className="mt-4 text-center text-xs font-semibold text-white/55">El video inicia automáticamente sin sonido. Activa el audio en el reproductor para escucharlo.</p>
               <button onClick={scrollToForm} className="mt-4 inline-flex h-14 w-full items-center justify-center gap-3 rounded-full bg-lime-300 px-6 text-base font-black text-slate-950 shadow-[0_14px_40px_rgba(190,242,100,.24)] transition-transform hover:bg-lime-200 active:scale-[.97]">
-                Solicitar la beca ahora <ArrowRight className="h-5 w-5" />
+                Solicitar evaluación ahora <ArrowRight className="h-5 w-5" />
               </button>
             </div>
           </div>
@@ -403,27 +438,40 @@ export default function BecaPionerosIA() {
         </section>
 
         <section className="bg-white py-20 sm:py-28">
-          <div className="container grid items-center gap-12 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">La oferta completa</p>
-              <h2 className="mt-4 font-serif text-5xl font-semibold leading-[.95] tracking-[-.04em] sm:text-6xl">Más que una beca.<br /><span className="italic text-emerald-700">Una ventaja real.</span></h2>
-              <p className="mt-6 max-w-lg text-base leading-7 text-slate-600">Una experiencia educativa diseñada para que los estudiantes no solo consuman tecnología: la entiendan, la construyan y la usen para resolver problemas.</p>
-              <div className="mt-9 inline-flex items-center gap-4 rounded-2xl bg-slate-950 p-5 text-white">
-                <WalletCards className="h-8 w-8 text-lime-300" />
-                <div><p className="text-2xl font-black">$15,000 al mes</p><p className="text-xs text-white/60">que la familia seleccionada no pagará durante 10 meses</p></div>
-              </div>
+          <div className="container">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">Una experiencia completa</p>
+              <h2 className="mt-4 font-serif text-5xl font-semibold leading-[.95] tracking-[-.04em] sm:text-6xl">Más que una materia.<br /><span className="italic text-emerald-700">Una ruta de crecimiento.</span></h2>
+              <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-600">La evaluación individualizada ayuda a descubrir qué combinación de apoyos, proyectos y experiencias puede acompañar mejor a tu estudiante.</p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {valueItems.map((item, index) => (
-                <article key={item.title} className={`group rounded-[24px] border border-slate-950/10 bg-white p-6 shadow-sm transition-transform duration-200 hover:-translate-y-1 ${index === 1 || index === 3 ? "sm:translate-y-8" : ""}`}>
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-lime-300/30 text-emerald-800"><item.icon className="h-6 w-6" /></span>
-                    <span className="rounded-full bg-slate-950/5 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-950">{item.tag}</span>
-                  </div>
-                  <h3 className="mt-7 text-xl font-black tracking-tight text-slate-950">{item.title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-600">{item.text}</p>
+            <div className="mt-12 overflow-hidden rounded-[28px] border border-slate-950/10 bg-white shadow-xl shadow-slate-950/5">
+              <div className="hidden grid-cols-[.7fr_1fr_.9fr] gap-6 bg-slate-950 px-7 py-5 text-xs font-black uppercase tracking-[.14em] text-white/70 md:grid">
+                <span>Componente</span><span>Lo que explora y desarrolla</span><span>Cómo se acompaña</span>
+              </div>
+              {programExperienceRows.map((item, index) => (
+                <article key={item.component} className={`grid gap-4 px-5 py-6 md:grid-cols-[.7fr_1fr_.9fr] md:gap-6 md:px-7 ${index > 0 ? "border-t border-slate-950/10" : ""}`}>
+                  <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-lime-300/30 text-emerald-800"><item.icon className="h-5 w-5" /></span><h3 className="pt-1 text-base font-black tracking-tight text-slate-950">{item.component}</h3></div>
+                  <p className="text-sm leading-6 text-slate-600">{item.learning}</p>
+                  <p className="text-sm font-semibold leading-6 text-emerald-800">{item.approach}</p>
                 </article>
               ))}
+            </div>
+            <div className="mt-8 flex flex-col items-center justify-between gap-5 rounded-2xl bg-slate-950 p-6 text-white sm:flex-row">
+              <div className="flex items-center gap-4"><WalletCards className="h-8 w-8 text-lime-300" /><p className="text-sm leading-6 text-white/70">La Beca Pioneros cubre la colegiatura completa por 10 meses para una familia seleccionada.</p></div>
+              <button onClick={scrollToForm} className="shrink-0 rounded-full bg-lime-300 px-5 py-3 text-sm font-black text-slate-950 hover:bg-lime-200">Solicitar evaluación</button>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#f1f7f0] py-20 sm:py-28">
+          <div className="container grid items-center gap-10 lg:grid-cols-[.95fr_1.05fr] lg:gap-20">
+            <div className="relative overflow-hidden rounded-[30px] bg-slate-950 shadow-2xl"><img src={MEDIA.campus} alt="Comunidad de estudiantes de Universal One" className="aspect-[4/3] h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" /><p className="absolute bottom-7 left-7 right-7 font-serif text-3xl font-semibold leading-tight text-white">Mérida, Dallas y Denver: una comunidad de aprendizaje conectada.</p></div>
+            <div>
+              <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">Mirada internacional</p>
+              <h2 className="mt-4 font-serif text-5xl font-semibold leading-[.95] tracking-[-.04em] sm:text-6xl">Explora una ruta hacia <span className="italic text-emerald-700">Dallas y Denver.</span></h2>
+              <p className="mt-6 text-base leading-7 text-slate-600">Para familias que planean a futuro, UOIA puede orientar conversaciones sobre experiencias de aprendizaje y preparación para transiciones educativas en Dallas y Denver. Cada posibilidad se revisa de forma individual durante el proceso de admisión.</p>
+              <div className="mt-8 flex flex-wrap gap-3 text-sm font-bold text-slate-700"><span className="rounded-full bg-white px-4 py-2 shadow-sm">Plan personalizado</span><span className="rounded-full bg-white px-4 py-2 shadow-sm">Comunidad internacional</span><span className="rounded-full bg-white px-4 py-2 shadow-sm">Orientación familiar</span></div>
+              <button onClick={scrollToForm} className="mt-8 inline-flex h-14 items-center gap-3 rounded-full bg-slate-950 px-7 text-base font-black text-white hover:bg-slate-800">Hablar sobre la ruta de mi hijo <ArrowRight className="h-5 w-5" /></button>
             </div>
           </div>
         </section>
@@ -496,16 +544,16 @@ export default function BecaPionerosIA() {
           <div className="container relative z-10 grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
             <div>
               <p className="text-xs font-black uppercase tracking-[.18em] text-lime-300">El siguiente paso es simple</p>
-              <h2 className="mt-4 font-serif text-5xl font-semibold leading-[.95] tracking-[-.04em] sm:text-6xl">Tu oportunidad empieza en <span className="italic text-lime-300">2 minutos.</span></h2>
+              <h2 className="mt-4 font-serif text-5xl font-semibold leading-[.95] tracking-[-.04em] sm:text-6xl">Una evaluación para empezar <span className="italic text-lime-300">con claridad.</span></h2>
               <div className="mt-10 space-y-7">
                 {[
-                  ["01", "Completa el perfil", "Cuéntanos quién es tu estudiante y por qué esta oportunidad importa."],
-                  ["02", "Revisión de admisiones", "El equipo revisará cada perfil con atención."],
-                  ["03", "Conoce el resultado", "La familia seleccionada recibirá los pasos para activar la beca."],
+                  ["01", "Solicita una evaluación", "Comparte el nivel actual, los intereses y el desafío principal de tu estudiante."],
+                  ["02", "Conversación individual con Admisiones", "Conocemos sus fortalezas y conversamos sobre una ruta de aprendizaje que tenga sentido para su familia."],
+                  ["03", "Define el siguiente paso", "Recibe una orientación clara sobre opciones de admisión y, si aplica, el proceso de la Beca Pioneros en IA."],
                 ].map(([number, title, text]) => <div key={number} className="flex gap-5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-lime-300/40 text-xs font-black text-lime-300">{number}</span><div><h3 className="font-bold text-white">{title}</h3><p className="mt-1 text-sm leading-6 text-white/55">{text}</p></div></div>)}
               </div>
             </div>
-            <blockquote className="relative rounded-[30px] border border-white/15 bg-white/[.06] p-8 backdrop-blur-sm sm:p-12"><span className="font-serif text-7xl leading-none text-lime-300">“</span><p className="-mt-4 font-serif text-3xl font-medium leading-tight sm:text-4xl">Imagina a tu hijo sonriendo en el campus, con la mochila llena de libros y un futuro lleno de posibilidades.</p><p className="mt-6 text-sm font-bold uppercase tracking-[.18em] text-white/40">Beca Pioneros en IA</p></blockquote>
+            <blockquote className="relative rounded-[30px] border border-white/15 bg-white/[.06] p-8 backdrop-blur-sm sm:p-12"><span className="font-serif text-7xl leading-none text-lime-300">“</span><p className="-mt-4 font-serif text-3xl font-medium leading-tight sm:text-4xl">Cada estudiante merece una experiencia escolar que reconozca sus fortalezas, sus intereses y su ritmo.</p><p className="mt-6 text-sm font-bold uppercase tracking-[.18em] text-white/40">Universal One International Academy</p></blockquote>
           </div>
         </section>
 
@@ -514,7 +562,7 @@ export default function BecaPionerosIA() {
             <div><p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">Preguntas frecuentes</p><h2 className="mt-4 font-serif text-5xl font-semibold tracking-[-.04em]">Antes de solicitar.</h2><p className="mt-5 text-sm leading-6 text-slate-600">La solicitud inicial no tiene costo ni obliga a inscribirse.</p></div>
             <Accordion type="single" collapsible className="w-full">
               <AccordionItem value="item-1"><AccordionTrigger>¿Qué cubre la beca de $150,000 MXN?</AccordionTrigger><AccordionContent>Cubre el 100% de la colegiatura durante 10 meses académicos en Universal One International Academy. Otros conceptos, si aplican, se informarán en las bases y durante el proceso de selección.</AccordionContent></AccordionItem>
-              <AccordionItem value="item-2"><AccordionTrigger>¿Quién puede solicitarla?</AccordionTrigger><AccordionContent>Familias con estudiantes de 5 a 18 años interesadas en un modelo educativo internacional con IA, aprendizaje adaptativo y experiencias S.T.E.A.M.</AccordionContent></AccordionItem>
+              <AccordionItem value="item-2"><AccordionTrigger>¿Quién puede solicitar una evaluación?</AccordionTrigger><AccordionContent>Familias con estudiantes de 5 a 17 años interesadas en un modelo educativo internacional con aprendizaje adaptativo, idiomas diarios y experiencias S.T.E.A.M.</AccordionContent></AccordionItem>
               <AccordionItem value="item-3"><AccordionTrigger>¿Solicitar tiene algún costo?</AccordionTrigger><AccordionContent>No. Completar el perfil es gratuito y toma aproximadamente dos minutos. No existe obligación de compra.</AccordionContent></AccordionItem>
               <AccordionItem value="item-4"><AccordionTrigger>¿Cuántas becas se entregarán?</AccordionTrigger><AccordionContent>Esta convocatoria contempla una beca de colegiatura completa para una sola familia. La disponibilidad termina al cerrar el proceso de selección.</AccordionContent></AccordionItem>
               <AccordionItem value="item-5"><AccordionTrigger>¿Dónde está la academia?</AccordionTrigger><AccordionContent>Universal One International Academy está en Conkal, Yucatán, a pocos minutos de Mérida. Admisiones confirmará modalidad, elegibilidad y siguientes pasos.</AccordionContent></AccordionItem>

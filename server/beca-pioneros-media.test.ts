@@ -15,7 +15,7 @@ describe("Beca Pioneros campaign media", () => {
 
   it("places a direct scholarship application call to action below the VSL", () => {
     const vslIndex = pageSource.indexOf('src={MEDIA.vsl}');
-    const applicationCtaIndex = pageSource.indexOf("Solicitar la beca ahora");
+    const applicationCtaIndex = pageSource.indexOf("Solicitar evaluación ahora");
     expect(vslIndex).toBeGreaterThan(-1);
     expect(applicationCtaIndex).toBeGreaterThan(vslIndex);
     expect(pageSource.slice(vslIndex, applicationCtaIndex + 80)).toContain("onClick={scrollToForm}");
@@ -31,5 +31,14 @@ describe("Beca Pioneros campaign media", () => {
     expect(pageSource).toContain("Un campus donde las ideas se ponen en práctica.");
     expect(pageSource).toContain("WhatsAppImage2026-07-16at4.59.48PM_c3854686.jpeg");
     expect(pageSource).toContain("WhatsAppImage2026-06-22at3.05.29PM_407cc74d.jpeg");
+  });
+
+  it("uses the supplied admissions framework without unsupported rankings or guarantees", () => {
+    expect(pageSource).toContain("quedan 12 espacios de evaluación individualizada");
+    expect(pageSource).toContain("¿Cuál es el mayor desafío de tu estudiante en su escuela actual?");
+    expect(pageSource).toContain("Más que una materia.");
+    expect(pageSource).toContain("Explora una ruta hacia");
+    expect(pageSource).not.toContain("academia #1");
+    expect(pageSource).not.toContain("Garantía de 14 Días");
   });
 });
