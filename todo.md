@@ -749,3 +749,10 @@
 ## Sprint: Polyglot Translation Completion
 - [x] Localize the remaining Polyglot hero metric labels and partnership-card sublabels
 - [x] Audit every remaining visible Polyglot string in Spanish mode and add regression coverage for a complete bilingual page
+
+## Sprint: Beca Pioneros en IA Meta Lead Magnet
+- [x] Recreate the supplied Spanish Beca Pioneros en IA campaign as a distinct, conversion-focused `/beca-pioneros-ia` route
+- [x] Route consented two-step submissions into the existing admissions CRM with Beca Pioneros campaign context
+- [x] Preserve UTM source, medium, and campaign data for Meta reporting; track completed applications with the installed Meta Pixel
+- [x] Suppress unrelated newsletter, chat, and translation overlays on the campaign route; verify desktop and mobile layouts
+- [x] Add validation and honeypot coverage, apply CRM attribution migration, verify 103/103 tests, TypeScript, production build, checkpoint, and public URLs
