@@ -756,3 +756,4 @@
 - [x] Preserve UTM source, medium, and campaign data for Meta reporting; track completed applications with the installed Meta Pixel
 - [x] Suppress unrelated newsletter, chat, and translation overlays on the campaign route; verify desktop and mobile layouts
 - [x] Add validation and honeypot coverage, apply CRM attribution migration, verify 103/103 tests, TypeScript, production build, checkpoint, and public URLs
+- [x] Place the supplied scholarship VSL in the hero as muted autoplay video; highlight Violeta’s supplied winner image with her linked YouTube story, and add supplied authentic campus images as credibility proof

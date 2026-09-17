@@ -1,0 +1,5 @@
+2026-09-17 campaign media validation:
+- Desktop `/beca-pioneros-ia` renders the supplied 1:23 VSL in the top hero frame with visible controls, muted status, VSL label, and autoplay-compatible video markup.
+- Mobile `/beca-pioneros-ia` preserves the campaign headline and CTA before presenting the VSL card; the VSL begins directly after the hero copy at the expected mobile scroll position.
+- The Violeta story thumbnail now uses the supplied image and retains the linked YouTube story `tltA8-vKIRA`.
+- The campaign source includes the new authentic campus credibility gallery using supplied community, coding, music, campus, and educator images.

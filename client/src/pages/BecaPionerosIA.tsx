@@ -23,15 +23,21 @@ import {
   Sparkles,
   Trophy,
   Users,
+  VolumeX,
   WalletCards,
 } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 const MEDIA = {
   logo: "/manus-storage/uoia_logo_full_e7bcd73a.webp",
-  hero: "/manus-storage/WhatsAppImage2026-06-22at2.58.23PM(1)_1d27fb78.jpeg",
-  learning: "/manus-storage/investigate-experiment-learn_0d7d80b9.jpg",
-  community: "/manus-storage/student-community-moment_5afc1231.jpg",
+  vsl: "/manus-storage/150kfullscholarship_6cb4aab7.mp4",
+  violeta: "/manus-storage/WhatsAppImage2026-09-02at3.00.01PM_f7a0669d.jpeg",
+  community: "/manus-storage/WhatsAppImage2026-07-16at4.59.48PM_c3854686.jpeg",
+  robotics: "/manus-storage/WhatsAppImage2026-06-22at2.58.23PM_61433806.jpeg",
+  coding: "/manus-storage/WhatsAppImage2026-06-22at3.05.29PM_407cc74d.jpeg",
+  music: "/manus-storage/WhatsAppImage2026-06-23at2.10.38PM_b485865c.jpeg",
+  campus: "/manus-storage/WhatsAppImage2026-09-02at2.58.08PM_c28ad0e3.jpeg",
+  director: "/manus-storage/WhatsAppImage2026-09-02at2.50.11PM(1)_27d8680c.jpeg",
 };
 
 type FormData = {
@@ -338,13 +344,23 @@ export default function BecaPionerosIA() {
             <div className="relative mx-auto w-full max-w-[430px]">
               <div className="absolute -inset-5 rounded-[42px] bg-lime-300/15 blur-3xl" />
               <div className="relative overflow-hidden rounded-[32px] border border-white/15 bg-black shadow-[0_35px_100px_rgba(0,0,0,.42)]">
-                <img className="aspect-[2/3] w-full object-cover" src={MEDIA.hero} alt="Estudiantes explorando un proyecto práctico en UOIA" />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/45 to-transparent px-6 pb-7 pt-28">
-                  <p className="text-xs font-black uppercase tracking-[.16em] text-lime-300">Beca Pioneros en IA</p>
-                  <p className="mt-2 font-serif text-3xl font-semibold leading-tight text-white">Un futuro para crear, aprender y pertenecer.</p>
+                <video
+                  className="aspect-[2/3] w-full object-cover"
+                  src={MEDIA.vsl}
+                  poster={MEDIA.violeta}
+                  autoPlay
+                  muted
+                  playsInline
+                  loop
+                  controls
+                  preload="metadata"
+                  aria-label="Video de presentación de la Beca Pioneros en IA"
+                />
+                <div className="pointer-events-none absolute inset-x-4 top-4 inline-flex w-fit items-center gap-2 rounded-full bg-slate-950/80 px-3 py-2 text-[10px] font-black uppercase tracking-[.14em] text-white backdrop-blur-md">
+                  <VolumeX className="h-3.5 w-3.5 text-lime-300" /> VSL · reproducción sin sonido
                 </div>
               </div>
-              <p className="mt-4 text-center text-xs font-semibold text-white/55">Conoce una experiencia que integra tecnología, creatividad y comunidad.</p>
+              <p className="mt-4 text-center text-xs font-semibold text-white/55">El video inicia automáticamente sin sonido. Activa el audio en el reproductor para escucharlo.</p>
             </div>
           </div>
           <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#faf9f3] to-transparent" />
@@ -417,10 +433,10 @@ export default function BecaPionerosIA() {
                   <iframe className="h-full w-full" src="https://www.youtube-nocookie.com/embed/tltA8-vKIRA?autoplay=1&rel=0" title="La historia de Violeta, ganadora de la beca" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
                 ) : (
                   <button onClick={() => setShowVioletaVideo(true)} className="group relative h-full w-full overflow-hidden" aria-label="Reproducir la historia de Violeta">
-                    <img src={MEDIA.learning} alt="Actividad de aprendizaje práctico en UOIA" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+                    <img src={MEDIA.violeta} alt="Violeta, ganadora de la Beca Pioneros en IA del ciclo anterior" className="h-full w-full object-cover object-[center_42%] transition-transform duration-300 group-hover:scale-[1.02]" />
                     <span className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" />
                     <span className="absolute inset-0 grid place-items-center"><span className="grid h-20 w-20 place-items-center rounded-full bg-lime-300 text-slate-950 shadow-2xl transition-transform duration-200 group-hover:scale-105"><Play className="ml-1 h-8 w-8 fill-current" /></span></span>
-                    <span className="absolute bottom-5 left-5 right-5 text-left text-sm font-extrabold text-white">Ver la historia de Violeta</span>
+                    <span className="absolute bottom-5 left-5 right-5 text-left text-sm font-extrabold text-white">Ver la historia de Violeta · ganadora del ciclo anterior</span>
                   </button>
                 )}
               </div>
@@ -443,7 +459,7 @@ export default function BecaPionerosIA() {
             </div>
             <div className="mt-14 grid items-center gap-8 lg:grid-cols-[1.2fr_.8fr]">
               <div className="relative overflow-hidden rounded-[30px] bg-slate-950 shadow-2xl">
-                <img src={MEDIA.learning} alt="Proyecto de aprendizaje práctico en UOIA" className="aspect-video w-full object-cover" />
+                <img src={MEDIA.robotics} alt="Estudiantes construyendo un proyecto de robótica en UOIA" className="aspect-video w-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-6 text-white sm:p-9"><p className="font-serif text-3xl font-semibold sm:text-4xl">Aprender haciendo.</p><p className="mt-2 max-w-xl text-sm text-white/70">Tecnología, creatividad y acompañamiento humano en un mismo lugar.</p></div>
               </div>
@@ -451,6 +467,23 @@ export default function BecaPionerosIA() {
                 {pathItems.map(item => <div key={item.label} className="rounded-2xl bg-[#faf9f3] p-5"><item.icon className="h-6 w-6 text-emerald-700" /><p className="mt-5 text-sm font-extrabold text-slate-950">{item.label}</p></div>)}
                 <div className="col-span-2 rounded-2xl bg-lime-300 p-6 text-slate-950"><Trophy className="h-7 w-7" /><p className="mt-4 font-serif text-3xl font-semibold">El premio no es solo ahorrar.</p><p className="mt-2 text-sm font-semibold opacity-70">Es abrir una puerta que puede cambiar su trayectoria.</p></div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#faf9f3] py-20 sm:py-28">
+          <div className="container">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">Nuestra comunidad</p>
+              <h2 className="mt-4 font-serif text-5xl font-semibold tracking-[-.04em] sm:text-6xl">Un campus donde las ideas se ponen en práctica.</h2>
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600">Estas son experiencias reales de la comunidad Universal One: proyectos, tecnología, música, colaboración y un sentido de pertenencia cada día.</p>
+            </div>
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
+              <figure className="overflow-hidden rounded-[28px] bg-slate-950 shadow-lg lg:col-span-7"><img src={MEDIA.community} alt="Grupo de estudiantes de Universal One frente a un mural del campus" className="aspect-[4/3] h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]" /></figure>
+              <figure className="overflow-hidden rounded-[28px] bg-slate-950 shadow-lg lg:col-span-5"><img src={MEDIA.coding} alt="Estudiante de Universal One trabajando con programación y electrónica" className="aspect-[4/3] h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]" /></figure>
+              <figure className="overflow-hidden rounded-[28px] bg-slate-950 shadow-lg lg:col-span-4"><img src={MEDIA.music} alt="Estudiantes compartiendo una actividad de música en UOIA" className="aspect-[4/3] h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]" /></figure>
+              <figure className="overflow-hidden rounded-[28px] bg-slate-950 shadow-lg lg:col-span-4"><img src={MEDIA.campus} alt="Estudiantes de Universal One conviviendo en el campus" className="aspect-[4/3] h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]" /></figure>
+              <figure className="overflow-hidden rounded-[28px] bg-slate-950 shadow-lg lg:col-span-4"><img src={MEDIA.director} alt="Educador de Universal One frente a un mural del campus" className="aspect-[4/3] h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]" /></figure>
             </div>
           </div>
         </section>
