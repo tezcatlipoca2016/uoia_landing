@@ -1,0 +1,3 @@
+2026-09-17 VSL call-to-action verification:
+
+The desktop campaign hero renders the full-width lime “Solicitar la beca ahora” button directly below the muted autoplay VSL and above the scholarship benefits bar. On mobile, the hero copy displays before the VSL at the expected scroll point; the dedicated application action remains directly beneath the VSL and does not compete with the existing mobile intro button. The button uses the existing scroll-to-application behavior.

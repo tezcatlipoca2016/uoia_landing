@@ -361,6 +361,9 @@ export default function BecaPionerosIA() {
                 </div>
               </div>
               <p className="mt-4 text-center text-xs font-semibold text-white/55">El video inicia automáticamente sin sonido. Activa el audio en el reproductor para escucharlo.</p>
+              <button onClick={scrollToForm} className="mt-4 inline-flex h-14 w-full items-center justify-center gap-3 rounded-full bg-lime-300 px-6 text-base font-black text-slate-950 shadow-[0_14px_40px_rgba(190,242,100,.24)] transition-transform hover:bg-lime-200 active:scale-[.97]">
+                Solicitar la beca ahora <ArrowRight className="h-5 w-5" />
+              </button>
             </div>
           </div>
           <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#faf9f3] to-transparent" />

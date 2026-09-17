@@ -13,6 +13,14 @@ describe("Beca Pioneros campaign media", () => {
     expect(pageSource).toMatch(/<video[\s\S]*?autoPlay[\s\S]*?muted[\s\S]*?playsInline[\s\S]*?loop/);
   });
 
+  it("places a direct scholarship application call to action below the VSL", () => {
+    const vslIndex = pageSource.indexOf('src={MEDIA.vsl}');
+    const applicationCtaIndex = pageSource.indexOf("Solicitar la beca ahora");
+    expect(vslIndex).toBeGreaterThan(-1);
+    expect(applicationCtaIndex).toBeGreaterThan(vslIndex);
+    expect(pageSource.slice(vslIndex, applicationCtaIndex + 80)).toContain("onClick={scrollToForm}");
+  });
+
   it("pairs the Violeta winner story with her supplied thumbnail and YouTube short", () => {
     expect(pageSource).toContain('violeta: "/manus-storage/WhatsAppImage2026-09-02at3.00.01PM_f7a0669d.jpeg"');
     expect(pageSource).toContain("https://www.youtube-nocookie.com/embed/tltA8-vKIRA?autoplay=1&rel=0");
