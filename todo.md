@@ -740,6 +740,12 @@
 - [x] Preserve full image framing, readable overlaid text, and responsive mobile presentation
 - [x] Add regression coverage, verify desktop and mobile image placement, and publish the update
 
+## Sprint: Universal Arcade Student Sharing Assessment
+- [ ] Review the supplied Universal Arcade site and identify its current student-play and project-sharing capabilities
+- [ ] Define a privacy-first UOIA integration path for student work uploads, moderated sharing, and collaborative play
+- [ ] Identify authentication, consent, moderation, storage, and teacher-approval requirements before enabling student-to-student sharing
+- [ ] Present the recommended integration scope and required access before implementation
+
 ## Sprint: Polyglot Translation Completion
 - [x] Localize the remaining Polyglot hero metric labels and partnership-card sublabels
 - [x] Audit every remaining visible Polyglot string in Spanish mode and add regression coverage for a complete bilingual page

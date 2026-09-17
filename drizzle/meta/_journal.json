@@ -133,6 +133,13 @@
       "when": 1787903851681,
       "tag": "0018_crazy_squadron_supreme",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "5",
+      "when": 1789636827947,
+      "tag": "0019_natural_blob",
+      "breakpoints": true
     }
   ]
 }

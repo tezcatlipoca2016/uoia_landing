@@ -45,6 +45,7 @@ import EnglishPlacement from "./pages/EnglishPlacement";
 import Careers from "./pages/Careers";
 import Merch from "./pages/Merch";
 import StaffGuard from "./components/StaffGuard";
+import BecaPionerosIA from "./pages/BecaPionerosIA";
 
 function Router() {
   return (
@@ -89,6 +90,7 @@ function Router() {
       <Route path={"/english-level-check"} component={EnglishPlacement} />
       <Route path={"/careers"} component={Careers} />
       <Route path={"/merch"} component={Merch} />
+      <Route path={"/beca-pioneros-ia"} component={BecaPionerosIA} />
       {/* Student Journal */}
       <Route path={"/journal"} component={StudentJournal} />
       <Route path={"/journal/:id"} component={JournalEntry} />
@@ -133,13 +135,15 @@ function Router() {
 function App() {
   const [location] = useLocation();
   const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms");
+  const isCampaignRoute = location.startsWith("/beca-pioneros-ia");
 
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
           <TooltipProvider>
             <Toaster />
-            {!isPrivateRoute && <><MetaPixel /><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
+            {!isPrivateRoute && <MetaPixel />}
+            {!isPrivateRoute && !isCampaignRoute && <><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
             <Router />
         </TooltipProvider>
       </ThemeProvider>

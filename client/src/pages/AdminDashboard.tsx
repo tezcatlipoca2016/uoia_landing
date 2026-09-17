@@ -392,6 +392,17 @@ export default function AdminDashboard() {
                     </div>
                   )}
 
+                  {(detail.application.utmSource || detail.application.utmMedium || detail.application.utmCampaign) && (
+                    <div className="rounded-xl border border-teal-400/20 bg-teal-500/10 p-4">
+                      <div className="mb-2 text-xs uppercase tracking-wider text-teal-300">Campaign attribution</div>
+                      <div className="grid gap-2 text-sm sm:grid-cols-3">
+                        <div><span className="block text-xs text-white/40">Source</span><span className="text-white/80">{detail.application.utmSource || "—"}</span></div>
+                        <div><span className="block text-xs text-white/40">Medium</span><span className="text-white/80">{detail.application.utmMedium || "—"}</span></div>
+                        <div><span className="block text-xs text-white/40">Campaign</span><span className="text-white/80">{detail.application.utmCampaign || "—"}</span></div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Returning Student Tuition History */}
                   {detail.application.isReturning && (
                     <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4">

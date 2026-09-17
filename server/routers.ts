@@ -27,6 +27,21 @@ function getStripe(): Stripe {
   return new Stripe(key, { apiVersion: "2026-04-22.dahlia" });
 }
 
+export const becaPionerosInput = z.object({
+  parentName: z.string().trim().min(2).max(200),
+  email: z.string().trim().email().max(320),
+  phone: z.string().trim().min(8).max(50),
+  childName: z.string().trim().min(2).max(200),
+  childAge: z.number().int().min(5).max(18),
+  city: z.string().trim().min(2).max(140),
+  motivation: z.string().trim().min(12).max(1500),
+  consent: z.literal(true),
+  website: z.string().max(200).optional(),
+  utmSource: z.string().trim().max(120).optional(),
+  utmMedium: z.string().trim().max(120).optional(),
+  utmCampaign: z.string().trim().max(180).optional(),
+});
+
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
   return next({ ctx });
@@ -211,6 +226,48 @@ const staffAuthRouter = router({
 // ─── Main App Router ─────────────────────────────────────────────────────────
 export const appRouter = router({
   system: systemRouter,
+
+  becaPioneros: router({
+    submit: publicProcedure.input(becaPionerosInput).mutation(async ({ input }) => {
+      // Honeypot entries receive a normal response without creating a record.
+      if (input.website) return { success: true } as const;
+
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      const nameParts = input.childName.trim().split(/\s+/);
+      const studentFirstName = nameParts.shift() || input.childName.trim();
+      const studentLastName = nameParts.join(" ") || "No indicado";
+      const leadId = `BPIA-${nanoid(10).toUpperCase()}`;
+
+      await db.insert(applications).values({
+        leadId,
+        studentFirstName,
+        studentLastName,
+        studentAge: input.childAge,
+        parentName: input.parentName,
+        parentEmail: input.email.toLowerCase(),
+        parentPhone: input.phone,
+        academicInterest: "Beca Pioneros en IA",
+        inquiryType: "scholarship",
+        entryPoint: "beca-pioneros-ia",
+        scholarshipRequest: true,
+        scholarshipEssay: input.motivation,
+        message: `Solicitud Beca Pioneros en IA. Ciudad: ${input.city}\n\nMotivación de la familia:\n${input.motivation}`,
+        utmSource: input.utmSource,
+        utmMedium: input.utmMedium,
+        utmCampaign: input.utmCampaign,
+        status: "prospective",
+      });
+
+      await notifyOwner({
+        title: "Nueva solicitud · Beca Pioneros en IA",
+        content: `Solicitud de ${input.parentName} para ${input.childName}. Lead ID: ${leadId}. Ciudad: ${input.city}.`,
+      });
+
+      return { leadId, success: true } as const;
+    }),
+  }),
 
   companyChat: router({
     ask: publicProcedure

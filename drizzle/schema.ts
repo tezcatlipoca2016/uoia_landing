@@ -57,6 +57,10 @@ export const applications = mysqlTable("applications", {
   inquiryType: varchar("inquiryType", { length: 100 }),
   message: text("message"),
   entryPoint: varchar("entryPoint", { length: 100 }).default("website"),
+  // Marketing attribution preserved for campaign reporting and admissions context.
+  utmSource: varchar("utmSource", { length: 120 }),
+  utmMedium: varchar("utmMedium", { length: 120 }),
+  utmCampaign: varchar("utmCampaign", { length: 180 }),
   referralName: varchar("referralName", { length: 200 }),
   status: mysqlEnum("status", [
     "prospective",
