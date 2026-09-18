@@ -1,0 +1,3 @@
+2026-09-18 direct Violeta player render finding
+
+The campaign code now renders a direct standard YouTube embed for tltA8-vKIRA, with no local replacement thumbnail or click-to-load image. Full-page preview capture renders the embedded frame as black in the capture environment, so the player needs a focused live-browser check before final checkpoint. All code regression, type, and production-build checks passed.

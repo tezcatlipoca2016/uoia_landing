@@ -1,0 +1,3 @@
+2026-09-18 live Violeta player verification finding
+
+The current public campaign page loaded its existing campaign content successfully, but a DOM inspection returned no iframe elements. This indicates the live domain had not yet served the direct-player code at the moment of inspection, even though the local development source contains the direct YouTube embed and all local validation passed. A fresh deployment/version verification is required before delivery.

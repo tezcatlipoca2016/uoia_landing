@@ -18,7 +18,6 @@ import {
   Loader2,
   Mic2,
   Palette,
-  Play,
   Rocket,
   ShieldCheck,
   Sparkles,
@@ -39,8 +38,6 @@ const MEDIA = {
   campus: "/manus-storage/WhatsAppImage2026-09-02at2.58.08PM_c28ad0e3.jpeg",
   director: "/manus-storage/WhatsAppImage2026-09-02at2.50.11PM(1)_27d8680c.jpeg",
 };
-
-const VIOLETA_YOUTUBE_THUMBNAIL = "https://i.ytimg.com/vi/tltA8-vKIRA/maxresdefault.jpg";
 
 type FormData = {
   parentName: string;
@@ -316,7 +313,6 @@ function ApplicationCard() {
 
 export default function BecaPionerosIA() {
   const [scrolled, setScrolled] = useState(false);
-  const [showVioletaVideo, setShowVioletaVideo] = useState(false);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -480,16 +476,7 @@ export default function BecaPionerosIA() {
           <div className="container grid items-center gap-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-20">
             <div className="overflow-hidden rounded-[30px] border border-white/15 bg-black shadow-[0_30px_80px_rgba(0,0,0,.3)]">
               <div className="aspect-video">
-                {showVioletaVideo ? (
-                  <iframe className="h-full w-full" src="https://www.youtube-nocookie.com/embed/tltA8-vKIRA?autoplay=1&rel=0" title="La historia de Violeta, ganadora de la beca" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
-                ) : (
-                  <button onClick={() => setShowVioletaVideo(true)} className="group relative h-full w-full overflow-hidden" aria-label="Reproducir la historia de Violeta">
-                    <img src={VIOLETA_YOUTUBE_THUMBNAIL} alt="Vista previa original del video de YouTube sobre Violeta, ganadora del ciclo anterior" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
-                    <span className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" />
-                    <span className="absolute inset-0 grid place-items-center"><span className="grid h-20 w-20 place-items-center rounded-full bg-lime-300 text-slate-950 shadow-2xl transition-transform duration-200 group-hover:scale-105"><Play className="ml-1 h-8 w-8 fill-current" /></span></span>
-                    <span className="absolute bottom-5 left-5 right-5 text-left text-sm font-extrabold text-white">Ver la historia de Violeta · ganadora del ciclo anterior</span>
-                  </button>
-                )}
+                <iframe className="h-full w-full" src="https://www.youtube.com/embed/tltA8-vKIRA?rel=0&playsinline=1" title="La historia de Violeta, ganadora de la beca" loading="eager" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
               </div>
             </div>
             <div>

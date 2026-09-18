@@ -21,12 +21,13 @@ describe("Beca Pioneros campaign media", () => {
     expect(pageSource.slice(vslIndex, applicationCtaIndex + 80)).toContain("onClick={scrollToForm}");
   });
 
-  it("keeps the Violeta winner story on the original YouTube thumbnail", () => {
-    expect(pageSource).toContain('const VIOLETA_YOUTUBE_THUMBNAIL = "https://i.ytimg.com/vi/tltA8-vKIRA/maxresdefault.jpg"');
-    expect(pageSource).toContain("https://www.youtube-nocookie.com/embed/tltA8-vKIRA?autoplay=1&rel=0");
-    expect(pageSource).toContain("src={VIOLETA_YOUTUBE_THUMBNAIL}");
+  it("keeps the Violeta winner story as a visible original YouTube player", () => {
+    expect(pageSource).toContain("https://www.youtube.com/embed/tltA8-vKIRA?rel=0&playsinline=1");
+    expect(pageSource).toContain('title="La historia de Violeta, ganadora de la beca"');
+    expect(pageSource).toContain('loading="eager"');
+    expect(pageSource).not.toContain("VIOLETA_YOUTUBE_THUMBNAIL");
     expect(pageSource).not.toContain("WhatsAppImage2026-09-02at3.00.01PM_f7a0669d.jpeg");
-    expect(pageSource).toContain("ganadora del ciclo anterior");
+    expect(pageSource).toContain("Historia real · Ganadora anterior");
   });
 
   it("uses the supplied authentic campus images in the campaign credibility gallery", () => {
