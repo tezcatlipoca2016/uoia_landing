@@ -32,7 +32,6 @@ import { type FormEvent, useEffect, useMemo, useState } from "react";
 const MEDIA = {
   logo: "/manus-storage/uoia_logo_full_e7bcd73a.webp",
   vsl: "/manus-storage/150kfullscholarship_6cb4aab7.mp4",
-  violeta: "/manus-storage/WhatsAppImage2026-09-02at3.00.01PM_f7a0669d.jpeg",
   community: "/manus-storage/WhatsAppImage2026-07-16at4.59.48PM_c3854686.jpeg",
   robotics: "/manus-storage/WhatsAppImage2026-06-22at2.58.23PM_61433806.jpeg",
   coding: "/manus-storage/WhatsAppImage2026-06-22at3.05.29PM_407cc74d.jpeg",
@@ -40,6 +39,8 @@ const MEDIA = {
   campus: "/manus-storage/WhatsAppImage2026-09-02at2.58.08PM_c28ad0e3.jpeg",
   director: "/manus-storage/WhatsAppImage2026-09-02at2.50.11PM(1)_27d8680c.jpeg",
 };
+
+const VIOLETA_YOUTUBE_THUMBNAIL = "https://i.ytimg.com/vi/tltA8-vKIRA/maxresdefault.jpg";
 
 type FormData = {
   parentName: string;
@@ -382,7 +383,6 @@ export default function BecaPionerosIA() {
                 <video
                   className="aspect-[2/3] w-full object-cover"
                   src={MEDIA.vsl}
-                  poster={MEDIA.violeta}
                   autoPlay
                   muted
                   playsInline
@@ -484,7 +484,7 @@ export default function BecaPionerosIA() {
                   <iframe className="h-full w-full" src="https://www.youtube-nocookie.com/embed/tltA8-vKIRA?autoplay=1&rel=0" title="La historia de Violeta, ganadora de la beca" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
                 ) : (
                   <button onClick={() => setShowVioletaVideo(true)} className="group relative h-full w-full overflow-hidden" aria-label="Reproducir la historia de Violeta">
-                    <img src={MEDIA.violeta} alt="Violeta, ganadora de la Beca Pioneros en IA del ciclo anterior" className="h-full w-full object-cover object-[center_42%] transition-transform duration-300 group-hover:scale-[1.02]" />
+                    <img src={VIOLETA_YOUTUBE_THUMBNAIL} alt="Vista previa original del video de YouTube sobre Violeta, ganadora del ciclo anterior" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
                     <span className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" />
                     <span className="absolute inset-0 grid place-items-center"><span className="grid h-20 w-20 place-items-center rounded-full bg-lime-300 text-slate-950 shadow-2xl transition-transform duration-200 group-hover:scale-105"><Play className="ml-1 h-8 w-8 fill-current" /></span></span>
                     <span className="absolute bottom-5 left-5 right-5 text-left text-sm font-extrabold text-white">Ver la historia de Violeta · ganadora del ciclo anterior</span>

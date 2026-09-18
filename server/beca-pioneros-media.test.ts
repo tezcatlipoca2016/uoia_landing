@@ -21,9 +21,11 @@ describe("Beca Pioneros campaign media", () => {
     expect(pageSource.slice(vslIndex, applicationCtaIndex + 80)).toContain("onClick={scrollToForm}");
   });
 
-  it("pairs the Violeta winner story with her supplied thumbnail and YouTube short", () => {
-    expect(pageSource).toContain('violeta: "/manus-storage/WhatsAppImage2026-09-02at3.00.01PM_f7a0669d.jpeg"');
+  it("keeps the Violeta winner story on the original YouTube thumbnail", () => {
+    expect(pageSource).toContain('const VIOLETA_YOUTUBE_THUMBNAIL = "https://i.ytimg.com/vi/tltA8-vKIRA/maxresdefault.jpg"');
     expect(pageSource).toContain("https://www.youtube-nocookie.com/embed/tltA8-vKIRA?autoplay=1&rel=0");
+    expect(pageSource).toContain("src={VIOLETA_YOUTUBE_THUMBNAIL}");
+    expect(pageSource).not.toContain("WhatsAppImage2026-09-02at3.00.01PM_f7a0669d.jpeg");
     expect(pageSource).toContain("ganadora del ciclo anterior");
   });
 

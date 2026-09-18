@@ -1,0 +1,3 @@
+2026-09-18 YouTube thumbnail restoration validation
+
+The Violeta story card no longer references the previously supplied replacement image. It now uses YouTube's original max-resolution preview for video ID tltA8-vKIRA, and the linked privacy-enhanced playback iframe continues to load the same video. The top scholarship VSL is unchanged and has no replacement-image poster. The original thumbnail URL returned HTTP 200 with image content. The campaign passed the full Vitest suite, TypeScript check, and production build; the full-page desktop review confirmed the restored thumbnail is visible in the Violeta section.
