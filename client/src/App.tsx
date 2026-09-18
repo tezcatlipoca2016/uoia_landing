@@ -90,6 +90,7 @@ function Router() {
       <Route path={"/english-level-check"} component={EnglishPlacement} />
       <Route path={"/careers"} component={Careers} />
       <Route path={"/merch"} component={Merch} />
+      <Route path={"/beca2026"} component={BecaPionerosIA} />
       <Route path={"/beca-pioneros-ia"} component={BecaPionerosIA} />
       {/* Student Journal */}
       <Route path={"/journal"} component={StudentJournal} />
@@ -135,7 +136,7 @@ function Router() {
 function App() {
   const [location] = useLocation();
   const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms");
-  const isCampaignRoute = location.startsWith("/beca-pioneros-ia");
+  const isCampaignRoute = location.startsWith("/beca2026") || location.startsWith("/beca-pioneros-ia");
 
   return (
     <ErrorBoundary>

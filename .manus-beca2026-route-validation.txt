@@ -1,0 +1,5 @@
+2026-09-18 Beca 2026 campaign URL validation
+
+The clean `/beca2026` route now renders the full Beca Pioneros lead-magnet page. It retains the campaign-only experience, captures existing Meta UTM parameters in the same two-step CRM lead flow, and preserves the Meta Lead completion event. The original `/beca-pioneros-ia` route remains active to avoid breaking existing Meta advertisements and shared links. The visible client validation age rule now correctly matches the existing server rule: ages 5–17.
+
+The full Vitest suite, TypeScript check, and production build passed. Desktop review of `/beca2026?utm_source=facebook&utm_medium=paid_social&utm_campaign=beca-pioneros-ia` confirms the short route renders the campaign, the simplified top green bar, the hero VSL, and the application CTA.

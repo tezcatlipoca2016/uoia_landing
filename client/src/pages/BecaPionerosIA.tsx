@@ -144,7 +144,7 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
     } else {
       if (form.childName.trim().length < 2) next.childName = "Escribe el nombre del estudiante.";
       const age = Number(form.childAge);
-      if (!Number.isInteger(age) || age < 5 || age > 18) next.childAge = "La edad debe estar entre 5 y 18 años.";
+      if (!Number.isInteger(age) || age < 5 || age > 17) next.childAge = "La edad debe estar entre 5 y 17 años.";
       if (form.city.trim().length < 2) next.city = "Escribe tu ciudad.";
       if (!form.schoolChallenge) next.schoolChallenge = "Elige el desafío principal de tu estudiante.";
       if (form.motivation.trim().length < 12) next.motivation = "Cuéntanos un poco más (mínimo 12 caracteres).";
