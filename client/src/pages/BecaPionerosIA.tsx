@@ -109,17 +109,6 @@ function FieldError({ children }: { children?: string }) {
   return children ? <p className="mt-1 text-xs font-semibold text-red-600">{children}</p> : null;
 }
 
-function BrandMark() {
-  return (
-    <a href="/" className="inline-flex rounded-xl bg-white px-2 py-1 shadow-lg shadow-black/10" aria-label="Universal One International Academy">
-      <img src={MEDIA.logo} alt="Universal One International Academy" className="h-11 w-11 rounded-lg object-contain sm:h-12 sm:w-12" />
-      <span className="ml-2 hidden self-center text-xs font-black leading-tight tracking-wide text-slate-900 sm:block">
-        UNIVERSAL ONE<br /><span className="text-teal-700">INTERNATIONAL ACADEMY</span>
-      </span>
-    </a>
-  );
-}
-
 function ScholarshipForm({ compact = false }: { compact?: boolean }) {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<FormData>(initialForm);
@@ -312,42 +301,25 @@ function ApplicationCard() {
 }
 
 export default function BecaPionerosIA() {
-  const [scrolled, setScrolled] = useState(false);
-
   useEffect(() => {
     const previousTitle = document.title;
     document.title = "Beca Pioneros en IA | Universal One International Academy";
     return () => { document.title = previousTitle; };
   }, []);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 28);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   const scrollToForm = () => document.getElementById("solicitud")?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   return (
     <div id="top" className="min-h-screen overflow-x-hidden bg-[#faf9f3] text-slate-950">
-      <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-200 ${scrolled ? "bg-slate-950/95 shadow-xl backdrop-blur-xl" : "bg-slate-950/75 backdrop-blur-md"}`}>
-        <div className="border-b border-slate-950/15 bg-lime-300 text-slate-950">
-          <div className="container flex min-h-10 items-center justify-center gap-2 py-2 text-center text-[11px] font-black uppercase tracking-[.08em] sm:text-xs">
-            <span>Admisiones ciclo escolar 2026 · quedan 12 espacios de evaluación individualizada</span>
-            <button onClick={scrollToForm} className="hidden shrink-0 underline decoration-2 underline-offset-4 hover:text-emerald-900 sm:inline-flex">Solicitar evaluación 1 a 1 <ArrowRight className="ml-1 h-3.5 w-3.5" /></button>
-          </div>
-        </div>
-        <div className="container flex items-center justify-between py-3">
-          <BrandMark />
-          <button onClick={scrollToForm} className="hidden items-center gap-2 rounded-full bg-lime-300 px-5 py-3 text-sm font-extrabold text-slate-950 transition-transform hover:bg-lime-200 active:scale-[.97] sm:inline-flex">
-            Solicitar evaluación <ArrowRight className="h-4 w-4" />
-          </button>
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-950/15 bg-lime-300 text-slate-950 shadow-sm">
+        <div className="container flex min-h-10 items-center justify-center gap-2 py-2 text-center text-[11px] font-black uppercase tracking-[.08em] sm:text-xs">
+          <span>Admisiones ciclo escolar 2026 · quedan 12 espacios de evaluación individualizada</span>
+          <button onClick={scrollToForm} className="hidden shrink-0 underline decoration-2 underline-offset-4 hover:text-emerald-900 sm:inline-flex">Solicitar evaluación 1 a 1 <ArrowRight className="ml-1 h-3.5 w-3.5" /></button>
         </div>
       </header>
 
       <main>
-        <section className="relative min-h-[960px] overflow-hidden bg-slate-950 pt-40 text-white lg:min-h-[850px] lg:pt-40">
+        <section className="relative min-h-[900px] overflow-hidden bg-slate-950 pt-16 text-white lg:min-h-[790px] lg:pt-16">
           <div className="absolute inset-0 opacity-[.16] [background-image:linear-gradient(rgba(255,255,255,.18)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.18)_1px,transparent_1px)] [background-size:52px_52px]" />
           <div className="absolute -left-32 top-28 h-96 w-96 rounded-full bg-lime-300/10 blur-3xl" />
           <div className="container relative z-10 grid items-center gap-12 pb-20 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">

@@ -1,0 +1,5 @@
+2026-09-18 simplified campaign header validation
+
+The Beca Pioneros page now retains only the compact fixed lime admissions bar. The former dark header strip containing the Universal One logo and duplicate “Solicitar evaluación” button was removed. Hero top padding was reduced from 160px to 64px, raising the campaign message and VSL substantially while keeping them below the fixed admissions bar.
+
+Desktop review shows a single clean green admissions row and immediate hero content. Mobile review confirms the bar remains readable as a two-line compact header, the hero begins directly below it, and the primary mobile application action remains visible. The full Vitest suite, TypeScript check, and production build passed.

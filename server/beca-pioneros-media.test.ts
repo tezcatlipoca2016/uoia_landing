@@ -21,6 +21,18 @@ describe("Beca Pioneros campaign media", () => {
     expect(pageSource.slice(vslIndex, applicationCtaIndex + 80)).toContain("onClick={scrollToForm}");
   });
 
+  it("keeps only the slim green admissions bar above the campaign hero", () => {
+    const headerStart = pageSource.indexOf("<header");
+    const headerEnd = pageSource.indexOf("</header>", headerStart);
+    const headerSource = pageSource.slice(headerStart, headerEnd);
+
+    expect(headerSource).toContain("bg-lime-300");
+    expect(headerSource).toContain("quedan 12 espacios de evaluación individualizada");
+    expect(headerSource).not.toContain("BrandMark");
+    expect(headerSource).not.toContain("bg-slate-950/");
+    expect(pageSource).toContain("bg-slate-950 pt-16");
+  });
+
   it("keeps the Violeta winner story as a visible original YouTube player", () => {
     expect(pageSource).toContain("https://www.youtube.com/embed/tltA8-vKIRA?rel=0&playsinline=1");
     expect(pageSource).toContain('title="La historia de Violeta, ganadora de la beca"');
