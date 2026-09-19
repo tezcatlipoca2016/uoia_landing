@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SignJWT } from "jose";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import type { TrpcContext } from "./_core/context";
 
 vi.mock("./db", () => ({ getDb: vi.fn() }));
@@ -11,6 +13,8 @@ vi.mock("./emailService", () => ({
 import { appRouter, bulkParentEmailInput } from "./routers";
 import { getDb } from "./db";
 import { sendEmail } from "./emailService";
+
+const dashboardSource = readFileSync(resolve(import.meta.dirname, "../client/src/pages/AdminDashboard.tsx"), "utf8");
 
 process.env.JWT_SECRET ||= "bulk-email-test-secret";
 process.env.RESEND_API_KEY ||= "bulk-email-test-key";
@@ -49,6 +53,12 @@ describe("bulk parent email safeguards", () => {
   it("does not let a teacher use the bulk parent email endpoint", async () => {
     const caller = appRouter.createCaller(await createStaffContext("teacher"));
     await expect(caller.email.deliveryStatus()).rejects.toThrow();
+  });
+
+  it("keeps parent email prominent for eligible staff and supports the direct dashboard tab", () => {
+    expect(dashboardSource).toContain('requestedTab === "parent-email" ? "bulkEmail" : "pipeline"');
+    expect(dashboardSource).toContain("Email parents");
+    expect(dashboardSource).toContain('"/admin?tab=parent-email"');
   });
 
   it("sends a separate personalized email and audit record for a pasted parent", async () => {

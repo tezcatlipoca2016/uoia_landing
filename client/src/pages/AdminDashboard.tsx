@@ -62,7 +62,10 @@ export default function AdminDashboard() {
   const logoutStaffMutation = trpc.staffAuth.logout.useMutation({
     onSuccess: () => { window.location.href = "/admin/login"; },
   });
-  const [activeTab, setActiveTab] = useState<TabType>("pipeline");
+  const [activeTab, setActiveTab] = useState<TabType>(() => {
+    const requestedTab = new URLSearchParams(window.location.search).get("tab");
+    return requestedTab === "parent-email" ? "bulkEmail" : "pipeline";
+  });
   const [journalStatusFilter, setJournalStatusFilter] = useState("");
   const [selectedJournalId, setSelectedJournalId] = useState<number | null>(null);
   const [reviewNotes, setReviewNotes] = useState("");
@@ -173,6 +176,18 @@ export default function AdminDashboard() {
           </div>
         </div>
         <div className="flex items-center gap-3">
+          {(currentRole === "admin" || currentRole === "admissions") && (
+            <Button
+              size="sm"
+              onClick={() => {
+                setActiveTab("bulkEmail");
+                window.history.replaceState({}, "", "/admin?tab=parent-email");
+              }}
+              className="bg-teal-500 text-white hover:bg-teal-400 gap-1.5"
+            >
+              <Mail className="w-3.5 h-3.5" /> Email parents
+            </Button>
+          )}
           <Badge className={`border ${currentRole === "admin" ? "bg-teal-600/20 text-teal-300 border-teal-500/30" : currentRole === "admissions" ? "bg-purple-600/20 text-purple-300 border-purple-500/30" : "bg-blue-600/20 text-blue-300 border-blue-500/30"}`}>
             {currentRole === "admin" ? t("crm.role.admin") : currentRole === "admissions" ? t("crm.role.admissions") : t("crm.role.teacher")}
           </Badge>
@@ -233,7 +248,10 @@ export default function AdminDashboard() {
           {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps", "googleAdmins", "emailTemplates", "bulkEmail", "trackSelections", "visitRequests"] : currentRole === "admissions" ? ["pipeline", "bulkEmail", "trackSelections", "visitRequests", "staffApps"] : ["journals"]).map(tab => (
             <button
               key={tab}
-              onClick={() => setActiveTab(tab as TabType)}
+              onClick={() => {
+                setActiveTab(tab as TabType);
+                window.history.replaceState({}, "", tab === "bulkEmail" ? "/admin?tab=parent-email" : "/admin");
+              }}
               className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all capitalize ${activeTab === tab ? "bg-teal-600 text-white" : "text-white/50 hover:text-white"}`}
             >
               {tab === "journals" ? `📓 ${tabLabel(tab as TabType)}`
