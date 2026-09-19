@@ -101,7 +101,8 @@ function mergeRecipients(recipients: ParsedRecipient[]): ParsedRecipient[] {
   return Array.from(byEmail.values());
 }
 
-function personalize(content: string, recipient: ParsedRecipient) {
+function personalize(content: string, recipient?: ParsedRecipient) {
+  if (!recipient) return content;
   return content
     .replace(/\{parentName\}/g, recipient.parentName || "Parent or Guardian")
     .replace(/\{studentName\}/g, recipient.studentName || "your student")
@@ -203,6 +204,11 @@ export default function BulkParentEmailPanel() {
   };
 
   const confirmSend = () => {
+    if (!recipients.length) {
+      setShowConfirm(false);
+      toast.error("The recipient list changed. Please review it again before sending.");
+      return;
+    }
     sendMutation.mutate({
       recipients,
       subject: subject.trim(),
@@ -384,7 +390,7 @@ export default function BulkParentEmailPanel() {
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={sendMutation.isPending} className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmSend} disabled={sendMutation.isPending} className="bg-teal-500 text-white hover:bg-teal-400">
+            <AlertDialogAction onClick={confirmSend} disabled={sendMutation.isPending || !recipients.length} className="bg-teal-500 text-white hover:bg-teal-400">
               {sendMutation.isPending ? "Sending…" : `Send ${recipients.length} email${recipients.length === 1 ? "" : "s"}`}
             </AlertDialogAction>
           </AlertDialogFooter>

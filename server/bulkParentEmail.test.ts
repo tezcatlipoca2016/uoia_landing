@@ -15,6 +15,7 @@ import { getDb } from "./db";
 import { sendEmail } from "./emailService";
 
 const dashboardSource = readFileSync(resolve(import.meta.dirname, "../client/src/pages/AdminDashboard.tsx"), "utf8");
+const bulkEmailPanelSource = readFileSync(resolve(import.meta.dirname, "../client/src/components/BulkParentEmailPanel.tsx"), "utf8");
 
 process.env.JWT_SECRET ||= "bulk-email-test-secret";
 process.env.RESEND_API_KEY ||= "bulk-email-test-key";
@@ -59,6 +60,12 @@ describe("bulk parent email safeguards", () => {
     expect(dashboardSource).toContain('requestedTab === "parent-email" ? "bulkEmail" : "pipeline"');
     expect(dashboardSource).toContain("Email parents");
     expect(dashboardSource).toContain('"/admin?tab=parent-email"');
+  });
+
+  it("does not crash if the recipient preview refreshes while final review is open", () => {
+    expect(bulkEmailPanelSource).toContain("function personalize(content: string, recipient?: ParsedRecipient)");
+    expect(bulkEmailPanelSource).toContain("if (!recipient) return content;");
+    expect(bulkEmailPanelSource).toContain("disabled={sendMutation.isPending || !recipients.length}");
   });
 
   it("sends a separate personalized email and audit record for a pasted parent", async () => {
