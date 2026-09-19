@@ -302,8 +302,8 @@ export default function Home() {
                   { number: "S.T.E.A.M.", label: isSpanish ? "Aprendizaje práctico" : "Hands-on learning" },
                   { number: "1:1", label: isSpanish ? "Revisión individual" : "Individual review" },
                 ].map((stat, idx) => (
-                  <motion.div key={idx} whileHover={{ scale: 1.06 }}>
-                    <div className="text-3xl lg:text-4xl font-black bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">
+                  <motion.div key={idx} whileHover={{ scale: 1.06 }} className="min-w-0">
+                    <div className="whitespace-nowrap leading-none text-[clamp(1.05rem,2.3vw,1.5rem)] font-black bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">
                       {stat.number}
                     </div>
                     <div className="text-xs text-gray-500 uppercase tracking-widest font-bold mt-0.5">

@@ -1,0 +1,3 @@
+2026-09-19 validation notes:
+- Generated a 774×774 high-error-correction QR code that encodes https://universaloneacademy.com/.
+- At the supplied 717px viewport, the homepage header and hero render without horizontal overflow. The S.T.E.A.M. stat now uses a responsive, non-wrapping clamp-based label style so its full text can fit in the four-stat row when reached below the hero copy.
