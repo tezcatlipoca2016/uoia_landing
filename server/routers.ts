@@ -7,7 +7,7 @@ import { z } from "zod";
 import { getDb } from "./db";
 import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts, staffApplications, adminGoogleAccounts, emailTemplates, emailLogs, trackSelections } from "../drizzle/schema";
 import { sendEmail, buildHtmlEmail } from "./emailService";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { nanoid } from "nanoid";
@@ -82,6 +82,58 @@ export const admissionsSubmitInput = z.object({
     ctx.addIssue({ code: "custom", path: ["parentName"], message: "Parent or guardian name is required." });
   }
 });
+
+const MAX_BULK_EMAIL_RECIPIENTS = 200;
+
+export const bulkParentEmailRecipientInput = z.object({
+  source: z.enum(["application", "paste"]),
+  applicationId: z.number().int().positive().optional(),
+  parentName: z.string().trim().max(200).optional(),
+  studentName: z.string().trim().max(200).optional(),
+  email: z.string().trim().email().max(320),
+}).superRefine((recipient, ctx) => {
+  if (recipient.source === "application" && !recipient.applicationId) {
+    ctx.addIssue({ code: "custom", path: ["applicationId"], message: "An application recipient needs an application ID." });
+  }
+});
+
+export const bulkParentEmailInput = z.object({
+  recipients: z.array(bulkParentEmailRecipientInput).min(1).max(MAX_BULK_EMAIL_RECIPIENTS),
+  subject: z.string().trim().min(1).max(256),
+  body: z.string().trim().min(1).max(50_000),
+  templateId: z.number().int().positive().optional(),
+  templateName: z.string().trim().max(128).optional(),
+  confirmRecipientCount: z.number().int().min(1).max(MAX_BULK_EMAIL_RECIPIENTS),
+  confirmSend: z.literal(true),
+}).superRefine((input, ctx) => {
+  if (input.confirmRecipientCount !== input.recipients.length) {
+    ctx.addIssue({ code: "custom", path: ["confirmRecipientCount"], message: "Recipient count changed. Review the recipients again before sending." });
+  }
+});
+
+function escapeBulkEmailValue(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+
+function fillBulkEmailPlaceholders(
+  text: string,
+  recipient: { parentName?: string | null; studentName?: string | null; email: string },
+  html: boolean,
+): string {
+  const parentName = recipient.parentName?.trim() || "Parent or Guardian";
+  const studentName = recipient.studentName?.trim() || "your student";
+  const values = {
+    parentName: html ? escapeBulkEmailValue(parentName) : parentName,
+    studentName: html ? escapeBulkEmailValue(studentName) : studentName,
+    name: html ? escapeBulkEmailValue(parentName) : parentName,
+    email: html ? escapeBulkEmailValue(recipient.email) : recipient.email,
+  };
+  return text
+    .replace(/\{parentName\}/g, values.parentName)
+    .replace(/\{studentName\}/g, values.studentName)
+    .replace(/\{name\}/g, values.name)
+    .replace(/\{email\}/g, values.email);
+}
 
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
@@ -1416,6 +1468,145 @@ export const appRouter = router({
 
   // ─── Email Send + Logs (staff-auth required) ─────────────────────────────────
   email: router({
+    deliveryStatus: publicProcedure.query(async ({ ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN" });
+      return { configured: Boolean(process.env.RESEND_API_KEY) };
+    }),
+
+    bulkRecipients: publicProcedure.query(async ({ ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN" });
+
+      const db = await getDb();
+      if (!db) return [];
+      const savedApplications = await db.select({
+        id: applications.id,
+        parentName: applications.parentName,
+        parentEmail: applications.parentEmail,
+        studentFirstName: applications.studentFirstName,
+        studentLastName: applications.studentLastName,
+        createdAt: applications.createdAt,
+      }).from(applications).where(and(eq(applications.isDeleted, false), eq(applications.isArchived, false))).orderBy(desc(applications.createdAt));
+
+      const grouped = new Map<string, { applicationId: number; parentName: string; email: string; studentNames: string[]; createdAt: Date }>();
+      for (const application of savedApplications) {
+        const email = application.parentEmail.trim().toLowerCase();
+        if (!email) continue;
+        const studentName = `${application.studentFirstName} ${application.studentLastName}`.trim();
+        const existing = grouped.get(email);
+        if (existing) {
+          if (studentName && !existing.studentNames.includes(studentName)) existing.studentNames.push(studentName);
+          continue;
+        }
+        grouped.set(email, {
+          applicationId: application.id,
+          parentName: application.parentName,
+          email,
+          studentNames: studentName ? [studentName] : [],
+          createdAt: application.createdAt,
+        });
+      }
+      return Array.from(grouped.values());
+    }),
+
+    bulkSend: publicProcedure.input(bulkParentEmailInput).mutation(async ({ input, ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN", message: "Admissions or administrator access is required." });
+      if (!process.env.RESEND_API_KEY) {
+        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Email delivery is not configured. Add RESEND_API_KEY in Settings → Secrets before sending." });
+      }
+
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const applicationIds = Array.from(new Set(input.recipients.filter(recipient => recipient.source === "application").map(recipient => recipient.applicationId!)));
+      const savedApplications = applicationIds.length > 0
+        ? await db.select({
+            id: applications.id,
+            parentName: applications.parentName,
+            parentEmail: applications.parentEmail,
+            studentFirstName: applications.studentFirstName,
+            studentLastName: applications.studentLastName,
+          }).from(applications).where(and(inArray(applications.id, applicationIds), eq(applications.isDeleted, false), eq(applications.isArchived, false)))
+        : [];
+      const applicationsById = new Map(savedApplications.map(application => [application.id, application]));
+
+      const recipientsByEmail = new Map<string, {
+        email: string;
+        parentName?: string;
+        studentName?: string;
+        applicationId?: number;
+      }>();
+      for (const recipient of input.recipients) {
+        let resolved = {
+          email: recipient.email.trim().toLowerCase(),
+          parentName: recipient.parentName,
+          studentName: recipient.studentName,
+          applicationId: recipient.applicationId,
+        };
+        if (recipient.source === "application") {
+          const savedApplication = applicationsById.get(recipient.applicationId!);
+          if (!savedApplication) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "A saved parent contact is no longer available. Refresh and review the recipients again." });
+          }
+          resolved = {
+            email: savedApplication.parentEmail.trim().toLowerCase(),
+            parentName: savedApplication.parentName,
+            studentName: `${savedApplication.studentFirstName} ${savedApplication.studentLastName}`.trim(),
+            applicationId: savedApplication.id,
+          };
+        }
+        if (!recipientsByEmail.has(resolved.email)) recipientsByEmail.set(resolved.email, resolved);
+      }
+
+      const recipients = Array.from(recipientsByEmail.values());
+      if (recipients.length === 0) throw new TRPCError({ code: "BAD_REQUEST", message: "Select at least one recipient with a valid email address." });
+      if (recipients.length > MAX_BULK_EMAIL_RECIPIENTS) throw new TRPCError({ code: "BAD_REQUEST", message: `A single send is limited to ${MAX_BULK_EMAIL_RECIPIENTS} parents.` });
+
+      const sentBy = (payload.name as string) ?? (payload.email as string) ?? "staff";
+      const failures: Array<{ email: string; error: string }> = [];
+      let sent = 0;
+
+      for (const recipient of recipients) {
+        const personalizedBody = fillBulkEmailPlaceholders(input.body, recipient, true);
+        const personalizedSubject = fillBulkEmailPlaceholders(input.subject, recipient, false);
+        const result = await sendEmail({
+          to: recipient.email,
+          toName: recipient.parentName,
+          subject: personalizedSubject,
+          html: buildHtmlEmail(personalizedBody, personalizedSubject),
+        });
+        await db.insert(emailLogs).values({
+          toEmail: recipient.email,
+          toName: recipient.parentName ?? null,
+          subject: personalizedSubject,
+          body: personalizedBody,
+          templateId: input.templateId ?? null,
+          templateName: input.templateName ?? "Bulk parent email",
+          applicationId: recipient.applicationId ?? null,
+          sentBy,
+          status: result.success ? "sent" : "failed",
+          errorMessage: result.error ?? null,
+        });
+        if (result.success) {
+          sent += 1;
+        } else {
+          failures.push({ email: recipient.email, error: result.error ?? "Unknown delivery error" });
+        }
+      }
+
+      return { success: failures.length === 0, sent, failed: failures.length, total: recipients.length, failures };
+    }),
+
     send: publicProcedure.input(z.object({
       toEmail: z.string().email(),
       toName: z.string().optional(),

@@ -1,0 +1,11 @@
+# Bulk Parent Email Workspace — Validation Record
+
+The staff CRM now includes a private **Parent email** workspace available only to staff with the **admin** or **admissions** role. The workspace accepts parent contacts in two safe ways: staff can select saved family contacts from the applications database, or paste rows from a spreadsheet. The paste parser handles common `Student Name<TAB>Parent Name<TAB>parent@example.com` rows, along with parent-name-and-email formats. It uses the parent column as the recipient name, keeps the student name available for personalization, ignores rows without an email address, and deduplicates email addresses.
+
+The default composition is the supplied bilingual 2026–2027 registration notice. Staff can modify it or load an approved template, use parent and student placeholders, inspect the final recipient preview, and review a personalized first-message preview. A confirmation dialog shows the exact subject, recipient count, recipient-address summary, and message preview before staff can send.
+
+Delivery is one recipient at a time. Other parent addresses are never included in To, CC, or BCC fields. The server independently verifies that selected saved contacts remain available, deduplicates emails again, limits one send to 200 parents, requires a count-matched final confirmation, and writes a staff-only audit row for every successful or failed attempt. Failed messages are not automatically retried, preventing accidental duplicate sends.
+
+The full Vitest suite passed with 37 test files and 121 tests. New coverage verifies count-confirmation protection, teacher-role denial, individual personalized delivery/audit logging, and failed-delivery logging without automatic retries. TypeScript, the production build, and `git diff --check` passed.
+
+Current operational status: the backend checks for `RESEND_API_KEY` before sending. This environment does not have that project secret configured, so the user interface clearly shows that delivery needs setup and disables the send action. The recipient and message-review workflow can still be prepared safely. Configure the key in the project’s Settings → Secrets before attempting delivery.

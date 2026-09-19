@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { RichTextEditor } from "@/components/RichTextEditor";
+import BulkParentEmailPanel from "@/components/BulkParentEmailPanel";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -51,7 +52,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
 };
 
-type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps" | "googleAdmins" | "emailTemplates" | "trackSelections" | "visitRequests";
+type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps" | "googleAdmins" | "emailTemplates" | "bulkEmail" | "trackSelections" | "visitRequests";
 
 export default function AdminDashboard() {
   const { language, t } = useLanguage();
@@ -229,7 +230,7 @@ export default function AdminDashboard() {
       {/* Tabs */}
       <div className="px-6 mb-6">
         <div className="flex gap-2 bg-white/5 rounded-xl p-1 w-fit flex-wrap">
-          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps", "googleAdmins", "emailTemplates", "trackSelections", "visitRequests"] : currentRole === "admissions" ? ["pipeline", "trackSelections", "visitRequests", "staffApps"] : ["journals"]).map(tab => (
+          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps", "googleAdmins", "emailTemplates", "bulkEmail", "trackSelections", "visitRequests"] : currentRole === "admissions" ? ["pipeline", "bulkEmail", "trackSelections", "visitRequests", "staffApps"] : ["journals"]).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as TabType)}
@@ -240,6 +241,7 @@ export default function AdminDashboard() {
                 : tab === "staffApps" ? `💼 ${tabLabel(tab as TabType)}`
                 : tab === "googleAdmins" ? `🔑 ${tabLabel(tab as TabType)}`
                 : tab === "emailTemplates" ? `✉️ ${tabLabel(tab as TabType)}`
+                : tab === "bulkEmail" ? "✉️ Parent email"
                 : tab === "visitRequests" ? `🗓️ ${tabLabel(tab as TabType)}`
                 : tab === "trackSelections" ? `📋 ${tabLabel(tab as TabType)}`
                 : tabLabel(tab as TabType)}
@@ -731,6 +733,9 @@ export default function AdminDashboard() {
       )}
       {activeTab === "emailTemplates" && currentRole === "admin" && (
         <EmailTemplatesPanel />
+      )}
+      {activeTab === "bulkEmail" && (currentRole === "admin" || currentRole === "admissions") && (
+        <BulkParentEmailPanel />
       )}
       {activeTab === "trackSelections" && (currentRole === "admin" || currentRole === "admissions") && (
         <TrackSelectionsPanel />
