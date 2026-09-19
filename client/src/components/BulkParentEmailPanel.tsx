@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Mail, Send, Users, UserPlus, CheckCircle2, AlertCircle, Copy, Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Mail, Send, Users, CheckCircle2, AlertCircle, Copy, Search, Clock3, RefreshCw } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { Button } from "@/components/ui/button";
@@ -120,10 +120,32 @@ export default function BulkParentEmailPanel() {
   const [selectedTemplateId, setSelectedTemplateId] = useState("default");
   const [showConfirm, setShowConfirm] = useState(false);
   const [lastResult, setLastResult] = useState<{ sent: number; failed: number; total: number; failures: Array<{ email: string; error: string }> } | null>(null);
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyFilter, setHistoryFilter] = useState<"all" | "accepted" | "failed">("all");
+  const attemptedEnrollmentTemplateSeed = useRef(false);
 
   const { data: delivery, isLoading: isCheckingDelivery } = trpc.email.deliveryStatus.useQuery(undefined, { retry: false });
   const { data: candidates, isLoading: isLoadingCandidates } = trpc.email.bulkRecipients.useQuery(undefined, { retry: false });
   const { data: templates } = trpc.emailTemplates.list.all.useQuery(undefined, { retry: false });
+  const { data: bulkHistory, isLoading: isLoadingHistory } = trpc.email.bulkHistory.useQuery({ limit: 100 }, { retry: false });
+
+  const ensureEnrollmentTemplates = trpc.emailTemplates.ensureEnrollmentTemplates.useMutation({
+    onSuccess: result => {
+      if (result.created.length > 0) {
+        utils.emailTemplates.list.all.invalidate();
+        toast.success("English and Spanish enrollment templates are ready to use.");
+      }
+    },
+    onError: () => toast.error("The enrollment templates could not be prepared. You can still write a custom message."),
+  });
+
+  useEffect(() => {
+    const hasSpanish = templates?.some(template => template.name === "Enrollment 2026–2027 · Español");
+    const hasEnglish = templates?.some(template => template.name === "Enrollment 2026–2027 · English");
+    if (!templates || attemptedEnrollmentTemplateSeed.current || (hasSpanish && hasEnglish)) return;
+    attemptedEnrollmentTemplateSeed.current = true;
+    ensureEnrollmentTemplates.mutate();
+  }, [ensureEnrollmentTemplates, templates]);
 
   const parsedPaste = useMemo(() => parsePastedContacts(pastedContacts), [pastedContacts]);
   const candidateById = useMemo(() => new Map((candidates ?? []).map(candidate => [candidate.applicationId, candidate])), [candidates]);
@@ -147,6 +169,20 @@ export default function BulkParentEmailPanel() {
       [candidate.parentName, candidate.email, ...candidate.studentNames].join(" ").toLowerCase().includes(term),
     );
   }, [candidates, search]);
+  const filteredHistory = useMemo(() => {
+    const term = historySearch.trim().toLowerCase();
+    return (bulkHistory ?? []).filter(log => {
+      const statusMatches = historyFilter === "all"
+        || (historyFilter === "accepted" && log.deliveryState === "accepted_by_email_provider")
+        || (historyFilter === "failed" && log.deliveryState === "failed");
+      const searchMatches = !term || [log.toName, log.toEmail, log.subject, log.templateName, log.sentBy]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(term);
+      return statusMatches && searchMatches;
+    });
+  }, [bulkHistory, historyFilter, historySearch]);
 
   const sendMutation = trpc.email.bulkSend.useMutation({
     onSuccess: result => {
@@ -158,6 +194,7 @@ export default function BulkParentEmailPanel() {
         toast.success(`${result.sent} parent email${result.sent === 1 ? " was" : "s were"} sent successfully.`);
       }
       utils.email.bulkRecipients.invalidate();
+      utils.email.bulkHistory.invalidate();
     },
     onError: error => toast.error(error.message || "Unable to send the parent email."),
   });
@@ -374,6 +411,78 @@ export default function BulkParentEmailPanel() {
               </CardContent>
             </Card>
           )}
+        </section>
+
+        <section className="xl:col-span-2">
+          <Card className="border-white/10 bg-slate-800 text-white">
+            <CardHeader className="pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <CardTitle className="flex items-center gap-2 text-xl text-white"><Clock3 className="h-5 w-5 text-teal-300" /> Bulk delivery history</CardTitle>
+                  <CardDescription className="mt-1 max-w-3xl text-white/60">Each row is a private parent-email attempt. <strong className="font-medium text-white/80">Accepted by email provider</strong> means the provider accepted the message for delivery; it does not confirm an inbox placement, open, or read.</CardDescription>
+                </div>
+                <Badge className="border border-white/15 bg-white/5 text-white/70">Latest 100 attempts</Badge>
+              </div>
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" />
+                  <Input value={historySearch} onChange={event => setHistorySearch(event.target.value)} placeholder="Search parent, email, subject, template, or staff member" className="border-white/15 bg-white/5 pl-9 text-white placeholder:text-white/35" />
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  {(["all", "accepted", "failed"] as const).map(filter => (
+                    <Button key={filter} type="button" size="sm" variant="outline" onClick={() => setHistoryFilter(filter)} className={`border-white/20 bg-transparent capitalize ${historyFilter === filter ? "border-teal-300 bg-teal-400/15 text-teal-100" : "text-white/60 hover:bg-white/10 hover:text-white"}`}>
+                      {filter === "all" ? "All" : filter === "accepted" ? "Accepted" : "Failed"}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {isLoadingHistory ? (
+                <div className="flex items-center justify-center gap-2 py-10 text-sm text-white/45"><RefreshCw className="h-4 w-4 animate-spin" /> Loading delivery history…</div>
+              ) : filteredHistory.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-white/15 py-10 text-center text-sm text-white/45">No bulk parent-email deliveries match this view yet. When email delivery is configured and a batch is sent, each attempted message will appear here.</div>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-white/10">
+                  <table className="w-full min-w-[820px] text-left text-sm">
+                    <thead className="bg-white/5 text-xs uppercase tracking-wider text-white/40">
+                      <tr>
+                        <th className="px-4 py-3 font-medium">Status</th>
+                        <th className="px-4 py-3 font-medium">Parent</th>
+                        <th className="px-4 py-3 font-medium">Message</th>
+                        <th className="px-4 py-3 font-medium">Sent by</th>
+                        <th className="px-4 py-3 font-medium">Attempted</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/10">
+                      {filteredHistory.map(log => (
+                        <tr key={log.id} className="bg-slate-900/25 align-top">
+                          <td className="px-4 py-3">
+                            {log.deliveryState === "accepted_by_email_provider" ? (
+                              <Badge className="border border-emerald-400/30 bg-emerald-400/10 text-emerald-200"><CheckCircle2 className="mr-1 h-3 w-3" /> Accepted</Badge>
+                            ) : (
+                              <Badge className="border border-amber-400/30 bg-amber-400/10 text-amber-100"><AlertCircle className="mr-1 h-3 w-3" /> Failed</Badge>
+                            )}
+                            {log.errorMessage && <div className="mt-1 max-w-[220px] text-xs leading-relaxed text-amber-200/70">{log.errorMessage}</div>}
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="font-medium text-white">{log.toName || "Parent / guardian"}</div>
+                            <div className="mt-0.5 text-xs text-teal-200">{log.toEmail}</div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="max-w-[280px] truncate font-medium text-white/85" title={log.subject}>{log.subject}</div>
+                            <div className="mt-0.5 max-w-[280px] truncate text-xs text-white/45" title={log.templateName || "Bulk parent email"}>{log.templateName?.replace(/^Bulk parent: /, "") || "Bulk parent email"}</div>
+                          </td>
+                          <td className="px-4 py-3 text-white/65">{log.sentBy}</td>
+                          <td className="px-4 py-3 whitespace-nowrap text-xs text-white/55">{new Date(log.sentAt).toLocaleString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </section>
       </div>
 

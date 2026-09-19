@@ -371,6 +371,8 @@ export const emailTemplates = mysqlTable("email_templates", {
   name: varchar("name", { length: 128 }).notNull(),
   subject: varchar("subject", { length: 256 }).notNull(),
   body: text("body").notNull(),
+  // The production table was established with this database column name;
+  // retain the ergonomic `category` property in TypeScript.
   category: mysqlEnum("emailTemplateCategory", ["admissions", "staff", "general"]).default("general").notNull(),
   createdBy: varchar("createdBy", { length: 128 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -394,7 +396,8 @@ export const emailLogs = mysqlTable("email_logs", {
   applicationId: int("applicationId"),
   staffAppId: int("staffAppId"),
   sentBy: varchar("sentBy", { length: 128 }).notNull(),
-  status: mysqlEnum("status", ["sent", "failed"]).default("sent").notNull(),
+  // The production table uses this enum column name; the app property remains `status`.
+  status: mysqlEnum("emailLogStatus", ["sent", "failed"]).default("sent").notNull(),
   errorMessage: text("errorMessage"),
   sentAt: timestamp("sentAt").defaultNow().notNull(),
 });

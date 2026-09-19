@@ -68,6 +68,54 @@ describe("bulk parent email safeguards", () => {
     expect(bulkEmailPanelSource).toContain("disabled={sendMutation.isPending || !recipients.length}");
   });
 
+  it("offers reusable English and Spanish enrollment templates with private delivery history", () => {
+    expect(bulkEmailPanelSource).toContain("Enrollment 2026–2027 · Español");
+    expect(bulkEmailPanelSource).toContain("Enrollment 2026–2027 · English");
+    expect(bulkEmailPanelSource).toContain("Bulk delivery history");
+    expect(bulkEmailPanelSource).toContain("Accepted by email provider");
+  });
+
+  it("creates missing enrollment templates once without duplicating existing records", async () => {
+    const values = vi.fn().mockResolvedValue(undefined);
+    const where = vi.fn().mockResolvedValue([{ name: "Enrollment 2026–2027 · Español" }]);
+    const from = vi.fn().mockReturnValue({ where });
+    vi.mocked(getDb).mockResolvedValue({
+      select: vi.fn().mockReturnValue({ from }),
+      insert: vi.fn().mockReturnValue({ values }),
+    } as never);
+
+    const caller = appRouter.createCaller(await createStaffContext("admissions"));
+    const result = await caller.emailTemplates.ensureEnrollmentTemplates();
+
+    expect(result.created).toEqual(["Enrollment 2026–2027 · English"]);
+    expect(values).toHaveBeenCalledWith([expect.objectContaining({
+      name: "Enrollment 2026–2027 · English",
+      category: "admissions",
+    })]);
+  });
+
+  it("returns only bulk delivery attempts and labels provider acceptance accurately", async () => {
+    const orderBy = vi.fn().mockResolvedValue([
+      { id: 1, toEmail: "accepted@example.com", toName: "Accepted Parent", subject: "Registration", templateName: "Bulk parent: Enrollment 2026–2027 · English", sentBy: "Enrollment Team", status: "sent", errorMessage: null, sentAt: new Date() },
+      { id: 2, toEmail: "failed@example.com", toName: "Failed Parent", subject: "Registration", templateName: "Bulk parent: Enrollment 2026–2027 · Español", sentBy: "Enrollment Team", status: "failed", errorMessage: "Mailbox rejected", sentAt: new Date() },
+      { id: 3, toEmail: "individual@example.com", toName: "Individual Parent", subject: "Individual reply", templateName: null, sentBy: "Enrollment Team", status: "sent", errorMessage: null, sentAt: new Date() },
+    ]);
+    const from = vi.fn().mockReturnValue({ orderBy });
+    vi.mocked(getDb).mockResolvedValue({ select: vi.fn().mockReturnValue({ from }) } as never);
+
+    const caller = appRouter.createCaller(await createStaffContext("admin"));
+    const result = await caller.email.bulkHistory({ limit: 100 });
+
+    expect(result).toHaveLength(2);
+    expect(result[0]).toMatchObject({ toEmail: "accepted@example.com", deliveryState: "accepted_by_email_provider" });
+    expect(result[1]).toMatchObject({ toEmail: "failed@example.com", deliveryState: "failed", errorMessage: "Mailbox rejected" });
+  });
+
+  it("keeps previously logged registration batches visible in bulk history", () => {
+    const routerSource = readFileSync(resolve(import.meta.dirname, "./routers.ts"), "utf8");
+    expect(routerSource).toContain('log.templateName === "2026–2027 registration update"');
+  });
+
   it("sends a separate personalized email and audit record for a pasted parent", async () => {
     const values = vi.fn().mockResolvedValue(undefined);
     vi.mocked(getDb).mockResolvedValue({
@@ -95,6 +143,7 @@ describe("bulk parent email safeguards", () => {
       toName: "Ana & Co.",
       status: "sent",
       sentBy: "Enrollment Team",
+      templateName: "Bulk parent: Parent email",
     }));
   });
 

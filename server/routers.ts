@@ -1420,6 +1420,39 @@ export const appRouter = router({
         return db.select().from(emailTemplates).orderBy(desc(emailTemplates.createdAt));
       }),
     }),
+    ensureEnrollmentTemplates: publicProcedure.mutation(async ({ ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN" });
+
+      const enrollmentTemplates = [
+        {
+          name: "Enrollment 2026–2027 · Español",
+          subject: "Actualización de inscripción 2026–2027 | Universal One International Academy / LIOTA",
+          category: "admissions" as const,
+          body: `<p>Estimados padres y tutores,</p><p>¡Esperamos que este mensaje los encuentre muy bien!</p><p>Mientras nos preparamos para el ciclo escolar 2026–2027, estamos actualizando nuestros sistemas con un nuevo software de gestión. Esta mejora busca agilizar los procesos de inscripción, facilitar los trámites y brindar una comunicación más rápida, clara y eficiente entre el colegio y las familias.</p><p>Para completar este proceso, les pedimos que actualicen sus datos y completen la inscripción digital de su(s) hijo(s) directamente en nuestro sitio web.</p><p><a href="https://universaloneacademy.com/apply">Actualizar datos y completar la inscripción</a></p><p>Agradecemos su apoyo y colaboración para seguir fortaleciendo nuestra comunidad educativa.</p><p>Atentamente,<br><strong>Dirección Escolar<br>Universal One International Academy / LIOTA</strong></p>`,
+        },
+        {
+          name: "Enrollment 2026–2027 · English",
+          subject: "2026–2027 Digital Registration Update | Universal One International Academy / LIOTA",
+          category: "admissions" as const,
+          body: `<p>Dear Parents and Guardians,</p><p>We hope this message finds you well!</p><p>As we prepare for the 2026–2027 school year, we are upgrading our systems with new management software. This improvement is designed to streamline registration, simplify administrative tasks, and provide faster, clearer communication between the school and families.</p><p>Please update your information and complete your child’s digital registration for the upcoming school year directly on our website.</p><p><a href="https://universaloneacademy.com/apply">Update information and complete registration</a></p><p>Thank you for your continued support and partnership as we strengthen our school community.</p><p>Warm regards,<br><strong>School Administration<br>Universal One International Academy / LIOTA</strong></p>`,
+        },
+      ];
+
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const existing = await db.select({ name: emailTemplates.name }).from(emailTemplates)
+        .where(inArray(emailTemplates.name, enrollmentTemplates.map(template => template.name)));
+      const existingNames = new Set(existing.map(template => template.name));
+      const templatesToCreate = enrollmentTemplates
+        .filter(template => !existingNames.has(template.name))
+        .map(template => ({ ...template, createdBy: "Enrollment workspace" }));
+      if (templatesToCreate.length > 0) await db.insert(emailTemplates).values(templatesToCreate);
+      return { created: templatesToCreate.map(template => template.name) };
+    }),
     create: publicProcedure.input(z.object({
       name: z.string().min(1),
       subject: z.string().min(1),
@@ -1516,6 +1549,38 @@ export const appRouter = router({
       return Array.from(grouped.values());
     }),
 
+    bulkHistory: publicProcedure
+      .input(z.object({ limit: z.number().int().min(1).max(200).default(100) }).optional())
+      .query(async ({ input, ctx }) => {
+        const cookieHeader = ctx.req.headers.cookie || "";
+        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+        const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+        if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN" });
+
+        const db = await getDb();
+        if (!db) return [];
+        const logs = await db.select({
+          id: emailLogs.id,
+          toEmail: emailLogs.toEmail,
+          toName: emailLogs.toName,
+          subject: emailLogs.subject,
+          templateName: emailLogs.templateName,
+          sentBy: emailLogs.sentBy,
+          status: emailLogs.status,
+          errorMessage: emailLogs.errorMessage,
+          sentAt: emailLogs.sentAt,
+        }).from(emailLogs).orderBy(desc(emailLogs.sentAt));
+        const limit = input?.limit ?? 100;
+        return logs
+          .filter(log => log.templateName?.startsWith("Bulk parent: ") || log.templateName === "Bulk parent email" || log.templateName === "2026–2027 registration update")
+          .slice(0, limit)
+          .map(log => ({
+            ...log,
+            deliveryState: log.status === "sent" ? "accepted_by_email_provider" as const : "failed" as const,
+          }));
+      }),
+
     bulkSend: publicProcedure.input(bulkParentEmailInput).mutation(async ({ input, ctx }) => {
       const cookieHeader = ctx.req.headers.cookie || "";
       const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
@@ -1573,6 +1638,7 @@ export const appRouter = router({
       if (recipients.length > MAX_BULK_EMAIL_RECIPIENTS) throw new TRPCError({ code: "BAD_REQUEST", message: `A single send is limited to ${MAX_BULK_EMAIL_RECIPIENTS} parents.` });
 
       const sentBy = (payload.name as string) ?? (payload.email as string) ?? "staff";
+      const templateName = `Bulk parent: ${(input.templateName ?? "Parent email").slice(0, 114)}`;
       const failures: Array<{ email: string; error: string }> = [];
       let sent = 0;
 
@@ -1591,7 +1657,7 @@ export const appRouter = router({
           subject: personalizedSubject,
           body: personalizedBody,
           templateId: input.templateId ?? null,
-          templateName: input.templateName ?? "Bulk parent email",
+          templateName,
           applicationId: recipient.applicationId ?? null,
           sentBy,
           status: result.success ? "sent" : "failed",
