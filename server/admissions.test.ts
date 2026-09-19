@@ -1,5 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { appRouter } from "./routers";
+import { admissionsSubmitInput, appRouter } from "./routers";
+import { getDb } from "./db";
+import { notifyOwner } from "./_core/notification";
 import type { TrpcContext } from "./_core/context";
 
 // Mock the database
@@ -136,6 +138,93 @@ describe("admissions.submit - public", () => {
       country: "Mexico",
       inquiryType: "website",
     })).rejects.toThrow();
+  });
+
+  it("accepts copied emails with surrounding whitespace", () => {
+    const result = admissionsSubmitInput.safeParse({
+      studentFirstName: " Maria ",
+      studentLastName: " Garcia ",
+      parentName: " Carlos Garcia ",
+      parentEmail: " carlos@example.com ",
+      programId: 1,
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.parentEmail).toBe("carlos@example.com");
+      expect(result.data.studentFirstName).toBe("Maria");
+    }
+  });
+
+  it("allows a returning family to submit email and student first name for a secure record match", () => {
+    const result = admissionsSubmitInput.safeParse({
+      studentFirstName: "Maria",
+      parentEmail: "carlos@example.com",
+      isReturning: true,
+      programId: 1,
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("requires a parent and student last name for a new enrollment", () => {
+    const result = admissionsSubmitInput.safeParse({
+      studentFirstName: "Maria",
+      parentEmail: "carlos@example.com",
+      programId: 1,
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("reports success when saving succeeds but owner notification is unavailable", async () => {
+    const values = vi.fn().mockResolvedValue(undefined);
+    vi.mocked(getDb).mockResolvedValue({
+      insert: vi.fn().mockReturnValue({ values }),
+    } as never);
+    vi.mocked(notifyOwner).mockRejectedValueOnce(new Error("Notification service unavailable"));
+
+    const caller = appRouter.createCaller(createPublicContext());
+    const result = await caller.admissions.submit({
+      studentFirstName: "Maria",
+      studentLastName: "Garcia",
+      parentName: "Carlos Garcia",
+      parentEmail: "carlos@example.com",
+      programId: 1,
+      entryPoint: "website",
+    });
+
+    expect(result.success).toBe(true);
+    expect(values).toHaveBeenCalledOnce();
+  });
+
+  it("fills required names from the existing record for a returning family", async () => {
+    const values = vi.fn().mockResolvedValue(undefined);
+    const limit = vi.fn().mockResolvedValue([{ parentName: "Carlos Garcia", studentLastName: "Garcia" }]);
+    const orderBy = vi.fn().mockReturnValue({ limit });
+    const where = vi.fn().mockReturnValue({ orderBy });
+    const from = vi.fn().mockReturnValue({ where });
+    vi.mocked(getDb).mockResolvedValue({
+      select: vi.fn().mockReturnValue({ from }),
+      insert: vi.fn().mockReturnValue({ values }),
+    } as never);
+    vi.mocked(notifyOwner).mockResolvedValueOnce(true);
+
+    const caller = appRouter.createCaller(createPublicContext());
+    const result = await caller.admissions.submit({
+      studentFirstName: "Maria",
+      parentEmail: "carlos@example.com",
+      programId: 1,
+      isReturning: true,
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.parentName).toBe("Carlos Garcia");
+    expect(result.studentLastName).toBe("Garcia");
+    expect(values).toHaveBeenCalledWith(expect.objectContaining({
+      parentName: "Carlos Garcia",
+      studentLastName: "Garcia",
+    }));
   });
 });
 

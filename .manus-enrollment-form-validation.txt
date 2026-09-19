@@ -1,0 +1,21 @@
+2026-09-19 enrollment form investigation and validation
+
+Findings:
+- The live programs endpoint is healthy and returns the active Mérida, USA Residency, and Online Academy pathways.
+- The applications table is healthy and includes all current returning-student fields.
+- The public standard enrollment route showed no recent standard-form submissions, so the reported issue was treated as a live form reliability problem rather than a database outage.
+- The returning-family UI previously promised that only the parent email and student first name were needed, while the browser and server still required the parent name and student last name. That inconsistency could block a legitimate re-enrollment attempt before submission.
+- Previously, a notification failure after a successful database insert could present a generic submission error to the parent.
+
+Corrections:
+- New and returning submissions trim names and copied email values before validation.
+- Server validation now has clear limits and conditional rules: new families require all names; returning families may start with only the parent email and student first name.
+- For returning submissions missing names, the server privately matches the existing application by parent email and student first name and uses only the matching stored names to create the new re-enrollment record. No existing record is exposed to the browser.
+- A non-match produces a precise request to add the parent name and student last name.
+- Notification failures are logged but cannot turn a saved inquiry into a visible failure.
+- Parent-facing errors now distinguish validation and temporary saving problems.
+
+Verification:
+- Full Vitest suite passed, including new copied-email, returning-family input, secure match, and notification-outage coverage.
+- TypeScript and production build passed.
+- Browser review confirmed the live development form loads active program options. After selecting the returning-family control, browser validation requires only the student first name and parent email; parent name and student last name no longer block the initial record-match submission.

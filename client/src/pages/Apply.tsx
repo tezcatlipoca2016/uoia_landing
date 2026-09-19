@@ -376,10 +376,21 @@ export default function Apply() {
   const submitMutation = trpc.admissions.submit.useMutation({
     onSuccess: (data) => {
       setLeadId(data.leadId);
+      setForm(current => ({ ...current, parentName: data.parentName, studentLastName: data.studentLastName }));
       setSubmitted(true);
       toast.success("Application submitted! You will hear from us within 24 hours.");
     },
-    onError: () => toast.error("Something went wrong. Please try again."),
+    onError: (error) => {
+      console.error("[Admissions] Enrollment form submission failed:", error);
+      const isValidationError = error.data?.code === "BAD_REQUEST";
+      const isReturningMatchError = error.message.includes("could not match this returning family");
+      toast.error(isValidationError
+        ? (isReturningMatchError
+          ? (language === "es" ? "No encontramos el registro. Agrega el nombre del padre o tutor y el apellido del estudiante." : "We could not find the record. Please add the parent or guardian name and the student's last name.")
+          : (language === "es" ? "Revisa el correo y los campos obligatorios antes de enviar." : "Please check the email address and required fields, then try again."))
+        : (language === "es" ? "No pudimos guardar la solicitud en este momento. Inténtalo de nuevo o contacta a Admisiones." : "We could not save the application right now. Please try again or contact Admissions."),
+      );
+    },
   });
 
   const selectedProgram = programsList?.find(p => p.id === selectedProgramId);
@@ -394,21 +405,30 @@ export default function Apply() {
       toast.error(language === "es" ? "Elige primero una ruta de programa." : "Please choose a program pathway first.");
       return;
     }
+    const studentFirstName = form.studentFirstName.trim();
+    const studentLastName = form.studentLastName.trim();
+    const parentName = form.parentName.trim();
+    const parentEmail = form.parentEmail.trim();
+    const studentAge = form.studentAge.trim();
     // Returning families only need parent email + student first name to re-enroll
     if (isReturning) {
-      if (!form.parentEmail) {
+      if (!parentEmail) {
         toast.error("Please provide your parent / guardian email so we can match your record.");
         return;
       }
-      if (!form.studentFirstName) {
+      if (!studentFirstName) {
         toast.error("Please provide your student's first name to confirm the re-enrollment.");
         return;
       }
     } else {
-      if (!form.studentFirstName || !form.studentLastName || !form.parentName || !form.parentEmail) {
-        toast.error("Please fill in all required fields.");
+      if (!studentFirstName || !studentLastName || !parentName || !parentEmail) {
+        toast.error(language === "es" ? "Completa el nombre del estudiante, el nombre del padre o tutor y el correo electrónico." : "Please complete the student's name, parent or guardian name, and email address.");
         return;
       }
+    }
+    if (studentAge && (!Number.isInteger(Number(studentAge)) || Number(studentAge) < 3 || Number(studentAge) > 25)) {
+      toast.error(language === "es" ? "Ingresa una edad válida entre 3 y 25 años." : "Please enter a whole-number age between 3 and 25.");
+      return;
     }
     if (scholarshipRequest && !monthlyBudget) {
       toast.error("Please select your monthly budget range to apply for a scholarship.");
@@ -416,7 +436,17 @@ export default function Apply() {
     }
     submitMutation.mutate({
       ...form,
-      studentAge: form.studentAge ? parseInt(form.studentAge) : undefined,
+      studentFirstName,
+      studentLastName: studentLastName || undefined,
+      parentName: parentName || undefined,
+      parentEmail,
+      parentPhone: form.parentPhone.trim() || undefined,
+      country: form.country.trim() || undefined,
+      academicInterest: form.academicInterest || undefined,
+      inquiryType: form.inquiryType || undefined,
+      message: form.message.trim() || undefined,
+      referralName: form.referralName.trim() || undefined,
+      studentAge: studentAge ? Number(studentAge) : undefined,
       programId: selectedProgramId,
       entryPoint: "website",
       scholarshipRequest,
@@ -1119,7 +1149,7 @@ export default function Apply() {
                             <div className="text-emerald-300 font-bold text-sm mb-1">Welcome back!</div>
                             <p className="text-white/60 text-xs leading-relaxed">
                               As a returning family, your student's academic records, parent contact details, and program history are already on file.
-                              Fill in only what has changed — your Admissions Advisor will confirm the rest with you directly.
+                              Start with the parent or guardian email and the student's first name. If we need more detail to match the record, we will ask for the parent name and student last name.
                             </p>
                           </div>
                         </div>
@@ -1452,7 +1482,7 @@ export default function Apply() {
                         onChange={e => setForm(f => ({ ...f, studentLastName: e.target.value }))}
                         placeholder="Student's last name"
                         className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                        required
+                        required={!isReturning}
                       />
                     </div>
                     <div>
@@ -1461,6 +1491,7 @@ export default function Apply() {
                         type="number"
                         min={3}
                         max={25}
+                        step={1}
                         value={form.studentAge}
                         onChange={e => setForm(f => ({ ...f, studentAge: e.target.value }))}
                         placeholder="Age"
@@ -1500,7 +1531,7 @@ export default function Apply() {
                         onChange={e => setForm(f => ({ ...f, parentName: e.target.value }))}
                         placeholder="Parent or guardian full name"
                         className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                        required
+                        required={!isReturning}
                       />
                     </div>
                     <div>

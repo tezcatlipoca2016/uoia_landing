@@ -43,6 +43,46 @@ export const becaPionerosInput = z.object({
   utmCampaign: z.string().trim().max(180).optional(),
 });
 
+export const admissionsSubmitInput = z.object({
+  studentFirstName: z.string().trim().min(1).max(100),
+  studentLastName: z.string().trim().min(1).max(100).optional(),
+  studentAge: z.number().int().min(3).max(25).optional(),
+  parentName: z.string().trim().min(1).max(200).optional(),
+  parentEmail: z.string().trim().email().max(320),
+  parentPhone: z.string().trim().max(50).optional(),
+  country: z.string().trim().max(100).optional(),
+  programId: z.number().int().positive().optional(),
+  academicInterest: z.string().trim().max(100).optional(),
+  inquiryType: z.string().trim().max(100).optional(),
+  message: z.string().trim().max(50_000).optional(),
+  entryPoint: z.string().trim().max(100).optional(),
+  referralName: z.string().trim().max(200).optional(),
+  scholarshipRequest: z.boolean().optional(),
+  monthlyBudget: z.string().trim().max(100).optional(),
+  scholarshipEssay: z.string().trim().max(50_000).optional(),
+  gradesDescription: z.string().trim().max(500).optional(),
+  extracurriculars: z.string().trim().max(50_000).optional(),
+  isReturning: z.boolean().optional(),
+  existingStudentId: z.string().trim().max(32).optional(),
+  currentTuition: z.string().trim().max(32).optional(),
+  tuitionCurrency: z.string().trim().max(10).optional(),
+  enrollmentYear: z.number().int().min(2010).max(2100).optional(),
+  yearsEnrolled: z.number().int().min(1).max(25).optional(),
+  nextYearTuition: z.string().trim().max(32).optional(),
+  returningStudents: z.string().max(50_000).optional(),
+  returningDocumentKeys: z.string().max(50_000).optional(),
+  scholarshipAttendanceViolation: z.boolean().optional(),
+  attendanceViolationDetails: z.string().trim().max(50_000).optional(),
+}).superRefine((input, ctx) => {
+  if (input.isReturning) return;
+  if (!input.studentLastName) {
+    ctx.addIssue({ code: "custom", path: ["studentLastName"], message: "Student last name is required." });
+  }
+  if (!input.parentName) {
+    ctx.addIssue({ code: "custom", path: ["parentName"], message: "Parent or guardian name is required." });
+  }
+});
+
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
   return next({ ctx });
@@ -631,79 +671,84 @@ export const appRouter = router({
 
   admissions: router({
     submit: publicProcedure
-      .input(z.object({
-        studentFirstName: z.string().min(1),
-        studentLastName: z.string().min(1),
-        studentAge: z.number().optional(),
-        parentName: z.string().min(1),
-        parentEmail: z.string().email(),
-        parentPhone: z.string().optional(),
-        country: z.string().optional(),
-        programId: z.number().optional(),
-        academicInterest: z.string().optional(),
-        inquiryType: z.string().optional(),
-        message: z.string().optional(),
-        entryPoint: z.string().optional(),
-        referralName: z.string().optional(),
-        // Scholarship affordability fields
-        scholarshipRequest: z.boolean().optional(),
-        monthlyBudget: z.string().optional(),
-        scholarshipEssay: z.string().optional(),
-        gradesDescription: z.string().optional(),
-        extracurriculars: z.string().optional(),
-        // Returning student fields
-        isReturning: z.boolean().optional(),
-        existingStudentId: z.string().optional(),
-        currentTuition: z.string().optional(),
-        tuitionCurrency: z.string().optional(),
-        enrollmentYear: z.number().optional(),
-        yearsEnrolled: z.number().optional(),
-        nextYearTuition: z.string().optional(),
-        returningStudents: z.string().optional(),
-        returningDocumentKeys: z.string().optional(),
-        scholarshipAttendanceViolation: z.boolean().optional(),
-        attendanceViolationDetails: z.string().optional(),
-      }))
+      .input(admissionsSubmitInput)
       .mutation(async ({ input }) => {
         const db = await getDb();
         if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         const leadId = nanoid(12).toUpperCase();
-        await db.insert(applications).values({
-          ...input,
-          leadId,
-          status: "prospective",
-          // Persist new returning-student enhancement fields explicitly
-          returningStudents: input.returningStudents ?? null,
-          returningDocumentKeys: input.returningDocumentKeys ?? null,
-          scholarshipAttendanceViolation: input.scholarshipAttendanceViolation ?? null,
-          attendanceViolationDetails: input.attendanceViolationDetails ?? null,
-        });
-        const scholarshipNote = input.scholarshipRequest
-          ? ` | Scholarship requested — monthly budget: ${input.monthlyBudget || "not stated"}`
+        let parentName = input.parentName;
+        let studentLastName = input.studentLastName;
+
+        // Returning families can confirm their re-enrollment with the email and first
+        // name already on file. The lookup stays server-side and returns no existing
+        // record to the browser; it only fills the required fields for the new record.
+        if (input.isReturning && (!parentName || !studentLastName)) {
+          const existingRecord = await db
+            .select({ parentName: applications.parentName, studentLastName: applications.studentLastName })
+            .from(applications)
+            .where(and(eq(applications.parentEmail, input.parentEmail), eq(applications.studentFirstName, input.studentFirstName)))
+            .orderBy(desc(applications.createdAt))
+            .limit(1);
+          parentName ??= existingRecord[0]?.parentName;
+          studentLastName ??= existingRecord[0]?.studentLastName;
+        }
+
+        if (!parentName || !studentLastName) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "We could not match this returning family. Please provide the parent or guardian name and the student's last name.",
+          });
+        }
+        const applicationInput = { ...input, parentName, studentLastName };
+        try {
+          await db.insert(applications).values({
+            ...applicationInput,
+            leadId,
+            status: "prospective",
+            // Persist new returning-student enhancement fields explicitly
+            returningStudents: input.returningStudents ?? null,
+            returningDocumentKeys: input.returningDocumentKeys ?? null,
+            scholarshipAttendanceViolation: input.scholarshipAttendanceViolation ?? null,
+            attendanceViolationDetails: input.attendanceViolationDetails ?? null,
+          });
+        } catch (error) {
+          console.error("[Admissions] Failed to save enrollment inquiry:", error);
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "We could not save this enrollment inquiry. Please try again or contact Admissions.",
+          });
+        }
+        const scholarshipNote = applicationInput.scholarshipRequest
+          ? ` | Scholarship requested — monthly budget: ${applicationInput.monthlyBudget || "not stated"}`
           : "";
-        const attendanceNote = input.isReturning && input.scholarshipAttendanceViolation !== undefined
-          ? input.scholarshipAttendanceViolation
-            ? ` | ⚠️ ATTENDANCE CONCERN: ${input.attendanceViolationDetails || "No details provided"}`
+        const attendanceNote = applicationInput.isReturning && applicationInput.scholarshipAttendanceViolation !== undefined
+          ? applicationInput.scholarshipAttendanceViolation
+            ? ` | ⚠️ ATTENDANCE CONCERN: ${applicationInput.attendanceViolationDetails || "No details provided"}`
             : " | ✓ Attendance confirmed consistent"
           : "";
-        const multiStudentNote = input.isReturning && input.returningStudents
+        const multiStudentNote = applicationInput.isReturning && applicationInput.returningStudents
           ? (() => {
               try {
-                const students = JSON.parse(input.returningStudents) as Array<{ name: string; previousTuition: string; nextTuition: string; currency: string }>;
+                const students = JSON.parse(applicationInput.returningStudents) as Array<{ name: string; previousTuition: string; nextTuition: string; currency: string }>;
                 return students.length > 0
                   ? ` | Additional students: ${students.map(s => `${s.name || "unnamed"} (${s.currency} ${s.previousTuition} → ${s.nextTuition})`).join(", ")}`
                   : "";
               } catch { return ""; }
             })()
           : "";
-        const returningNote = input.isReturning
-          ? ` | RETURNING FAMILY — Student ID: ${input.existingStudentId || "not provided"}, Current tuition: ${input.tuitionCurrency || ""}${input.currentTuition || "?"}, Next year (6% increase): ${input.tuitionCurrency || ""}${input.nextYearTuition || "?"}${multiStudentNote}${attendanceNote}`
+        const returningNote = applicationInput.isReturning
+          ? ` | RETURNING FAMILY — Student ID: ${applicationInput.existingStudentId || "not provided"}, Current tuition: ${applicationInput.tuitionCurrency || ""}${applicationInput.currentTuition || "?"}, Next year (6% increase): ${applicationInput.tuitionCurrency || ""}${applicationInput.nextYearTuition || "?"}${multiStudentNote}${attendanceNote}`
           : "";
-        await notifyOwner({
-          title: input.isReturning ? "Re-Enrollment Request" : "New Admissions Inquiry",
-          content: `${input.isReturning ? "Re-enrollment" : "New application"} from ${input.parentName} for student ${input.studentFirstName} ${input.studentLastName}. Lead ID: ${leadId}. Country: ${input.country || "Unknown"}.${scholarshipNote}${returningNote}`,
-        });
-        return { leadId, success: true };
+        try {
+          const notificationDelivered = await notifyOwner({
+            title: applicationInput.isReturning ? "Re-Enrollment Request" : "New Admissions Inquiry",
+            content: `${applicationInput.isReturning ? "Re-enrollment" : "New application"} from ${applicationInput.parentName} for student ${applicationInput.studentFirstName} ${applicationInput.studentLastName}. Lead ID: ${leadId}. Country: ${applicationInput.country || "Unknown"}.${scholarshipNote}${returningNote}`,
+          });
+          if (!notificationDelivered) console.warn(`[Admissions] Inquiry ${leadId} was saved, but the owner notification was not delivered.`);
+        } catch (error) {
+          console.error(`[Admissions] Inquiry ${leadId} was saved, but owner notification failed:`, error);
+        }
+        return { leadId, success: true, parentName: applicationInput.parentName, studentLastName: applicationInput.studentLastName };
       }),
 
     list: adminProcedure
