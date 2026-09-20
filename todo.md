@@ -759,3 +759,4 @@
 - [x] Place the supplied scholarship VSL in the hero as muted autoplay video; highlight Violeta’s supplied winner image with her linked YouTube story, and add supplied authentic campus images as credibility proof
 - [x] Add a prominent scroll-to-application “Solicitar la beca ahora” button directly below the VSL
 - [x] Adapt the supplied admissions conversion framework with a 12-space urgency bar, individual-evaluation positioning, parent challenge capture, a program comparison, Dallas/Denver pathway context, and a transparent three-step admissions process; omit unsupported rankings, performance guarantees, and refund claims
+- [x] Add optional “¿Quién te recomendó esta convocatoria?” referral capture, support `?ref=` campaign links, and surface the saved source in the private admissions CRM

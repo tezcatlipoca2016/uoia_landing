@@ -396,6 +396,7 @@ export default function AdminDashboard() {
                       { label: t("crm.age"), value: detail.application.studentAge ? `${detail.application.studentAge} ${language === "es" ? "años" : "years"}` : "—" },
                       { label: t("crm.interest"), value: detail.application.academicInterest || "—" },
                       { label: t("crm.entryPoint"), value: detail.application.inquiryType || detail.application.entryPoint || "—" },
+                      { label: language === "es" ? "Referido por" : "Referred by", value: detail.application.referralName || "—" },
                       { label: t("crm.applied"), value: new Date(detail.application.createdAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US") },
                     ].map(item => (
                       <div key={item.label}>

@@ -43,6 +43,7 @@ type FormData = {
   parentName: string;
   email: string;
   phone: string;
+  referralName: string;
   childName: string;
   childAge: string;
   city: string;
@@ -56,6 +57,7 @@ const initialForm: FormData = {
   parentName: "",
   email: "",
   phone: "",
+  referralName: "",
   childName: "",
   childAge: "",
   city: "",
@@ -111,22 +113,25 @@ function FieldError({ children }: { children?: string }) {
 
 function ScholarshipForm({ compact = false }: { compact?: boolean }) {
   const [step, setStep] = useState(1);
-  const [form, setForm] = useState<FormData>(initialForm);
-  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
-  const [submitted, setSubmitted] = useState(false);
-  const utm = useMemo(() => {
+  const campaignContext = useMemo(() => {
     const query = new URLSearchParams(window.location.search);
     return {
-      utmSource: query.get("utm_source") || undefined,
-      utmMedium: query.get("utm_medium") || undefined,
-      utmCampaign: query.get("utm_campaign") || undefined,
+      utm: {
+        utmSource: query.get("utm_source") || undefined,
+        utmMedium: query.get("utm_medium") || undefined,
+        utmCampaign: query.get("utm_campaign") || undefined,
+      },
+      referralName: (query.get("ref") || query.get("referral") || query.get("codigo") || "").slice(0, 200),
     };
   }, []);
+  const [form, setForm] = useState<FormData>(() => ({ ...initialForm, referralName: campaignContext.referralName }));
+  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
+  const [submitted, setSubmitted] = useState(false);
   const submitLead = trpc.becaPioneros.submit.useMutation({
     onSuccess: () => {
       window.fbq?.("track", "Lead", { content_name: "Beca Pioneros en IA", status: "completed" });
       setSubmitted(true);
-      setForm(initialForm);
+      setForm({ ...initialForm, referralName: campaignContext.referralName });
     },
   });
 
@@ -166,9 +171,10 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
       city: form.city.trim(),
       schoolChallenge: form.schoolChallenge as Exclude<FormData["schoolChallenge"], "">,
       motivation: form.motivation.trim(),
+      referralName: form.referralName.trim() || undefined,
       consent: true,
       website: form.website,
-      ...utm,
+      ...campaignContext.utm,
     });
   };
 
@@ -220,6 +226,11 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
             <Label htmlFor={`${fieldPrefix}phone`}>WhatsApp / Teléfono</Label>
             <Input id={`${fieldPrefix}phone`} type="tel" value={form.phone} onChange={event => setValue("phone", event.target.value)} placeholder="999 123 4567" className="mt-2 h-12 border-slate-200 bg-white" autoComplete="tel" />
             <FieldError>{errors.phone}</FieldError>
+          </div>
+          <div>
+            <Label htmlFor={`${fieldPrefix}referralName`}>¿Quién te recomendó esta convocatoria? <span className="font-normal text-slate-500">(opcional)</span></Label>
+            <Input id={`${fieldPrefix}referralName`} value={form.referralName} onChange={event => setValue("referralName", event.target.value)} placeholder="Nombre, escuela, organización o código" maxLength={200} className="mt-2 h-12 border-slate-200 bg-white" autoComplete="off" />
+            <p className="mt-1 text-xs text-slate-500">También puedes usar un enlace con <span className="font-semibold">?ref=TuCodigo</span>.</p>
           </div>
           <Button type="button" onClick={() => validateStep(1) && setStep(2)} className="mt-2 h-14 w-full bg-slate-950 text-base font-extrabold text-white shadow-xl shadow-slate-950/15 hover:bg-slate-800">
             Continuar <ArrowRight className="ml-2 h-5 w-5" />

@@ -41,6 +41,7 @@ export const becaPionerosInput = z.object({
   utmSource: z.string().trim().max(120).optional(),
   utmMedium: z.string().trim().max(120).optional(),
   utmCampaign: z.string().trim().max(180).optional(),
+  referralName: z.string().trim().max(200).optional(),
 });
 
 export const admissionsSubmitInput = z.object({
@@ -354,7 +355,8 @@ export const appRouter = router({
         entryPoint: "beca-pioneros-ia",
         scholarshipRequest: true,
         scholarshipEssay: input.motivation,
-        message: `Solicitud Beca Pioneros en IA. Ciudad: ${input.city}\nPrincipal desafío escolar: ${schoolChallenge}\n\nMotivación de la familia:\n${input.motivation}`,
+        referralName: input.referralName || undefined,
+        message: `Solicitud Beca Pioneros en IA. Ciudad: ${input.city}\nReferido por: ${input.referralName || "No indicado"}\nPrincipal desafío escolar: ${schoolChallenge}\n\nMotivación de la familia:\n${input.motivation}`,
         utmSource: input.utmSource,
         utmMedium: input.utmMedium,
         utmCampaign: input.utmCampaign,
@@ -363,7 +365,7 @@ export const appRouter = router({
 
       await notifyOwner({
         title: "Nueva solicitud · Beca Pioneros en IA",
-        content: `Solicitud de ${input.parentName} para ${input.childName}. Lead ID: ${leadId}. Ciudad: ${input.city}. Desafío: ${schoolChallenge}.`,
+        content: `Solicitud de ${input.parentName} para ${input.childName}. Lead ID: ${leadId}. Ciudad: ${input.city}. Referido por: ${input.referralName || "No indicado"}. Desafío: ${schoolChallenge}.`,
       });
 
       return { leadId, success: true } as const;

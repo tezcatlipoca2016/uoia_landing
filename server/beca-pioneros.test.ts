@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { TrpcContext } from "./_core/context";
 
@@ -25,7 +27,10 @@ const validLead = {
   utmSource: "facebook",
   utmMedium: "paid_social",
   utmCampaign: "beca-pioneros-ia",
+  referralName: "Familia López",
 };
+
+const campaignPageSource = readFileSync(resolve(process.cwd(), "client/src/pages/BecaPionerosIA.tsx"), "utf8");
 
 function publicContext(): TrpcContext {
   return {
@@ -51,6 +56,17 @@ describe("Beca Pioneros en IA lead validation", () => {
 
   it("requires contact consent", () => {
     expect(becaPionerosInput.safeParse({ ...validLead, consent: false }).success).toBe(false);
+  });
+
+  it("accepts an optional referral source while limiting it to a safe CRM length", () => {
+    expect(becaPionerosInput.safeParse({ ...validLead, referralName: "Instagram · Code: CONKAL26" }).success).toBe(true);
+    expect(becaPionerosInput.safeParse({ ...validLead, referralName: "r".repeat(201) }).success).toBe(false);
+  });
+
+  it("asks who referred the family and supports referral parameters in the campaign link", () => {
+    expect(campaignPageSource).toContain("¿Quién te recomendó esta convocatoria?");
+    expect(campaignPageSource).toContain('query.get("ref")');
+    expect(campaignPageSource).toContain("referralName: form.referralName.trim() || undefined");
   });
 
   it("silently accepts a honeypot entry without requiring database access", async () => {
