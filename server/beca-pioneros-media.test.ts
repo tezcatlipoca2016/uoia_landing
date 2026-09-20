@@ -51,6 +51,13 @@ describe("Beca Pioneros campaign media", () => {
     expect(violetaStoryIndex).toBeLessThan(applicationCardIndex);
   });
 
+  it("visibly identifies Violeta as a verified winner without changing the original player", () => {
+    expect(pageSource).toContain("Verified Winner");
+    expect(pageSource).toContain("Video de historia real");
+    expect(pageSource).toContain("bg-lime-300/15");
+    expect(pageSource).toContain("shadow-[0_30px_90px_rgba(190,242,100,.13)]");
+  });
+
   it("uses the supplied authentic campus images in the campaign credibility gallery", () => {
     expect(pageSource).toContain("Un campus donde las ideas se ponen en práctica.");
     expect(pageSource).toContain("WhatsAppImage2026-07-16at4.59.48PM_c3854686.jpeg");

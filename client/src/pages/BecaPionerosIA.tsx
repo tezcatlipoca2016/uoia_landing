@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
 import {
   ArrowRight,
+  BadgeCheck,
   Bot,
   BrainCircuit,
   Check,
@@ -343,15 +344,25 @@ function ApplicationCard() {
 
 function VioletaWinnerStory({ onParticipate }: { onParticipate: () => void }) {
   return (
-    <section className="bg-slate-950 py-20 text-white sm:py-24">
-      <div className="container grid items-center gap-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-20">
-        <div className="overflow-hidden rounded-[30px] border border-white/15 bg-black shadow-[0_30px_80px_rgba(0,0,0,.3)]">
-          <div className="aspect-video">
+    <section className="relative overflow-hidden bg-slate-950 py-20 text-white sm:py-24">
+      <div aria-hidden="true" className="absolute -left-32 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-lime-300/12 blur-3xl" />
+      <div aria-hidden="true" className="absolute right-0 top-0 h-52 w-52 rounded-full bg-emerald-400/10 blur-3xl" />
+      <div className="container relative z-10 grid items-center gap-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-20">
+        <div className="relative rounded-[32px] bg-lime-300/15 p-px shadow-[0_30px_90px_rgba(190,242,100,.13)]">
+          <div className="overflow-hidden rounded-[31px] border border-lime-200/30 bg-black">
+            <div className="aspect-video">
             <iframe className="h-full w-full" src="https://www.youtube.com/embed/tltA8-vKIRA?rel=0&playsinline=1" title="La historia de Violeta, ganadora de la beca" loading="eager" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+            </div>
+          </div>
+          <div className="pointer-events-none absolute -bottom-3 left-5 inline-flex items-center gap-2 rounded-full border border-lime-200/30 bg-slate-950 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.13em] text-lime-200 shadow-lg sm:left-7">
+            <BadgeCheck className="h-4 w-4 text-lime-300" aria-hidden="true" /> Video de historia real
           </div>
         </div>
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-lime-300/30 bg-lime-300/10 px-4 py-2 text-xs font-extrabold uppercase tracking-[.16em] text-lime-300"><Trophy className="h-4 w-4" /> Historia real · Ganadora anterior</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-2 rounded-full border border-lime-200/50 bg-lime-300 px-4 py-2 text-xs font-black uppercase tracking-[.14em] text-slate-950 shadow-[0_10px_30px_rgba(190,242,100,.16)]"><BadgeCheck className="h-4 w-4" /> Verified Winner</div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-lime-300/30 bg-lime-300/10 px-4 py-2 text-xs font-extrabold uppercase tracking-[.16em] text-lime-300"><Trophy className="h-4 w-4" /> Historia real · Ganadora anterior</div>
+          </div>
           <h2 className="mt-6 font-serif text-5xl font-semibold leading-[.94] tracking-[-.045em] sm:text-6xl">Conoce a <span className="italic text-lime-300">Violeta.</span></h2>
           <p className="mt-6 text-lg leading-8 text-white/70">Violeta ganó la beca el ciclo pasado. Hoy es estudiante de tiempo completo en Universal One y este año su hermano menor también se sumó a la comunidad.</p>
           <p className="mt-5 text-sm leading-6 text-white/50">Su historia muestra lo que puede comenzar cuando una familia decide dar el primer paso.</p>

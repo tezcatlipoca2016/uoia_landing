@@ -763,3 +763,4 @@
 - [x] Add post-application lead-specific referral-link copy action and a visible “Referido aplicado” success state when the Beca 2026 form is prefilled from `?ref=`
 - [x] Create a dedicated, private Universal One parent-contact list, import the ten supplied email contacts with associated student and supplied phone context, and make them selectable in the Parent Email workspace
 - [x] Move Violeta’s verified previous-winner YouTube story directly below the hero credibility strip so families see the evidence before the full application form
+- [x] Add a prominent Verified Winner badge and restrained lime verification glow to Violeta’s original winner-story player without replacing its YouTube source
