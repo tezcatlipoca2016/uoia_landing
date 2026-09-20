@@ -67,6 +67,13 @@ describe("Beca Pioneros en IA lead validation", () => {
     expect(campaignPageSource).toContain("¿Quién te recomendó esta convocatoria?");
     expect(campaignPageSource).toContain('query.get("ref")');
     expect(campaignPageSource).toContain("referralName: form.referralName.trim() || undefined");
+    expect(campaignPageSource).toContain("Referido aplicado");
+  });
+
+  it("creates a lead-specific Beca 2026 referral link after a successful application", () => {
+    expect(campaignPageSource).toContain("/beca2026?ref=${encodeURIComponent(submittedLeadId)}");
+    expect(campaignPageSource).toContain("navigator.clipboard.writeText(referralLink)");
+    expect(campaignPageSource).toContain("Copiar mi enlace de referencia");
   });
 
   it("silently accepts a honeypot entry without requiring database access", async () => {

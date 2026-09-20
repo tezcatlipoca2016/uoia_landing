@@ -760,3 +760,4 @@
 - [x] Add a prominent scroll-to-application “Solicitar la beca ahora” button directly below the VSL
 - [x] Adapt the supplied admissions conversion framework with a 12-space urgency bar, individual-evaluation positioning, parent challenge capture, a program comparison, Dallas/Denver pathway context, and a transparent three-step admissions process; omit unsupported rankings, performance guarantees, and refund claims
 - [x] Add optional “¿Quién te recomendó esta convocatoria?” referral capture, support `?ref=` campaign links, and surface the saved source in the private admissions CRM
+- [x] Add post-application lead-specific referral-link copy action and a visible “Referido aplicado” success state when the Beca 2026 form is prefilled from `?ref=`

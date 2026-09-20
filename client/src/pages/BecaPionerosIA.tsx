@@ -127,9 +127,12 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
   const [form, setForm] = useState<FormData>(() => ({ ...initialForm, referralName: campaignContext.referralName }));
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [submittedLeadId, setSubmittedLeadId] = useState<string | null>(null);
+  const [copiedReferralLink, setCopiedReferralLink] = useState(false);
   const submitLead = trpc.becaPioneros.submit.useMutation({
-    onSuccess: () => {
+    onSuccess: ({ leadId }) => {
       window.fbq?.("track", "Lead", { content_name: "Beca Pioneros en IA", status: "completed" });
+      setSubmittedLeadId(leadId ?? null);
       setSubmitted(true);
       setForm({ ...initialForm, referralName: campaignContext.referralName });
     },
@@ -178,6 +181,17 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
     });
   };
 
+  const copyReferralLink = async () => {
+    if (!submittedLeadId) return;
+    const referralLink = `${window.location.origin}/beca2026?ref=${encodeURIComponent(submittedLeadId)}`;
+    try {
+      await navigator.clipboard.writeText(referralLink);
+      setCopiedReferralLink(true);
+    } catch {
+      window.prompt("Copia y comparte este enlace de referencia:", referralLink);
+    }
+  };
+
   if (submitted) {
     return (
       <div className="flex min-h-[430px] flex-col items-center justify-center px-2 text-center" role="status">
@@ -187,6 +201,19 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
         <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">Solicitud de evaluación recibida</p>
         <h3 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-slate-950">Ya diste el primer paso.</h3>
         <p className="mt-4 max-w-sm text-sm leading-6 text-slate-600">Nuestro equipo de Admisiones revisará el perfil y se pondrá en contacto contigo para conocer a tu estudiante y compartir los siguientes pasos.</p>
+        <div className="mt-7 w-full max-w-md rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-left">
+          <div className="flex gap-3">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-emerald-600 text-white"><Users className="h-4 w-4" /></div>
+            <div>
+              <p className="text-sm font-extrabold text-emerald-950">Comparte tu enlace de referencia</p>
+              <p className="mt-1 text-xs leading-5 text-emerald-800">Invita a otra familia. Su solicitud llegará con tu código de referencia para que Admisiones pueda dar seguimiento.</p>
+            </div>
+          </div>
+          <Button type="button" onClick={copyReferralLink} className="mt-4 h-11 w-full bg-emerald-700 font-extrabold text-white hover:bg-emerald-800">
+            {copiedReferralLink ? <Check className="mr-2 h-4 w-4" /> : <Users className="mr-2 h-4 w-4" />}
+            {copiedReferralLink ? "Enlace copiado" : "Copiar mi enlace de referencia"}
+          </Button>
+        </div>
         <a href="/ai-academy" className="mt-7 inline-flex items-center gap-2 text-sm font-extrabold text-slate-900 underline decoration-lime-400 decoration-4 underline-offset-4">
           Conocer la Academia de IA <ArrowRight className="h-4 w-4" />
         </a>
@@ -227,10 +254,13 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
             <Input id={`${fieldPrefix}phone`} type="tel" value={form.phone} onChange={event => setValue("phone", event.target.value)} placeholder="999 123 4567" className="mt-2 h-12 border-slate-200 bg-white" autoComplete="tel" />
             <FieldError>{errors.phone}</FieldError>
           </div>
-          <div>
-            <Label htmlFor={`${fieldPrefix}referralName`}>¿Quién te recomendó esta convocatoria? <span className="font-normal text-slate-500">(opcional)</span></Label>
-            <Input id={`${fieldPrefix}referralName`} value={form.referralName} onChange={event => setValue("referralName", event.target.value)} placeholder="Nombre, escuela, organización o código" maxLength={200} className="mt-2 h-12 border-slate-200 bg-white" autoComplete="off" />
-            <p className="mt-1 text-xs text-slate-500">También puedes usar un enlace con <span className="font-semibold">?ref=TuCodigo</span>.</p>
+          <div className={campaignContext.referralName && form.referralName === campaignContext.referralName ? "rounded-xl border border-emerald-300 bg-emerald-50/80 p-3 shadow-sm" : ""}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor={`${fieldPrefix}referralName`}>¿Quién te recomendó esta convocatoria? <span className="font-normal text-slate-500">(opcional)</span></Label>
+              {campaignContext.referralName && form.referralName === campaignContext.referralName && <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-1 text-[10px] font-black uppercase tracking-wide text-white"><CheckCircle2 className="h-3 w-3" /> Referido aplicado</span>}
+            </div>
+            <Input id={`${fieldPrefix}referralName`} value={form.referralName} onChange={event => setValue("referralName", event.target.value)} placeholder="Nombre, escuela, organización o código" maxLength={200} className={`mt-2 h-12 bg-white ${campaignContext.referralName && form.referralName === campaignContext.referralName ? "border-emerald-500 ring-2 ring-emerald-200" : "border-slate-200"}`} autoComplete="off" />
+            <p className={`mt-1 text-xs ${campaignContext.referralName && form.referralName === campaignContext.referralName ? "text-emerald-800" : "text-slate-500"}`}>{campaignContext.referralName && form.referralName === campaignContext.referralName ? "El enlace de referencia se aplicó correctamente. Puedes editarlo si es necesario." : <>También puedes usar un enlace con <span className="font-semibold">?ref=TuCodigo</span>.</>}</p>
           </div>
           <Button type="button" onClick={() => validateStep(1) && setStep(2)} className="mt-2 h-14 w-full bg-slate-950 text-base font-extrabold text-white shadow-xl shadow-slate-950/15 hover:bg-slate-800">
             Continuar <ArrowRight className="ml-2 h-5 w-5" />
