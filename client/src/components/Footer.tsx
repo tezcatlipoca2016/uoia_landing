@@ -172,7 +172,7 @@ export default function Footer() {
             © {currentYear} Universal One International Academy. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
-            <a href="/contact" className="text-white/30 hover:text-white/60 text-xs transition-colors">Privacy Policy</a>
+            <Link href="/privacy" className="text-white/30 hover:text-white/60 text-xs transition-colors">Privacy Policy</Link>
             <a href="/contact" className="text-white/30 hover:text-white/60 text-xs transition-colors">Terms of Service</a>
             <a href="https://universaloneacademy.com" className="text-white/30 hover:text-teal-400 text-xs transition-colors">universaloneacademy.com</a>
           </div>

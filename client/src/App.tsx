@@ -46,6 +46,7 @@ import Careers from "./pages/Careers";
 import Merch from "./pages/Merch";
 import StaffGuard from "./components/StaffGuard";
 import BecaPionerosIA from "./pages/BecaPionerosIA";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
 
 function Router() {
   return (
@@ -69,6 +70,7 @@ function Router() {
       <Route path={"/portal"} component={Portal} />
       <Route path={"/track"} component={Portal} />
       <Route path={"/contact"} component={Contact} />
+      <Route path={"/privacy"} component={PrivacyPolicy} />
       <Route path={"/about"} component={About} />
       <Route path={"/media"} component={MediaHub} />
       <Route path={"/gallery"} component={MediaHub} />

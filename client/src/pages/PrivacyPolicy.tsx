@@ -1,0 +1,203 @@
+import Footer from "@/components/Footer";
+import NavBar from "@/components/NavBar";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { ChevronRight, Cookie, ExternalLink, Mail, ShieldCheck } from "lucide-react";
+import { useEffect } from "react";
+
+const CONTACT_EMAIL = "admissions@universaloneacademy.com";
+
+const policy = {
+  en: {
+    eyebrow: "Privacy & family trust",
+    title: "Privacy Policy",
+    intro:
+      "Universal One International Academy respects the privacy of students, parents, guardians, applicants, and visitors. This Policy explains the information we collect through this website, how we use it, and the choices available to families.",
+    effective: "Effective date: September 20, 2026",
+    contactLabel: "Privacy questions or requests",
+    contactBody:
+      "For questions, corrections, access requests, or to opt out of non-essential communications, contact Admissions.",
+    sections: [
+      {
+        title: "1. Information we collect",
+        paragraphs: [
+          "We collect information that a parent, guardian, or visitor chooses to provide. Depending on the form, this may include a parent or guardian name, email address, phone number, a student's name and age, city or country, academic interests, program preferences, referral information, messages, and appointment or application details.",
+          "When a family uses a checkout option, payment processing is handled by Stripe. Universal One does not store full payment-card numbers or card security codes on this website.",
+          "We also collect limited technical information automatically, such as device and browser information, pages viewed, and approximate interaction data. Public pages use the Meta Pixel for advertising measurement and campaign reporting. Meta may receive browser or cookie data according to its own privacy policy.",
+        ],
+      },
+      {
+        title: "2. How we use information",
+        paragraphs: [
+          "We use information to respond to inquiries, process and track admissions or scholarship requests, schedule visits, provide requested services, communicate with families, maintain our records, fulfill merchandise orders, protect the website and community, and meet legal or operational obligations.",
+          "With appropriate consent or a lawful basis, we may also use contact information to share school updates, programs, events, or admissions information. Families can ask to stop non-essential marketing messages at any time.",
+        ],
+      },
+      {
+        title: "3. How information is shared",
+        paragraphs: [
+          "We do not sell personal information for money. We share information only when needed to operate our services—for example, with technology, hosting, email, payment, analytics, and communications providers—or when required to protect safety, comply with law, or complete a request a family has made.",
+          "We do not publish student names, rosters, individual grades, or individual performance data on the public website. Any student work or community sharing is subject to the relevant consent and review process.",
+        ],
+      },
+      {
+        title: "4. Children's information",
+        paragraphs: [
+          "Our admissions and contact forms are intended for parents and guardians. A parent or guardian should provide information about a child and make enrollment, consent, or communication choices on the child's behalf.",
+          "If you believe a child has provided personal information to us without appropriate parental involvement, please contact us so we can review and address the request.",
+        ],
+      },
+      {
+        title: "5. Cookies, analytics, and advertising",
+        paragraphs: [
+          "Cookies and similar technologies help the website function, remember preferences, understand website use, and measure advertising activity. The Meta Pixel may help us understand whether an advertisement led to a visit or completed inquiry. You can manage cookies through your browser settings and manage Meta advertising preferences through your Meta account settings.",
+        ],
+      },
+      {
+        title: "6. Retention and security",
+        paragraphs: [
+          "We retain information only for as long as reasonably necessary for the purpose for which it was collected, including admissions administration, family communications, recordkeeping, legal obligations, and resolving concerns. We use reasonable administrative, technical, and organizational measures to protect information. No internet service can guarantee absolute security.",
+        ],
+      },
+      {
+        title: "7. Your choices and requests",
+        paragraphs: [
+          "You may ask to access, correct, update, or delete certain personal information, or to stop non-essential email communications. Contact us using the address below. We may need to verify a request and may retain limited information where required or permitted by law.",
+          "Families located outside Mexico or the United States may have additional privacy rights under local law. We will consider requests in accordance with applicable requirements.",
+        ],
+      },
+      {
+        title: "8. Changes to this Policy",
+        paragraphs: [
+          "We may update this Policy as our website, programs, or legal obligations change. The effective date at the top of this page will show when the most recent version became effective.",
+        ],
+      },
+    ],
+  },
+  es: {
+    eyebrow: "Privacidad y confianza familiar",
+    title: "Aviso de Privacidad",
+    intro:
+      "Universal One International Academy respeta la privacidad de estudiantes, padres, tutores, solicitantes y visitantes. Este Aviso explica la información que recopilamos mediante este sitio web, cómo la usamos y las opciones disponibles para las familias.",
+    effective: "Fecha de vigencia: 20 de septiembre de 2026",
+    contactLabel: "Preguntas o solicitudes de privacidad",
+    contactBody:
+      "Para preguntas, correcciones, solicitudes de acceso o para dejar de recibir comunicaciones no esenciales, contacte a Admisiones.",
+    sections: [
+      {
+        title: "1. Información que recopilamos",
+        paragraphs: [
+          "Recopilamos la información que un padre, madre, tutor o visitante decide proporcionar. Según el formulario, puede incluir nombre del padre o tutor, correo electrónico, teléfono, nombre y edad del estudiante, ciudad o país, intereses académicos, preferencias de programa, información de referencia, mensajes y datos de citas o solicitudes.",
+          "Cuando una familia usa una opción de pago, Stripe procesa el pago. Universal One no almacena números completos de tarjetas ni códigos de seguridad de tarjetas en este sitio web.",
+          "También recopilamos información técnica limitada de forma automática, como datos del dispositivo y navegador, páginas visitadas y datos aproximados de interacción. Las páginas públicas utilizan el Píxel de Meta para medición publicitaria y reportes de campañas. Meta puede recibir datos del navegador o cookies conforme a su propio aviso de privacidad.",
+        ],
+      },
+      {
+        title: "2. Cómo usamos la información",
+        paragraphs: [
+          "Usamos la información para responder consultas, procesar y dar seguimiento a solicitudes de admisión o beca, programar visitas, brindar servicios solicitados, comunicarnos con las familias, mantener nuestros registros, cumplir pedidos de mercancía, proteger el sitio web y la comunidad, y cumplir obligaciones legales u operativas.",
+          "Con el consentimiento apropiado o una base legal válida, también podemos usar los datos de contacto para compartir actualizaciones escolares, programas, eventos o información de admisiones. Las familias pueden pedir dejar de recibir mensajes de mercadotecnia no esenciales en cualquier momento.",
+        ],
+      },
+      {
+        title: "3. Cómo compartimos la información",
+        paragraphs: [
+          "No vendemos información personal a cambio de dinero. Solo compartimos información cuando es necesario para operar nuestros servicios—por ejemplo, con proveedores de tecnología, hospedaje, correo electrónico, pagos, análisis y comunicaciones—o cuando sea necesario para proteger la seguridad, cumplir la ley o completar una solicitud realizada por una familia.",
+          "No publicamos nombres de estudiantes, listas de alumnos, calificaciones individuales ni datos de desempeño individual en el sitio web público. Cualquier trabajo estudiantil o publicación de comunidad está sujeto al proceso correspondiente de consentimiento y revisión.",
+        ],
+      },
+      {
+        title: "4. Información de menores",
+        paragraphs: [
+          "Nuestros formularios de admisión y contacto están dirigidos a padres y tutores. Un padre, madre o tutor debe proporcionar información sobre un menor y tomar decisiones de inscripción, consentimiento o comunicación en nombre del estudiante.",
+          "Si considera que un menor nos proporcionó información personal sin la participación apropiada de un padre o tutor, contáctenos para que podamos revisar y atender la solicitud.",
+        ],
+      },
+      {
+        title: "5. Cookies, análisis y publicidad",
+        paragraphs: [
+          "Las cookies y tecnologías similares ayudan al funcionamiento del sitio, recuerdan preferencias, permiten entender el uso del sitio y medir la actividad publicitaria. El Píxel de Meta puede ayudarnos a entender si un anuncio llevó a una visita o a una consulta completada. Puede administrar cookies mediante la configuración de su navegador y preferencias de anuncios de Meta desde su cuenta de Meta.",
+        ],
+      },
+      {
+        title: "6. Conservación y seguridad",
+        paragraphs: [
+          "Conservamos la información solo durante el tiempo razonablemente necesario para el propósito para el que fue recopilada, incluyendo administración de admisiones, comunicaciones familiares, conservación de registros, obligaciones legales y resolución de inquietudes. Usamos medidas administrativas, técnicas y organizativas razonables para proteger la información. Ningún servicio de internet puede garantizar seguridad absoluta.",
+        ],
+      },
+      {
+        title: "7. Sus opciones y solicitudes",
+        paragraphs: [
+          "Puede solicitar acceso, corrección, actualización o eliminación de cierta información personal, o dejar de recibir comunicaciones de correo electrónico no esenciales. Contáctenos en la dirección indicada abajo. Es posible que necesitemos verificar una solicitud y conservar información limitada cuando la ley lo requiera o permita.",
+          "Las familias ubicadas fuera de México o Estados Unidos pueden contar con derechos adicionales conforme a la legislación local. Consideraremos las solicitudes de acuerdo con los requisitos aplicables.",
+        ],
+      },
+      {
+        title: "8. Cambios a este Aviso",
+        paragraphs: [
+          "Podemos actualizar este Aviso a medida que cambien nuestro sitio web, programas u obligaciones legales. La fecha de vigencia al inicio de esta página indicará cuándo entró en vigor la versión más reciente.",
+        ],
+      },
+    ],
+  },
+};
+
+export default function PrivacyPolicy() {
+  const { language } = useLanguage();
+  const copy = policy[language];
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = language === "es" ? "Aviso de Privacidad | Universal One" : "Privacy Policy | Universal One";
+    return () => {
+      document.title = previousTitle;
+    };
+  }, [language]);
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <NavBar />
+      <main>
+        <section className="relative overflow-hidden bg-slate-950 px-6 pb-16 pt-28 sm:pb-20 sm:pt-32">
+          <div aria-hidden="true" className="absolute -left-24 top-8 h-72 w-72 rounded-full bg-teal-400/15 blur-3xl" />
+          <div aria-hidden="true" className="absolute right-0 top-0 h-64 w-64 rounded-full bg-lime-300/10 blur-3xl" />
+          <div className="relative mx-auto max-w-4xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-teal-300/30 bg-teal-300/10 px-4 py-2 text-xs font-black uppercase tracking-[.16em] text-teal-200">
+              <ShieldCheck className="h-4 w-4" /> {copy.eyebrow}
+            </div>
+            <h1 className="mt-6 font-serif text-5xl font-semibold tracking-[-.045em] text-white sm:text-6xl">{copy.title}</h1>
+            <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-200">{copy.intro}</p>
+            <p className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-lime-200"><Cookie className="h-4 w-4" /> {copy.effective}</p>
+          </div>
+        </section>
+
+        <section className="px-6 py-12 sm:py-16">
+          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_290px]">
+            <article className="space-y-8">
+              {copy.sections.map((section) => (
+                <section key={section.title} className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                  <h2 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">{section.title}</h2>
+                  <div className="mt-4 space-y-4 text-sm leading-7 text-slate-600 sm:text-base">
+                    {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                  </div>
+                </section>
+              ))}
+            </article>
+
+            <aside className="h-fit rounded-[24px] border border-teal-100 bg-teal-50 p-6 lg:sticky lg:top-24">
+              <div className="grid h-11 w-11 place-items-center rounded-xl bg-teal-600 text-white"><Mail className="h-5 w-5" /></div>
+              <h2 className="mt-5 text-lg font-black text-slate-950">{copy.contactLabel}</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-600">{copy.contactBody}</p>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="mt-5 inline-flex items-center gap-2 font-bold text-teal-800 underline decoration-teal-300 decoration-2 underline-offset-4 hover:text-teal-950">
+                {CONTACT_EMAIL} <ChevronRight className="h-4 w-4" />
+              </a>
+              <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer" className="mt-7 flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-800">
+                Meta Privacy Center <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </aside>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  );
+}
