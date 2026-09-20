@@ -21,8 +21,9 @@ import {
 import { toast } from "sonner";
 
 type ParsedRecipient = {
-  source: "application" | "paste";
+  source: "application" | "contact" | "paste";
   applicationId?: number;
+  contactId?: number;
   parentName?: string;
   studentName?: string;
   email: string;
@@ -101,6 +102,10 @@ function mergeRecipients(recipients: ParsedRecipient[]): ParsedRecipient[] {
   return Array.from(byEmail.values());
 }
 
+function savedRecipientKey(recipient: { source: "application" | "contact"; applicationId?: number; contactId?: number }) {
+  return recipient.source === "contact" ? `contact:${recipient.contactId}` : `application:${recipient.applicationId}`;
+}
+
 function personalize(content: string, recipient?: ParsedRecipient) {
   if (!recipient) return content;
   return content
@@ -113,7 +118,7 @@ function personalize(content: string, recipient?: ParsedRecipient) {
 export default function BulkParentEmailPanel() {
   const utils = trpc.useUtils();
   const [search, setSearch] = useState("");
-  const [selectedApplicationIds, setSelectedApplicationIds] = useState<number[]>([]);
+  const [selectedRecipientKeys, setSelectedRecipientKeys] = useState<string[]>([]);
   const [pastedContacts, setPastedContacts] = useState("");
   const [subject, setSubject] = useState(REGISTRATION_SUBJECT);
   const [body, setBody] = useState(REGISTRATION_MESSAGE);
@@ -128,6 +133,14 @@ export default function BulkParentEmailPanel() {
   const { data: candidates, isLoading: isLoadingCandidates } = trpc.email.bulkRecipients.useQuery(undefined, { retry: false });
   const { data: templates } = trpc.emailTemplates.list.all.useQuery(undefined, { retry: false });
   const { data: bulkHistory, isLoading: isLoadingHistory } = trpc.email.bulkHistory.useQuery({ limit: 100 }, { retry: false });
+
+  const importPastedContacts = trpc.email.importParentContacts.useMutation({
+    onSuccess: result => {
+      toast.success(`${result.stored} parent contact${result.stored === 1 ? " was" : "s were"} saved to the Universal One list.`);
+      utils.email.bulkRecipients.invalidate();
+    },
+    onError: error => toast.error(error.message || "The parent contacts could not be saved."),
+  });
 
   const ensureEnrollmentTemplates = trpc.emailTemplates.ensureEnrollmentTemplates.useMutation({
     onSuccess: result => {
@@ -148,18 +161,19 @@ export default function BulkParentEmailPanel() {
   }, [ensureEnrollmentTemplates, templates]);
 
   const parsedPaste = useMemo(() => parsePastedContacts(pastedContacts), [pastedContacts]);
-  const candidateById = useMemo(() => new Map((candidates ?? []).map(candidate => [candidate.applicationId, candidate])), [candidates]);
+  const candidateByKey = useMemo(() => new Map((candidates ?? []).map(candidate => [savedRecipientKey(candidate), candidate])), [candidates]);
 
-  const selectedRecipients = useMemo<ParsedRecipient[]>(() => selectedApplicationIds
-    .map(applicationId => candidateById.get(applicationId))
+  const selectedRecipients = useMemo<ParsedRecipient[]>(() => selectedRecipientKeys
+    .map(recipientKey => candidateByKey.get(recipientKey))
     .filter((candidate): candidate is NonNullable<typeof candidate> => Boolean(candidate))
     .map(candidate => ({
-      source: "application",
+      source: candidate.source,
       applicationId: candidate.applicationId,
+      contactId: candidate.contactId,
       parentName: candidate.parentName || undefined,
       studentName: candidate.studentNames.join(", ") || undefined,
       email: candidate.email,
-    })), [candidateById, selectedApplicationIds]);
+    })), [candidateByKey, selectedRecipientKeys]);
 
   const recipients = useMemo(() => mergeRecipients([...selectedRecipients, ...parsedPaste.valid]), [selectedRecipients, parsedPaste.valid]);
   const filteredCandidates = useMemo(() => {
@@ -199,17 +213,18 @@ export default function BulkParentEmailPanel() {
     onError: error => toast.error(error.message || "Unable to send the parent email."),
   });
 
-  const toggleCandidate = (applicationId: number) => {
-    setSelectedApplicationIds(current => current.includes(applicationId)
-      ? current.filter(id => id !== applicationId)
-      : [...current, applicationId]);
+  const toggleCandidate = (recipient: { source: "application" | "contact"; applicationId?: number; contactId?: number }) => {
+    const key = savedRecipientKey(recipient);
+    setSelectedRecipientKeys(current => current.includes(key)
+      ? current.filter(currentKey => currentKey !== key)
+      : [...current, key]);
   };
 
   const selectFiltered = () => {
-    setSelectedApplicationIds(current => Array.from(new Set([...current, ...filteredCandidates.map(candidate => candidate.applicationId)])));
+    setSelectedRecipientKeys(current => Array.from(new Set([...current, ...filteredCandidates.map(candidate => savedRecipientKey(candidate))])));
   };
 
-  const clearSelected = () => setSelectedApplicationIds([]);
+  const clearSelected = () => setSelectedRecipientKeys([]);
 
   const chooseTemplate = (templateId: string) => {
     setSelectedTemplateId(templateId);
@@ -238,6 +253,20 @@ export default function BulkParentEmailPanel() {
       return;
     }
     setShowConfirm(true);
+  };
+
+  const savePastedContacts = () => {
+    if (!parsedPaste.valid.length) {
+      toast.error("Paste at least one parent contact with an email address before saving.");
+      return;
+    }
+    importPastedContacts.mutate({
+      contacts: mergeRecipients(parsedPaste.valid).map(recipient => ({
+        parentName: recipient.parentName || "Parent / guardian",
+        email: recipient.email,
+        studentName: recipient.studentName,
+      })),
+    });
   };
 
   const confirmSend = () => {
@@ -300,16 +329,19 @@ export default function BulkParentEmailPanel() {
                   <Badge className="border border-teal-400/30 bg-teal-400/10 text-teal-100">{parsedPaste.valid.length} valid pasted contact{parsedPaste.valid.length === 1 ? "" : "s"}</Badge>
                   {parsedPaste.skipped.length > 0 && <Badge className="border border-amber-400/30 bg-amber-400/10 text-amber-100">{parsedPaste.skipped.length} row{parsedPaste.skipped.length === 1 ? "" : "s"} without an email skipped</Badge>}
                 </div>
+                <Button type="button" size="sm" variant="outline" onClick={savePastedContacts} disabled={!parsedPaste.valid.length || importPastedContacts.isPending} className="border-teal-300/40 bg-teal-300/10 text-teal-100 hover:bg-teal-300/20 hover:text-white">
+                  {importPastedContacts.isPending ? "Saving contacts…" : "Save valid contacts to Universal One list"}
+                </Button>
               </div>
 
               <div className="border-t border-white/10 pt-4">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <Label className="text-sm text-white/80">Select from saved applications</Label>
+                  <Label className="text-sm text-white/80">Select from saved family contacts</Label>
                   <div className="flex gap-2">
                     <Button size="sm" type="button" variant="outline" onClick={selectFiltered} disabled={!filteredCandidates.length} className="border-white/20 bg-transparent text-xs text-white/80 hover:bg-white/10 hover:text-white">
                       Select visible
                     </Button>
-                    <Button size="sm" type="button" variant="outline" onClick={clearSelected} disabled={!selectedApplicationIds.length} className="border-white/20 bg-transparent text-xs text-white/60 hover:bg-white/10 hover:text-white">
+                    <Button size="sm" type="button" variant="outline" onClick={clearSelected} disabled={!selectedRecipientKeys.length} className="border-white/20 bg-transparent text-xs text-white/60 hover:bg-white/10 hover:text-white">
                       Clear
                     </Button>
                   </div>
@@ -322,12 +354,12 @@ export default function BulkParentEmailPanel() {
                   {isLoadingCandidates && <div className="py-6 text-center text-sm text-white/45">Loading saved parent contacts…</div>}
                   {!isLoadingCandidates && !filteredCandidates.length && <div className="py-6 text-center text-sm text-white/45">No saved parent contacts match this search.</div>}
                   {filteredCandidates.map(candidate => {
-                    const selected = selectedApplicationIds.includes(candidate.applicationId);
+                    const selected = selectedRecipientKeys.includes(savedRecipientKey(candidate));
                     return (
                       <button
                         type="button"
-                        key={candidate.applicationId}
-                        onClick={() => toggleCandidate(candidate.applicationId)}
+                        key={savedRecipientKey(candidate)}
+                        onClick={() => toggleCandidate(candidate)}
                         className={`w-full rounded-xl border p-3 text-left transition-colors ${selected ? "border-teal-300/60 bg-teal-400/15" : "border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10"}`}
                       >
                         <div className="flex items-start gap-3">

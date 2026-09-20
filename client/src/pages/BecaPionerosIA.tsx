@@ -341,6 +341,27 @@ function ApplicationCard() {
   );
 }
 
+function VioletaWinnerStory({ onParticipate }: { onParticipate: () => void }) {
+  return (
+    <section className="bg-slate-950 py-20 text-white sm:py-24">
+      <div className="container grid items-center gap-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-20">
+        <div className="overflow-hidden rounded-[30px] border border-white/15 bg-black shadow-[0_30px_80px_rgba(0,0,0,.3)]">
+          <div className="aspect-video">
+            <iframe className="h-full w-full" src="https://www.youtube.com/embed/tltA8-vKIRA?rel=0&playsinline=1" title="La historia de Violeta, ganadora de la beca" loading="eager" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+          </div>
+        </div>
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-lime-300/30 bg-lime-300/10 px-4 py-2 text-xs font-extrabold uppercase tracking-[.16em] text-lime-300"><Trophy className="h-4 w-4" /> Historia real · Ganadora anterior</div>
+          <h2 className="mt-6 font-serif text-5xl font-semibold leading-[.94] tracking-[-.045em] sm:text-6xl">Conoce a <span className="italic text-lime-300">Violeta.</span></h2>
+          <p className="mt-6 text-lg leading-8 text-white/70">Violeta ganó la beca el ciclo pasado. Hoy es estudiante de tiempo completo en Universal One y este año su hermano menor también se sumó a la comunidad.</p>
+          <p className="mt-5 text-sm leading-6 text-white/50">Su historia muestra lo que puede comenzar cuando una familia decide dar el primer paso.</p>
+          <button onClick={onParticipate} className="mt-8 inline-flex h-14 items-center gap-3 rounded-full bg-lime-300 px-7 text-base font-black text-slate-950 transition-transform hover:bg-lime-200 active:scale-[.97]">Quiero participar <ArrowRight className="h-5 w-5" /></button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function BecaPionerosIA() {
   useEffect(() => {
     const previousTitle = document.title;
@@ -430,6 +451,8 @@ export default function BecaPionerosIA() {
           </div>
         </section>
 
+        <VioletaWinnerStory onParticipate={scrollToForm} />
+
         <section className="bg-[#faf9f3] py-14 sm:py-20">
           <div className="container grid items-center gap-10 lg:grid-cols-[.85fr_1.15fr] lg:gap-20">
             <div className="max-w-lg">
@@ -481,23 +504,6 @@ export default function BecaPionerosIA() {
               <p className="mt-6 text-base leading-7 text-slate-600">Para familias que planean a futuro, UOIA puede orientar conversaciones sobre experiencias de aprendizaje y preparación para transiciones educativas en Dallas y Denver. Cada posibilidad se revisa de forma individual durante el proceso de admisión.</p>
               <div className="mt-8 flex flex-wrap gap-3 text-sm font-bold text-slate-700"><span className="rounded-full bg-white px-4 py-2 shadow-sm">Plan personalizado</span><span className="rounded-full bg-white px-4 py-2 shadow-sm">Comunidad internacional</span><span className="rounded-full bg-white px-4 py-2 shadow-sm">Orientación familiar</span></div>
               <button onClick={scrollToForm} className="mt-8 inline-flex h-14 items-center gap-3 rounded-full bg-slate-950 px-7 text-base font-black text-white hover:bg-slate-800">Hablar sobre la ruta de mi hijo <ArrowRight className="h-5 w-5" /></button>
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-slate-950 py-20 text-white sm:py-28">
-          <div className="container grid items-center gap-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-20">
-            <div className="overflow-hidden rounded-[30px] border border-white/15 bg-black shadow-[0_30px_80px_rgba(0,0,0,.3)]">
-              <div className="aspect-video">
-                <iframe className="h-full w-full" src="https://www.youtube.com/embed/tltA8-vKIRA?rel=0&playsinline=1" title="La historia de Violeta, ganadora de la beca" loading="eager" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
-              </div>
-            </div>
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-lime-300/30 bg-lime-300/10 px-4 py-2 text-xs font-extrabold uppercase tracking-[.16em] text-lime-300"><Trophy className="h-4 w-4" /> Historia real · Ganadora anterior</div>
-              <h2 className="mt-6 font-serif text-5xl font-semibold leading-[.94] tracking-[-.045em] sm:text-6xl">Conoce a <span className="italic text-lime-300">Violeta.</span></h2>
-              <p className="mt-6 text-lg leading-8 text-white/70">Violeta ganó la beca el ciclo pasado. Hoy es estudiante de tiempo completo en Universal One y este año su hermano menor también se sumó a la comunidad.</p>
-              <p className="mt-5 text-sm leading-6 text-white/50">Su historia muestra lo que puede comenzar cuando una familia decide dar el primer paso.</p>
-              <button onClick={scrollToForm} className="mt-8 inline-flex h-14 items-center gap-3 rounded-full bg-lime-300 px-7 text-base font-black text-slate-950 transition-transform hover:bg-lime-200 active:scale-[.97]">Quiero participar <ArrowRight className="h-5 w-5" /></button>
             </div>
           </div>
         </section>

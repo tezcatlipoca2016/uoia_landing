@@ -62,6 +62,30 @@ describe("bulk parent email safeguards", () => {
     expect(dashboardSource).toContain('"/admin?tab=parent-email"');
   });
 
+  it("stores pasted family contacts in the private Universal One list", async () => {
+    const onDuplicateKeyUpdate = vi.fn().mockResolvedValue(undefined);
+    const values = vi.fn().mockReturnValue({ onDuplicateKeyUpdate });
+    vi.mocked(getDb).mockResolvedValue({
+      insert: vi.fn().mockReturnValue({ values }),
+    } as never);
+
+    const caller = appRouter.createCaller(await createStaffContext("admissions"));
+    const result = await caller.email.importParentContacts({
+      contacts: [{ parentName: "Tanger Andrea Arroyo", email: "ABRILIUS@HOTMAIL.COM", studentName: "Aurora; Laura" }],
+    });
+
+    expect(result).toEqual({ stored: 1 });
+    expect(values).toHaveBeenCalledWith(expect.objectContaining({
+      parentName: "Tanger Andrea Arroyo",
+      email: "abrilius@hotmail.com",
+      studentNames: "Aurora; Laura",
+      source: "UOIA parent list import 2026-2027",
+      isActive: true,
+    }));
+    expect(onDuplicateKeyUpdate).toHaveBeenCalledOnce();
+    expect(bulkEmailPanelSource).toContain("Save valid contacts to Universal One list");
+  });
+
   it("does not crash if the recipient preview refreshes while final review is open", () => {
     expect(bulkEmailPanelSource).toContain("function personalize(content: string, recipient?: ParsedRecipient)");
     expect(bulkEmailPanelSource).toContain("if (!recipient) return content;");

@@ -42,6 +42,15 @@ describe("Beca Pioneros campaign media", () => {
     expect(pageSource).toContain("Historia real · Ganadora anterior");
   });
 
+  it("places Violeta’s winner proof immediately after the hero credibility strip", () => {
+    const heroVslIndex = pageSource.indexOf("src={MEDIA.vsl}");
+    const violetaStoryIndex = pageSource.indexOf("<VioletaWinnerStory onParticipate={scrollToForm} />");
+    const applicationCardIndex = pageSource.indexOf("<ApplicationCard />");
+
+    expect(violetaStoryIndex).toBeGreaterThan(heroVslIndex);
+    expect(violetaStoryIndex).toBeLessThan(applicationCardIndex);
+  });
+
   it("uses the supplied authentic campus images in the campaign credibility gallery", () => {
     expect(pageSource).toContain("Un campus donde las ideas se ponen en práctica.");
     expect(pageSource).toContain("WhatsAppImage2026-07-16at4.59.48PM_c3854686.jpeg");

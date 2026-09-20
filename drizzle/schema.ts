@@ -405,6 +405,28 @@ export const emailLogs = mysqlTable("email_logs", {
 export type EmailLog = typeof emailLogs.$inferSelect;
 export type InsertEmailLog = typeof emailLogs.$inferInsert;
 
+// ─── Parent Contacts ──────────────────────────────────────────────────────────
+// Dedicated family contacts imported by authorized staff for the private parent-email
+// workspace. These are intentionally separate from admissions applications so that
+// importing a family does not create a false application record.
+export const parentContacts = mysqlTable("parent_contacts", {
+  id: int("id").autoincrement().primaryKey(),
+  parentName: varchar("parentName", { length: 200 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  phone: varchar("phone", { length: 50 }),
+  studentNames: text("studentNames"),
+  source: varchar("source", { length: 100 }).default("staff_import").notNull(),
+  tags: varchar("tags", { length: 500 }),
+  notes: text("notes"),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdBy: varchar("createdBy", { length: 128 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ParentContact = typeof parentContacts.$inferSelect;
+export type InsertParentContact = typeof parentContacts.$inferInsert;
+
 // ─── Track Selections ─────────────────────────────────────────────────────────
 export const trackSelections = mysqlTable("track_selections", {
   id: int("id").autoincrement().primaryKey(),

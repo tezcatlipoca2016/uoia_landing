@@ -5,7 +5,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { cmsRouter } from "./cmsRouter";
 import { z } from "zod";
 import { getDb } from "./db";
-import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts, staffApplications, adminGoogleAccounts, emailTemplates, emailLogs, trackSelections } from "../drizzle/schema";
+import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts, staffApplications, adminGoogleAccounts, emailTemplates, emailLogs, parentContacts, trackSelections } from "../drizzle/schema";
 import { sendEmail, buildHtmlEmail } from "./emailService";
 import { eq, desc, and, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
@@ -87,14 +87,18 @@ export const admissionsSubmitInput = z.object({
 const MAX_BULK_EMAIL_RECIPIENTS = 200;
 
 export const bulkParentEmailRecipientInput = z.object({
-  source: z.enum(["application", "paste"]),
+  source: z.enum(["application", "contact", "paste"]),
   applicationId: z.number().int().positive().optional(),
+  contactId: z.number().int().positive().optional(),
   parentName: z.string().trim().max(200).optional(),
   studentName: z.string().trim().max(200).optional(),
   email: z.string().trim().email().max(320),
 }).superRefine((recipient, ctx) => {
   if (recipient.source === "application" && !recipient.applicationId) {
     ctx.addIssue({ code: "custom", path: ["applicationId"], message: "An application recipient needs an application ID." });
+  }
+  if (recipient.source === "contact" && !recipient.contactId) {
+    ctx.addIssue({ code: "custom", path: ["contactId"], message: "A saved parent contact needs a contact ID." });
   }
 });
 
@@ -110,6 +114,15 @@ export const bulkParentEmailInput = z.object({
   if (input.confirmRecipientCount !== input.recipients.length) {
     ctx.addIssue({ code: "custom", path: ["confirmRecipientCount"], message: "Recipient count changed. Review the recipients again before sending." });
   }
+});
+
+export const parentContactImportInput = z.object({
+  contacts: z.array(z.object({
+    parentName: z.string().trim().min(1).max(200),
+    email: z.string().trim().email().max(320),
+    phone: z.string().trim().max(50).optional(),
+    studentName: z.string().trim().max(500).optional(),
+  })).min(1).max(MAX_BULK_EMAIL_RECIPIENTS),
 });
 
 function escapeBulkEmailValue(value: string): string {
@@ -1512,6 +1525,53 @@ export const appRouter = router({
       return { configured: Boolean(process.env.RESEND_API_KEY) };
     }),
 
+    importParentContacts: publicProcedure.input(parentContactImportInput).mutation(async ({ input, ctx }) => {
+      const cookieHeader = ctx.req.headers.cookie || "";
+      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
+      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN", message: "Admissions or administrator access is required." });
+
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      const uniqueContacts = Array.from(new Map(input.contacts.map(contact => [contact.email.trim().toLowerCase(), {
+        ...contact,
+        email: contact.email.trim().toLowerCase(),
+      }])).values());
+      const createdBy = (payload.name as string) ?? (payload.email as string) ?? "staff";
+      const now = new Date();
+
+      for (const contact of uniqueContacts) {
+        await db.insert(parentContacts).values({
+          parentName: contact.parentName,
+          email: contact.email,
+          phone: contact.phone || null,
+          studentNames: contact.studentName || null,
+          source: "UOIA parent list import 2026-2027",
+          tags: "parent,UOIA-import,2026-2027",
+          notes: "Imported from the UOIA parent enrollment list for private staff email communication.",
+          isActive: true,
+          createdBy,
+          updatedAt: now,
+        }).onDuplicateKeyUpdate({
+          set: {
+            parentName: contact.parentName,
+            phone: contact.phone || null,
+            studentNames: contact.studentName || null,
+            source: "UOIA parent list import 2026-2027",
+            tags: "parent,UOIA-import,2026-2027",
+            notes: "Imported from the UOIA parent enrollment list for private staff email communication.",
+            isActive: true,
+            createdBy,
+            updatedAt: now,
+          },
+        });
+      }
+
+      return { stored: uniqueContacts.length };
+    }),
+
     bulkRecipients: publicProcedure.query(async ({ ctx }) => {
       const cookieHeader = ctx.req.headers.cookie || "";
       const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
@@ -1521,6 +1581,13 @@ export const appRouter = router({
 
       const db = await getDb();
       if (!db) return [];
+      const importedContacts = await db.select({
+        id: parentContacts.id,
+        parentName: parentContacts.parentName,
+        email: parentContacts.email,
+        studentNames: parentContacts.studentNames,
+        createdAt: parentContacts.createdAt,
+      }).from(parentContacts).where(eq(parentContacts.isActive, true)).orderBy(desc(parentContacts.createdAt));
       const savedApplications = await db.select({
         id: applications.id,
         parentName: applications.parentName,
@@ -1530,7 +1597,19 @@ export const appRouter = router({
         createdAt: applications.createdAt,
       }).from(applications).where(and(eq(applications.isDeleted, false), eq(applications.isArchived, false))).orderBy(desc(applications.createdAt));
 
-      const grouped = new Map<string, { applicationId: number; parentName: string; email: string; studentNames: string[]; createdAt: Date }>();
+      const grouped = new Map<string, { source: "application" | "contact"; applicationId?: number; contactId?: number; parentName: string; email: string; studentNames: string[]; createdAt: Date }>();
+      for (const contact of importedContacts) {
+        const email = contact.email.trim().toLowerCase();
+        if (!email || grouped.has(email)) continue;
+        grouped.set(email, {
+          source: "contact",
+          contactId: contact.id,
+          parentName: contact.parentName,
+          email,
+          studentNames: contact.studentNames?.split(";").map(name => name.trim()).filter(Boolean) ?? [],
+          createdAt: contact.createdAt,
+        });
+      }
       for (const application of savedApplications) {
         const email = application.parentEmail.trim().toLowerCase();
         if (!email) continue;
@@ -1541,6 +1620,7 @@ export const appRouter = router({
           continue;
         }
         grouped.set(email, {
+          source: "application",
           applicationId: application.id,
           parentName: application.parentName,
           email,
@@ -1596,6 +1676,7 @@ export const appRouter = router({
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       const applicationIds = Array.from(new Set(input.recipients.filter(recipient => recipient.source === "application").map(recipient => recipient.applicationId!)));
+      const contactIds = Array.from(new Set(input.recipients.filter(recipient => recipient.source === "contact").map(recipient => recipient.contactId!)));
       const savedApplications = applicationIds.length > 0
         ? await db.select({
             id: applications.id,
@@ -1605,7 +1686,16 @@ export const appRouter = router({
             studentLastName: applications.studentLastName,
           }).from(applications).where(and(inArray(applications.id, applicationIds), eq(applications.isDeleted, false), eq(applications.isArchived, false)))
         : [];
+      const savedContacts = contactIds.length > 0
+        ? await db.select({
+            id: parentContacts.id,
+            parentName: parentContacts.parentName,
+            email: parentContacts.email,
+            studentNames: parentContacts.studentNames,
+          }).from(parentContacts).where(and(inArray(parentContacts.id, contactIds), eq(parentContacts.isActive, true)))
+        : [];
       const applicationsById = new Map(savedApplications.map(application => [application.id, application]));
+      const contactsById = new Map(savedContacts.map(contact => [contact.id, contact]));
 
       const recipientsByEmail = new Map<string, {
         email: string;
@@ -1630,6 +1720,18 @@ export const appRouter = router({
             parentName: savedApplication.parentName,
             studentName: `${savedApplication.studentFirstName} ${savedApplication.studentLastName}`.trim(),
             applicationId: savedApplication.id,
+          };
+        }
+        if (recipient.source === "contact") {
+          const savedContact = contactsById.get(recipient.contactId!);
+          if (!savedContact) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "A saved parent contact is no longer available. Refresh and review the recipients again." });
+          }
+          resolved = {
+            email: savedContact.email.trim().toLowerCase(),
+            parentName: savedContact.parentName,
+            studentName: savedContact.studentNames ?? undefined,
+            applicationId: undefined,
           };
         }
         if (!recipientsByEmail.has(resolved.email)) recipientsByEmail.set(resolved.email, resolved);
