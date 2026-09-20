@@ -1,7 +1,7 @@
 import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { ChevronRight, Cookie, ExternalLink, Mail, ShieldCheck } from "lucide-react";
+import { ChevronRight, Cookie, ExternalLink, Gift, Mail, ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
 
 const CONTACT_EMAIL = "admissions@universaloneacademy.com";
@@ -16,6 +16,29 @@ const policy = {
     contactLabel: "Privacy questions or requests",
     contactBody:
       "For questions, corrections, access requests, or to opt out of non-essential communications, contact Admissions.",
+    giveaway: {
+      label: "Promotion terms",
+      title: "Grand Slam Giveaway & runner-up offer",
+      notice: "By entering, you acknowledge that this giveaway awards one (1) full scholarship to the selected winner. Registered, non-winning participants may receive an invitation to qualify for an exclusive 72-hour runner-up offer on eligible alternative programs before regular list pricing resumes. Terms and conditions apply.",
+      terms: [
+        {
+          heading: "One principal prize",
+          body: "The Grand Slam Giveaway awards one (1) principal prize: a full scholarship for the Academy's full-time program. The campaign-specific notice will state the applicable entry period, eligibility, selection process, and any program or enrollment conditions.",
+        },
+        {
+          heading: "Runner-up offer",
+          body: "Registered participants who are not selected for the principal prize may receive an invitation to qualify for a runner-up benefit, such as a time-limited discount or partial scholarship for eligible semi-intensive or alternative programs. A runner-up invitation is not the principal prize and is subject to the terms communicated with that invitation.",
+        },
+        {
+          heading: "Strict 72-hour window",
+          body: "A runner-up offer expires seventy-two (72) calendar hours after official notice is sent by email or WhatsApp. After that window, the applicable program returns to its regular list pricing unless Universal One communicates otherwise in writing.",
+        },
+        {
+          heading: "Organizer and platform notice",
+          body: "The promotion is organized by Universal One International Academy / Language Institute of the Americas. It is not sponsored, endorsed, administered by, or associated with Meta. Participation is subject to applicable law and the campaign-specific notice.",
+        },
+      ],
+    },
     sections: [
       {
         title: "1. Information we collect",
@@ -82,6 +105,29 @@ const policy = {
     contactLabel: "Preguntas o solicitudes de privacidad",
     contactBody:
       "Para preguntas, correcciones, solicitudes de acceso o para dejar de recibir comunicaciones no esenciales, contacte a Admisiones.",
+    giveaway: {
+      label: "Términos de la promoción",
+      title: "Concurso Grand Slam Giveaway y oferta de consolación",
+      notice: "Al participar, reconoces que este sorteo otorga una (1) beca completa al ganador seleccionado. Los participantes registrados que no resulten ganadores podrán recibir una invitación para calificar a una oferta de consolación exclusiva de 72 horas en programas alternativos elegibles antes de que regrese la tarifa regular de lista. Aplican términos y condiciones.",
+      terms: [
+        {
+          heading: "Un premio principal",
+          body: "El Grand Slam Giveaway otorgará un (1) solo premio principal: una beca completa para el programa de tiempo completo de la academia. El aviso específico de la campaña indicará el periodo de participación, elegibilidad, proceso de selección y cualquier condición de programa o inscripción aplicable.",
+        },
+        {
+          heading: "Oferta de consolación",
+          body: "Los participantes registrados que no resulten ganadores del premio principal podrán recibir una invitación para calificar a un beneficio de consolación, como un descuento por tiempo limitado o una beca parcial para programas semi-intensivos o alternativos elegibles. Una invitación de consolación no constituye el premio principal y está sujeta a los términos comunicados con dicha invitación.",
+        },
+        {
+          heading: "Ventana estricta de 72 horas",
+          body: "La oferta de consolación vence setenta y dos (72) horas naturales después de que se envíe la notificación oficial por correo electrónico o WhatsApp. Al vencer ese plazo, el programa aplicable regresa a su tarifa regular de lista, salvo que Universal One comunique lo contrario por escrito.",
+        },
+        {
+          heading: "Organizador y aviso de plataforma",
+          body: "La promoción es organizada por Universal One International Academy / Language Institute of the Americas. No está patrocinada, avalada, administrada ni asociada con Meta. La participación está sujeta a la legislación aplicable y al aviso específico de la campaña.",
+        },
+      ],
+    },
     sections: [
       {
         title: "1. Información que recopilamos",
@@ -173,6 +219,24 @@ export default function PrivacyPolicy() {
         <section className="px-6 py-12 sm:py-16">
           <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_290px]">
             <article className="space-y-8">
+              <section id="giveaway-terms" className="scroll-mt-28 overflow-hidden rounded-[24px] border border-lime-300/60 bg-slate-950 shadow-[0_18px_48px_rgba(15,23,42,.14)]">
+                <div className="border-b border-lime-300/20 bg-gradient-to-r from-lime-300/20 via-teal-400/10 to-transparent p-6 sm:p-8">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-lime-200/40 bg-lime-300/15 px-3 py-1.5 text-xs font-black uppercase tracking-[.15em] text-lime-200">
+                    <Gift className="h-3.5 w-3.5" /> {copy.giveaway.label}
+                  </div>
+                  <h2 className="mt-4 text-2xl font-black tracking-tight text-white sm:text-3xl">{copy.giveaway.title}</h2>
+                  <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-200 sm:text-base">{copy.giveaway.notice}</p>
+                </div>
+                <ol className="grid divide-y divide-white/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                  {copy.giveaway.terms.map((term, index) => (
+                    <li key={term.heading} className="p-6 sm:p-7">
+                      <p className="text-xs font-black uppercase tracking-[.15em] text-lime-200">{String(index + 1).padStart(2, "0")}</p>
+                      <h3 className="mt-3 text-lg font-black text-white">{term.heading}</h3>
+                      <p className="mt-3 text-sm leading-6 text-slate-300">{term.body}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
               {copy.sections.map((section) => (
                 <section key={section.title} className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                   <h2 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">{section.title}</h2>
