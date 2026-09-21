@@ -766,3 +766,8 @@
 - [x] Add a prominent Verified Winner badge and restrained lime verification glow to Violeta’s original winner-story player without replacing its YouTube source
 - [x] Publish a bilingual public Privacy Policy at `/privacy`, link it in the shared footer, and document the family data, Meta measurement, child-privacy, communication, security, and request practices needed for Meta lead forms
 - [x] Add bilingual Grand Slam Giveaway terms to `/privacy#giveaway-terms`, defining one principal scholarship winner, the eligible runner-up offer, the strict 72-hour expiration, organizer, and Meta platform disclaimer
+
+## Sprint: Admissions Form Stability
+- [x] Prevent the public `/apply` and `/admissions` enrollment flows from crashing when Google Translate or another browser translator moves React text nodes
+- [x] Keep native English/Spanish switching available on enrollment forms without invoking the external page translator
+- [x] Replace the parent-facing technical stack trace with a safe bilingual recovery message, add regression coverage, and verify desktop/mobile signup presentation
