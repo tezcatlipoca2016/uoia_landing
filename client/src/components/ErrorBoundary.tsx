@@ -21,6 +21,12 @@ class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
+  componentDidCatch(error: Error) {
+    // Keep diagnostic detail in the browser console for staff troubleshooting,
+    // but never expose a technical stack or implementation paths to families.
+    console.error("[UOIA] Recoverable page error:", error);
+  }
+
   render() {
     if (this.state.hasError) {
       return (
@@ -31,13 +37,11 @@ class ErrorBoundary extends Component<Props, State> {
               className="text-destructive mb-6 flex-shrink-0"
             />
 
-            <h2 className="text-xl mb-4">An unexpected error occurred.</h2>
-
-            <div className="p-4 w-full rounded bg-muted overflow-auto mb-6">
-              <pre className="text-sm text-muted-foreground whitespace-break-spaces">
-                {this.state.error?.stack}
-              </pre>
-            </div>
+            <h2 className="text-xl mb-3 text-center">Something interrupted this page.</h2>
+            <p className="mb-6 max-w-lg text-center text-sm text-muted-foreground">
+              Please reload and try again. Your information was not submitted.
+              <span className="block mt-2">Ocurrió una interrupción. Recarga la página e inténtalo de nuevo. Tu información no se envió.</span>
+            </p>
 
             <button
               onClick={() => window.location.reload()}
@@ -48,7 +52,7 @@ class ErrorBoundary extends Component<Props, State> {
               )}
             >
               <RotateCcw size={16} />
-              Reload Page
+              Reload page / Recargar página
             </button>
           </div>
         </div>

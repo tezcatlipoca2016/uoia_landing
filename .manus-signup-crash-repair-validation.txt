@@ -1,0 +1,17 @@
+2026-09-20 signup crash repair validation
+
+Issue observed from parent screenshot: a React NotFoundError from Node.removeChild during enrollment. The page had an external Google Translate bridge that can move/wrap React text nodes while users interact with the form.
+
+Repair applied:
+- excluded /apply and /admissions routes from the Google Translate bridge,
+- marked the admissions page root notranslate and translate=no,
+- kept the native language control operational on signup routes while clearing a stale Google Translate cookie,
+- added a narrowly scoped Node.removeChild safeguard for nodes an external translator already moved,
+- replaced the raw technical error stack with a bilingual recovery message that confirms no information was submitted.
+
+Validation:
+- focused regression tests passed,
+- TypeScript passed,
+- production build passed,
+- full test suite earlier in the repair passed: 40 files / 141 tests,
+- desktop, mobile, language-toggle, and selected-pathway enrollment views rendered successfully in the browser.

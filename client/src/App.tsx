@@ -37,6 +37,7 @@ import CMSSiteSettings from "./pages/cms/CMSSiteSettings";
 import NewsletterPopup from "./components/NewsletterPopup";
 import CompanyChat from "./components/CompanyChat";
 import SiteTranslationBridge from "./components/SiteTranslationBridge";
+import TranslationDomGuard from "./components/TranslationDomGuard";
 import MetaPixel from "./components/MetaPixel";
 import AdminLogin from "./pages/AdminLogin";
 import AdminSetup from "./pages/AdminSetup";
@@ -139,14 +140,18 @@ function App() {
   const [location] = useLocation();
   const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms");
   const isCampaignRoute = location.startsWith("/beca2026") || location.startsWith("/beca-pioneros-ia");
+  // Google Translate rewrites text nodes in place. Keep high-interaction forms
+  // native so an external DOM mutation cannot interrupt a parent submission.
+  const isSignupRoute = location.startsWith("/apply") || location.startsWith("/admissions");
 
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
           <TooltipProvider>
+            <TranslationDomGuard />
             <Toaster />
             {!isPrivateRoute && <MetaPixel />}
-            {!isPrivateRoute && !isCampaignRoute && <><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
+            {!isPrivateRoute && !isCampaignRoute && !isSignupRoute && <><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
             <Router />
         </TooltipProvider>
       </ThemeProvider>

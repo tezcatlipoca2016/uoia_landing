@@ -947,6 +947,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const switchLanguage = (lang: Language) => {
     if (lang === language) return;
+
+    const isSignupRoute = window.location.pathname.startsWith("/apply") || window.location.pathname.startsWith("/admissions");
+    if (isSignupRoute) {
+      // Google Translate mutates form text nodes and can conflict with React while
+      // families change fields. The admissions flow uses its native language state.
+      document.cookie = "googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+      setLanguage(lang);
+      return;
+    }
+
     localStorage.setItem("uoia_language", lang);
     document.cookie = `googtrans=/en/${lang}; path=/; SameSite=Lax`;
     document.documentElement.lang = lang;

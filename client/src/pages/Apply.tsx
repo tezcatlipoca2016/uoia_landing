@@ -671,7 +671,11 @@ export default function Apply() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-teal-900 to-slate-900">
+    <div
+      className="notranslate min-h-screen bg-gradient-to-br from-slate-900 via-teal-900 to-slate-900"
+      translate="no"
+      data-translation-safe-form="admissions"
+    >
       <NavBar />
       {/* Hero */}
       <div className="relative pt-36 pb-20 px-6 text-center overflow-hidden">
