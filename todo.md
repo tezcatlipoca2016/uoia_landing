@@ -771,3 +771,10 @@
 - [x] Prevent the public `/apply` and `/admissions` enrollment flows from crashing when Google Translate or another browser translator moves React text nodes
 - [x] Keep native English/Spanish switching available on enrollment forms without invoking the external page translator
 - [x] Replace the parent-facing technical stack trace with a safe bilingual recovery message, add regression coverage, and verify desktop/mobile signup presentation
+
+## Sprint: Gap Year Study-Travel Image Refresh
+- [x] Curate supplied U.S. study-travel, athletics, and community photos for privacy-aware public use without exposing student names, rosters, or individual performance data
+- [x] Optimize selected images outside the project tree, upload them through managed webdev storage, and reference only `/manus-storage` paths in code
+- [x] Expand the `/gap-year` student-life gallery with the curated travel images, bilingual captions, accessible alt text, lazy loading, and the existing lightbox experience
+- [x] Add a concise Study & Travel Experiences visual panel to the homepage Micro-Academy Pathways section with selected images and a link to `/gap-year`
+- [x] Add regression coverage, verify desktop/mobile layouts, run the full test suite, TypeScript, production build, and save the update

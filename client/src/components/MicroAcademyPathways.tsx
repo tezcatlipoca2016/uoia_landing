@@ -1,4 +1,4 @@
-import { ArrowRight, Compass, GraduationCap, MapPin, School, Tent, Trophy } from "lucide-react";
+import { ArrowRight, Compass, GraduationCap, MapPin, Plane, School, Tent, Trophy } from "lucide-react";
 import { Link } from "wouter";
 
 type MicroAcademyPathwaysProps = {
@@ -25,6 +25,12 @@ export default function MicroAcademyPathways({ isSpanish }: MicroAcademyPathways
         destinationLabel: "Destino de viaje y campamento",
         destinationTitle: "Vienna, Austria",
         destinationBody: "Los estudiantes han participado en viajes y experiencias de campamento en Viena. No se presenta como un campus UOIA activo.",
+        travelEyebrow: "EXPERIENCIAS DE VIAJE Y ESTUDIO",
+        travelTitle: "El aprendizaje puede llevarte más lejos.",
+        travelBody: "Los viajes de estudio, las visitas de equipo y las experiencias de inmersión ayudan a los estudiantes a conocer comunidades nuevas, practicar idiomas y visualizar sus siguientes metas académicas y deportivas.",
+        travelCta: "Conoce el programa de año sabático",
+        travelNote: "Los viajes, las visitas y la participación dependen de la elegibilidad, los socios y la disponibilidad confirmada.",
+        travelCaptions: ["Conocer una nueva comunidad", "Viajar y crecer en equipo", "Llegar preparado"],
         cta: "Explora tu camino familiar",
         note: "Las opciones, horarios, viajes y elegibilidad se confirman con la academia antes de la inscripción.",
       }
@@ -46,6 +52,12 @@ export default function MicroAcademyPathways({ isSpanish }: MicroAcademyPathways
         destinationLabel: "Student travel and camp destination",
         destinationTitle: "Vienna, Austria",
         destinationBody: "Students have participated in travel and camp experiences in Vienna. It is not presented as an active UOIA campus.",
+        travelEyebrow: "STUDY & TRAVEL EXPERIENCES",
+        travelTitle: "Learning can take students further.",
+        travelBody: "Study travel, team visits, and immersion experiences help students meet new communities, practice languages, and picture their next academic and athletic goals.",
+        travelCta: "Explore the Gap Year program",
+        travelNote: "Travel, visits, and participation depend on confirmed eligibility, partners, and availability.",
+        travelCaptions: ["Meet a new community", "Travel and grow as a team", "Show up ready"],
         cta: "Explore your family pathway",
         note: "Program options, schedules, travel, and eligibility are confirmed with the academy before enrollment.",
       };
@@ -78,6 +90,31 @@ export default function MicroAcademyPathways({ isSpanish }: MicroAcademyPathways
             </article>
           ))}
         </div>
+
+        <article className="mt-5 overflow-hidden rounded-3xl border border-indigo-200/30 bg-gradient-to-br from-indigo-400/15 via-slate-900 to-teal-400/10 shadow-xl">
+          <div className="grid gap-0 lg:grid-cols-[0.95fr_1.05fr]">
+            <div className="p-6 sm:p-8 lg:p-10">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-600 shadow-lg"><Plane className="h-6 w-6 text-white" /></span>
+              <p className="mt-6 text-xs font-black tracking-[0.18em] text-sky-200">{copy.travelEyebrow}</p>
+              <h3 className="mt-3 text-3xl font-black leading-tight sm:text-4xl">{copy.travelTitle}</h3>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-200">{copy.travelBody}</p>
+              <Link href="/gap-year" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-black text-slate-950 shadow-lg transition-transform duration-200 hover:-translate-y-0.5 hover:bg-sky-50 active:scale-[0.98]">{copy.travelCta}<ArrowRight className="h-4 w-4" /></Link>
+              <p className="mt-5 max-w-xl text-xs leading-relaxed text-slate-300/75">{copy.travelNote}</p>
+            </div>
+            <div className="grid min-h-[360px] grid-cols-2 gap-2 p-2 sm:gap-3 sm:p-3">
+              {[
+                { src: "/manus-storage/usa-stadium-day_62d8f9cf.jpg", alt: isSpanish ? "Estadio durante una experiencia de viaje estudiantil en Estados Unidos" : "Stadium during a U.S. student travel experience" },
+                { src: "/manus-storage/usa-team-visit_acc7079d.jpg", alt: isSpanish ? "Estudiantes en una visita de equipo en Estados Unidos" : "Students on a team visit in the United States" },
+                { src: "/manus-storage/usa-athlete-focus_59cf83bb.jpg", alt: isSpanish ? "Estudiante atleta durante una experiencia de viaje" : "Student athlete during a travel experience" },
+              ].map((photo, index) => (
+                <figure key={photo.src} className={`group relative overflow-hidden rounded-2xl border border-white/15 bg-slate-950 ${index === 0 ? "row-span-2" : ""}`}>
+                  <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className="h-full min-h-0 w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent px-4 pb-3 pt-10 text-xs font-black text-white">{copy.travelCaptions[index]}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </article>
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
           <article className="rounded-3xl border border-sky-200/30 bg-sky-100/10 p-6 sm:p-8">

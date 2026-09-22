@@ -1,0 +1,9 @@
+2026-09-22 travel-gallery visual validation
+
+Reviewed the completed local Gap Year and homepage experiences at desktop and mobile widths.
+
+The Gap Year page renders the expanded student-life and study-travel gallery with the original six UOIA community images plus sixteen supplied U.S. travel images. The gallery remains keyboard-selectable and opens its existing detail dialog. The new travel images use managed storage references, descriptive alt text, bilingual captions, lazy loading, and no student names or performance information.
+
+The homepage Micro-Academy Pathways section now includes a concise Study & Travel Experiences panel before the existing sport and destination cards. It uses three curated supplied images, an explicit Gap Year pathway link, and an eligibility/availability note. The section preserves the established distinction that Vienna is a travel/camp destination rather than an active UOIA campus.
+
+The full-page desktop and mobile screenshot captures showed no clipping, overflow, or broken image placeholders in the new content.
