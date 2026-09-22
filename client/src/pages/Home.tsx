@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
 import ProgramStats from "@/components/ProgramStats";
 import SocialMediaHub from "@/components/SocialMediaHub";
+import StudyTravelFeature from "@/components/StudyTravelFeature";
 import UOIASeekerFeature from "@/components/UOIASeekerFeature";
 import UniversityToursCarousel from "@/components/UniversityToursCarousel";
 import VideoCarousel from "@/components/VideoCarousel";
@@ -388,6 +389,9 @@ export default function Home() {
           </motion.div>
         </div>
       </section>
+
+      {/* Premium study-travel feature — placed directly below the hero for early discovery */}
+      <StudyTravelFeature isSpanish={isSpanish} />
 
       {/* ═══════════════════════════════════════════════════════════════════════
           VIDEO CAROUSEL — student & director testimonials

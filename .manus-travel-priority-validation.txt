@@ -1,0 +1,5 @@
+2026-09-22 early Study & Travel feature validation
+
+The Study & Travel Experiences feature was extracted from the lower Micro-Academy Pathways area and placed immediately after the homepage hero. It is now encountered before the video carousel, family-positioning content, tours, merchandise, and other homepage modules.
+
+Desktop and 390px mobile full-page renders confirm that the high-value travel panel appears once, retains its three supplied images, readable copy, direct Gap Year action, responsive image grid, and availability/eligibility note. The browser accessibility view also confirms the Gap Year call to action follows the hero controls and precedes video-carousel controls.

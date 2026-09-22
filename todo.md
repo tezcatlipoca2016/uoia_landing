@@ -784,3 +784,9 @@
 - [x] Optimize the generated assets outside the project tree and upload all three through managed webdev storage
 - [x] Replace the Gap Year destination-card backgrounds with the Dallas, Denver, and Mérida skyline images and tune each image focal position for label legibility
 - [x] Add regression coverage, verify desktop/mobile rendering and in-browser card backgrounds, run the full test suite, TypeScript, and production build, then save the update
+
+## Sprint: Premium Homepage Study-Travel Placement
+- [x] Extract the Study & Travel Experiences feature from the lower Micro-Academy Pathways section so it is not duplicated
+- [x] Position the full travel feature immediately below the homepage hero and before video testimonials and all subsequent browse modules
+- [x] Preserve bilingual copy, the Gap Year CTA, supplied managed-storage imagery, responsive layout, and eligibility/availability note
+- [x] Add placement regression coverage, verify desktop/mobile hierarchy, run complete validation, and save the update

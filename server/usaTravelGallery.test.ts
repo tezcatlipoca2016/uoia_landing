@@ -5,7 +5,8 @@ import { usaTravelGallery } from "@shared/usaTravelGallery";
 
 const root = process.cwd();
 const gapYearSource = readFileSync(resolve(root, "client/src/pages/GapYear.tsx"), "utf8");
-const pathwaysSource = readFileSync(resolve(root, "client/src/components/MicroAcademyPathways.tsx"), "utf8");
+const homeSource = readFileSync(resolve(root, "client/src/pages/Home.tsx"), "utf8");
+const studyTravelSource = readFileSync(resolve(root, "client/src/components/StudyTravelFeature.tsx"), "utf8");
 
 describe("curated U.S. study-travel imagery", () => {
   it("keeps the supplied travel images in managed storage with bilingual, accessible context", () => {
@@ -27,12 +28,14 @@ describe("curated U.S. study-travel imagery", () => {
     expect(gapYearSource).toContain("STUDENT LIFE & TRAVEL");
   });
 
-  it("adds a concise, linked study-travel story to the homepage pathway section", () => {
-    expect(pathwaysSource).toContain("STUDY & TRAVEL EXPERIENCES");
-    expect(pathwaysSource).toContain('href="/gap-year"');
-    expect(pathwaysSource).toContain("usa-stadium-day_62d8f9cf.jpg");
-    expect(pathwaysSource).toContain("usa-team-visit_acc7079d.jpg");
-    expect(pathwaysSource).toContain("usa-athlete-focus_59cf83bb.jpg");
-    expect(pathwaysSource).toContain("Travel, visits, and participation depend on confirmed eligibility");
+  it("places the premium linked study-travel story directly below the homepage hero", () => {
+    expect(homeSource).toContain('import StudyTravelFeature from "@/components/StudyTravelFeature"');
+    expect(homeSource.indexOf("<StudyTravelFeature isSpanish={isSpanish} />")).toBeLessThan(homeSource.indexOf("<VideoCarousel />"));
+    expect(studyTravelSource).toContain("STUDY & TRAVEL EXPERIENCES");
+    expect(studyTravelSource).toContain('href="/gap-year"');
+    expect(studyTravelSource).toContain("usa-stadium-day_62d8f9cf.jpg");
+    expect(studyTravelSource).toContain("usa-team-visit_acc7079d.jpg");
+    expect(studyTravelSource).toContain("usa-athlete-focus_59cf83bb.jpg");
+    expect(studyTravelSource).toContain("Travel, visits, and participation depend on confirmed eligibility");
   });
 });
