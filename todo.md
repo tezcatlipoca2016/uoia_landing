@@ -778,3 +778,9 @@
 - [x] Expand the `/gap-year` student-life gallery with the curated travel images, bilingual captions, accessible alt text, lazy loading, and the existing lightbox experience
 - [x] Add a concise Study & Travel Experiences visual panel to the homepage Micro-Academy Pathways section with selected images and a link to `/gap-year`
 - [x] Add regression coverage, verify desktop/mobile layouts, run the full test suite, TypeScript, production build, and save the update
+
+## Sprint: Gap Year Destination Skylines
+- [x] Create clean, text-free skyline background assets for Dallas, Denver, and Mérida rather than use watermarked stock previews
+- [x] Optimize the generated assets outside the project tree and upload all three through managed webdev storage
+- [x] Replace the Gap Year destination-card backgrounds with the Dallas, Denver, and Mérida skyline images and tune each image focal position for label legibility
+- [x] Add regression coverage, verify desktop/mobile rendering and in-browser card backgrounds, run the full test suite, TypeScript, and production build, then save the update

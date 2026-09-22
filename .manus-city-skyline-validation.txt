@@ -1,0 +1,5 @@
+2026-09-22 city skyline destination-card validation
+
+Created three text-free, photorealistic cityscape backgrounds for the Gap Year destination cards: Dallas at blue hour with Reunion Tower, Denver with downtown and the Rocky Mountains, and Mérida with a Yucatán colonial skyline. Each source image was re-encoded without metadata, optimized as a managed-storage-ready JPEG, and uploaded through the project storage workflow.
+
+Verified the Desktop Gap Year destination-card section in-browser. The Dallas card presents a clear Dallas skyline while retaining the destination title, eligibility badge, and call-to-action contrast. DOM inspection confirmed all three cards use their intended managed-storage skyline assets and distinct focused positions: Dallas 82%, Denver 77%, and Mérida 69%. Full-page desktop and 390px mobile screenshots show the cards remain responsive with no image placeholders or layout overflow.
