@@ -1,5 +1,6 @@
 import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
+import AthleticsAbroadProof from "@/components/AthleticsAbroadProof";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
@@ -496,6 +497,9 @@ export default function GapYear() {
           return <DialogContent className="max-w-4xl overflow-hidden border-0 bg-slate-950 p-0 text-white"><img src={photo.src} alt={photo.alt} className="max-h-[70vh] w-full object-cover" /><DialogHeader className="p-6 text-left"><DialogTitle className="text-2xl font-black">{caption}</DialogTitle><DialogDescription className="text-sm leading-relaxed text-slate-300">{detail}</DialogDescription></DialogHeader></DialogContent>;
         })()}
       </Dialog>
+
+      {/* ── ATHLETIC CONTINUITY PROOF ───────────────────────────────────── */}
+      <AthleticsAbroadProof isSpanish={isSpanish} />
 
       {/* ── WHAT'S INCLUDED ──────────────────────────────────────────────── */}
       <section className="py-24 bg-slate-50">

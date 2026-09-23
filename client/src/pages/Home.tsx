@@ -9,6 +9,7 @@ import NavBar from "@/components/NavBar";
 import ProgramStats from "@/components/ProgramStats";
 import SocialMediaHub from "@/components/SocialMediaHub";
 import StudyTravelFeature from "@/components/StudyTravelFeature";
+import UniversalOneOrigin from "@/components/UniversalOneOrigin";
 import UOIASeekerFeature from "@/components/UOIASeekerFeature";
 import UniversityToursCarousel from "@/components/UniversityToursCarousel";
 import VideoCarousel from "@/components/VideoCarousel";
@@ -457,6 +458,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <UniversalOneOrigin isSpanish={isSpanish} />
 
       <UOIASeekerFeature isSpanish={isSpanish} />
 

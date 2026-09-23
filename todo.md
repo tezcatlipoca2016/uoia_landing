@@ -811,3 +811,14 @@
 - [x] Upload and use the supplied light-background Spanish academy presentation as both the current presentation download and the lead slideshow preview
 - [x] Add direct PDF actions to each preview slide and verify all six presentation and preview resources resolve from managed storage
 - [x] Add regression coverage, verify the visit-page preview visually, run TypeScript and production build validation
+
+## Sprint: Study-Abroad Athlete Continuity Proof
+- [x] Add a bilingual Gap Year section showing the athlete cohort's 8,260 recorded learning minutes and 57 skills mastered while abroad
+- [x] Use aggregate-only evidence with an explicit public-privacy statement; omit all student names, individual hours, grades, and identifiable outcomes
+- [x] Pair the proof with existing consented study-travel athletics imagery and explain the academic-support model without guaranteeing outcomes
+
+## Sprint: Universal One Logo Origin
+- [x] Add a bilingual homepage section that explains the Universal One naming inspiration from Walter Russell's 1926 book *The Universal One*
+- [x] Display the supplied visual explanation of the crest and its symbolic learning-day rhythm
+- [x] State clearly that this is identity inspiration only, not an affiliation with Walter Russell or related organizations
+- [x] Add regression coverage, verify desktop layouts and managed asset availability, then run the full test suite, TypeScript, production build, and diff hygiene
