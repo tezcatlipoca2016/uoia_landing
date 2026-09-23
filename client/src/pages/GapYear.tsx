@@ -480,7 +480,7 @@ export default function GapYear() {
             {travelGallery.map((photo, index) => {
               const caption = "captionEs" in photo && isSpanish ? photo.captionEs : photo.caption;
               return <motion.button key={photo.src} type="button" onClick={() => setActivePhotoIndex(index)} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: Math.min(index, 8) * 0.06 }} whileHover={{ y: -4 }} className={`group relative overflow-hidden rounded-2xl bg-slate-900 text-left shadow-sm transition-shadow hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/40 ${index === 0 || index === 3 || index === 12 || index === 20 ? "md:col-span-2" : ""}`} aria-label={`${galleryCopy.viewLabel} ${caption}`}>
-                <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className="h-48 w-full object-cover transition duration-500 group-hover:scale-105 md:h-60" />
+                <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className="h-48 w-full bg-slate-950 object-contain object-center transition duration-500 group-hover:scale-[1.02] md:h-60" />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white md:p-5"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-white/65">{galleryCopy.cardEyebrow}</p><p className="mt-1 font-black">{caption}</p></div><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur-sm"><Maximize2 className="h-4 w-4" /></span></div>
               </motion.button>;
@@ -494,7 +494,7 @@ export default function GapYear() {
           const photo = travelGallery[activePhotoIndex];
           const caption = "captionEs" in photo && isSpanish ? photo.captionEs : photo.caption;
           const detail = "detailEs" in photo && isSpanish ? photo.detailEs : photo.detail;
-          return <DialogContent className="max-w-4xl overflow-hidden border-0 bg-slate-950 p-0 text-white"><img src={photo.src} alt={photo.alt} className="max-h-[70vh] w-full object-cover" /><DialogHeader className="p-6 text-left"><DialogTitle className="text-2xl font-black">{caption}</DialogTitle><DialogDescription className="text-sm leading-relaxed text-slate-300">{detail}</DialogDescription></DialogHeader></DialogContent>;
+          return <DialogContent className="max-w-4xl overflow-hidden border-0 bg-slate-950 p-0 text-white"><img src={photo.src} alt={photo.alt} className="max-h-[70vh] w-full object-contain object-center" /><DialogHeader className="p-6 text-left"><DialogTitle className="text-2xl font-black">{caption}</DialogTitle><DialogDescription className="text-sm leading-relaxed text-slate-300">{detail}</DialogDescription></DialogHeader></DialogContent>;
         })()}
       </Dialog>
 

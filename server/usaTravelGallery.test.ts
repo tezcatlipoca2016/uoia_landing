@@ -26,6 +26,7 @@ describe("curated U.S. study-travel imagery", () => {
     expect(gapYearSource).toContain("const travelGallery = [...gapYearGallery, ...usaTravelGallery]");
     expect(gapYearSource).toContain('loading="lazy"');
     expect(gapYearSource).toContain("STUDENT LIFE & TRAVEL");
+    expect(gapYearSource).toContain("bg-slate-950 object-contain object-center");
   });
 
   it("places the premium linked study-travel story directly below the homepage hero", () => {
@@ -37,5 +38,6 @@ describe("curated U.S. study-travel imagery", () => {
     expect(studyTravelSource).toContain("usa-team-visit_acc7079d.jpg");
     expect(studyTravelSource).toContain("usa-athlete-focus_59cf83bb.jpg");
     expect(studyTravelSource).toContain("Travel, visits, and participation depend on confirmed eligibility");
+    expect(studyTravelSource).toContain("bg-slate-950 object-contain object-center");
   });
 });

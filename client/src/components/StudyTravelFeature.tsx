@@ -56,7 +56,7 @@ export default function StudyTravelFeature({ isSpanish }: StudyTravelFeatureProp
             <div className="grid min-h-[360px] grid-cols-2 gap-2 p-2 sm:gap-3 sm:p-3">
               {photos.map((photo, index) => (
                 <figure key={photo.src} className={`group relative overflow-hidden rounded-2xl border border-white/15 bg-slate-950 ${index === 0 ? "row-span-2" : ""}`}>
-                  <img src={photo.src} alt={photo.alt} loading={index === 0 ? "eager" : "lazy"} decoding="async" className="h-full min-h-0 w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <img src={photo.src} alt={photo.alt} loading={index === 0 ? "eager" : "lazy"} decoding="async" className="h-full min-h-0 w-full bg-slate-950 object-contain object-center transition duration-500 group-hover:scale-[1.02]" />
                   <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent px-4 pb-3 pt-10 text-xs font-black text-white">{copy.captions[index]}</figcaption>
                 </figure>
               ))}

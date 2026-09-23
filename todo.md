@@ -822,3 +822,9 @@
 - [x] Display the supplied visual explanation of the crest and its symbolic learning-day rhythm
 - [x] State clearly that this is identity inspiration only, not an affiliation with Walter Russell or related organizations
 - [x] Add regression coverage, verify desktop layouts and managed asset availability, then run the full test suite, TypeScript, production build, and diff hygiene
+
+## Sprint: Cohort Performance Graphic and Full-Face Framing
+- [x] Replace the public individual-performance flyer with a privacy-safe, visually comparable aggregate cohort-results graphic: 8,260 learning minutes and 57 skills mastered
+- [x] Exclude all names, individual metrics, dates, avatars, faces, grades, and per-student achievement cards from the published results graphic
+- [x] Use full-image containment in the community slideshow, study-travel cards, athlete proof image, and Gap Year travel gallery/lightbox so people are not cropped out of frame
+- [x] Verify the cohort graphic in both desktop and mobile Gap Year layouts and update regression coverage

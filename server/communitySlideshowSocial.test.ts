@@ -24,7 +24,7 @@ describe("authentic community slideshow and social media", () => {
     expect(slideshowSource).toContain("Pause slideshow");
     expect(slideshowSource).toContain("Previous photo");
     expect(slideshowSource).toContain("Next photo");
-    expect(slideshowSource).toContain('object-contain sm:object-cover');
+    expect(slideshowSource).toContain('bg-slate-950 object-contain object-center');
     expect(slideshowSource).toContain('onTouchStart={(event) => setTouchStartX(event.touches[0]?.clientX ?? null)}');
     expect(slideshowSource).toContain('onTouchEnd={(event) => {');
     expect(slideshowSource).toContain('Math.abs(horizontalDistance) >= 48');

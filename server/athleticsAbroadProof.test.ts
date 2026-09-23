@@ -10,14 +10,16 @@ const homeSource = readFileSync(resolve(root, "client/src/pages/Home.tsx"), "utf
 
 describe("athletics-abroad proof and Universal One origin story", () => {
   it("shares athlete study-abroad evidence only as aggregate, privacy-safe information", () => {
-    expect(athleticsSource).toContain(">8,260<");
-    expect(athleticsSource).toContain(">57<");
+    expect(athleticsSource).toContain("8,260 recorded learning minutes and 57 skills mastered");
+    expect(athleticsSource).toContain("8,260 minutos de aprendizaje registrados y 57 habilidades dominadas");
     expect(athleticsSource).toContain("We do not publish student names, individual hours, grades, or identifiable results.");
     expect(athleticsSource).toContain("No publicamos nombres, horas, calificaciones ni resultados identificables de estudiantes.");
     expect(athleticsSource).not.toContain("Diego Altamirano");
     expect(athleticsSource).not.toContain("Cristian Cortes");
     expect(athleticsSource).not.toContain("Eleazar Ruiz");
+    expect(athleticsSource).toContain("athletics-abroad-cohort-results_7bb5c7c2.png");
     expect(athleticsSource).toContain("usa-athlete-on-field_83cf6476.jpg");
+    expect(athleticsSource).toContain("bg-slate-950 object-contain object-center");
     expect(gapYearSource).toContain('<AthleticsAbroadProof isSpanish={isSpanish} />');
   });
 

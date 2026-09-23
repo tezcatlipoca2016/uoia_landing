@@ -14,6 +14,7 @@ export default function AthleticsAbroadProof({ isSpanish }: AthleticsAbroadProof
         body: "Un grupo reciente de estudiantes en experiencia internacional mantuvo su ritmo académico mientras participaba en deporte, entrenamiento y vida de comunidad.",
         minutes: "Minutos de aprendizaje registrados",
         skills: "Habilidades dominadas",
+        proofCaption: "Resultado agregado de la cohorte: 8,260 minutos de aprendizaje registrados y 57 habilidades dominadas durante la experiencia de estudio en el extranjero.",
         detailTitle: "Diseñado para el ritmo de un estudiante atleta",
         detail: "Las rutinas académicas se planifican alrededor de las responsabilidades de viaje y entrenamiento. El objetivo es una continuidad realista: trabajo enfocado, seguimiento y espacio para que el estudiante se adapte.",
         points: [
@@ -31,6 +32,7 @@ export default function AthleticsAbroadProof({ isSpanish }: AthleticsAbroadProof
         body: "A recent international-study cohort kept an academic rhythm while participating in sport, training, and community life.",
         minutes: "Recorded learning minutes",
         skills: "Skills mastered",
+        proofCaption: "Aggregate cohort result: 8,260 recorded learning minutes and 57 skills mastered during the study-abroad experience.",
         detailTitle: "Built for a student athlete’s rhythm",
         detail: "Academic routines are planned around travel and training responsibilities. The aim is practical continuity: focused work, check-ins, and room for each student to adapt.",
         points: [
@@ -46,8 +48,8 @@ export default function AthleticsAbroadProof({ isSpanish }: AthleticsAbroadProof
     <section className="overflow-hidden bg-slate-950 py-24 text-white">
       <div className="container">
         <div className="grid items-stretch gap-8 lg:grid-cols-[1.05fr_.95fr]">
-          <motion.div
-            className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-indigo-950 via-slate-950 to-teal-950 p-8 shadow-2xl sm:p-10"
+          <motion.figure
+            className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-indigo-950 via-slate-950 to-teal-950 p-5 shadow-2xl sm:p-7"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -55,29 +57,23 @@ export default function AthleticsAbroadProof({ isSpanish }: AthleticsAbroadProof
             <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-teal-400/15 blur-3xl" />
             <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl" />
             <div className="relative z-10">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-lime-300/25 bg-lime-300/10 px-4 py-2 text-xs font-black tracking-[.16em] text-lime-200">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-lime-300/25 bg-lime-300/10 px-4 py-2 text-xs font-black tracking-[.16em] text-lime-200">
                 <Award className="h-4 w-4" /> {copy.eyebrow}
               </div>
-              <h2 className="max-w-xl text-4xl font-black leading-tight sm:text-5xl">{copy.titleLead}<span className="bg-gradient-to-r from-lime-300 to-teal-300 bg-clip-text text-transparent">{copy.titleAccent}</span></h2>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">{copy.body}</p>
+              <h2 className="max-w-xl text-3xl font-black leading-tight sm:text-4xl">{copy.titleLead}<span className="bg-gradient-to-r from-lime-300 to-teal-300 bg-clip-text text-transparent">{copy.titleAccent}</span></h2>
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{copy.body}</p>
 
-              <div className="mt-8 grid grid-cols-2 gap-4">
-                <div className="rounded-2xl border border-lime-300/20 bg-white/5 p-5 backdrop-blur-sm">
-                  <p className="text-3xl font-black text-lime-300 sm:text-4xl">8,260</p>
-                  <p className="mt-1 text-xs font-bold uppercase tracking-[.12em] text-slate-300">{copy.minutes}</p>
-                </div>
-                <div className="rounded-2xl border border-teal-300/20 bg-white/5 p-5 backdrop-blur-sm">
-                  <p className="text-3xl font-black text-teal-200 sm:text-4xl">57</p>
-                  <p className="mt-1 text-xs font-bold uppercase tracking-[.12em] text-slate-300">{copy.skills}</p>
-                </div>
+              <div className="mt-6 overflow-hidden rounded-2xl border border-amber-200/25 bg-white shadow-xl shadow-black/25">
+                <img src="/manus-storage/athletics-abroad-cohort-results_7bb5c7c2.png" alt={copy.proofCaption} className="aspect-square w-full object-contain" loading="lazy" decoding="async" />
               </div>
+              <figcaption className="mt-4 text-center text-sm font-bold leading-relaxed text-lime-100">{copy.proofCaption}</figcaption>
 
-              <div className="mt-7 flex items-start gap-3 rounded-2xl border border-white/10 bg-slate-900/55 p-4 text-sm leading-relaxed text-slate-300">
+              <div className="mt-5 flex items-start gap-3 rounded-2xl border border-white/10 bg-slate-900/55 p-4 text-sm leading-relaxed text-slate-300">
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-lime-300" />
                 <p>{copy.note}</p>
               </div>
             </div>
-          </motion.div>
+          </motion.figure>
 
           <motion.div
             className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-slate-900 shadow-2xl"
@@ -87,7 +83,7 @@ export default function AthleticsAbroadProof({ isSpanish }: AthleticsAbroadProof
             transition={{ delay: 0.1 }}
           >
             <div className="relative h-56 overflow-hidden sm:h-64">
-              <img src="/manus-storage/usa-athlete-on-field_83cf6476.jpg" alt={copy.imageAlt} className="h-full w-full object-cover object-center" loading="lazy" decoding="async" />
+              <img src="/manus-storage/usa-athlete-on-field_83cf6476.jpg" alt={copy.imageAlt} className="h-full w-full bg-slate-950 object-contain object-center" loading="lazy" decoding="async" />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6">
                 <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-black uppercase tracking-[.12em] text-white backdrop-blur"><Dumbbell className="h-3.5 w-3.5" /> UOIA Study + Sport</div>
