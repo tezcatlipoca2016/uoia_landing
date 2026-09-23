@@ -805,3 +805,9 @@
 - [x] Send the family resource email in the selected language after regular admissions, visit, and Beca Pioneros inquiries; record success or failure in the private email log without blocking the lead record
 - [x] Extend native language handling and external translation DOM safeguards to visit scheduling and strengthen compatibility for remove, insert, and replace DOM operations
 - [x] Verify download URLs, desktop layouts, 150/150 tests, TypeScript, production build, and diff hygiene
+
+## Sprint: Media Kit Preview Slideshow
+- [x] Replace the Schedule a Visit photo carousel with page previews from the English and Spanish parent media kits
+- [x] Upload and use the supplied light-background Spanish academy presentation as both the current presentation download and the lead slideshow preview
+- [x] Add direct PDF actions to each preview slide and verify all six presentation and preview resources resolve from managed storage
+- [x] Add regression coverage, verify the visit-page preview visually, run TypeScript and production build validation

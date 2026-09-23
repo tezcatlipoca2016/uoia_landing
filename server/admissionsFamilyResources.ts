@@ -6,7 +6,7 @@ export type FamilyResourceLanguage = "en" | "es";
 export const FAMILY_RESOURCE_LINKS = {
   englishMediaKit: "/manus-storage/UOIA-Parent-Media-Kit-English_c54ba6dc.pdf",
   spanishMediaKit: "/manus-storage/UOIA-Parent-Media-Kit-Spanish_03f7b67d.pdf",
-  spanishPitchDeck: "/manus-storage/UOIA-Parent-Pitch-Deck-Spanish_c2753b0c.pdf",
+  spanishPitchDeck: "/manus-storage/UOIA-Parent-Pitch-Deck-Spanish-Light_420311b8.pdf",
   onboarding: "/new-family",
   scheduleVisit: "/schedule-visit",
 } as const;

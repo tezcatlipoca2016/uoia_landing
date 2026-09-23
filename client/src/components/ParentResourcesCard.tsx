@@ -4,7 +4,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 export const PARENT_RESOURCES = {
   mediaKitEnglish: "/manus-storage/UOIA-Parent-Media-Kit-English_c54ba6dc.pdf",
   mediaKitSpanish: "/manus-storage/UOIA-Parent-Media-Kit-Spanish_03f7b67d.pdf",
-  pitchDeckSpanish: "/manus-storage/UOIA-Parent-Pitch-Deck-Spanish_c2753b0c.pdf",
+  pitchDeckSpanish: "/manus-storage/UOIA-Parent-Pitch-Deck-Spanish-Light_420311b8.pdf",
   pitchDeckSpanishEditable: "/manus-storage/UOIA-Parent-Pitch-Deck-Spanish_8f0e3c9b.pptx",
 } as const;
 

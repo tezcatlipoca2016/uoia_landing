@@ -8,6 +8,7 @@ const routerSource = readFileSync(resolve(root, "server/routers.ts"), "utf8");
 const helperSource = readFileSync(resolve(root, "server/admissionsFamilyResources.ts"), "utf8");
 const navSource = readFileSync(resolve(root, "client/src/components/NavBar.tsx"), "utf8");
 const visitSource = readFileSync(resolve(root, "client/src/pages/ScheduleVisit.tsx"), "utf8");
+const visitSlideshowSource = readFileSync(resolve(root, "client/src/components/VisitExperienceSlideshow.tsx"), "utf8");
 const applySource = readFileSync(resolve(root, "client/src/pages/Apply.tsx"), "utf8");
 const scholarshipSource = readFileSync(resolve(root, "client/src/pages/BecaPionerosIA.tsx"), "utf8");
 
@@ -39,5 +40,13 @@ describe("admissions family resources", () => {
     expect(visitSource).toContain("ParentResourcesCard");
     expect(applySource).toContain("ParentResourcesCard compact");
     expect(scholarshipSource).toContain("ParentResourcesCard compact");
+  });
+
+  it("uses media kit pages—not campus photos—for the visit-page slideshow and the new Spanish presentation", () => {
+    expect(visitSlideshowSource).toContain("spanish-presentation-cover-01_9415a8cd.jpg");
+    expect(visitSlideshowSource).toContain("spanish-media-kit-cover-1_b956c70b.jpg");
+    expect(visitSlideshowSource).toContain("english-media-kit-cover-1_d7e38143.jpg");
+    expect(visitSlideshowSource).toContain("UOIA-Parent-Pitch-Deck-Spanish-Light_420311b8.pdf");
+    expect(visitSlideshowSource).not.toContain("WhatsAppImage2026-06-23at9.05.07PM");
   });
 });
