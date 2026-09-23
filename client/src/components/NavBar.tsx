@@ -3,7 +3,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar, ShoppingBag } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar, ShoppingBag, HeartHandshake } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const NAV_LINKS = [
@@ -30,9 +30,10 @@ const NAV_LINKS = [
     label: "Admissions",
     href: "/apply",
     children: [
+      { label: "Schedule a Visit", href: "/schedule-visit", icon: Calendar, desc: "Book a campus tour with Admissions", featured: true },
+      { label: "New Family Guide", href: "/new-family", icon: HeartHandshake, desc: "Downloads, tour guidance, and next steps" },
       { label: "Start an Application", href: "/apply", icon: GraduationCap, desc: "Begin your family’s UOIA application" },
       { label: "Scholarships & Becas", href: "/apply#scholarships", icon: Award, desc: "Merit, need-based, athletic, and sibling support" },
-      { label: "Schedule a Visit", href: "/schedule-visit", icon: Calendar, desc: "Book a campus tour with Admissions" },
       { label: "Choose STEAM Tracks", href: "/track-selection", icon: ClipboardCheck, desc: "Select preferred afternoon learning tracks" },
       { label: "Track an Application", href: "/portal", icon: ClipboardCheck, desc: "Check your application progress" },
     ],

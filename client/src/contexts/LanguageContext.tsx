@@ -948,7 +948,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const switchLanguage = (lang: Language) => {
     if (lang === language) return;
 
-    const isSignupRoute = window.location.pathname.startsWith("/apply") || window.location.pathname.startsWith("/admissions");
+    const isSignupRoute = window.location.pathname.startsWith("/apply") || window.location.pathname.startsWith("/admissions") || window.location.pathname.startsWith("/schedule-visit");
     if (isSignupRoute) {
       // Google Translate mutates form text nodes and can conflict with React while
       // families change fields. The admissions flow uses its native language state.

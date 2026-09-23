@@ -790,3 +790,18 @@
 - [x] Position the full travel feature immediately below the homepage hero and before video testimonials and all subsequent browse modules
 - [x] Preserve bilingual copy, the Gap Year CTA, supplied managed-storage imagery, responsive layout, and eligibility/availability note
 - [x] Add placement regression coverage, verify desktop/mobile hierarchy, run complete validation, and save the update
+
+## Sprint: Bilingual Parent Meeting Media Kit
+- [x] Create print-ready English and Spanish A4 parent media kits for academy meetings
+- [x] Present UOIA’s focused academic core, daily language practice, S.T.E.A.M. studio learning, family partnership, and international pathways
+- [x] Include aggregate-only first-week learning evidence with explicit student-privacy safeguards
+- [x] Include meeting prompts, admissions contact information, and a QR code for scheduling a visit
+- [x] Verify both six-page PDFs for text, images, fonts, parseability, and visual print layout
+
+## Sprint: Admissions Onboarding, Resources, and Spanish Form Reliability
+- [x] Move Schedule a Visit to the first position in the Admissions menu and add a public `/new-family` onboarding guide
+- [x] Add the English and Spanish parent media kits plus the Spanish academy presentation as managed-storage downloads on the application, scholarship, visit, and new-family experiences
+- [x] Add a concise visual slideshow and a pre-visit resource prompt to the Schedule a Visit page
+- [x] Send the family resource email in the selected language after regular admissions, visit, and Beca Pioneros inquiries; record success or failure in the private email log without blocking the lead record
+- [x] Extend native language handling and external translation DOM safeguards to visit scheduling and strengthen compatibility for remove, insert, and replace DOM operations
+- [x] Verify download URLs, desktop layouts, 150/150 tests, TypeScript, production build, and diff hygiene

@@ -14,6 +14,10 @@ vi.mock("./_core/notification", () => ({
   notifyOwner: vi.fn().mockResolvedValue(true),
 }));
 
+vi.mock("./admissionsFamilyResources", () => ({
+  sendFamilyResourcesEmail: vi.fn().mockResolvedValue({ success: true, messageId: "resource-email-test" }),
+}));
+
 function createAdminContext(): TrpcContext {
   return {
     user: {

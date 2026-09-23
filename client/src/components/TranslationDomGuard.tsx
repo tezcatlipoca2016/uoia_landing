@@ -19,9 +19,21 @@ function installTranslationDomGuard() {
   if (guardedWindow[GUARD_KEY]) return;
 
   const nativeRemoveChild = Node.prototype.removeChild;
+  const nativeInsertBefore = Node.prototype.insertBefore;
+  const nativeReplaceChild = Node.prototype.replaceChild;
   Node.prototype.removeChild = function removeChild<T extends Node>(this: Node, child: T): T {
     if (child.parentNode !== this) return child;
     return nativeRemoveChild.call(this, child) as T;
+  };
+  Node.prototype.insertBefore = function insertBefore<T extends Node>(this: Node, newChild: T, referenceChild: Node | null): T {
+    // A browser translator can remove or replace React's original reference node.
+    // Appending preserves the intended content when only that external mutation occurred.
+    if (referenceChild && referenceChild.parentNode !== this) return nativeInsertBefore.call(this, newChild, null) as T;
+    return nativeInsertBefore.call(this, newChild, referenceChild) as T;
+  };
+  Node.prototype.replaceChild = function replaceChild<T extends Node>(this: Node, newChild: Node, oldChild: T): T {
+    if (oldChild.parentNode !== this) return newChild as T;
+    return nativeReplaceChild.call(this, newChild, oldChild) as T;
   };
 
   guardedWindow[GUARD_KEY] = true;

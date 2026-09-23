@@ -20,6 +20,7 @@ import { getMerchCheckoutProduct } from "./merchProducts";
 import { invokeLLM } from "./_core/llm";
 import { COMPANY_CHAT_SYSTEM_PROMPT } from "./companyKnowledge";
 import { getChatLanguageInstruction } from "@shared/chatLanguage";
+import { sendFamilyResourcesEmail } from "./admissionsFamilyResources";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -74,6 +75,7 @@ export const admissionsSubmitInput = z.object({
   returningDocumentKeys: z.string().max(50_000).optional(),
   scholarshipAttendanceViolation: z.boolean().optional(),
   attendanceViolationDetails: z.string().trim().max(50_000).optional(),
+  preferredLanguage: z.enum(["en", "es"]).optional(),
 }).superRefine((input, ctx) => {
   if (input.isReturning) return;
   if (!input.studentLastName) {
@@ -380,6 +382,18 @@ export const appRouter = router({
         title: "Nueva solicitud · Beca Pioneros en IA",
         content: `Solicitud de ${input.parentName} para ${input.childName}. Lead ID: ${leadId}. Ciudad: ${input.city}. Referido por: ${input.referralName || "No indicado"}. Desafío: ${schoolChallenge}.`,
       });
+
+      try {
+        await sendFamilyResourcesEmail({
+          db,
+          parentName: input.parentName,
+          parentEmail: input.email,
+          language: "es",
+          source: "scholarship_inquiry",
+        });
+      } catch (error) {
+        console.error(`[Admissions] Scholarship inquiry ${leadId} was saved, but resource email failed:`, error);
+      }
 
       return { leadId, success: true } as const;
     }),
@@ -766,7 +780,7 @@ export const appRouter = router({
             message: "We could not match this returning family. Please provide the parent or guardian name and the student's last name.",
           });
         }
-        const applicationInput = { ...input, parentName, studentLastName };
+        const { preferredLanguage = "en", ...applicationInput } = { ...input, parentName, studentLastName };
         try {
           await db.insert(applications).values({
             ...applicationInput,
@@ -814,6 +828,17 @@ export const appRouter = router({
           if (!notificationDelivered) console.warn(`[Admissions] Inquiry ${leadId} was saved, but the owner notification was not delivered.`);
         } catch (error) {
           console.error(`[Admissions] Inquiry ${leadId} was saved, but owner notification failed:`, error);
+        }
+        try {
+          await sendFamilyResourcesEmail({
+            db,
+            parentName: applicationInput.parentName,
+            parentEmail: applicationInput.parentEmail,
+            language: preferredLanguage,
+            source: "admissions_inquiry",
+          });
+        } catch (error) {
+          console.error(`[Admissions] Inquiry ${leadId} was saved, but resource email failed:`, error);
         }
         return { leadId, success: true, parentName: applicationInput.parentName, studentLastName: applicationInput.studentLastName };
       }),
@@ -1044,6 +1069,7 @@ export const appRouter = router({
         visitType: z.string().optional(),
         questions: z.string().optional(),
         leadId: z.string().optional(),
+        preferredLanguage: z.enum(["en", "es"]).optional(),
       }))
       .mutation(async ({ input }) => {
         const db = await getDb();
@@ -1065,6 +1091,17 @@ export const appRouter = router({
           title: `Campus Visit Request — ${input.parentName}`,
           content: `${input.parentName} (${input.email}) has requested a campus visit.\nStudent: ${input.studentName || "Not specified"}, Age: ${input.studentAge || "N/A"}\nDate: ${input.preferredDate} at ${input.preferredTime || "10:00 AM"}\nVisit type: ${input.visitType || "campus_tour"}\nLead ID: ${input.leadId || "New visitor"}\nQuestions: ${input.questions || "None"}`,
         });
+        try {
+          await sendFamilyResourcesEmail({
+            db,
+            parentName: input.parentName,
+            parentEmail: input.email,
+            language: input.preferredLanguage || "en",
+            source: "visit_request",
+          });
+        } catch (error) {
+          console.error("[Admissions] Visit was saved, but resource email failed:", error);
+        }
         return { success: true };
       }),
 

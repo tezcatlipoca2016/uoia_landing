@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
+import ParentResourcesCard from "@/components/ParentResourcesCard";
 import {
   ArrowRight,
   BadgeCheck,
@@ -463,6 +464,10 @@ export default function BecaPionerosIA() {
         </section>
 
         <VioletaWinnerStory onParticipate={scrollToForm} />
+
+        <section className="bg-white py-12 sm:py-16">
+          <div className="container max-w-5xl"><ParentResourcesCard compact /></div>
+        </section>
 
         <section className="bg-[#faf9f3] py-14 sm:py-20">
           <div className="container grid items-center gap-10 lg:grid-cols-[.85fr_1.15fr] lg:gap-20">

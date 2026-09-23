@@ -15,6 +15,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, Loader2, RefreshCw, TrendingUp, ChevronDown, ChevronUp, Plus, Trash2, Upload, Info, AlertTriangle, X, Briefcase, GraduationCap, FileText, User } from "lucide-react";
 import { useState as useLocalState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import ParentResourcesCard from "@/components/ParentResourcesCard";
 
 const STRIPE_PROGRAMS = [
   { id: "early-years-residency", name: "Early Years Residency (Ages 3–6)", type: "residency" },
@@ -446,6 +447,7 @@ export default function Apply() {
       inquiryType: form.inquiryType || undefined,
       message: form.message.trim() || undefined,
       referralName: form.referralName.trim() || undefined,
+      preferredLanguage: language,
       studentAge: studentAge ? Number(studentAge) : undefined,
       programId: selectedProgramId,
       entryPoint: "website",
@@ -1111,6 +1113,7 @@ export default function Apply() {
               )}
             </CardHeader>
             <CardContent>
+              <ParentResourcesCard compact className="mb-7" />
               <form id="application-form" onSubmit={handleSubmit} className="space-y-6">
 
                 {/* Returning Family Toggle */}

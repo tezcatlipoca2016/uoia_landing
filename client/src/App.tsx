@@ -48,6 +48,7 @@ import Merch from "./pages/Merch";
 import StaffGuard from "./components/StaffGuard";
 import BecaPionerosIA from "./pages/BecaPionerosIA";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
+import NewFamily from "./pages/NewFamily";
 
 function Router() {
   return (
@@ -59,6 +60,7 @@ function Router() {
       <Route path={"/apply"} component={Apply} />
       <Route path={"/admissions"} component={Apply} />
       <Route path={"/schedule-visit"} component={ScheduleVisit} />
+      <Route path={"/new-family"} component={NewFamily} />
       <Route path={"/admin/login"} component={AdminLogin} />
       <Route path={"/admin/setup"} component={AdminSetup} />
       <Route path={"/admin"}>
@@ -142,7 +144,7 @@ function App() {
   const isCampaignRoute = location.startsWith("/beca2026") || location.startsWith("/beca-pioneros-ia");
   // Google Translate rewrites text nodes in place. Keep high-interaction forms
   // native so an external DOM mutation cannot interrupt a parent submission.
-  const isSignupRoute = location.startsWith("/apply") || location.startsWith("/admissions");
+  const isSignupRoute = location.startsWith("/apply") || location.startsWith("/admissions") || location.startsWith("/schedule-visit");
 
   return (
     <ErrorBoundary>

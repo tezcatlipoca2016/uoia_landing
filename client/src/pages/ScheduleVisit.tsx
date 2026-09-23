@@ -10,6 +10,9 @@ import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Calendar, Clock, MapPin, Users, CheckCircle, Loader2, ArrowRight } from "lucide-react";
 import { useSearch } from "wouter";
+import { useLanguage } from "@/contexts/LanguageContext";
+import ParentResourcesCard from "@/components/ParentResourcesCard";
+import VisitExperienceSlideshow from "@/components/VisitExperienceSlideshow";
 
 const TIME_SLOTS = [
   "9:00 AM", "10:00 AM", "11:00 AM",
@@ -26,6 +29,8 @@ const VISIT_TYPES = [
 export default function ScheduleVisit() {
   const search = useSearch();
   const params = new URLSearchParams(search);
+  const { language } = useLanguage();
+  const isSpanish = language === "es";
 
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
@@ -57,14 +62,14 @@ export default function ScheduleVisit() {
       toast.error("Please fill in your name, email, and preferred date.");
       return;
     }
-    submitVisit.mutate(form);
+    submitVisit.mutate({ ...form, preferredLanguage: language });
   };
 
   const set = (field: string, value: string) => setForm(f => ({ ...f, [field]: value }));
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50">
+      <div className="notranslate min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50" translate="no" data-translation-safe-form="visit">
         <NavBar />
         <div className="flex items-center justify-center min-h-screen pt-20 px-4">
           <motion.div
@@ -75,9 +80,9 @@ export default function ScheduleVisit() {
             <div className="w-24 h-24 bg-gradient-to-br from-teal-400 to-emerald-500 rounded-full flex items-center justify-center shadow-2xl mx-auto mb-6">
               <CheckCircle className="w-14 h-14 text-white" />
             </div>
-            <h1 className="text-4xl font-black text-gray-900 mb-4">Visit Requested! 🎉</h1>
+            <h1 className="text-4xl font-black text-gray-900 mb-4">{isSpanish ? "¡Visita solicitada!" : "Visit Requested! 🎉"}</h1>
             <p className="text-lg text-gray-600 mb-8">
-              We'll confirm your campus visit within <strong>24 hours</strong> and send details to <strong>{form.email}</strong>.
+              {isSpanish ? "Confirmaremos tu visita al campus dentro de " : "We'll confirm your campus visit within "}<strong>24 hours</strong>{isSpanish ? " y enviaremos los detalles a " : " and send details to "}<strong>{form.email}</strong>.
             </p>
 
             <div className="bg-white rounded-2xl p-6 shadow-lg border border-teal-100 mb-8 text-left">
@@ -122,7 +127,7 @@ export default function ScheduleVisit() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50">
       <NavBar />
-      <div className="pt-24 pb-20 px-4">
+      <div className="notranslate pt-24 pb-20 px-4" translate="no" data-translation-safe-form="visit">
         <div className="max-w-3xl mx-auto">
 
           {/* Header */}
@@ -132,15 +137,25 @@ export default function ScheduleVisit() {
             className="text-center mb-12"
           >
             <div className="inline-flex items-center gap-2 bg-teal-100 text-teal-700 text-sm font-semibold px-4 py-2 rounded-full mb-4">
-              <Calendar className="w-4 h-4" /> Free Campus Visit
+              <Calendar className="w-4 h-4" /> {isSpanish ? "Visita al campus sin costo" : "Free Campus Visit"}
             </div>
             <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4">
-              Schedule a <span className="text-teal-600">Campus Visit</span>
+              {isSpanish ? <>Agenda una <span className="text-teal-600">visita al campus</span></> : <>Schedule a <span className="text-teal-600">Campus Visit</span></>}
             </h1>
             <p className="text-xl text-gray-600 max-w-xl mx-auto">
-              Come see Universal One in action. Meet our teachers, tour the campus, and let your child experience a day in our community — no commitment required.
+              {isSpanish ? "Ven a conocer Universal One en acción. Conoce a nuestros educadores, recorre el campus y permite que tu estudiante experimente un día en nuestra comunidad, sin compromiso." : "Come see Universal One in action. Meet our teachers, tour the campus, and let your child experience a day in our community — no commitment required."}
             </p>
           </motion.div>
+
+          <div className="mb-10 grid gap-6 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
+            <VisitExperienceSlideshow />
+            <div className="rounded-3xl border border-teal-100 bg-white p-6 shadow-sm sm:p-8">
+              <p className="text-xs font-black uppercase tracking-[.16em] text-teal-700">{isSpanish ? "Antes de venir" : "Before you visit"}</p>
+              <h2 className="mt-3 text-2xl font-black text-slate-950">{isSpanish ? "Llega con las preguntas que importan." : "Arrive with the questions that matter."}</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-600">{isSpanish ? "Descarga el media kit y la presentación antes de tu visita. Así podremos dedicar más tiempo a la historia y necesidades de tu estudiante." : "Download the media kit and presentation before your visit. That lets us spend more time on your student’s story and needs."}</p>
+              <a href="#family-resources" className="mt-5 inline-flex text-sm font-black text-teal-700 underline decoration-teal-300 decoration-2 underline-offset-4">{isSpanish ? "Ver recursos para familias" : "View family resources"}</a>
+            </div>
+          </div>
 
           {/* What to Expect */}
           <motion.div
@@ -162,6 +177,8 @@ export default function ScheduleVisit() {
               </div>
             ))}
           </motion.div>
+
+          <div id="family-resources" className="mb-10 scroll-mt-24"><ParentResourcesCard compact /></div>
 
           {/* Form */}
           <motion.form
