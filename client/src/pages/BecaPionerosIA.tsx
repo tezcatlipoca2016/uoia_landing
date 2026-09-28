@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
 import ParentResourcesCard from "@/components/ParentResourcesCard";
+import { BECA_2026_META_PIXEL_ID } from "@/components/MetaPixel";
 import {
   ArrowRight,
   BadgeCheck,
@@ -133,7 +134,7 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
   const [copiedReferralLink, setCopiedReferralLink] = useState(false);
   const submitLead = trpc.becaPioneros.submit.useMutation({
     onSuccess: ({ leadId }) => {
-      window.fbq?.("track", "Lead", { content_name: "Beca Pioneros en IA", status: "completed" });
+      window.fbq?.("trackSingle", BECA_2026_META_PIXEL_ID, "Lead", { content_name: "Beca Pioneros en IA", status: "completed" });
       setSubmittedLeadId(leadId ?? null);
       setSubmitted(true);
       setForm({ ...initialForm, referralName: campaignContext.referralName });

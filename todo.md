@@ -828,3 +828,9 @@
 - [x] Exclude all names, individual metrics, dates, avatars, faces, grades, and per-student achievement cards from the published results graphic
 - [x] Use full-image containment in the community slideshow, study-travel cards, athlete proof image, and Gap Year travel gallery/lightbox so people are not cropped out of frame
 - [x] Verify the cohort graphic in both desktop and mobile Gap Year layouts and update regression coverage
+
+## Sprint: Beca 2026 Meta Campaign Pixel
+- [x] Add supplied Meta Pixel `1717948249906917` exclusively to `/beca2026` and its existing campaign alias
+- [x] Initialize the campaign pixel through Meta's standard `fbevents.js` library and use `trackSingle` PageView so it does not receive visits after a family leaves the campaign page
+- [x] Send the `Lead` event to the campaign pixel only after a successful Beca Pioneros submission; retain the existing general public-site pixel separately
+- [x] Add regression coverage and verify the campaign page queues both pixel initializations and the campaign PageView without exposing form data

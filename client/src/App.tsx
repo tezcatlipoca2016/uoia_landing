@@ -38,7 +38,7 @@ import NewsletterPopup from "./components/NewsletterPopup";
 import CompanyChat from "./components/CompanyChat";
 import SiteTranslationBridge from "./components/SiteTranslationBridge";
 import TranslationDomGuard from "./components/TranslationDomGuard";
-import MetaPixel from "./components/MetaPixel";
+import MetaPixel, { BECA_2026_META_PIXEL_ID } from "./components/MetaPixel";
 import AdminLogin from "./pages/AdminLogin";
 import AdminSetup from "./pages/AdminSetup";
 import TrackSelection from "./pages/TrackSelection";
@@ -153,6 +153,7 @@ function App() {
             <TranslationDomGuard />
             <Toaster />
             {!isPrivateRoute && <MetaPixel />}
+            {!isPrivateRoute && isCampaignRoute && <MetaPixel pixelId={BECA_2026_META_PIXEL_ID} />}
             {!isPrivateRoute && !isCampaignRoute && !isSignupRoute && <><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
             <Router />
         </TooltipProvider>
