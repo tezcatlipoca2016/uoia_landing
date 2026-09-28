@@ -834,3 +834,16 @@
 - [x] Initialize the campaign pixel through Meta's standard `fbevents.js` library and use `trackSingle` PageView so it does not receive visits after a family leaves the campaign page
 - [x] Send the `Lead` event to the campaign pixel only after a successful Beca Pioneros submission; retain the existing general public-site pixel separately
 - [x] Add regression coverage and verify the campaign page queues both pixel initializations and the campaign PageView without exposing form data
+
+## Sprint: Beca 2026 Success Stories and WhatsApp Inquiries
+- [x] Add a conversion-focused success-story section with Violeta’s verified winner video and the academy’s official public recommendation and story sources
+- [x] Avoid invented family quotes, ratings, or claims; label the section as verifiable stories and link to original public sources
+- [x] Add a campaign-only floating WhatsApp action using the published Admissions line, a prefilled scholarship inquiry, and a campaign `Contact` tracking event without sending personal data to Meta
+- [ ] Verify desktop and mobile placement, link behavior, tracking event behavior, complete regression checks, and save a checkpoint
+
+## Sprint: Transferred Beca Parent Guide and Follow-up Path
+- [x] Review the supplied transfer archive and manually merge its compatible frontend content into the newer `/beca2026` implementation rather than overwriting current campaign, referral, pixel, or inquiry work
+- [x] Upload the supplied 16-page Spanish Parent Guide and preview cover to managed storage
+- [x] Add the guide-download action directly beneath the hero VSL and a dedicated parent-guide feature section
+- [x] Replace the prior lower process copy with three visual participation steps and a clearly conditional runner-up Saturday-program invitation, subject to eligibility and availability
+- [x] Verify transferred guide downloads, desktop/mobile layouts, campaign tracking, full regression suite, and save a checkpoint

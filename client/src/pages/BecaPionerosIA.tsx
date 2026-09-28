@@ -10,15 +10,21 @@ import { BECA_2026_META_PIXEL_ID } from "@/components/MetaPixel";
 import {
   ArrowRight,
   BadgeCheck,
+  BookOpen,
   Bot,
   BrainCircuit,
   Check,
   CheckCircle2,
+  ClipboardList,
   Clock3,
   Code2,
+  Download,
+  ExternalLink,
+  FileText,
   Globe,
   GraduationCap,
   Loader2,
+  MessageCircle,
   Mic2,
   Palette,
   Rocket,
@@ -41,6 +47,9 @@ const MEDIA = {
   campus: "/manus-storage/WhatsAppImage2026-09-02at2.58.08PM_c28ad0e3.jpeg",
   director: "/manus-storage/WhatsAppImage2026-09-02at2.50.11PM(1)_27d8680c.jpeg",
 };
+
+const PARENT_GUIDE_PDF = "/manus-storage/Guia-para-Padres-Universal-One_9650fee7.pdf";
+const PARENT_GUIDE_COVER = "/manus-storage/guia-padres-portada_4823f312.webp";
 
 type FormData = {
   parentName: string;
@@ -375,6 +384,108 @@ function VioletaWinnerStory({ onParticipate }: { onParticipate: () => void }) {
   );
 }
 
+function SuccessStories({ onWatchWinner }: { onWatchWinner: () => void }) {
+  return (
+    <section className="relative overflow-hidden bg-[#f1f7f0] py-20 sm:py-28">
+      <div aria-hidden="true" className="absolute -right-20 top-8 h-72 w-72 rounded-full bg-lime-300/30 blur-3xl" />
+      <div className="container relative z-10">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">Historias que puedes comprobar</p>
+          <h2 className="mt-4 font-serif text-5xl font-semibold leading-[.95] tracking-[-.04em] text-slate-950 sm:text-6xl">Antes de decidir,<br /><span className="italic text-emerald-700">mira historias reales.</span></h2>
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-600">Una beca no promete un resultado para cada familia. Por eso compartimos una historia de ganadora publicada y los espacios oficiales donde puedes conocer más experiencias de nuestra comunidad.</p>
+        </div>
+        <div className="mt-12 grid gap-5 lg:grid-cols-3">
+          <article className="flex min-h-[300px] flex-col rounded-[28px] border border-emerald-200 bg-white p-7 shadow-[0_18px_50px_rgba(5,80,60,.10)]">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-lime-300 text-slate-950"><BadgeCheck className="h-6 w-6" /></span>
+            <p className="mt-7 text-xs font-black uppercase tracking-[.15em] text-emerald-700">Ganadora anterior</p>
+            <h3 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-slate-950">La historia de Violeta</h3>
+            <p className="mt-3 text-sm leading-6 text-slate-600">Conoce en video a una ganadora de la convocatoria anterior y escucha su historia directamente.</p>
+            <button onClick={onWatchWinner} className="mt-auto inline-flex items-center gap-2 pt-7 text-sm font-black text-emerald-800 underline decoration-lime-400 decoration-4 underline-offset-4 hover:text-emerald-950">Ver historia de Violeta <ArrowRight className="h-4 w-4" /></button>
+          </article>
+          <article className="flex min-h-[300px] flex-col rounded-[28px] border border-slate-950/10 bg-slate-950 p-7 text-white shadow-[0_18px_50px_rgba(2,20,35,.16)]">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-lime-300"><Users className="h-6 w-6" /></span>
+            <p className="mt-7 text-xs font-black uppercase tracking-[.15em] text-lime-300">Voces de familias</p>
+            <h3 className="mt-3 font-serif text-3xl font-semibold tracking-tight">Recomendaciones públicas</h3>
+            <p className="mt-3 text-sm leading-6 text-white/65">Consulta las recomendaciones que las familias han compartido públicamente en el perfil oficial de Universal One.</p>
+            <a href="https://www.facebook.com/universaloneacademy/reviews" target="_blank" rel="noreferrer" className="mt-auto inline-flex items-center gap-2 pt-7 text-sm font-black text-white underline decoration-lime-300 decoration-4 underline-offset-4 hover:text-lime-200">Leer recomendaciones <ExternalLink className="h-4 w-4" /></a>
+          </article>
+          <article className="flex min-h-[300px] flex-col rounded-[28px] border border-slate-950/10 bg-white p-7 shadow-[0_18px_50px_rgba(2,20,35,.07)]">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-100 text-emerald-800"><Sparkles className="h-6 w-6" /></span>
+            <p className="mt-7 text-xs font-black uppercase tracking-[.15em] text-emerald-700">Comunidad UOIA</p>
+            <h3 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-slate-950">Mira el día a día</h3>
+            <p className="mt-3 text-sm leading-6 text-slate-600">Explora historias, proyectos y momentos de aprendizaje compartidos desde el canal oficial de la academia.</p>
+            <a href="https://www.youtube.com/@universalonemerida" target="_blank" rel="noreferrer" className="mt-auto inline-flex items-center gap-2 pt-7 text-sm font-black text-emerald-800 underline decoration-lime-400 decoration-4 underline-offset-4 hover:text-emerald-950">Explorar historias UOIA <ExternalLink className="h-4 w-4" /></a>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ParentGuideFeature() {
+  return (
+    <section id="guia-padres" className="bg-white py-14 sm:py-20">
+      <div className="container">
+        <div className="grid overflow-hidden rounded-[32px] border border-slate-950/10 bg-[#faf9f3] shadow-[0_24px_70px_rgba(6,29,46,.12)] lg:grid-cols-[1.08fr_.92fr]">
+          <div className="relative flex items-center bg-[#edf5f8] p-5 sm:p-9 lg:p-12">
+            <div className="absolute left-6 top-6 z-10 inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-[10px] font-black uppercase tracking-[.14em] text-slate-950 shadow-sm backdrop-blur">
+              <FileText className="h-4 w-4 text-emerald-700" /> PDF en español · 16 páginas
+            </div>
+            <div className="w-full overflow-hidden rounded-[18px] border border-slate-950/10 bg-white shadow-[0_24px_60px_rgba(6,29,46,.18)]">
+              <img src={PARENT_GUIDE_COVER} alt="Portada de la Guía para Padres de Universal One International Academy" className="aspect-video w-full object-cover" loading="lazy" />
+            </div>
+          </div>
+          <div className="relative overflow-hidden bg-slate-950 p-7 text-white sm:p-10 lg:p-12">
+            <div aria-hidden="true" className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-lime-300/10 blur-3xl" />
+            <div className="relative z-10">
+              <p className="text-xs font-black uppercase tracking-[.18em] text-lime-300">Recurso gratuito para padres</p>
+              <h2 className="mt-4 font-serif text-4xl font-semibold leading-[.98] tracking-[-.04em] sm:text-5xl">Conoce el modelo antes de tomar una decisión.</h2>
+              <p className="mt-5 text-base leading-7 text-white/65">Descarga la guía completa y descubre cómo Universal One combina aprendizaje adaptativo, IA, programación, idiomas y desarrollo integral en una experiencia de alto impacto.</p>
+              <div className="mt-7 space-y-3 text-sm font-semibold text-white/80">
+                {[
+                  "Por qué la educación tradicional ya no prepara para el futuro",
+                  "Cómo funciona el motor de aprendizaje de 2 horas",
+                  "Qué habilidades, resultados y experiencias desarrolla el programa",
+                ].map(item => <div key={item} className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-lime-300" /><span>{item}</span></div>)}
+              </div>
+              <a href={PARENT_GUIDE_PDF} download="Guia-para-Padres-Universal-One.pdf" data-umami-event="descargar-guia-padres-seccion" className="mt-8 inline-flex h-14 w-full items-center justify-center gap-3 rounded-full bg-lime-300 px-7 text-base font-black text-slate-950 shadow-[0_14px_40px_rgba(190,242,100,.18)] transition-transform hover:bg-lime-200 active:scale-[.97] sm:w-auto">
+                <Download className="h-5 w-5" /> Descargar la guía gratuita
+              </a>
+              <p className="mt-3 text-xs font-semibold text-white/40">PDF en español · descarga inmediata · sin costo</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function BecaWhatsAppButton() {
+  const whatsappUrl = "https://wa.me/529901014135?text=Hola%2C%20quiero%20hacer%20una%20pregunta%20sobre%20la%20Beca%20Pioneros%20en%20IA%202026.";
+
+  const trackWhatsAppInquiry = () => {
+    window.fbq?.("trackSingle", BECA_2026_META_PIXEL_ID, "Contact", {
+      content_name: "Beca Pioneros en IA",
+      channel: "WhatsApp",
+    });
+  };
+
+  return (
+    <a
+      href={whatsappUrl}
+      target="_blank"
+      rel="noreferrer"
+      onClick={trackWhatsAppInquiry}
+      aria-label="Hablar por WhatsApp con Admisiones sobre la Beca Pioneros en IA"
+      className="fixed bottom-20 right-4 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-[#25D366] px-4 text-sm font-black text-white shadow-[0_16px_45px_rgba(37,211,102,.34)] transition-transform hover:bg-[#20bd5b] active:scale-[.97] sm:bottom-6 sm:right-6 sm:px-5"
+    >
+      <MessageCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
+      <span className="hidden sm:inline">¿Preguntas? Escríbenos</span>
+      <span className="sm:hidden">WhatsApp</span>
+    </a>
+  );
+}
+
 export default function BecaPionerosIA() {
   useEffect(() => {
     const previousTitle = document.title;
@@ -383,6 +494,7 @@ export default function BecaPionerosIA() {
   }, []);
 
   const scrollToForm = () => document.getElementById("solicitud")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const scrollToWinner = () => document.getElementById("historia-violeta")?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   return (
     <div id="top" className="min-h-screen overflow-x-hidden bg-[#faf9f3] text-slate-950">
@@ -442,6 +554,9 @@ export default function BecaPionerosIA() {
               <button onClick={scrollToForm} className="mt-4 inline-flex h-14 w-full items-center justify-center gap-3 rounded-full bg-lime-300 px-6 text-base font-black text-slate-950 shadow-[0_14px_40px_rgba(190,242,100,.24)] transition-transform hover:bg-lime-200 active:scale-[.97]">
                 Solicitar evaluación ahora <ArrowRight className="h-5 w-5" />
               </button>
+              <a href={PARENT_GUIDE_PDF} download="Guia-para-Padres-Universal-One.pdf" data-umami-event="descargar-guia-padres-hero" className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[.08] px-6 text-sm font-black text-white transition-colors hover:bg-white/[.14] active:scale-[.97]">
+                <Download className="h-4 w-4 text-lime-300" /> Descargar guía gratuita (PDF)
+              </a>
             </div>
           </div>
           <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#faf9f3] to-transparent" />
@@ -464,7 +579,11 @@ export default function BecaPionerosIA() {
           </div>
         </section>
 
-        <VioletaWinnerStory onParticipate={scrollToForm} />
+        <div id="historia-violeta"><VioletaWinnerStory onParticipate={scrollToForm} /></div>
+
+        <SuccessStories onWatchWinner={scrollToWinner} />
+
+        <ParentGuideFeature />
 
         <section className="bg-white py-12 sm:py-16">
           <div className="container max-w-5xl"><ParentResourcesCard compact /></div>
@@ -564,19 +683,38 @@ export default function BecaPionerosIA() {
 
         <section className="relative overflow-hidden bg-slate-950 py-20 text-white sm:py-28">
           <div className="absolute inset-0 opacity-[.12] [background-image:linear-gradient(rgba(255,255,255,.18)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.18)_1px,transparent_1px)] [background-size:52px_52px]" />
-          <div className="container relative z-10 grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[.18em] text-lime-300">El siguiente paso es simple</p>
-              <h2 className="mt-4 font-serif text-5xl font-semibold leading-[.95] tracking-[-.04em] sm:text-6xl">Una evaluación para empezar <span className="italic text-lime-300">con claridad.</span></h2>
-              <div className="mt-10 space-y-7">
-                {[
-                  ["01", "Solicita una evaluación", "Comparte el nivel actual, los intereses y el desafío principal de tu estudiante."],
-                  ["02", "Conversación individual con Admisiones", "Conocemos sus fortalezas y conversamos sobre una ruta de aprendizaje que tenga sentido para su familia."],
-                  ["03", "Define el siguiente paso", "Recibe una orientación clara sobre opciones de admisión y, si aplica, el proceso de la Beca Pioneros en IA."],
-                ].map(([number, title, text]) => <div key={number} className="flex gap-5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-lime-300/40 text-xs font-black text-lime-300">{number}</span><div><h3 className="font-bold text-white">{title}</h3><p className="mt-1 text-sm leading-6 text-white/55">{text}</p></div></div>)}
+          <div className="container relative z-10">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="text-xs font-black uppercase tracking-[.18em] text-lime-300">Así funciona la convocatoria</p>
+              <h2 className="mt-4 font-serif text-5xl font-semibold leading-[.95] tracking-[-.04em] sm:text-6xl">Tres pasos para participar y <span className="italic text-lime-300">seguir informado.</span></h2>
+              <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-white/60">Completa tu perfil, conoce el programa y mantente atento al mensaje oficial de Admisiones.</p>
+            </div>
+            <div className="mt-12 grid gap-4 lg:grid-cols-3">
+              {[
+                [ClipboardList, "01", "Llena el formulario", "Completa el perfil familiar con los datos de tu estudiante. Toma menos de 5 minutos y no tiene costo."],
+                [BookOpen, "02", "Conoce el programa", "Explora esta página y descarga la guía y media kit para entender el modelo, las materias y la experiencia de Universal One."],
+                [MessageCircle, "03", "Espera el mensaje de WhatsApp", "El equipo de Admisiones compartirá los siguientes pasos y la información oficial de la convocatoria."],
+              ].map(([Icon, number, title, text]) => (
+                <article key={String(number)} className="relative overflow-hidden rounded-[26px] border border-white/12 bg-white/[.06] p-6 backdrop-blur-sm sm:p-8">
+                  <div className="flex items-center justify-between"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-lime-300 text-slate-950"><Icon className="h-6 w-6" /></span><span className="font-serif text-4xl font-semibold text-white/15">{String(number)}</span></div>
+                  <h3 className="mt-7 text-xl font-black text-white">{String(title)}</h3>
+                  <p className="mt-3 text-sm leading-6 text-white/55">{String(text)}</p>
+                  {number === "02" && <a href={PARENT_GUIDE_PDF} download="Guia-para-Padres-Universal-One.pdf" data-umami-event="descargar-guia-padres-pasos" className="mt-6 inline-flex items-center gap-2 text-sm font-black text-lime-300 underline decoration-lime-300/40 underline-offset-4"><Download className="h-4 w-4" /> Descargar guía ahora</a>}
+                </article>
+              ))}
+            </div>
+            <div className="mt-6 overflow-hidden rounded-[28px] bg-lime-300 text-slate-950 lg:grid lg:grid-cols-[.72fr_1.28fr]">
+              <div className="p-7 sm:p-10 lg:p-12">
+                <p className="text-[10px] font-black uppercase tracking-[.18em] text-emerald-900">Una oportunidad adicional</p>
+                <h3 className="mt-4 font-serif text-4xl font-semibold leading-none tracking-[-.04em] sm:text-5xl">Oferta de segundo lugar para clases sabatinas.</h3>
+                <p className="mt-5 text-sm font-semibold leading-6 text-slate-950/65">Las familias no seleccionadas para la beca principal pueden recibir una invitación para calificar a una oferta de beca parcial en el programa sabatino de nivelación y aceleración.</p>
+              </div>
+              <div className="bg-white p-7 sm:p-10 lg:p-12">
+                <div className="flex items-start gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-950 text-lime-300"><Clock3 className="h-6 w-6" /></span><div><p className="text-lg font-black text-slate-950">2 horas cada sábado</p><p className="mt-1 text-sm leading-6 text-slate-600">Acompañamiento para recuperar bases, ponerse al día y avanzar en materias troncales y habilidades del futuro.</p></div></div>
+                <div className="mt-7 flex flex-wrap gap-2">{["Materias troncales", "Herramientas de IA", "Inglés", "Programación", "Diseño de videojuegos", "Arte", "Ciencias", "Edición de video"].map(item => <span key={item} className="rounded-full bg-[#faf9f3] px-3 py-2 text-xs font-bold text-slate-950">{item}</span>)}</div>
+                <p className="mt-6 text-[10px] font-semibold leading-5 text-slate-400">La oferta de segundo lugar está sujeta a elegibilidad, disponibilidad, modalidad y bases comunicadas por Admisiones.</p>
               </div>
             </div>
-            <blockquote className="relative rounded-[30px] border border-white/15 bg-white/[.06] p-8 backdrop-blur-sm sm:p-12"><span className="font-serif text-7xl leading-none text-lime-300">“</span><p className="-mt-4 font-serif text-3xl font-medium leading-tight sm:text-4xl">Cada estudiante merece una experiencia escolar que reconozca sus fortalezas, sus intereses y su ritmo.</p><p className="mt-6 text-sm font-bold uppercase tracking-[.18em] text-white/40">Universal One International Academy</p></blockquote>
           </div>
         </section>
 
@@ -608,6 +746,7 @@ export default function BecaPionerosIA() {
           <p className="text-[10px] leading-4 text-slate-400 sm:col-span-2">La beca está sujeta a elegibilidad, proceso de selección y bases oficiales. Cubre exclusivamente la colegiatura indicada durante 10 meses académicos. La solicitud no garantiza la obtención de la beca.</p>
         </div>
       </footer>
+      <BecaWhatsAppButton />
       <button onClick={scrollToForm} className="fixed bottom-4 left-4 right-4 z-40 flex h-14 items-center justify-center gap-2 rounded-full bg-lime-300 text-sm font-black text-slate-950 shadow-[0_16px_50px_rgba(2,20,35,.35)] transition-transform hover:bg-lime-200 active:scale-[.97] sm:hidden">Solicitar beca <ArrowRight className="h-5 w-5" /></button>
     </div>
   );

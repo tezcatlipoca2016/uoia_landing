@@ -58,6 +58,41 @@ describe("Beca Pioneros campaign media", () => {
     expect(pageSource).toContain("shadow-[0_30px_90px_rgba(190,242,100,.13)]");
   });
 
+  it("adds only verifiable success-story sources rather than invented family reviews", () => {
+    expect(pageSource).toContain("Historias que puedes comprobar");
+    expect(pageSource).toContain("La historia de Violeta");
+    expect(pageSource).toContain("https://www.facebook.com/universaloneacademy/reviews");
+    expect(pageSource).toContain("https://www.youtube.com/@universalonemerida");
+    expect(pageSource).toContain("Una beca no promete un resultado para cada familia.");
+    expect(pageSource).not.toMatch(/Sarah J\.|Michael T\.|★★★★★/);
+  });
+
+  it("provides a campaign-only WhatsApp inquiry action with a prefilled parent message", () => {
+    expect(pageSource).toContain("https://wa.me/529901014135?");
+    expect(pageSource).toContain("Beca%20Pioneros%20en%20IA%202026");
+    expect(pageSource).toContain('"Contact"');
+    expect(pageSource).toContain('channel: "WhatsApp"');
+    expect(pageSource).toContain("¿Preguntas? Escríbenos");
+    expect(pageSource).toContain("bottom-20 right-4");
+  });
+
+  it("integrates the transferred Spanish parent guide below the VSL and in a dedicated education feature", () => {
+    expect(pageSource).toContain('PARENT_GUIDE_PDF = "/manus-storage/Guia-para-Padres-Universal-One_9650fee7.pdf"');
+    expect(pageSource).toContain('PARENT_GUIDE_COVER = "/manus-storage/guia-padres-portada_4823f312.webp"');
+    expect(pageSource).toContain("descargar-guia-padres-hero");
+    expect(pageSource).toContain("Recurso gratuito para padres");
+    expect(pageSource).toContain("PDF en español · 16 páginas");
+    expect(pageSource).toContain("<ParentGuideFeature />");
+  });
+
+  it("explains the transferred three-step path and conditional Saturday runner-up offer", () => {
+    expect(pageSource).toContain("Tres pasos para participar y");
+    expect(pageSource).toContain("Espera el mensaje de WhatsApp");
+    expect(pageSource).toContain("Oferta de segundo lugar para clases sabatinas.");
+    expect(pageSource).toContain("pueden recibir una invitación para calificar");
+    expect(pageSource).toContain("La oferta de segundo lugar está sujeta a elegibilidad");
+  });
+
   it("uses the supplied authentic campus images in the campaign credibility gallery", () => {
     expect(pageSource).toContain("Un campus donde las ideas se ponen en práctica.");
     expect(pageSource).toContain("WhatsAppImage2026-07-16at4.59.48PM_c3854686.jpeg");
