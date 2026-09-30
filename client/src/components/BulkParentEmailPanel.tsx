@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Mail, Send, Users, CheckCircle2, AlertCircle, Copy, Search, Clock3, RefreshCw } from "lucide-react";
+import { Mail, Send, Users, CheckCircle2, AlertCircle, Copy, Search, Clock3, RefreshCw, Paperclip } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { RichTextEditor } from "@/components/RichTextEditor";
+import { EmailAttachmentPicker, type EmailAttachment } from "@/components/EmailAttachmentPicker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -122,6 +123,7 @@ export default function BulkParentEmailPanel() {
   const [pastedContacts, setPastedContacts] = useState("");
   const [subject, setSubject] = useState(REGISTRATION_SUBJECT);
   const [body, setBody] = useState(REGISTRATION_MESSAGE);
+  const [attachments, setAttachments] = useState<EmailAttachment[]>([]);
   const [selectedTemplateId, setSelectedTemplateId] = useState("default");
   const [showConfirm, setShowConfirm] = useState(false);
   const [lastResult, setLastResult] = useState<{ sent: number; failed: number; total: number; failures: Array<{ email: string; error: string }> } | null>(null);
@@ -202,6 +204,7 @@ export default function BulkParentEmailPanel() {
     onSuccess: result => {
       setLastResult(result);
       setShowConfirm(false);
+      setAttachments([]);
       if (result.failed > 0) {
         toast.warning(`${result.sent} sent; ${result.failed} could not be sent. Review the delivery summary before retrying.`);
       } else {
@@ -281,6 +284,7 @@ export default function BulkParentEmailPanel() {
       body,
       templateId: selectedTemplateId !== "default" ? Number(selectedTemplateId) : undefined,
       templateName: selectedTemplateId !== "default" ? templates?.find(item => String(item.id) === selectedTemplateId)?.name : "2026–2027 registration update",
+      attachments: attachments.length > 0 ? attachments : undefined,
       confirmRecipientCount: recipients.length,
       confirmSend: true,
     });
@@ -409,12 +413,18 @@ export default function BulkParentEmailPanel() {
                 <Label className="mb-1.5 block text-sm text-white/75">Message</Label>
                 <RichTextEditor value={body} onChange={setBody} minHeight="300px" placeholder="Write the message parents should receive…" />
               </div>
+              <EmailAttachmentPicker
+                attachments={attachments}
+                onChange={setAttachments}
+                disabled={sendMutation.isPending}
+              />
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
                 <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-white"><Copy className="h-4 w-4 text-teal-300" /> Delivery safeguards</div>
                 <ul className="space-y-1 text-sm leading-relaxed text-white/60">
                   <li>Each parent receives a separate email; other families’ addresses are never placed in To, CC, or BCC.</li>
                   <li>Duplicate email addresses are sent only once in this action.</li>
                   <li>A staff-only delivery record is saved for each attempted email, including failures.</li>
+                  {attachments.length > 0 && <li>{attachments.length} selected attachment{attachments.length === 1 ? "" : "s"} will be included in each individual parent email.</li>}
                 </ul>
               </div>
               {lastResult && (
@@ -504,6 +514,7 @@ export default function BulkParentEmailPanel() {
                           <td className="px-4 py-3">
                             <div className="max-w-[280px] truncate font-medium text-white/85" title={log.subject}>{log.subject}</div>
                             <div className="mt-0.5 max-w-[280px] truncate text-xs text-white/45" title={log.templateName || "Bulk parent email"}>{log.templateName?.replace(/^Bulk parent: /, "") || "Bulk parent email"}</div>
+                            {log.attachments && <div className="mt-1 flex items-center gap-1 text-xs text-white/45"><Paperclip className="h-3 w-3" /> Attachment metadata recorded</div>}
                           </td>
                           <td className="px-4 py-3 text-white/65">{log.sentBy}</td>
                           <td className="px-4 py-3 whitespace-nowrap text-xs text-white/55">{new Date(log.sentAt).toLocaleString()}</td>
@@ -527,6 +538,7 @@ export default function BulkParentEmailPanel() {
           <div className="space-y-4 rounded-xl border border-white/10 bg-white/5 p-4">
             <div><div className="text-xs uppercase tracking-wider text-white/40">Subject</div><div className="mt-1 font-medium text-white">{subject}</div></div>
             <div><div className="text-xs uppercase tracking-wider text-white/40">Recipients</div><div className="mt-1 text-sm text-white/75">{recipients.slice(0, 6).map(recipient => recipient.email).join(", ")}{recipients.length > 6 ? ` and ${recipients.length - 6} more` : ""}</div></div>
+            {attachments.length > 0 && <div><div className="text-xs uppercase tracking-wider text-white/40">Attachments</div><div className="mt-1 text-sm text-white/75">{attachments.map(attachment => attachment.fileName).join(", ")}</div></div>}
             <div><div className="mb-2 text-xs uppercase tracking-wider text-white/40">Message preview</div><div className="prose prose-invert prose-sm max-w-none rounded-lg bg-black/15 p-3 text-white/75" dangerouslySetInnerHTML={{ __html: personalize(body, recipients[0]) }} /></div>
           </div>
           <AlertDialogFooter>

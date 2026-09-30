@@ -6,7 +6,7 @@ import { cmsRouter } from "./cmsRouter";
 import { z } from "zod";
 import { getDb } from "./db";
 import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts, staffApplications, adminGoogleAccounts, emailTemplates, emailLogs, parentContacts, trackSelections } from "../drizzle/schema";
-import { sendEmail, buildHtmlEmail } from "./emailService";
+import { sendEmail, buildHtmlEmail, type EmailAttachment } from "./emailService";
 import { eq, desc, and, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
@@ -21,6 +21,7 @@ import { invokeLLM } from "./_core/llm";
 import { COMPANY_CHAT_SYSTEM_PROMPT } from "./companyKnowledge";
 import { getChatLanguageInstruction } from "@shared/chatLanguage";
 import { sendFamilyResourcesEmail } from "./admissionsFamilyResources";
+import { storageGetSignedUrl } from "./storage";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -87,6 +88,79 @@ export const admissionsSubmitInput = z.object({
 });
 
 const MAX_BULK_EMAIL_RECIPIENTS = 200;
+const MAX_EMAIL_ATTACHMENTS = 3;
+const MAX_EMAIL_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const MAX_EMAIL_ATTACHMENT_TOTAL_BYTES = 25 * 1024 * 1024;
+const STAFF_EMAIL_ATTACHMENT_PREFIX = "staff-email-attachments/";
+
+export const emailAttachmentInput = z.object({
+  key: z.string().trim().min(1).max(500),
+  fileName: z.string().trim().min(1).max(140),
+  mimeType: z.enum([
+    "application/pdf",
+    "image/jpeg",
+    "image/png",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.ms-excel",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "application/vnd.ms-powerpoint",
+  ]),
+  sizeBytes: z.number().int().positive().max(MAX_EMAIL_ATTACHMENT_BYTES),
+}).superRefine((attachment, ctx) => {
+  if (!attachment.key.startsWith(STAFF_EMAIL_ATTACHMENT_PREFIX)) {
+    ctx.addIssue({ code: "custom", path: ["key"], message: "Only staff-uploaded attachments can be sent." });
+  }
+});
+
+type EmailAttachmentReference = z.infer<typeof emailAttachmentInput>;
+
+function normalizeEmailAttachments(attachments: EmailAttachmentReference[] = []) {
+  const unique = Array.from(new Map(attachments.map(attachment => [attachment.key, attachment])).values());
+  if (unique.length > MAX_EMAIL_ATTACHMENTS) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "A parent email can include up to three attachments." });
+  }
+  const totalBytes = unique.reduce((sum, attachment) => sum + attachment.sizeBytes, 0);
+  if (totalBytes > MAX_EMAIL_ATTACHMENT_TOTAL_BYTES) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "The combined attachment size must stay under 25 MB." });
+  }
+  return unique;
+}
+
+async function prepareEmailAttachments(references: EmailAttachmentReference[] = []): Promise<EmailAttachment[]> {
+  const attachments = normalizeEmailAttachments(references);
+  const prepared: EmailAttachment[] = [];
+  let totalBytes = 0;
+
+  for (const attachment of attachments) {
+    if (!attachment.key.startsWith(STAFF_EMAIL_ATTACHMENT_PREFIX)) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "Only staff-uploaded attachments can be sent." });
+    }
+    const signedUrl = await storageGetSignedUrl(attachment.key);
+    const response = await fetch(signedUrl);
+    if (!response.ok) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: `The attachment “${attachment.fileName}” is no longer available. Upload it again before sending.` });
+    }
+    const content = Buffer.from(await response.arrayBuffer());
+    if (content.length === 0 || content.length > MAX_EMAIL_ATTACHMENT_BYTES) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: `The attachment “${attachment.fileName}” exceeds the allowed size.` });
+    }
+    totalBytes += content.length;
+    if (totalBytes > MAX_EMAIL_ATTACHMENT_TOTAL_BYTES) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "The combined attachment size must stay under 25 MB." });
+    }
+    prepared.push({ fileName: attachment.fileName, mimeType: attachment.mimeType, content });
+  }
+  return prepared;
+}
+
+function attachmentAuditMetadata(attachments: EmailAttachmentReference[] = []) {
+  const normalized = normalizeEmailAttachments(attachments);
+  return normalized.length > 0
+    ? JSON.stringify(normalized.map(({ fileName, mimeType, sizeBytes }) => ({ fileName, mimeType, sizeBytes })))
+    : null;
+}
 
 export const bulkParentEmailRecipientInput = z.object({
   source: z.enum(["application", "contact", "paste"]),
@@ -110,6 +184,7 @@ export const bulkParentEmailInput = z.object({
   body: z.string().trim().min(1).max(50_000),
   templateId: z.number().int().positive().optional(),
   templateName: z.string().trim().max(128).optional(),
+  attachments: z.array(emailAttachmentInput).max(MAX_EMAIL_ATTACHMENTS).optional(),
   confirmRecipientCount: z.number().int().min(1).max(MAX_BULK_EMAIL_RECIPIENTS),
   confirmSend: z.literal(true),
 }).superRefine((input, ctx) => {
@@ -1685,6 +1760,7 @@ export const appRouter = router({
           toName: emailLogs.toName,
           subject: emailLogs.subject,
           templateName: emailLogs.templateName,
+          attachments: emailLogs.attachments,
           sentBy: emailLogs.sentBy,
           status: emailLogs.status,
           errorMessage: emailLogs.errorMessage,
@@ -1778,6 +1854,9 @@ export const appRouter = router({
       if (recipients.length === 0) throw new TRPCError({ code: "BAD_REQUEST", message: "Select at least one recipient with a valid email address." });
       if (recipients.length > MAX_BULK_EMAIL_RECIPIENTS) throw new TRPCError({ code: "BAD_REQUEST", message: `A single send is limited to ${MAX_BULK_EMAIL_RECIPIENTS} parents.` });
 
+      const attachmentReferences = normalizeEmailAttachments(input.attachments ?? []);
+      const attachments = await prepareEmailAttachments(attachmentReferences);
+      const attachmentMetadata = attachmentAuditMetadata(attachmentReferences);
       const sentBy = (payload.name as string) ?? (payload.email as string) ?? "staff";
       const templateName = `Bulk parent: ${(input.templateName ?? "Parent email").slice(0, 114)}`;
       const failures: Array<{ email: string; error: string }> = [];
@@ -1791,6 +1870,7 @@ export const appRouter = router({
           toName: recipient.parentName,
           subject: personalizedSubject,
           html: buildHtmlEmail(personalizedBody, personalizedSubject),
+          attachments: attachments.length > 0 ? attachments : undefined,
         });
         await db.insert(emailLogs).values({
           toEmail: recipient.email,
@@ -1799,6 +1879,7 @@ export const appRouter = router({
           body: personalizedBody,
           templateId: input.templateId ?? null,
           templateName,
+          attachments: attachmentMetadata,
           applicationId: recipient.applicationId ?? null,
           sentBy,
           status: result.success ? "sent" : "failed",
@@ -1823,6 +1904,7 @@ export const appRouter = router({
       body: z.string().min(1),
       templateId: z.number().optional(),
       templateName: z.string().optional(),
+      attachments: z.array(emailAttachmentInput).max(MAX_EMAIL_ATTACHMENTS).optional(),
       applicationId: z.number().optional(),
       staffAppId: z.number().optional(),
     })).mutation(async ({ input, ctx }) => {
@@ -1833,6 +1915,9 @@ export const appRouter = router({
       const sentBy = (payload.name as string) ?? (payload.email as string) ?? "admin";
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const attachmentReferences = normalizeEmailAttachments(input.attachments ?? []);
+      const attachments = await prepareEmailAttachments(attachmentReferences);
+      const attachmentMetadata = attachmentAuditMetadata(attachmentReferences);
       const html = buildHtmlEmail(input.body, input.subject);
       const result = await sendEmail({
         to: input.toEmail,
@@ -1841,6 +1926,7 @@ export const appRouter = router({
         bcc: input.bcc,
         subject: input.subject,
         html,
+        attachments: attachments.length > 0 ? attachments : undefined,
       });
       await db.insert(emailLogs).values({
         toEmail: input.toEmail,
@@ -1851,6 +1937,7 @@ export const appRouter = router({
         body: input.body,
         templateId: input.templateId ?? null,
         templateName: input.templateName ?? null,
+        attachments: attachmentMetadata,
         applicationId: input.applicationId ?? null,
         staffAppId: input.staffAppId ?? null,
         sentBy,

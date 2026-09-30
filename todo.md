@@ -853,3 +853,17 @@
 - [x] Lighten dashboard cards, CRM records, parent email composer, inputs, tables, statuses, and Rich Text Editor surfaces; retain clear color treatment for important actions and statuses
 - [x] Lighten staff sign-in, protected loading, confirmation dialogs, and notification modals so the full administration journey is readable
 - [x] Add scoped-theme regression tests; validate desktop and mobile staff sign-in, 163/163 tests, TypeScript, production build, and diff hygiene
+
+## Sprint: Staff Parent Email Attachments
+- [x] Add staff-session-protected upload support for PDF, Office, JPG, and PNG email attachments using managed storage only
+- [x] Allow attachments in both individual application replies and selected-parent bulk emails, with final review before send
+- [x] Enforce a maximum of three files, 10 MB per file, and 25 MB combined; re-fetch attachments server-side before delivery and retain only metadata in the email log
+- [x] Add the attachment metadata database migration and targeted security/regression coverage
+- [x] Verify the staff upload endpoint rejects unauthenticated requests, validate individual and bulk attachment UI paths through regression coverage, run the full suite, and save a checkpoint
+
+## Sprint: Homepage Academic Evidence Priority
+- [x] Re-rank the homepage so annual academic evidence and the current monthly evidence board follow the hero before travel, media, programs, merchandise, or lifestyle content
+- [x] Strengthen the annual 2025–2026 aggregate academic evidence section around the focused two-hour model, recorded practice, accuracy, minutes, lessons, and language signals
+- [x] Replace the small first-week proof with a more prominent September evidence board that explains what families can review and reserves a verified-only monthly reporting cadence
+- [x] Keep student data aggregate-only: no names, rosters, grades, or individual outcomes are displayed publicly
+- [x] Verify desktop/mobile hierarchy, full regression suite, and save a checkpoint

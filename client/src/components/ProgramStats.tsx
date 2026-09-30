@@ -6,33 +6,38 @@ type ProgramStatsProps = {
   compact?: boolean;
 };
 
-const subjectAreas = [
+const subjectAreasEnglish = [
   "Mathematics", "Science", "Reading", "Writing", "Languages", "Computer Science", "Arts", "Athletics",
+];
+
+const subjectAreasSpanish = [
+  "Matemáticas", "Ciencias", "Lectura", "Escritura", "Idiomas", "Ciencias de la Computación", "Artes", "Atletismo",
 ];
 
 export default function ProgramStats({ compact = false }: ProgramStatsProps) {
   const { language } = useLanguage();
   const isSpanish = language === "es";
+  const subjectAreas = isSpanish ? subjectAreasSpanish : subjectAreasEnglish;
   const copy = isSpanish
     ? {
-        eyebrow: "Dos horas enfocadas · resultados visibles",
-        title: "Dos horas de enfoque. Resultados que puedes revisar.",
-        body: "La Academia de IA transforma un bloque académico concentrado en práctica adaptativa, retroalimentación y trabajo medible. Estos indicadores reflejan el volumen de aprendizaje registrado por el programa UOIA.",
+        eyebrow: "EVIDENCIA ACADÉMICA 2025–2026 · DATOS REVISABLES",
+        title: "Un núcleo académico de 2 horas. Un año completo de trabajo que puedes revisar.",
+        body: "La Academia de IA convierte un bloque académico concentrado en práctica adaptativa, retroalimentación y trabajo medible. Esta es una instantánea agregada y verificada del volumen registrado por el programa UOIA.",
         students: "Estudiantes en el programa", questions: "Preguntas de matemáticas", accuracy: "Precisión matemática", minutes: "Minutos de aprendizaje", lessons: "Lecciones completadas", score: "Puntaje de inglés alcanzado", 
         languageTitle: "Progreso en idiomas, con contexto.",
         languageBody: "Los puntajes y avances dependen del nivel inicial, la asistencia, la práctica y el plan de cada estudiante.",
-        upTo: "Hasta", subjects: "Áreas de aprendizaje integradas", snapshot: "Datos del programa UOIA; los resultados individuales varían.",
-        modelLabel: "El modelo académico UOIA", modelValue: "2 horas", modelTitle: "Un bloque diseñado para avanzar", modelBody: "El tiempo académico se organiza para diagnosticar, practicar, recibir retroalimentación y registrar progreso; después, el día queda disponible para idiomas, STEAM, actividad física y proyectos.", conventionalLabel: "No contamos el éxito solo por horas sentado", contrastTitle: "Un bloque más corto, no una ambición menor.", conventionalBody: "La calidad del aprendizaje se observa en el trabajo realizado, las habilidades practicadas y las conversaciones continuas con cada familia.",
+        upTo: "Hasta", subjects: "Áreas de aprendizaje integradas", snapshot: "Instantánea agregada y verificada del programa UOIA 2025–2026; los resultados individuales varían.",
+        modelLabel: "El modelo académico UOIA", modelValue: "2 horas", modelTitle: "Un bloque diseñado para avanzar", modelBody: "El tiempo académico se organiza para diagnosticar, practicar, recibir retroalimentación y registrar progreso; después, el día queda disponible para idiomas, STEAM, actividad física y proyectos.", conventionalLabel: "No medimos el éxito solo por horas sentado", contrastTitle: "Un bloque más corto no significa una ambición menor.", conventionalBody: "Podemos revisar práctica, precisión, lecciones completadas y señales de idioma; después, convertir esos datos en la siguiente conversación de aprendizaje con cada familia.",
       }
     : {
-        eyebrow: "Two focused hours · visible results",
-        title: "Two focused hours. Results you can review.",
-        body: "The AI Academy turns a concentrated academic block into adaptive practice, feedback, and measurable work. These indicators reflect learning volume recorded by the UOIA program.",
+        eyebrow: "2025–2026 ACADEMIC EVIDENCE · DATA YOU CAN REVIEW",
+        title: "A 2-hour academic core. A full year of work you can review.",
+        body: "The AI Academy turns a concentrated academic block into adaptive practice, feedback, and measurable work. This is a verified aggregate snapshot of learning volume recorded by the UOIA program.",
         students: "Students in the program", questions: "Math questions completed", accuracy: "Math accuracy", minutes: "Learning minutes", lessons: "Lessons completed", score: "English score reached",
         languageTitle: "Language progress, with context.",
         languageBody: "Scores and progress depend on starting level, attendance, practice, and each student’s learning plan.",
-        upTo: "Up to", subjects: "Integrated learning areas", snapshot: "UOIA program data; individual outcomes vary.",
-        modelLabel: "The UOIA academic model", modelValue: "2 hours", modelTitle: "A block designed to move learning forward", modelBody: "Academic time is organized to diagnose, practice, receive feedback, and record progress; the rest of the day is available for languages, STEAM, physical activity, and projects.", conventionalLabel: "We do not measure success only by time spent seated", contrastTitle: "A shorter block, not a smaller ambition.", conventionalBody: "Learning quality is made visible through work completed, skills practiced, and ongoing conversations with every family.",
+        upTo: "Up to", subjects: "Integrated learning areas", snapshot: "Verified UOIA 2025–2026 aggregate program snapshot; individual outcomes vary.",
+        modelLabel: "The UOIA academic model", modelValue: "2 hours", modelTitle: "A block designed to move learning forward", modelBody: "Academic time is organized to diagnose, practice, receive feedback, and record progress; the rest of the day is available for languages, STEAM, physical activity, and projects.", conventionalLabel: "We do not measure success only by time spent seated", contrastTitle: "A shorter block does not mean a smaller ambition.", conventionalBody: "We can review practice, accuracy, completed lessons, and language signals—then turn that evidence into the next learning conversation with each family.",
       };
 
   const stats = [
@@ -44,7 +49,7 @@ export default function ProgramStats({ compact = false }: ProgramStatsProps) {
   ];
 
   return (
-    <section className={compact ? "py-14" : "relative overflow-hidden bg-gradient-to-br from-teal-50 via-white to-indigo-50 py-24 lg:py-32"}>
+    <section id="annual-academic-evidence" className={compact ? "py-14" : "relative overflow-hidden bg-gradient-to-br from-teal-50 via-white to-indigo-50 py-24 lg:py-32"}>
       {!compact && <div className="absolute -left-24 top-8 h-72 w-72 rounded-full bg-teal-200/35 blur-3xl" />}
       <div className="container relative z-10">
         <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className={compact ? "max-w-3xl" : "mx-auto max-w-4xl text-center"}>
@@ -70,7 +75,7 @@ export default function ProgramStats({ compact = false }: ProgramStatsProps) {
         <div className={`grid gap-4 ${compact ? "mt-8 sm:grid-cols-3 lg:grid-cols-6" : "mt-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6"}`}>
           {stats.map((stat, index) => <motion.div key={stat.label} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.05 }} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className={`grid h-10 w-10 place-items-center rounded-xl ${stat.color}`}><stat.icon className="h-5 w-5" /></div>
-            <p className="mt-4 text-2xl font-black tracking-tight text-slate-900">{stat.value}</p>
+            <p className="mt-4 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">{stat.value}</p>
             <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-500">{stat.label}</p>
           </motion.div>)}
           <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.25 }} className="rounded-2xl border border-slate-200 bg-slate-950 p-5 shadow-sm">

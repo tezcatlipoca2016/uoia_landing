@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import BulkParentEmailPanel from "@/components/BulkParentEmailPanel";
+import { EmailAttachmentPicker, type EmailAttachment } from "@/components/EmailAttachmentPicker";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { Users, TrendingUp, Award, DollarSign, Search, ChevronRight, X, CheckCircle, Globe, Edit, FileText, Bell, Printer, Archive, Trash2, ArchiveRestore, AlertTriangle, UserCog, LogOut, Plus, ToggleLeft, ToggleRight, KeyRound, ShieldCheck, BookOpen, Mail, Eye, Send, ChevronDown, ChevronUp } from "lucide-react";
+import { Users, TrendingUp, Award, DollarSign, Search, ChevronRight, X, CheckCircle, Globe, Edit, FileText, Bell, Printer, Archive, Trash2, ArchiveRestore, AlertTriangle, UserCog, LogOut, Plus, ToggleLeft, ToggleRight, KeyRound, ShieldCheck, BookOpen, Mail, Eye, Send, ChevronDown, ChevronUp, Paperclip } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -1961,9 +1962,10 @@ interface EmailPreviewModalProps {
   toName?: string;
   cc?: string;
   bcc?: string;
+  attachments?: EmailAttachment[];
   onClose: () => void;
 }
-function EmailPreviewModal({ subject, body, toEmail, toName, cc, bcc, onClose }: EmailPreviewModalProps) {
+function EmailPreviewModal({ subject, body, toEmail, toName, cc, bcc, attachments = [], onClose }: EmailPreviewModalProps) {
   const { t } = useLanguage();
   const html = buildPreviewHtml(body, subject);
   return (
@@ -1984,6 +1986,7 @@ function EmailPreviewModal({ subject, body, toEmail, toName, cc, bcc, onClose }:
           <div><span className="text-white/40 w-10 inline-block">{t("crm.email.to")}:</span> <span className="text-white/80">{toName ? `${toName} <${toEmail}>` : toEmail}</span></div>
           {cc && <div><span className="text-white/40 w-10 inline-block">CC:</span> <span className="text-white/80">{cc}</span></div>}
           {bcc && <div><span className="text-white/40 w-10 inline-block">BCC:</span> <span className="text-white/80">{bcc}</span></div>}
+          {attachments.length > 0 && <div><span className="text-white/40 w-20 inline-block">Attachments:</span> <span className="text-white/80">{attachments.map(attachment => attachment.fileName).join(", ")}</span></div>}
           <div><span className="text-white/40 w-10 inline-block">{t("crm.email.subject")}:</span> <span className="text-white/80">{subject}</span></div>
         </div>
         {/* Rendered HTML */}
@@ -2015,6 +2018,7 @@ function ReplyEmailPanel({ toEmail, toName, applicationId, staffAppId, placehold
   const [body, setBody] = useState("");
   const [cc, setCc] = useState("");
   const [bcc, setBcc] = useState("");
+  const [attachments, setAttachments] = useState<EmailAttachment[]>([]);
   const [showPreview, setShowPreview] = useState(false);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("none");
   const utils = trpc.useUtils();
@@ -2032,6 +2036,7 @@ function ReplyEmailPanel({ toEmail, toName, applicationId, staffAppId, placehold
       setBody("");
       setCc("");
       setBcc("");
+      setAttachments([]);
       setSelectedTemplateId("");
       refetchLogs();
     },
@@ -2064,6 +2069,7 @@ function ReplyEmailPanel({ toEmail, toName, applicationId, staffAppId, placehold
       body: previewBody,
       templateId: tpl?.id,
       templateName: tpl?.name,
+      attachments: attachments.length > 0 ? attachments : undefined,
       applicationId,
       staffAppId,
     });
@@ -2164,6 +2170,13 @@ function ReplyEmailPanel({ toEmail, toName, applicationId, staffAppId, placehold
             </p>
           </div>
 
+          <EmailAttachmentPicker
+            attachments={attachments}
+            onChange={setAttachments}
+            disabled={sendMutation.isPending}
+            compact
+          />
+
           {/* Actions */}
           <div className="flex gap-2 pt-1">
             <Button
@@ -2200,6 +2213,7 @@ function ReplyEmailPanel({ toEmail, toName, applicationId, staffAppId, placehold
                     <div className="text-white/40">{new Date(log.sentAt).toLocaleString(language === "es" ? "es-MX" : "en-US")} · {language === "es" ? "por" : "by"} {log.sentBy}</div>
                     {log.templateName && <div className="text-teal-400/60">{t("crm.email.template")}: {log.templateName}</div>}
                     {log.cc && <div className="text-white/40">CC: {log.cc}</div>}
+                    {log.attachments && <div className="flex items-center gap-1 text-white/40"><Paperclip className="h-3 w-3" /> Attachment metadata recorded</div>}
                     {log.errorMessage && <div className="text-red-400/70 mt-1">{log.errorMessage}</div>}
                   </div>
                 ))}
@@ -2218,6 +2232,7 @@ function ReplyEmailPanel({ toEmail, toName, applicationId, staffAppId, placehold
           toName={toName}
           cc={cc || undefined}
           bcc={bcc || undefined}
+          attachments={attachments}
           onClose={() => setShowPreview(false)}
         />
       )}

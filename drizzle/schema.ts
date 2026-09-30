@@ -393,6 +393,8 @@ export const emailLogs = mysqlTable("email_logs", {
   body: text("body").notNull(),
   templateId: int("templateId"),
   templateName: varchar("templateName", { length: 128 }),
+  // JSON metadata only: file names, MIME types, and sizes. File bytes remain in managed storage.
+  attachments: text("attachments"),
   applicationId: int("applicationId"),
   staffAppId: int("staffAppId"),
   sentBy: varchar("sentBy", { length: 128 }).notNull(),

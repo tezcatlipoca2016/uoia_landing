@@ -2,6 +2,12 @@ import { Resend } from "resend";
 
 const FROM_ADDRESS = "Universal One Academy <Contact@universaloneacademy.com>";
 
+export interface EmailAttachment {
+  fileName: string;
+  content: Buffer;
+  mimeType: string;
+}
+
 function getResend(): Resend | null {
   const key = process.env.RESEND_API_KEY;
   if (!key) return null;
@@ -15,6 +21,7 @@ export interface SendEmailOptions {
   bcc?: string[];
   subject: string;
   html: string;
+  attachments?: EmailAttachment[];
 }
 
 export interface SendEmailResult {
@@ -38,6 +45,13 @@ export async function sendEmail(opts: SendEmailOptions): Promise<SendEmailResult
     };
     if (opts.cc && opts.cc.length > 0) payload.cc = opts.cc;
     if (opts.bcc && opts.bcc.length > 0) payload.bcc = opts.bcc;
+    if (opts.attachments && opts.attachments.length > 0) {
+      payload.attachments = opts.attachments.map(attachment => ({
+        filename: attachment.fileName,
+        content: attachment.content,
+        contentType: attachment.mimeType,
+      }));
+    }
     const { data, error } = await resend.emails.send(payload);
     if (error) return { success: false, error: error.message };
     return { success: true, messageId: data?.id };

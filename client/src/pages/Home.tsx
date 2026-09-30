@@ -391,7 +391,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Premium study-travel feature — placed directly below the hero for early discovery */}
+      {/* Academic evidence leads the homepage: verified annual volume, then the current monthly evidence board. */}
+      <ProgramStats />
+      <FirstWeekLearningProof isSpanish={isSpanish} />
+
+      {/* Premium study-travel feature follows the academic proof for early discovery. */}
       <StudyTravelFeature isSpanish={isSpanish} />
 
       {/* ═══════════════════════════════════════════════════════════════════════
@@ -693,12 +697,6 @@ export default function Home() {
           </motion.div>
         </div>
       </section>
-
-      {/* Two-hour learning proof — placed beside program choice to show the model behind every pathway */}
-      <ProgramStats />
-
-      {/* First-week de-identified learning evidence turns the model into a visible proof point for families. */}
-      <FirstWeekLearningProof isSpanish={isSpanish} />
 
       {/* The micro-academy pathways show where students learn, camp, play, and graduate after the model proof. */}
       <MicroAcademyPathways isSpanish={isSpanish} />

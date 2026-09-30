@@ -1,68 +1,119 @@
-import { ArrowRight, BarChart3, BookOpenCheck, BrainCircuit, LockKeyhole, Sparkles } from "lucide-react";
+import { ArrowRight, BarChart3, BookOpenCheck, BrainCircuit, CalendarDays, CheckCircle2, LockKeyhole, Sparkles, Target } from "lucide-react";
 import { Link } from "wouter";
 
 type FirstWeekLearningProofProps = {
   isSpanish: boolean;
 };
 
+/**
+ * Public evidence is deliberately aggregated. The component communicates the
+ * family-facing reporting model without publishing a student roster, grades,
+ * or any identifiable learner-level data.
+ */
 export default function FirstWeekLearningProof({ isSpanish }: FirstWeekLearningProofProps) {
   const copy = isSpanish
     ? {
-        eyebrow: "PRIMERA SEMANA DE CLASES · DATOS REALES",
-        title: "Así se ve la educación individualizada.",
-        body: "Durante la primera semana, dos grupos activos de lectura ya mostraron señales concretas que los educadores pueden usar para planear el siguiente bloque de aprendizaje.",
+        eyebrow: "SEPTIEMBRE · TABLERO DE EVIDENCIA",
+        title: "No adivinamos lo que necesita tu hijo. Lo hacemos visible.",
+        body: "Las familias merecen más que una promesa general. UOIA reúne señales de práctica, trabajo completado y desempeño por grupo para que educadores y familias tengan una conversación clara sobre el siguiente paso.",
         metrics: [
-          { value: "8", label: "estudiantes activos", icon: BrainCircuit },
-          { value: "824", label: "puntos de conocimiento", icon: Sparkles },
+          { value: "8", label: "estudiantes activos en la primera muestra", icon: BrainCircuit },
+          { value: "824", label: "puntos de conocimiento registrados", icon: Sparkles },
           { value: "56", label: "quizzes completados", icon: BookOpenCheck },
-          { value: "113L–277L", label: "indicadores promedio de Lexile por grupo", icon: BarChart3 },
+          { value: "113L–277L", label: "indicadores Lexile promedio por grupo", icon: BarChart3 },
         ],
-        spotlight: "Dos grupos de lectura · 2 promedios de grupo · una conversación más clara sobre el siguiente paso de cada estudiante.",
-        panelTitle: "No esperamos hasta el final del trimestre para entender el aprendizaje.",
-        panelBody: "La práctica adaptativa, las evaluaciones breves y el acompañamiento humano crean una señal temprana. Esa señal ayuda a los educadores a decidir qué reforzar, qué acelerar y dónde profundizar con cada estudiante.",
-        privacyTitle: "Datos de primera semana, con privacidad protegida",
-        privacy: "Este resumen reúne métricas de plataforma por grupo. No publicamos nombres, filas de roster, calificaciones individuales ni resultados identificables de estudiantes.",
-        cta: "Explora la experiencia UOIA",
-        source: "Resumen agregado de las dos capturas de lectura proporcionadas por la academia; primera semana de clases.",
+        signalTitle: "Septiembre ya dejó una señal accionable.",
+        signalBody: "Dos grupos de lectura, dos promedios de grupo y una conversación más clara sobre qué reforzar, qué acelerar y dónde profundizar. Así se vuelve práctico el aprendizaje individualizado.",
+        reviewTitle: "Lo que una familia puede revisar con nosotros",
+        reviewItems: ["Habilidades practicadas y trabajo terminado", "Patrones de comprensión y precisión a nivel de grupo", "El siguiente foco de aprendizaje, explicado con claridad"],
+        reportingTitle: "Un lugar para cada reporte mensual",
+        reportingBody: "Publicamos solo resúmenes agregados después de verificar los datos. Septiembre abre el tablero; las siguientes actualizaciones se añaden cuando cada periodo queda validado.",
+        months: [
+          { month: "Septiembre", status: "Publicado", note: "Primera señal agregada" },
+          { month: "Octubre", status: "En verificación", note: "Se agrega al cerrar el periodo" },
+          { month: "Noviembre", status: "Próximo", note: "Se agrega al cerrar el periodo" },
+        ],
+        privacyTitle: "Prueba pública, privacidad protegida",
+        privacy: "Este tablero reúne métricas de plataforma por grupo. No publicamos nombres, filas de roster, calificaciones individuales ni resultados identificables de estudiantes.",
+        cta: "Conoce el modelo académico",
+        source: "Resumen agregado de las capturas de lectura proporcionadas por la academia; señal de septiembre / primera semana de clases.",
       }
     : {
-        eyebrow: "FIRST WEEK OF SCHOOL · REAL DATA",
-        title: "This is what individualized education looks like.",
-        body: "In the first week, two active reading groups already generated concrete learning signals that educators can use to plan each student’s next learning block.",
+        eyebrow: "SEPTEMBER · EVIDENCE BOARD",
+        title: "We do not guess what your child needs. We make it visible.",
+        body: "Families deserve more than a broad promise. UOIA brings together practice signals, completed work, and group-level performance so educators and families can have a clearer conversation about the next step.",
         metrics: [
-          { value: "8", label: "active learners", icon: BrainCircuit },
-          { value: "824", label: "knowledge points", icon: Sparkles },
+          { value: "8", label: "active learners in the first snapshot", icon: BrainCircuit },
+          { value: "824", label: "knowledge points recorded", icon: Sparkles },
           { value: "56", label: "completed quizzes", icon: BookOpenCheck },
-          { value: "113L–277L", label: "current group-average Lexile indicators", icon: BarChart3 },
+          { value: "113L–277L", label: "group-average Lexile indicators", icon: BarChart3 },
         ],
-        spotlight: "Two reading groups · two group averages · one clearer conversation about each learner’s next step.",
-        panelTitle: "We do not wait until the end of a term to understand learning.",
-        panelBody: "Adaptive practice, short assessments, and human coaching create an early signal. That signal helps educators decide what to reinforce, what to accelerate, and where to go deeper with each learner.",
-        privacyTitle: "First-week evidence, privacy protected",
-        privacy: "This summary combines platform metrics by group. We do not publish names, roster rows, individual grades, or identifiable student results.",
-        cta: "Explore the UOIA experience",
-        source: "Aggregate summary of the two reading snapshots supplied by the academy; first week of school.",
+        signalTitle: "September already created an actionable signal.",
+        signalBody: "Two reading groups, two group averages, and a clearer conversation about what to reinforce, what to accelerate, and where to go deeper. This is how individualized learning becomes practical.",
+        reviewTitle: "What a family can review with us",
+        reviewItems: ["Skills practiced and work completed", "Group-level comprehension and accuracy patterns", "The next learning focus, explained clearly"],
+        reportingTitle: "A place for every monthly report",
+        reportingBody: "We publish aggregate summaries only after the data is verified. September opens the board; later updates are added when each reporting period is validated.",
+        months: [
+          { month: "September", status: "Published", note: "First aggregate signal" },
+          { month: "October", status: "Verifying", note: "Added after the period closes" },
+          { month: "November", status: "Next", note: "Added after the period closes" },
+        ],
+        privacyTitle: "Public evidence, privacy protected",
+        privacy: "This board combines platform metrics by group. We do not publish names, roster rows, individual grades, or identifiable student results.",
+        cta: "Explore the academic model",
+        source: "Aggregate summary of the reading snapshots supplied by the academy; September / first week of school signal.",
       };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-slate-950 to-teal-950 py-20 text-white sm:py-24">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_30%,rgba(250,204,21,0.20),transparent_28%),radial-gradient(circle_at_85%_65%,rgba(20,184,166,0.22),transparent_32%)]" />
+    <section id="monthly-learning-evidence" className="relative overflow-hidden bg-slate-950 py-20 text-white sm:py-28">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_8%_25%,rgba(45,212,191,0.22),transparent_30%),radial-gradient(circle_at_92%_15%,rgba(250,204,21,0.18),transparent_22%),radial-gradient(circle_at_72%_88%,rgba(99,102,241,0.20),transparent_28%)]" />
       <div className="container relative z-10">
-        <div className="mx-auto max-w-4xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-300/10 px-4 py-2 text-xs font-black tracking-[0.16em] text-amber-100"><Sparkles className="h-4 w-4" />{copy.eyebrow}</p>
-          <h2 className="mt-6 text-4xl font-black tracking-tight sm:text-5xl">{copy.title}</h2>
-          <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg">{copy.body}</p>
+        <div className="grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-end">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full border border-teal-300/35 bg-teal-300/10 px-4 py-2 text-xs font-black tracking-[0.16em] text-teal-100"><CalendarDays className="h-4 w-4" />{copy.eyebrow}</p>
+            <h2 className="mt-6 text-4xl font-black leading-[1.02] tracking-tight text-white sm:text-5xl lg:text-6xl">{copy.title}</h2>
+          </div>
+          <p className="max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">{copy.body}</p>
         </div>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {copy.metrics.map(({ value, label, icon: Icon }) => <article key={label} className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-sm"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950"><Icon className="h-5 w-5" /></span><p className="mt-5 text-3xl font-black tracking-tight text-white">{value}</p><p className="mt-1 text-sm font-bold leading-snug text-slate-200">{label}</p></article>)}
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {copy.metrics.map(({ value, label, icon: Icon }, index) => (
+            <article key={label} className={`relative overflow-hidden rounded-3xl border p-6 shadow-2xl ${index === 0 ? "border-teal-300/35 bg-gradient-to-br from-teal-400 to-cyan-300 text-slate-950" : "border-white/15 bg-white/[0.08] text-white backdrop-blur-sm"}`}>
+              <Icon className={`h-6 w-6 ${index === 0 ? "text-slate-950" : "text-teal-200"}`} />
+              <p className="mt-9 text-4xl font-black tracking-tight sm:text-5xl">{value}</p>
+              <p className={`mt-3 text-sm font-bold leading-snug ${index === 0 ? "text-slate-900" : "text-slate-100"}`}>{label}</p>
+            </article>
+          ))}
         </div>
 
-        <div className="mt-6 rounded-3xl border border-teal-300/25 bg-teal-300/10 px-6 py-5 text-center text-base font-black leading-relaxed text-teal-50 shadow-lg sm:px-10">{copy.spotlight}</div>
+        <div className="mt-6 grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
+          <article className="rounded-[2rem] border border-teal-300/25 bg-gradient-to-br from-teal-400/15 via-slate-900 to-indigo-500/15 p-7 shadow-2xl shadow-black/20 sm:p-9">
+            <div className="flex items-start gap-4">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-teal-300 text-slate-950"><Target className="h-6 w-6" /></span>
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-teal-200">{isSpanish ? "LO QUE CAMBIA LA CONVERSACIÓN" : "WHAT CHANGES THE CONVERSATION"}</p>
+                <h3 className="mt-3 text-2xl font-black text-white">{copy.signalTitle}</h3>
+                <p className="mt-4 text-sm leading-relaxed text-slate-200 sm:text-base">{copy.signalBody}</p>
+              </div>
+            </div>
+            <div className="mt-7 grid gap-3 sm:grid-cols-3">
+              {copy.reviewItems.map(item => <div key={item} className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 text-sm font-semibold leading-relaxed text-white"><CheckCircle2 className="mb-3 h-4 w-4 text-teal-300" />{item}</div>)}
+            </div>
+            <Link href="/ai-academy" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-black text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-teal-50">{copy.cta}<ArrowRight className="h-4 w-4" /></Link>
+          </article>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1.35fr_0.9fr]">
-          <article className="rounded-3xl border border-white/15 bg-slate-900/45 p-7 sm:p-8"><h3 className="text-2xl font-black">{copy.panelTitle}</h3><p className="mt-4 max-w-2xl leading-relaxed text-slate-200">{copy.panelBody}</p><Link href="/apply" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-black text-slate-950 shadow-lg transition-transform duration-200 hover:-translate-y-0.5 hover:bg-amber-50 active:scale-[0.98]">{copy.cta}<ArrowRight className="h-4 w-4" /></Link></article>
-          <aside className="rounded-3xl border border-amber-200/25 bg-amber-300/10 p-7 sm:p-8"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-300 text-slate-950"><LockKeyhole className="h-5 w-5" /></span><h3 className="mt-5 text-lg font-black text-amber-100">{copy.privacyTitle}</h3><p className="mt-3 text-sm leading-relaxed text-amber-50">{copy.privacy}</p><p className="mt-6 border-t border-white/15 pt-4 text-xs font-semibold leading-relaxed text-slate-300">{copy.source}</p></aside>
+          <aside className="rounded-[2rem] border border-white/15 bg-white/[0.06] p-7 shadow-xl backdrop-blur-sm sm:p-9">
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-amber-200">{copy.reportingTitle}</p>
+            <p className="mt-4 text-sm leading-relaxed text-slate-200">{copy.reportingBody}</p>
+            <div className="mt-6 space-y-3">
+              {copy.months.map((item, index) => <div key={item.month} className={`flex items-center justify-between gap-4 rounded-2xl border px-4 py-4 ${index === 0 ? "border-teal-300/40 bg-teal-300/10" : "border-white/10 bg-slate-950/35"}`}><div><p className="font-black text-white">{item.month}</p><p className="mt-1 text-xs text-slate-300">{item.note}</p></div><span className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-black ${index === 0 ? "bg-teal-300 text-slate-950" : "bg-white/10 text-slate-200"}`}>{item.status}</span></div>)}
+            </div>
+            <div className="mt-7 border-t border-white/10 pt-6">
+              <div className="flex items-start gap-3"><LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-amber-200" /><div><h3 className="font-black text-amber-100">{copy.privacyTitle}</h3><p className="mt-2 text-sm leading-relaxed text-amber-50/90">{copy.privacy}</p></div></div>
+              <p className="mt-5 text-xs font-semibold leading-relaxed text-slate-400">{copy.source}</p>
+            </div>
+          </aside>
         </div>
       </div>
     </section>

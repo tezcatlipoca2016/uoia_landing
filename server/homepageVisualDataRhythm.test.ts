@@ -8,11 +8,10 @@ const microAcademySource = readFileSync(join(process.cwd(), "client/src/componen
 const firstWeekProofSource = readFileSync(join(process.cwd(), "client/src/components/FirstWeekLearningProof.tsx"), "utf8");
 
 describe("homepage visual-and-data rhythm", () => {
-  it("places the verified learning proof immediately after the six-program pathway section", () => {
+  it("places verified annual academic evidence immediately after the homepage hero", () => {
     expect(homeSource.indexOf("<ProgramStats />")).toBeGreaterThan(-1);
-    expect(homeSource.indexOf("<VideoCarousel />")).toBeGreaterThan(-1);
-    expect(homeSource.indexOf("<ProgramStats />")).toBeGreaterThan(homeSource.indexOf("{/* ═══════════════════════════════════════════════════════════════════════\n          PROGRAM CARDS"));
-    expect(homeSource.indexOf("<ProgramStats />")).toBeLessThan(homeSource.indexOf("{/* ═══════════════════════════════════════════════════════════════════════\n          PHILOSOPHY"));
+    expect(homeSource.indexOf("<ProgramStats />")).toBeLessThan(homeSource.indexOf("<StudyTravelFeature isSpanish={isSpanish} />"));
+    expect(homeSource.indexOf("<ProgramStats />")).toBeLessThan(homeSource.indexOf("<VideoCarousel />"));
   });
 
   it("places the micro-academy pathways after learning proof and distinguishes locations from Vienna travel experiences", () => {
@@ -32,19 +31,21 @@ describe("homepage visual-and-data rhythm", () => {
     expect(microAcademySource).toContain('object-contain');
   });
 
-  it("places de-identified first-week learning proof after program results and before micro-academy pathways", () => {
+  it("places a de-identified September learning evidence board directly after annual results", () => {
     const programStats = homeSource.indexOf("<ProgramStats />");
     const firstWeekProof = homeSource.indexOf("<FirstWeekLearningProof isSpanish={isSpanish} />");
-    const microAcademy = homeSource.indexOf("<MicroAcademyPathways isSpanish={isSpanish} />");
     expect(firstWeekProof).toBeGreaterThan(programStats);
-    expect(firstWeekProof).toBeLessThan(microAcademy);
-    expect(firstWeekProofSource).toContain("FIRST WEEK OF SCHOOL · REAL DATA");
+    expect(firstWeekProof).toBeLessThan(homeSource.indexOf("<StudyTravelFeature isSpanish={isSpanish} />"));
+    expect(firstWeekProofSource).toContain("SEPTEMBER · EVIDENCE BOARD");
+    expect(firstWeekProofSource).toContain("SEPTIEMBRE · TABLERO DE EVIDENCIA");
     expect(firstWeekProofSource).toContain('value: "8"');
     expect(firstWeekProofSource).toContain('value: "824"');
     expect(firstWeekProofSource).toContain('value: "56"');
     expect(firstWeekProofSource).toContain('value: "113L–277L"');
     expect(firstWeekProofSource).toContain("We do not publish names, roster rows, individual grades, or identifiable student results.");
     expect(firstWeekProofSource).toContain("No publicamos nombres, filas de roster, calificaciones individuales ni resultados identificables de estudiantes.");
+    expect(firstWeekProofSource).toContain("A place for every monthly report");
+    expect(firstWeekProofSource).toContain("Un lugar para cada reporte mensual");
   });
 
   it("alternates the university-tour visual, community merchandise feature, family pathway data, mascot visual, and AI Academy learning data", () => {
