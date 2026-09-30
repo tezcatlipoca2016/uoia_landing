@@ -847,3 +847,9 @@
 - [x] Add the guide-download action directly beneath the hero VSL and a dedicated parent-guide feature section
 - [x] Replace the prior lower process copy with three visual participation steps and a clearly conditional runner-up Saturday-program invitation, subject to eligibility and availability
 - [x] Verify transferred guide downloads, desktop/mobile layouts, campaign tracking, full regression suite, and save a checkpoint
+
+## Sprint: Staff Dashboard Readability
+- [x] Replace the protected staff dashboard’s low-contrast dark treatment with a scoped light, high-contrast workspace while leaving the public academy design unchanged
+- [x] Lighten dashboard cards, CRM records, parent email composer, inputs, tables, statuses, and Rich Text Editor surfaces; retain clear color treatment for important actions and statuses
+- [x] Lighten staff sign-in, protected loading, confirmation dialogs, and notification modals so the full administration journey is readable
+- [x] Add scoped-theme regression tests; validate desktop and mobile staff sign-in, 163/163 tests, TypeScript, production build, and diff hygiene

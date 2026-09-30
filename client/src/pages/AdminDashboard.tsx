@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { getLoginUrl } from "@/const";
 import { useLanguage } from "@/contexts/LanguageContext";
+import "./AdminDashboard.css";
 
 const STATUS_COLORS: Record<string, string> = {
   prospective: "bg-blue-100 text-blue-700",
@@ -152,20 +153,20 @@ export default function AdminDashboard() {
   const statusLabel = (status: string) => t(`crm.status.${status}`);
   const tabLabel = (tab: TabType) => t(`crm.tab.${tab}`);
 
-  if (loading && !staffSession) return <div className="min-h-screen flex items-center justify-center bg-slate-900"><div className="text-white text-xl animate-pulse">{t("crm.loading")}</div></div>;
+  if (loading && !staffSession) return <div className="admin-dashboard min-h-screen flex items-center justify-center"><div className="text-slate-700 text-xl animate-pulse">{t("crm.loading")}</div></div>;
   if (!hasAccess) return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900">
-      <Card className="bg-white/10 border-white/20 text-center p-8 max-w-md">
+    <div className="admin-dashboard min-h-screen flex items-center justify-center p-6">
+      <Card className="border-slate-200 bg-white text-center p-8 max-w-md shadow-xl">
         <div className="text-5xl mb-4">🔐</div>
-        <h2 className="text-white text-2xl font-bold mb-4">{t("crm.accessRequired")}</h2>
-        <p className="text-white/60 mb-6">{t("crm.accessBody")}</p>
+        <h2 className="text-slate-900 text-2xl font-bold mb-4">{t("crm.accessRequired")}</h2>
+        <p className="text-slate-600 mb-6">{t("crm.accessBody")}</p>
         <Button onClick={() => window.location.href = "/admin/login"} className="bg-teal-600 hover:bg-teal-700 text-white">{t("crm.signIn")}</Button>
       </Card>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white">
+    <div className="admin-dashboard min-h-screen">
       {/* Header */}
       <div className="bg-slate-800 border-b border-white/10 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -971,7 +972,7 @@ export default function AdminDashboard() {
 
       {/* Archive Confirmation Dialog */}
       <AlertDialog open={!!confirmArchiveId} onOpenChange={open => !open && setConfirmArchiveId(null)}>
-        <AlertDialogContent className="bg-slate-900 border-white/20 text-white">
+        <AlertDialogContent className="admin-light-dialog">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-amber-300">
               <Archive className="w-5 h-5" /> Archive Application
@@ -994,7 +995,7 @@ export default function AdminDashboard() {
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!confirmDeleteId} onOpenChange={open => !open && setConfirmDeleteId(null)}>
-        <AlertDialogContent className="bg-slate-900 border-white/20 text-white">
+        <AlertDialogContent className="admin-light-dialog">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-red-400">
               <AlertTriangle className="w-5 h-5" /> Delete Application
@@ -1017,8 +1018,8 @@ export default function AdminDashboard() {
 
       {/* Notify Family Modal */}
       {showNotifyModal && detail && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-6">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-slate-800 border border-white/20 rounded-2xl p-8 max-w-lg w-full">
+        <div className="fixed inset-0 bg-slate-950/30 backdrop-blur-sm z-50 flex items-center justify-center p-6">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="admin-light-modal-panel rounded-2xl p-8 max-w-lg w-full">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-white text-xl font-black">Log Family Notification</h2>
               <button onClick={() => setShowNotifyModal(false)} className="text-white/40 hover:text-white"><X className="w-5 h-5" /></button>

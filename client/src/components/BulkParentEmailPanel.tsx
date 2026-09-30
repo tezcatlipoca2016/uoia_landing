@@ -519,7 +519,7 @@ export default function BulkParentEmailPanel() {
       </div>
 
       <AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
-        <AlertDialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto border-white/20 bg-slate-900 text-white">
+        <AlertDialogContent className="admin-light-dialog max-h-[90vh] max-w-2xl overflow-y-auto">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-xl"><Send className="h-5 w-5 text-teal-300" /> Final email review</AlertDialogTitle>
             <AlertDialogDescription className="text-white/60">This will send <strong className="text-white">{recipients.length} individual email{recipients.length === 1 ? "" : "s"}</strong>. Each recipient will receive only their own address; emails cannot be unsent after delivery.</AlertDialogDescription>

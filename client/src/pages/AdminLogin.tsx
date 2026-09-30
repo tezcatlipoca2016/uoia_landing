@@ -85,14 +85,14 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50 to-sky-50 flex items-center justify-center p-4">
       {/* Background pattern */}
-      <div className="absolute inset-0 opacity-5">
+      <div className="absolute inset-0 opacity-100">
         <div
           className="absolute inset-0"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.3) 1px, transparent 0)",
+              "radial-gradient(circle at 1px 1px, rgba(15,118,110,0.12) 1px, transparent 0)",
             backgroundSize: "40px 40px",
           }}
         />
@@ -101,17 +101,17 @@ export default function AdminLogin() {
       <div className="relative w-full max-w-md">
         {/* Logo / Brand */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-teal-600/20 border border-teal-500/30 mb-4">
-            <Shield className="w-8 h-8 text-teal-400" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-teal-50 border border-teal-200 mb-4 shadow-sm">
+            <Shield className="w-8 h-8 text-teal-700" />
           </div>
-          <h1 className="text-2xl font-bold text-white">Staff Portal</h1>
-          <p className="text-slate-400 text-sm mt-1">Universal One International Academy</p>
+          <h1 className="text-2xl font-bold text-slate-950">Staff Portal</h1>
+          <p className="text-slate-600 text-sm mt-1">Universal One International Academy</p>
         </div>
 
-        <Card className="bg-slate-800/60 border-slate-700/50 backdrop-blur-sm shadow-2xl">
+        <Card className="bg-white/90 border-slate-200 backdrop-blur-sm shadow-xl">
           <CardHeader className="pb-4">
-            <CardTitle className="text-white text-xl">Sign In</CardTitle>
-            <CardDescription className="text-slate-400">
+            <CardTitle className="text-slate-950 text-xl">Sign In</CardTitle>
+            <CardDescription className="text-slate-600">
               Use your Google account or staff credentials to access the admin dashboard.
             </CardDescription>
           </CardHeader>
@@ -135,17 +135,17 @@ export default function AdminLogin() {
             {/* Divider */}
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-slate-700/60" />
+                <div className="w-full border-t border-slate-200" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-slate-800 px-3 text-slate-500">or use email & password</span>
+                <span className="bg-white px-3 text-slate-500">or use email & password</span>
               </div>
             </div>
 
             {/* Email + Password Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-slate-300 text-sm font-medium">
+                <Label htmlFor="email" className="text-slate-700 text-sm font-medium">
                   Email Address
                 </Label>
                 <div className="relative">
@@ -156,7 +156,7 @@ export default function AdminLogin() {
                     placeholder="staff@universaloneacademy.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 focus:border-teal-500 focus:ring-teal-500/20"
+                    className="pl-10 bg-white border-slate-300 text-slate-950 placeholder:text-slate-400 focus:border-teal-600 focus:ring-teal-600/20"
                     autoComplete="email"
                     disabled={loginMutation.isPending || googleLoading}
                   />
@@ -164,7 +164,7 @@ export default function AdminLogin() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-slate-300 text-sm font-medium">
+                <Label htmlFor="password" className="text-slate-700 text-sm font-medium">
                   Password
                 </Label>
                 <div className="relative">
@@ -175,7 +175,7 @@ export default function AdminLogin() {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-500 focus:border-teal-500 focus:ring-teal-500/20"
+                    className="pl-10 bg-white border-slate-300 text-slate-950 placeholder:text-slate-400 focus:border-teal-600 focus:ring-teal-600/20"
                     autoComplete="current-password"
                     disabled={loginMutation.isPending || googleLoading}
                   />
@@ -198,14 +198,14 @@ export default function AdminLogin() {
               </Button>
             </form>
 
-            <div className="pt-4 border-t border-slate-700/50 text-center">
+            <div className="pt-4 border-t border-slate-200 text-center">
               <p className="text-slate-500 text-xs">
                 Staff accounts are managed by the academy administrator.
                 <br />
                 Contact{" "}
                 <a
                   href="mailto:Contact@universaloneacademy.com"
-                  className="text-teal-400 hover:text-teal-300 transition-colors"
+                  className="text-teal-700 hover:text-teal-800 transition-colors"
                 >
                   Contact@universaloneacademy.com
                 </a>{" "}

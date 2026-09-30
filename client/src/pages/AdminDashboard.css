@@ -1,0 +1,134 @@
+/*
+ * Staff dashboard readability layer
+ *
+ * The public UOIA site retains its existing visual system. These rules only
+ * apply inside the protected admissions workspace, converting its former
+ * dark-on-dark cards and controls into high-contrast light surfaces.
+ */
+.admin-dashboard {
+  --admin-ink: #142033;
+  --admin-body: #334155;
+  --admin-muted: #64748b;
+  --admin-line: #dbe4ee;
+  --admin-surface: #ffffff;
+  --admin-surface-soft: #f8fafc;
+  --admin-accent: #0f766e;
+  background: #f4f7fb;
+  color: var(--admin-ink);
+}
+
+.admin-dashboard :where(.bg-slate-900, .bg-slate-800, .bg-slate-700, .bg-slate-800\/60) {
+  background-color: var(--admin-surface) !important;
+}
+
+.admin-dashboard :where(
+  [class~="bg-white/2"], [class~="bg-white/3"], [class~="bg-white/5"],
+  [class~="bg-white/10"], [class~="bg-white/[0.03]"], [class~="bg-white/[.03]"],
+  [class~="bg-black/10"], [class~="bg-black/15"], [class~="bg-black/20"]
+) {
+  background-color: var(--admin-surface) !important;
+}
+
+.admin-dashboard :where(
+  [class~="border-white/5"], [class~="border-white/10"], [class~="border-white/15"],
+  [class~="border-white/20"], [class~="border-white/25"], [class~="border-white/30"]
+) {
+  border-color: var(--admin-line) !important;
+}
+
+.admin-dashboard :where([class~="text-white"]) { color: var(--admin-ink) !important; }
+.admin-dashboard :where([class~="text-white/80"], [class~="text-white/85"]) { color: #334155 !important; }
+.admin-dashboard :where([class~="text-white/70"], [class~="text-white/75"]) { color: #475569 !important; }
+.admin-dashboard :where([class~="text-white/60"], [class~="text-white/65"]) { color: #64748b !important; }
+.admin-dashboard :where([class~="text-white/50"], [class~="text-white/55"]) { color: #718096 !important; }
+.admin-dashboard :where([class~="text-white/40"], [class~="text-white/45"]) { color: #8290a3 !important; }
+.admin-dashboard :where([class~="text-white/30"], [class~="text-white/35"]) { color: #94a3b8 !important; }
+
+.admin-dashboard :where([class~="text-teal-100"], [class~="text-teal-200"], [class~="text-teal-300"], [class~="text-teal-400"]) { color: #0f766e !important; }
+.admin-dashboard :where([class~="text-emerald-100"], [class~="text-emerald-200"], [class~="text-emerald-300"], [class~="text-emerald-400"]) { color: #15803d !important; }
+.admin-dashboard :where([class~="text-amber-100"], [class~="text-amber-200"], [class~="text-amber-300"], [class~="text-amber-400"]) { color: #a16207 !important; }
+.admin-dashboard :where([class~="text-blue-200"], [class~="text-blue-300"], [class~="text-blue-400"]) { color: #1d4ed8 !important; }
+.admin-dashboard :where([class~="text-purple-200"], [class~="text-purple-300"]) { color: #7e22ce !important; }
+
+.admin-dashboard :where([class~="placeholder:text-white/30"], [class~="placeholder:text-white/35"])::placeholder {
+  color: #94a3b8 !important;
+}
+
+.admin-dashboard :where(input, textarea, select) {
+  color: var(--admin-ink) !important;
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+.admin-dashboard :where(input, textarea, select):focus {
+  border-color: #0f766e !important;
+  box-shadow: 0 0 0 3px rgb(13 148 136 / 12%) !important;
+}
+
+.admin-dashboard :where([class~="bg-gradient-to-br"])[class~="from-teal-950"][class~="to-slate-900"] {
+  background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%) !important;
+  color: var(--admin-ink) !important;
+}
+
+.admin-dashboard :where([class~="bg-teal-500/10"], [class~="bg-teal-500/20"], [class~="bg-teal-600/20"], [class~="bg-teal-600/30"], [class~="bg-teal-600/40"], [class~="bg-teal-900/20"], [class~="bg-teal-900/30"]) {
+  background-color: #ecfdf5 !important;
+}
+
+.admin-dashboard :where([class~="bg-emerald-500/10"], [class~="bg-emerald-500/20"], [class~="bg-emerald-400/10"]) { background-color: #f0fdf4 !important; }
+.admin-dashboard :where([class~="bg-amber-500/10"], [class~="bg-amber-500/20"], [class~="bg-amber-400/10"], [class~="bg-amber-400/15"]) { background-color: #fffbeb !important; }
+.admin-dashboard :where([class~="bg-red-500/10"], [class~="bg-red-500/20"]) { background-color: #fef2f2 !important; }
+.admin-dashboard :where([class~="bg-purple-500/10"], [class~="bg-purple-500/20"], [class~="bg-purple-600/20"]) { background-color: #faf5ff !important; }
+.admin-dashboard :where([class~="bg-blue-500/20"], [class~="bg-blue-600/30"], [class~="bg-blue-900/20"]) { background-color: #eff6ff !important; }
+
+.admin-dashboard button:where(.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-red-600, .bg-red-700, .bg-amber-600, .bg-amber-700, .bg-green-600, .bg-green-700, .bg-purple-600, .bg-orange-600),
+.admin-dashboard button:where([class~="bg-gradient-to-r"]):where([class~="from-teal-600"], [class~="from-amber-500"], [class~="from-red-500"]) {
+  color: #ffffff !important;
+}
+
+.admin-dashboard :where(button, [role="button"]):not([class~="bg-teal-500"]):not([class~="bg-teal-600"]):not([class~="bg-red-600"]):not([class~="bg-amber-600"]):not([class~="bg-green-600"]) {
+  color: #334155;
+}
+
+.admin-dashboard :where(button, [role="button"]):not(:disabled):hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.admin-dashboard :where(button.bg-teal-500, button.bg-teal-600, button.bg-teal-700, button.bg-red-600, button.bg-amber-600, button.bg-green-600):hover {
+  color: #ffffff !important;
+  filter: brightness(0.94);
+}
+
+.admin-dashboard .ProseMirror,
+.admin-dashboard .prose,
+.admin-dashboard .prose-invert {
+  --tw-prose-body: #334155;
+  --tw-prose-headings: #142033;
+  --tw-prose-links: #0f766e;
+  --tw-prose-bold: #142033;
+  color: #334155 !important;
+}
+
+.admin-dashboard .ProseMirror a { color: #0f766e !important; }
+.admin-dashboard .ProseMirror p.is-editor-empty:first-child::before { color: #94a3b8 !important; }
+
+.admin-light-dialog,
+.admin-light-modal-panel {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #142033 !important;
+  box-shadow: 0 24px 80px rgb(15 23 42 / 18%);
+}
+
+:where(.admin-light-dialog, .admin-light-modal-panel) :where(.text-white, .text-white\/80) { color: #142033 !important; }
+:where(.admin-light-dialog, .admin-light-modal-panel) :where(.text-white\/60, .text-white\/70) { color: #64748b !important; }
+:where(.admin-light-dialog, .admin-light-modal-panel) :where([class~="bg-white/5"], [class~="bg-white/10"], [class~="bg-black/15"]) { background-color: #f8fafc !important; }
+:where(.admin-light-dialog, .admin-light-modal-panel) :where([class~="border-white/10"], [class~="border-white/20"]) { border-color: #dbe4ee !important; }
+:where(.admin-light-dialog, .admin-light-modal-panel) :where(input, textarea) { color: #142033 !important; background-color: #ffffff !important; border-color: #cbd5e1 !important; }
+:where(.admin-light-dialog, .admin-light-modal-panel) :where(.prose-invert) { --tw-prose-body: #334155; --tw-prose-headings: #142033; color: #334155 !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-dashboard :where(.bg-white\/5, .bg-slate-800, .bg-slate-900) {
+    transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
