@@ -395,113 +395,6 @@ export default function Home() {
       <ProgramStats />
       <FirstWeekLearningProof isSpanish={isSpanish} />
 
-      {/* Premium study-travel feature follows the academic proof for early discovery. */}
-      <StudyTravelFeature isSpanish={isSpanish} />
-
-      {/* ═══════════════════════════════════════════════════════════════════════
-          VIDEO CAROUSEL — student & director testimonials
-      ═══════════════════════════════════════════════════════════════════════ */}
-      <VideoCarousel />
-
-      {/* Future-ready family positioning */}
-      <section id="family-pathways" className="relative overflow-hidden bg-slate-950 py-24 lg:py-32">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(20,184,166,0.22),transparent_30%),radial-gradient(circle_at_88%_75%,rgba(168,85,247,0.18),transparent_28%)]" />
-        <div className="container relative z-10">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.55 }} className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-bold uppercase tracking-[0.22em] text-teal-300">{positioningCopy.differenceLabel}</p>
-            <h2 className="mt-5 text-4xl font-black leading-tight text-white lg:text-6xl">{positioningCopy.differenceTitle}</h2>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">{positioningCopy.differenceBody}</p>
-          </motion.div>
-
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {positioningCopy.pillars.map((pillar, index) => {
-              const Icon = [Users, Cpu, Languages][index];
-              return <motion.div key={pillar.title} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.08 }} className="rounded-3xl border border-white/10 bg-white/[0.06] p-7 backdrop-blur-sm">
-                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-400/15 text-teal-200"><Icon className="h-6 w-6" /></div>
-                <h3 className="mt-6 text-xl font-black text-white">{pillar.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">{pillar.body}</p>
-              </motion.div>;
-            })}
-          </div>
-
-          <div className="mt-14 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.045]">
-            <div className="grid border-b border-white/10 bg-white/[0.06] px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-300 sm:grid-cols-2 sm:px-8">
-              <span>{isSpanish ? "Modelo escolar tradicional" : "Traditional school model"}</span>
-              <span className="mt-2 text-teal-300 sm:mt-0">{isSpanish ? "El enfoque de Universal One" : "The Universal One approach"}</span>
-            </div>
-            {positioningCopy.comparison.map((row) => <div key={row.traditional} className="grid gap-2 border-b border-white/10 px-6 py-5 last:border-0 sm:grid-cols-2 sm:gap-8 sm:px-8"><p className="text-sm leading-relaxed text-slate-400">{row.traditional}</p><p className="text-sm font-semibold leading-relaxed text-white">{row.uoia}</p></div>)}
-          </div>
-        </div>
-      </section>
-
-      <UniversityToursCarousel />
-
-      <HomeMerchSlider isSpanish={isSpanish} />
-
-      {/* Campus and flexible learning pathways */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-teal-50 via-white to-violet-50 py-24 lg:py-32">
-        <div className="container relative z-10">
-          <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-bold uppercase tracking-[0.22em] text-teal-700">{positioningCopy.pathwayLabel}</p>
-            <h2 className="mt-5 text-4xl font-black leading-tight text-slate-900 lg:text-5xl">{positioningCopy.pathwayTitle}</h2>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">{positioningCopy.pathwayBody}</p>
-          </motion.div>
-          <div className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-2">
-            <motion.div initial={{ opacity: 0, x: -18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="rounded-3xl border border-teal-200 bg-white p-8 shadow-xl shadow-teal-950/5">
-              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-100 text-2xl">🌿</div>
-              <h3 className="mt-6 text-2xl font-black text-slate-900">{positioningCopy.meridaTitle}</h3>
-              <p className="mt-3 min-h-20 text-sm leading-relaxed text-slate-600">{positioningCopy.meridaBody}</p>
-              <Button asChild className="mt-7 bg-teal-600 font-bold hover:bg-teal-700"><a href="/schedule-visit">{positioningCopy.meridaCta} <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
-            </motion.div>
-            <motion.div initial={{ opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="rounded-3xl border border-violet-200 bg-white p-8 shadow-xl shadow-violet-950/5">
-              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-violet-100 text-2xl">🌐</div>
-              <h3 className="mt-6 text-2xl font-black text-slate-900">{positioningCopy.onlineTitle}</h3>
-              <p className="mt-3 min-h-20 text-sm leading-relaxed text-slate-600">{positioningCopy.onlineBody}</p>
-              <Button asChild variant="outline" className="mt-7 border-violet-300 text-violet-800 hover:bg-violet-50"><a href="/contact">{positioningCopy.onlineCta} <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      <UniversalOneOrigin isSpanish={isSpanish} />
-
-      <UOIASeekerFeature isSpanish={isSpanish} />
-
-      {/* ═══════════════════════════════════════════════════════════════════════
-          FEATURED AI ACADEMY
-      ═══════════════════════════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950 py-24 lg:py-32">
-        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.35)_1px,transparent_0)] [background-size:26px_26px]" />
-        <div className="absolute -right-20 top-0 h-80 w-80 rounded-full bg-teal-400/20 blur-3xl" />
-        <div className="absolute -bottom-28 left-1/3 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
-        <div className="container relative z-10">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
-            <motion.div initial={{ opacity: 0, x: -24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.55 }}>
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-sm font-bold text-amber-200"><Star className="h-4 w-4 fill-current" /> {featuredCopy.badge}</div>
-              <h2 className="max-w-2xl text-4xl font-black leading-tight text-white lg:text-6xl">{featuredCopy.titleLead} <span className="bg-gradient-to-r from-teal-300 via-cyan-300 to-indigo-300 bg-clip-text text-transparent">{featuredCopy.titleAccent}</span></h2>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">{featuredCopy.body}</p>
-              <div className="mt-8 grid gap-3 sm:grid-cols-3">
-                {[
-                  { icon: Cpu, title: featuredCopy.core, text: featuredCopy.coreText },
-                  { icon: Zap, title: featuredCopy.steam, text: featuredCopy.steamText },
-                  { icon: Users, title: featuredCopy.growth, text: featuredCopy.growthText },
-                ].map((item) => <div key={item.title} className="rounded-2xl border border-white/10 bg-white/8 p-4 backdrop-blur-sm"><item.icon className="h-5 w-5 text-teal-300" /><h3 className="mt-3 text-sm font-black text-white">{item.title}</h3><p className="mt-1 text-xs leading-relaxed text-slate-400">{item.text}</p></div>)}
-              </div>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button asChild size="lg" className="bg-teal-400 px-7 font-black text-slate-950 hover:bg-teal-300"><a href="/ai-academy">{featuredCopy.explore} <ArrowRight className="ml-2 h-4 w-4" /></a></Button><Button asChild size="lg" variant="outline" className="border-white/30 bg-white/5 px-7 font-bold text-white hover:bg-white/15 hover:text-white"><a href="/apply">{featuredCopy.apply}</a></Button></div>
-            </motion.div>
-            <motion.div initial={{ opacity: 0, scale: 0.94 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.55, delay: 0.1 }} className="relative">
-              <div className="rounded-[2rem] border border-teal-300/25 bg-gradient-to-br from-teal-300/15 via-slate-900 to-indigo-500/20 p-6 shadow-2xl shadow-black/30 backdrop-blur-sm sm:p-8">
-                <div className="flex items-center justify-between border-b border-white/10 pb-5"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">AI Academy</p><p className="mt-1 text-xl font-black text-white">{featuredCopy.rhythm}</p></div><div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 shadow-lg shadow-teal-500/20"><Cpu className="h-6 w-6 text-slate-950" /></div></div>
-                <div className="mt-6 space-y-3">{featuredCopy.points.map((point, index) => <div key={point} className="flex items-center gap-3 rounded-xl border border-white/10 bg-slate-950/30 px-4 py-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-teal-400/15 text-xs font-black text-teal-200">{index + 1}</span><span className="text-sm font-medium text-slate-200">{point}</span></div>)}</div>
-                <a href="/ai-academy" className="mt-6 flex items-center justify-between rounded-xl bg-white px-4 py-3 text-sm font-black text-slate-900 transition hover:bg-teal-50">{featuredCopy.full} <ChevronRight className="h-4 w-4" /></a>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      <SocialMediaHub isSpanish={isSpanish} />
-
       {/* ═══════════════════════════════════════════════════════════════════════
           DAY IN THE LIFE — Pomodoro schedule preview
       ═══════════════════════════════════════════════════════════════════════ */}
@@ -697,6 +590,114 @@ export default function Home() {
           </motion.div>
         </div>
       </section>
+
+
+      {/* Premium study-travel feature follows the academic proof for early discovery. */}
+      <StudyTravelFeature isSpanish={isSpanish} />
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          VIDEO CAROUSEL — student & director testimonials
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <VideoCarousel />
+
+      {/* Future-ready family positioning */}
+      <section id="family-pathways" className="relative overflow-hidden bg-slate-950 py-24 lg:py-32">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(20,184,166,0.22),transparent_30%),radial-gradient(circle_at_88%_75%,rgba(168,85,247,0.18),transparent_28%)]" />
+        <div className="container relative z-10">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.55 }} className="mx-auto max-w-3xl text-center">
+            <p className="text-sm font-bold uppercase tracking-[0.22em] text-teal-300">{positioningCopy.differenceLabel}</p>
+            <h2 className="mt-5 text-4xl font-black leading-tight text-white lg:text-6xl">{positioningCopy.differenceTitle}</h2>
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">{positioningCopy.differenceBody}</p>
+          </motion.div>
+
+          <div className="mt-14 grid gap-5 md:grid-cols-3">
+            {positioningCopy.pillars.map((pillar, index) => {
+              const Icon = [Users, Cpu, Languages][index];
+              return <motion.div key={pillar.title} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.08 }} className="rounded-3xl border border-white/10 bg-white/[0.06] p-7 backdrop-blur-sm">
+                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-400/15 text-teal-200"><Icon className="h-6 w-6" /></div>
+                <h3 className="mt-6 text-xl font-black text-white">{pillar.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-slate-300">{pillar.body}</p>
+              </motion.div>;
+            })}
+          </div>
+
+          <div className="mt-14 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.045]">
+            <div className="grid border-b border-white/10 bg-white/[0.06] px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-slate-300 sm:grid-cols-2 sm:px-8">
+              <span>{isSpanish ? "Modelo escolar tradicional" : "Traditional school model"}</span>
+              <span className="mt-2 text-teal-300 sm:mt-0">{isSpanish ? "El enfoque de Universal One" : "The Universal One approach"}</span>
+            </div>
+            {positioningCopy.comparison.map((row) => <div key={row.traditional} className="grid gap-2 border-b border-white/10 px-6 py-5 last:border-0 sm:grid-cols-2 sm:gap-8 sm:px-8"><p className="text-sm leading-relaxed text-slate-400">{row.traditional}</p><p className="text-sm font-semibold leading-relaxed text-white">{row.uoia}</p></div>)}
+          </div>
+        </div>
+      </section>
+
+      <UniversityToursCarousel />
+
+      <HomeMerchSlider isSpanish={isSpanish} />
+
+      {/* Campus and flexible learning pathways */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-teal-50 via-white to-violet-50 py-24 lg:py-32">
+        <div className="container relative z-10">
+          <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mx-auto max-w-3xl text-center">
+            <p className="text-sm font-bold uppercase tracking-[0.22em] text-teal-700">{positioningCopy.pathwayLabel}</p>
+            <h2 className="mt-5 text-4xl font-black leading-tight text-slate-900 lg:text-5xl">{positioningCopy.pathwayTitle}</h2>
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">{positioningCopy.pathwayBody}</p>
+          </motion.div>
+          <div className="mx-auto mt-14 grid max-w-5xl gap-6 md:grid-cols-2">
+            <motion.div initial={{ opacity: 0, x: -18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="rounded-3xl border border-teal-200 bg-white p-8 shadow-xl shadow-teal-950/5">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-100 text-2xl">🌿</div>
+              <h3 className="mt-6 text-2xl font-black text-slate-900">{positioningCopy.meridaTitle}</h3>
+              <p className="mt-3 min-h-20 text-sm leading-relaxed text-slate-600">{positioningCopy.meridaBody}</p>
+              <Button asChild className="mt-7 bg-teal-600 font-bold hover:bg-teal-700"><a href="/schedule-visit">{positioningCopy.meridaCta} <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
+            </motion.div>
+            <motion.div initial={{ opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="rounded-3xl border border-violet-200 bg-white p-8 shadow-xl shadow-violet-950/5">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-violet-100 text-2xl">🌐</div>
+              <h3 className="mt-6 text-2xl font-black text-slate-900">{positioningCopy.onlineTitle}</h3>
+              <p className="mt-3 min-h-20 text-sm leading-relaxed text-slate-600">{positioningCopy.onlineBody}</p>
+              <Button asChild variant="outline" className="mt-7 border-violet-300 text-violet-800 hover:bg-violet-50"><a href="/contact">{positioningCopy.onlineCta} <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      <UniversalOneOrigin isSpanish={isSpanish} />
+
+      <UOIASeekerFeature isSpanish={isSpanish} />
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          FEATURED AI ACADEMY
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950 py-24 lg:py-32">
+        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.35)_1px,transparent_0)] [background-size:26px_26px]" />
+        <div className="absolute -right-20 top-0 h-80 w-80 rounded-full bg-teal-400/20 blur-3xl" />
+        <div className="absolute -bottom-28 left-1/3 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
+        <div className="container relative z-10">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
+            <motion.div initial={{ opacity: 0, x: -24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.55 }}>
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-sm font-bold text-amber-200"><Star className="h-4 w-4 fill-current" /> {featuredCopy.badge}</div>
+              <h2 className="max-w-2xl text-4xl font-black leading-tight text-white lg:text-6xl">{featuredCopy.titleLead} <span className="bg-gradient-to-r from-teal-300 via-cyan-300 to-indigo-300 bg-clip-text text-transparent">{featuredCopy.titleAccent}</span></h2>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">{featuredCopy.body}</p>
+              <div className="mt-8 grid gap-3 sm:grid-cols-3">
+                {[
+                  { icon: Cpu, title: featuredCopy.core, text: featuredCopy.coreText },
+                  { icon: Zap, title: featuredCopy.steam, text: featuredCopy.steamText },
+                  { icon: Users, title: featuredCopy.growth, text: featuredCopy.growthText },
+                ].map((item) => <div key={item.title} className="rounded-2xl border border-white/10 bg-white/8 p-4 backdrop-blur-sm"><item.icon className="h-5 w-5 text-teal-300" /><h3 className="mt-3 text-sm font-black text-white">{item.title}</h3><p className="mt-1 text-xs leading-relaxed text-slate-400">{item.text}</p></div>)}
+              </div>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button asChild size="lg" className="bg-teal-400 px-7 font-black text-slate-950 hover:bg-teal-300"><a href="/ai-academy">{featuredCopy.explore} <ArrowRight className="ml-2 h-4 w-4" /></a></Button><Button asChild size="lg" variant="outline" className="border-white/30 bg-white/5 px-7 font-bold text-white hover:bg-white/15 hover:text-white"><a href="/apply">{featuredCopy.apply}</a></Button></div>
+            </motion.div>
+            <motion.div initial={{ opacity: 0, scale: 0.94 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.55, delay: 0.1 }} className="relative">
+              <div className="rounded-[2rem] border border-teal-300/25 bg-gradient-to-br from-teal-300/15 via-slate-900 to-indigo-500/20 p-6 shadow-2xl shadow-black/30 backdrop-blur-sm sm:p-8">
+                <div className="flex items-center justify-between border-b border-white/10 pb-5"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">AI Academy</p><p className="mt-1 text-xl font-black text-white">{featuredCopy.rhythm}</p></div><div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 shadow-lg shadow-teal-500/20"><Cpu className="h-6 w-6 text-slate-950" /></div></div>
+                <div className="mt-6 space-y-3">{featuredCopy.points.map((point, index) => <div key={point} className="flex items-center gap-3 rounded-xl border border-white/10 bg-slate-950/30 px-4 py-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-teal-400/15 text-xs font-black text-teal-200">{index + 1}</span><span className="text-sm font-medium text-slate-200">{point}</span></div>)}</div>
+                <a href="/ai-academy" className="mt-6 flex items-center justify-between rounded-xl bg-white px-4 py-3 text-sm font-black text-slate-900 transition hover:bg-teal-50">{featuredCopy.full} <ChevronRight className="h-4 w-4" /></a>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      <SocialMediaHub isSpanish={isSpanish} />
 
       {/* The micro-academy pathways show where students learn, camp, play, and graduate after the model proof. */}
       <MicroAcademyPathways isSpanish={isSpanish} />

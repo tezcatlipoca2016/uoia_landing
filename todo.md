@@ -867,3 +867,9 @@
 - [x] Replace the small first-week proof with a more prominent September evidence board that explains what families can review and reserves a verified-only monthly reporting cadence
 - [x] Keep student data aggregate-only: no names, rosters, grades, or individual outcomes are displayed publicly
 - [x] Verify desktop/mobile hierarchy, full regression suite, and save a checkpoint
+
+## Sprint: Daily Model and Program Pathway Priority
+- [x] Move the “Day in the Life” morning rhythm directly after the annual and September academic evidence blocks
+- [x] Move the six-program pathway grid directly after the daily rhythm so families can immediately connect the academic model to their available options
+- [x] Keep study travel, media, merchandise, campus lifestyle, and other supporting stories after the core academic decision area
+- [x] Verify desktop/mobile hierarchy, full regression suite, and save a checkpoint

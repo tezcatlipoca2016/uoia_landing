@@ -48,6 +48,21 @@ describe("homepage visual-and-data rhythm", () => {
     expect(firstWeekProofSource).toContain("Un lugar para cada reporte mensual");
   });
 
+  it("places the daily learning rhythm and program-pathway choices directly after academic evidence", () => {
+    const firstWeekProof = homeSource.indexOf("<FirstWeekLearningProof isSpanish={isSpanish} />");
+    const dayInLife = homeSource.indexOf("DAY IN THE LIFE — Pomodoro schedule preview");
+    const programCards = homeSource.indexOf("PROGRAM CARDS");
+    const studyTravel = homeSource.indexOf("<StudyTravelFeature isSpanish={isSpanish} />");
+
+    expect(dayInLife).toBeGreaterThan(firstWeekProof);
+    expect(programCards).toBeGreaterThan(dayInLife);
+    expect(programCards).toBeLessThan(studyTravel);
+    expect(homeSource).toContain("La mañana de tu hijo,");
+    expect(homeSource).toContain("Encuentra tu");
+    expect(homeSource).toContain("Your Child's Morning,");
+    expect(homeSource).toContain("Find Your");
+  });
+
   it("alternates the university-tour visual, community merchandise feature, family pathway data, mascot visual, and AI Academy learning data", () => {
     const universityTours = homeSource.indexOf("<UniversityToursCarousel />");
     const merchandise = homeSource.indexOf("<HomeMerchSlider isSpanish={isSpanish} />");
