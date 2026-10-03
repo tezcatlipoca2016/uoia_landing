@@ -873,3 +873,10 @@
 - [x] Move the six-program pathway grid directly after the daily rhythm so families can immediately connect the academic model to their available options
 - [x] Keep study travel, media, merchandise, campus lifestyle, and other supporting stories after the core academic decision area
 - [x] Verify desktop/mobile hierarchy, full regression suite, and save a checkpoint
+
+## Sprint: Homepage Parent Recommendations
+- [x] Curate the five supplied recorded public recommendations from families, an educator, and community members
+- [x] Add a bilingual homepage recommendation carousel after the academic model and program cards, before study-travel content
+- [x] Preserve each recommendation's original wording, use minimal name attribution, and link to the source Facebook recommendations page
+- [x] Add accessible previous, next, pause/play, keyboard-focus pause, and dot navigation controls
+- [x] Verify desktop and mobile presentation, run the full regression suite, and save a checkpoint

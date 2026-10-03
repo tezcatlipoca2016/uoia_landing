@@ -4,6 +4,7 @@ import CommunitySlideshow from "@/components/CommunitySlideshow";
 import FirstWeekLearningProof from "@/components/FirstWeekLearningProof";
 import HomeMerchSlider from "@/components/HomeMerchSlider";
 import MicroAcademyPathways from "@/components/MicroAcademyPathways";
+import ParentRecommendationsCarousel from "@/components/ParentRecommendationsCarousel";
 import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
 import ProgramStats from "@/components/ProgramStats";
@@ -591,6 +592,8 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Recorded family and community recommendations reinforce the program decision before supporting experiences. */}
+      <ParentRecommendationsCarousel isSpanish={isSpanish} />
 
       {/* Premium study-travel feature follows the academic proof for early discovery. */}
       <StudyTravelFeature isSpanish={isSpanish} />
