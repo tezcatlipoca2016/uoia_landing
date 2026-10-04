@@ -13,19 +13,19 @@ type FirstWeekLearningProofProps = {
 export default function FirstWeekLearningProof({ isSpanish }: FirstWeekLearningProofProps) {
   const copy = isSpanish
     ? {
-        eyebrow: "SEPTIEMBRE · TABLERO DE EVIDENCIA",
-        title: "No adivinamos lo que necesita tu hijo. Lo hacemos visible.",
-        body: "Las familias merecen más que una promesa general. UOIA reúne señales de práctica, trabajo completado y desempeño por grupo para que educadores y familias tengan una conversación clara sobre el siguiente paso.",
+        eyebrow: "SEPTIEMBRE 2026 · TABLERO DE EVIDENCIA",
+        title: "El aprendizaje de septiembre, con el contexto que las familias merecen.",
+        body: "Las familias merecen más que una promesa general. UOIA reúne práctica completada y señales de desempeño por grupo para que educadores y familias puedan conversar con claridad sobre el siguiente paso.",
         metrics: [
-          { value: "8", label: "estudiantes activos en la primera muestra", icon: BrainCircuit },
-          { value: "824", label: "puntos de conocimiento registrados", icon: Sparkles },
-          { value: "56", label: "quizzes completados", icon: BookOpenCheck },
-          { value: "113L–277L", label: "indicadores Lexile promedio por grupo", icon: BarChart3 },
+          { value: "29", label: "estudiantes activos de matemáticas", icon: BrainCircuit },
+          { value: "6,506", label: "preguntas de matemáticas intentadas", icon: Sparkles },
+          { value: "82.3%", label: "precisión total de matemáticas", icon: BarChart3 },
+          { value: "77", label: "cuestionarios ReadTheory completados", icon: BookOpenCheck },
         ],
-        signalTitle: "Septiembre ya dejó una señal accionable.",
-        signalBody: "Dos grupos de lectura, dos promedios de grupo y una conversación más clara sobre qué reforzar, qué acelerar y dónde profundizar. Así se vuelve práctico el aprendizaje individualizado.",
+        signalTitle: "Septiembre ofrece evidencia útil, no un ranking.",
+        signalBody: "Las cifras se explican por grupo y contexto para orientar qué reforzar, qué acelerar y dónde profundizar. Así se vuelve práctico el aprendizaje individualizado.",
         reviewTitle: "Lo que una familia puede revisar con nosotros",
-        reviewItems: ["Habilidades practicadas y trabajo terminado", "Patrones de comprensión y precisión a nivel de grupo", "El siguiente foco de aprendizaje, explicado con claridad"],
+        reviewItems: ["Práctica completada y habilidades trabajadas", "Patrones de precisión y comprensión a nivel de grupo", "El siguiente foco de aprendizaje, explicado con claridad"],
         reportingTitle: "Un lugar para cada reporte mensual",
         reportingBody: "Publicamos solo resúmenes agregados después de verificar los datos. Septiembre abre el tablero; las siguientes actualizaciones se añaden cuando cada periodo queda validado.",
         months: [
@@ -37,22 +37,22 @@ export default function FirstWeekLearningProof({ isSpanish }: FirstWeekLearningP
         privacy: "Este tablero reúne métricas de plataforma por grupo. No publicamos nombres, filas de roster, calificaciones individuales ni resultados identificables de estudiantes.",
         cta: "Conoce el modelo académico",
         dataCta: "Ver informe público de septiembre",
-        source: "Resumen agregado de las capturas de lectura proporcionadas por la academia; señal de septiembre / primera semana de clases.",
+        source: "Resumen público agregado de los reportes académicos de septiembre de 2026 de la academia. Las métricas reflejan trabajo de plataforma durante el periodo, no calificaciones individuales.",
       }
     : {
-        eyebrow: "SEPTEMBER · EVIDENCE BOARD",
-        title: "We do not guess what your child needs. We make it visible.",
-        body: "Families deserve more than a broad promise. UOIA brings together practice signals, completed work, and group-level performance so educators and families can have a clearer conversation about the next step.",
+        eyebrow: "SEPTEMBER 2026 · EVIDENCE BOARD",
+        title: "September learning, with the context families deserve.",
+        body: "Families deserve more than a broad promise. UOIA brings together completed practice and group-level performance signals so educators and families can have a clearer conversation about the next step.",
         metrics: [
-          { value: "8", label: "active learners in the first snapshot", icon: BrainCircuit },
-          { value: "824", label: "knowledge points recorded", icon: Sparkles },
-          { value: "56", label: "completed quizzes", icon: BookOpenCheck },
-          { value: "113L–277L", label: "group-average Lexile indicators", icon: BarChart3 },
+          { value: "29", label: "active math learners", icon: BrainCircuit },
+          { value: "6,506", label: "math questions attempted", icon: Sparkles },
+          { value: "82.3%", label: "overall math accuracy", icon: BarChart3 },
+          { value: "77", label: "completed ReadTheory quizzes", icon: BookOpenCheck },
         ],
-        signalTitle: "September already created an actionable signal.",
-        signalBody: "Two reading groups, two group averages, and a clearer conversation about what to reinforce, what to accelerate, and where to go deeper. This is how individualized learning becomes practical.",
+        signalTitle: "September offers useful evidence—not a ranking.",
+        signalBody: "The numbers are explained by group and context to guide what to reinforce, what to accelerate, and where to go deeper. This is how individualized learning becomes practical.",
         reviewTitle: "What a family can review with us",
-        reviewItems: ["Skills practiced and work completed", "Group-level comprehension and accuracy patterns", "The next learning focus, explained clearly"],
+        reviewItems: ["Completed practice and skills worked", "Group-level accuracy and comprehension patterns", "The next learning focus, explained clearly"],
         reportingTitle: "A place for every monthly report",
         reportingBody: "We publish aggregate summaries only after the data is verified. September opens the board; later updates are added when each reporting period is validated.",
         months: [
@@ -64,7 +64,7 @@ export default function FirstWeekLearningProof({ isSpanish }: FirstWeekLearningP
         privacy: "This board combines platform metrics by group. We do not publish names, roster rows, individual grades, or identifiable student results.",
         cta: "Explore the academic model",
         dataCta: "View the September public report",
-        source: "Aggregate summary of the reading snapshots supplied by the academy; September / first week of school signal.",
+        source: "Public aggregate summary of the academy’s September 2026 academic reports. Metrics reflect platform work during the period, not individual grades.",
       };
 
   return (

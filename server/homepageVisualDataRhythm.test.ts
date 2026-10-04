@@ -31,17 +31,17 @@ describe("homepage visual-and-data rhythm", () => {
     expect(microAcademySource).toContain('object-contain');
   });
 
-  it("places a de-identified September learning evidence board directly after annual results", () => {
+  it("places the de-identified September 2026 evidence board directly after annual results", () => {
     const programStats = homeSource.indexOf("<ProgramStats />");
     const firstWeekProof = homeSource.indexOf("<FirstWeekLearningProof isSpanish={isSpanish} />");
     expect(firstWeekProof).toBeGreaterThan(programStats);
     expect(firstWeekProof).toBeLessThan(homeSource.indexOf("<StudyTravelFeature isSpanish={isSpanish} />"));
-    expect(firstWeekProofSource).toContain("SEPTEMBER · EVIDENCE BOARD");
-    expect(firstWeekProofSource).toContain("SEPTIEMBRE · TABLERO DE EVIDENCIA");
-    expect(firstWeekProofSource).toContain('value: "8"');
-    expect(firstWeekProofSource).toContain('value: "824"');
-    expect(firstWeekProofSource).toContain('value: "56"');
-    expect(firstWeekProofSource).toContain('value: "113L–277L"');
+    expect(firstWeekProofSource).toContain("SEPTEMBER 2026 · EVIDENCE BOARD");
+    expect(firstWeekProofSource).toContain("SEPTIEMBRE 2026 · TABLERO DE EVIDENCIA");
+    expect(firstWeekProofSource).toContain('value: "29"');
+    expect(firstWeekProofSource).toContain('value: "6,506"');
+    expect(firstWeekProofSource).toContain('value: "82.3%"');
+    expect(firstWeekProofSource).toContain('value: "77"');
     expect(firstWeekProofSource).toContain("We do not publish names, roster rows, individual grades, or identifiable student results.");
     expect(firstWeekProofSource).toContain("No publicamos nombres, filas de roster, calificaciones individuales ni resultados identificables de estudiantes.");
     expect(firstWeekProofSource).toContain("A place for every monthly report");

@@ -37,6 +37,15 @@ describe("Academy Data public reports", () => {
     expect(homeEvidenceSource).toContain("Ver informe público de septiembre");
   });
 
+  it("uses the verified September aggregate metrics in the homepage evidence board", () => {
+    expect(homeEvidenceSource).toContain("SEPTEMBER 2026 · EVIDENCE BOARD");
+    expect(homeEvidenceSource).toContain('value: "29"');
+    expect(homeEvidenceSource).toContain('value: "6,506"');
+    expect(homeEvidenceSource).toContain('value: "82.3%"');
+    expect(homeEvidenceSource).toContain('value: "77"');
+    expect(homeEvidenceSource).toContain("not individual grades");
+  });
+
   it("adds visual September reports with group-level context while excluding individual-profile graphics", () => {
     expect(academyDataSource).toContain("MonthlyEvidenceVisuals");
     expect(visualEvidenceSource).toContain("khan-academy-september-2026_66e7df32.jpg");
