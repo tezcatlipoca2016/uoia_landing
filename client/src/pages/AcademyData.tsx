@@ -1,4 +1,5 @@
 import Footer from "@/components/Footer";
+import MonthlyEvidenceVisuals from "@/components/MonthlyEvidenceVisuals";
 import NavBar from "@/components/NavBar";
 import ParentResourcesCard, { PARENT_RESOURCES } from "@/components/ParentResourcesCard";
 import { Button } from "@/components/ui/button";
@@ -146,6 +147,8 @@ export default function AcademyData() {
           </div>
           <p className="mt-5 text-xs leading-5 text-slate-500">{copy.source}</p>
         </section>
+
+        <MonthlyEvidenceVisuals />
 
         <section className="border-y border-slate-200 bg-white py-16 sm:py-20">
           <div className="container grid gap-8 lg:grid-cols-[1.1fr_.9fr]">

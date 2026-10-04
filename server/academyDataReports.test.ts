@@ -8,6 +8,7 @@ const resourceSource = readFileSync(join(root, "client/src/components/ParentReso
 const familyEmailSource = readFileSync(join(root, "server/admissionsFamilyResources.ts"), "utf8");
 const appSource = readFileSync(join(root, "client/src/App.tsx"), "utf8");
 const homeEvidenceSource = readFileSync(join(root, "client/src/components/FirstWeekLearningProof.tsx"), "utf8");
+const visualEvidenceSource = readFileSync(join(root, "client/src/components/MonthlyEvidenceVisuals.tsx"), "utf8");
 
 describe("Academy Data public reports", () => {
   it("registers a public Academy Data hub with the September 2026 aggregate metrics", () => {
@@ -34,5 +35,16 @@ describe("Academy Data public reports", () => {
     expect(homeEvidenceSource).toContain('href="/academy-data"');
     expect(homeEvidenceSource).toContain("View the September public report");
     expect(homeEvidenceSource).toContain("Ver informe público de septiembre");
+  });
+
+  it("adds visual September reports with group-level context while excluding individual-profile graphics", () => {
+    expect(academyDataSource).toContain("MonthlyEvidenceVisuals");
+    expect(visualEvidenceSource).toContain("khan-academy-september-2026_66e7df32.jpg");
+    expect(visualEvidenceSource).toContain("prodigy-math-september-2026_5797a143.png");
+    expect(visualEvidenceSource).toContain("readtheory-september-2026_8b2f1650.png");
+    expect(visualEvidenceSource).toContain("language-achievement-september-2026_8c08e5a6.png");
+    expect(visualEvidenceSource).toContain("Group labels represent learning communities");
+    expect(visualEvidenceSource).not.toContain("SkillsforaBrighterFuture");
+    expect(visualEvidenceSource).not.toContain("Other person reached");
   });
 });

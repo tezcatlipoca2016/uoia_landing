@@ -888,3 +888,10 @@
 - [x] Upload both public briefs to managed storage; add a bilingual `/academy-data` reporting hub with September downloads and October/November verification states
 - [x] Add the September report to the reusable Parent Resources / Media Kit area, the public navigation, the home evidence section, and automated family-resource emails sent after admissions, visit, and scholarship inquiries
 - [x] Verify the bilingual PDFs, managed-storage downloads, desktop/mobile hub layout, privacy safeguards, TypeScript, build, and 173 regression tests
+
+## Sprint: September 2026 Visual Evidence Gallery
+- [x] Review the five supplied September graphics for public privacy and monthly-report context
+- [x] Publish four privacy-safe graphics in the bilingual Academy Data hub: Khan Academy course map, Prodigy Math group practice, ReadTheory group pathways, and language/digital citizenship/financial literacy overview
+- [x] Exclude the supplied individual-profile graphic from public publication because it contains learner-level progress information
+- [x] Add clear source/context copy, privacy safeguards, full-image framing, direct graphic viewing, and a no-endorsement notice for named learning platforms
+- [x] Verify desktop/mobile layouts, all four managed-storage image links, TypeScript, production build, and 174 regression tests
