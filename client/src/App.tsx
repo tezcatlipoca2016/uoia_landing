@@ -49,6 +49,7 @@ import StaffGuard from "./components/StaffGuard";
 import BecaPionerosIA from "./pages/BecaPionerosIA";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import NewFamily from "./pages/NewFamily";
+import AcademyData from "./pages/AcademyData";
 
 function Router() {
   return (
@@ -61,6 +62,7 @@ function Router() {
       <Route path={"/admissions"} component={Apply} />
       <Route path={"/schedule-visit"} component={ScheduleVisit} />
       <Route path={"/new-family"} component={NewFamily} />
+      <Route path={"/academy-data"} component={AcademyData} />
       <Route path={"/admin/login"} component={AdminLogin} />
       <Route path={"/admin/setup"} component={AdminSetup} />
       <Route path={"/admin"}>

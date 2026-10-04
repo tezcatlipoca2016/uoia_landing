@@ -36,6 +36,7 @@ export default function FirstWeekLearningProof({ isSpanish }: FirstWeekLearningP
         privacyTitle: "Prueba pública, privacidad protegida",
         privacy: "Este tablero reúne métricas de plataforma por grupo. No publicamos nombres, filas de roster, calificaciones individuales ni resultados identificables de estudiantes.",
         cta: "Conoce el modelo académico",
+        dataCta: "Ver informe público de septiembre",
         source: "Resumen agregado de las capturas de lectura proporcionadas por la academia; señal de septiembre / primera semana de clases.",
       }
     : {
@@ -62,6 +63,7 @@ export default function FirstWeekLearningProof({ isSpanish }: FirstWeekLearningP
         privacyTitle: "Public evidence, privacy protected",
         privacy: "This board combines platform metrics by group. We do not publish names, roster rows, individual grades, or identifiable student results.",
         cta: "Explore the academic model",
+        dataCta: "View the September public report",
         source: "Aggregate summary of the reading snapshots supplied by the academy; September / first week of school signal.",
       };
 
@@ -100,7 +102,10 @@ export default function FirstWeekLearningProof({ isSpanish }: FirstWeekLearningP
             <div className="mt-7 grid gap-3 sm:grid-cols-3">
               {copy.reviewItems.map(item => <div key={item} className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 text-sm font-semibold leading-relaxed text-white"><CheckCircle2 className="mb-3 h-4 w-4 text-teal-300" />{item}</div>)}
             </div>
-            <Link href="/ai-academy" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-black text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-teal-50">{copy.cta}<ArrowRight className="h-4 w-4" /></Link>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/ai-academy" className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-black text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-teal-50">{copy.cta}<ArrowRight className="h-4 w-4" /></Link>
+              <Link href="/academy-data" className="inline-flex items-center gap-2 rounded-xl border border-teal-200/50 bg-teal-300/10 px-5 py-3 font-black text-teal-100 transition hover:-translate-y-0.5 hover:bg-teal-300/20">{copy.dataCta}<ArrowRight className="h-4 w-4" /></Link>
+            </div>
           </article>
 
           <aside className="rounded-[2rem] border border-white/15 bg-white/[0.06] p-7 shadow-xl backdrop-blur-sm sm:p-9">

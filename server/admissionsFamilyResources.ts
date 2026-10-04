@@ -7,6 +7,9 @@ export const FAMILY_RESOURCE_LINKS = {
   englishMediaKit: "/manus-storage/UOIA-Parent-Media-Kit-English_c54ba6dc.pdf",
   spanishMediaKit: "/manus-storage/UOIA-Parent-Media-Kit-Spanish_03f7b67d.pdf",
   spanishPitchDeck: "/manus-storage/UOIA-Parent-Pitch-Deck-Spanish-Light_420311b8.pdf",
+  septemberEvidenceEnglish: "/manus-storage/UOIA-September-2026-Academy-Evidence-EN_dd8c9deb.pdf",
+  septemberEvidenceSpanish: "/manus-storage/UOIA-September-2026-Resumen-Evidencia-ES_03a08758.pdf",
+  academyData: "/academy-data",
   onboarding: "/new-family",
   scheduleVisit: "/schedule-visit",
 } as const;
@@ -36,6 +39,9 @@ export function createFamilyResourcesEmail(
       <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.englishMediaKit)}">Download the English Parent Media Kit (PDF)</a></li>
       <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.spanishMediaKit)}">Descargar la guía para familias en español (PDF)</a></li>
       <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.spanishPitchDeck)}">View the Spanish Academy Presentation (PDF)</a></li>
+      <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.septemberEvidenceEnglish)}">Download the September 2026 Academy Evidence Brief (PDF)</a></li>
+      <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.septemberEvidenceSpanish)}">Descargar el Resumen de Evidencia Académica de Septiembre 2026 (PDF)</a></li>
+      <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.academyData)}">View the Academy Data hub</a></li>
       <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.onboarding)}">Open the New Family Guide</a></li>
       <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.scheduleVisit)}">Schedule a campus visit</a></li>
     </ul>`;
@@ -45,6 +51,9 @@ export function createFamilyResourcesEmail(
       <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.spanishMediaKit)}">Descarga la guía para familias en español (PDF)</a></li>
       <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.englishMediaKit)}">Download the English Parent Media Kit (PDF)</a></li>
       <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.spanishPitchDeck)}">Consulta la presentación de la Academia (PDF)</a></li>
+      <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.septemberEvidenceSpanish)}">Descarga el Resumen de Evidencia Académica de Septiembre 2026 (PDF)</a></li>
+      <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.septemberEvidenceEnglish)}">Download the September 2026 Academy Evidence Brief (PDF)</a></li>
+      <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.academyData)}">Consulta el centro de Datos de la Academia</a></li>
       <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.onboarding)}">Abre la guía para nuevas familias</a></li>
       <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.scheduleVisit)}">Agenda una visita al campus</a></li>
     </ul>`;

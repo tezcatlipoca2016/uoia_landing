@@ -6,6 +6,8 @@ export const PARENT_RESOURCES = {
   mediaKitSpanish: "/manus-storage/UOIA-Parent-Media-Kit-Spanish_03f7b67d.pdf",
   pitchDeckSpanish: "/manus-storage/UOIA-Parent-Pitch-Deck-Spanish-Light_420311b8.pdf",
   pitchDeckSpanishEditable: "/manus-storage/UOIA-Parent-Pitch-Deck-Spanish_8f0e3c9b.pptx",
+  septemberEvidenceEnglish: "/manus-storage/UOIA-September-2026-Academy-Evidence-EN_dd8c9deb.pdf",
+  septemberEvidenceSpanish: "/manus-storage/UOIA-September-2026-Resumen-Evidencia-ES_03a08758.pdf",
 } as const;
 
 type ParentResourcesCardProps = {
@@ -39,6 +41,13 @@ export default function ParentResourcesCard({ compact = false, className = "" }:
       href: PARENT_RESOURCES.pitchDeckSpanish,
       action: spanish ? "Ver presentación" : "View presentation",
     },
+    {
+      icon: FileText,
+      title: spanish ? "Datos académicos · septiembre 2026" : "September 2026 academy data",
+      body: spanish ? "Revisa el resumen público con métricas agregadas, contexto y privacidad protegida." : "Review the public summary with aggregate metrics, context, and protected learner privacy.",
+      href: spanish ? PARENT_RESOURCES.septemberEvidenceSpanish : PARENT_RESOURCES.septemberEvidenceEnglish,
+      action: spanish ? "Descargar informe" : "Download report",
+    },
   ];
 
   return (
@@ -51,7 +60,7 @@ export default function ParentResourcesCard({ compact = false, className = "" }:
         </div>
       </div>
 
-      <div className={`mt-5 grid gap-3 ${compact ? "md:grid-cols-3" : "md:grid-cols-3"}`}>
+      <div className={`mt-5 grid gap-3 ${compact ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-2 xl:grid-cols-4"}`}>
         {cards.map((card) => {
           const Icon = card.icon;
           return (

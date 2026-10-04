@@ -880,3 +880,11 @@
 - [x] Preserve each recommendation's original wording, use minimal name attribution, and link to the source Facebook recommendations page
 - [x] Add accessible previous, next, pause/play, keyboard-focus pause, and dot navigation controls
 - [x] Verify desktop and mobile presentation, run the full regression suite, and save a checkpoint
+
+## Sprint: September 2026 Academy Data Publication
+- [x] Review the supplied September English and Spanish family reports and separate public aggregate evidence from private learner-level records
+- [x] Create polished three-page public aggregate September evidence briefs in English and Spanish; preserve only reviewed academy-level figures and reporting cautions
+- [x] Keep names, aliases, roster rows, individual histories, individual scores, and identifying data out of the public PDFs and public Academy Data hub
+- [x] Upload both public briefs to managed storage; add a bilingual `/academy-data` reporting hub with September downloads and October/November verification states
+- [x] Add the September report to the reusable Parent Resources / Media Kit area, the public navigation, the home evidence section, and automated family-resource emails sent after admissions, visit, and scholarship inquiries
+- [x] Verify the bilingual PDFs, managed-storage downloads, desktop/mobile hub layout, privacy safeguards, TypeScript, build, and 173 regression tests
