@@ -46,6 +46,14 @@ describe("Academy Data public reports", () => {
     expect(homeEvidenceSource).toContain("not individual grades");
   });
 
+  it("makes the 82.3 percent September math-accuracy measure visual and accessible", () => {
+    expect(homeEvidenceSource).toContain("September’s math accuracy signal");
+    expect(homeEvidenceSource).toContain('role="progressbar"');
+    expect(homeEvidenceSource).toContain("aria-valuenow={82.3}");
+    expect(homeEvidenceSource).toContain('transform: "scaleX(0.823)"');
+    expect(homeEvidenceSource).toContain("does not represent individual grades or student outcomes");
+  });
+
   it("adds visual September reports with group-level context while excluding individual-profile graphics", () => {
     expect(academyDataSource).toContain("MonthlyEvidenceVisuals");
     expect(visualEvidenceSource).toContain("khan-academy-september-2026_66e7df32.jpg");

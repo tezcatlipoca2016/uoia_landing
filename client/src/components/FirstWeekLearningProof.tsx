@@ -22,6 +22,11 @@ export default function FirstWeekLearningProof({ isSpanish }: FirstWeekLearningP
           { value: "82.3%", label: "precisión total de matemáticas", icon: BarChart3 },
           { value: "77", label: "cuestionarios ReadTheory completados", icon: BookOpenCheck },
         ],
+        accuracyTitle: "La señal de precisión de matemáticas de septiembre",
+        accuracySubtitle: "82.3% de precisión total en 6,506 preguntas de matemáticas intentadas.",
+        accuracyContext: "Una lectura agregada de la academia para conversar sobre práctica y próximos pasos; no representa calificaciones ni resultados individuales.",
+        accuracyAria: "Precisión total de matemáticas de septiembre: 82.3 por ciento",
+        aggregateLabel: "Medida agregada · septiembre de 2026",
         signalTitle: "Septiembre ofrece evidencia útil, no un ranking.",
         signalBody: "Las cifras se explican por grupo y contexto para orientar qué reforzar, qué acelerar y dónde profundizar. Así se vuelve práctico el aprendizaje individualizado.",
         reviewTitle: "Lo que una familia puede revisar con nosotros",
@@ -49,6 +54,11 @@ export default function FirstWeekLearningProof({ isSpanish }: FirstWeekLearningP
           { value: "82.3%", label: "overall math accuracy", icon: BarChart3 },
           { value: "77", label: "completed ReadTheory quizzes", icon: BookOpenCheck },
         ],
+        accuracyTitle: "September’s math accuracy signal",
+        accuracySubtitle: "82.3% overall accuracy across 6,506 math questions attempted.",
+        accuracyContext: "An academy-wide aggregate reading to discuss practice and next steps; it does not represent individual grades or student outcomes.",
+        accuracyAria: "September overall math accuracy: 82.3 percent",
+        aggregateLabel: "Aggregate measure · September 2026",
         signalTitle: "September offers useful evidence—not a ranking.",
         signalBody: "The numbers are explained by group and context to guide what to reinforce, what to accelerate, and where to go deeper. This is how individualized learning becomes practical.",
         reviewTitle: "What a family can review with us",
@@ -88,6 +98,29 @@ export default function FirstWeekLearningProof({ isSpanish }: FirstWeekLearningP
             </article>
           ))}
         </div>
+
+        <article className="mt-6 overflow-hidden rounded-[2rem] border border-amber-200/25 bg-gradient-to-r from-amber-300/10 via-slate-900 to-teal-300/10 p-6 shadow-xl shadow-black/15 sm:p-8" aria-labelledby="math-accuracy-title">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-amber-200">{copy.aggregateLabel}</p>
+              <h3 id="math-accuracy-title" className="mt-2 text-2xl font-black text-white sm:text-3xl">{copy.accuracyTitle}</h3>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base">{copy.accuracySubtitle}</p>
+            </div>
+            <div className="rounded-2xl border border-teal-200/25 bg-slate-950/55 px-4 py-3 text-left sm:text-right">
+              <p className="text-3xl font-black tracking-tight text-teal-200 sm:text-4xl">82.3%</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-slate-300">{isSpanish ? "precisión total" : "overall accuracy"}</p>
+            </div>
+          </div>
+          <div className="mt-7" role="progressbar" aria-label={copy.accuracyAria} aria-valuemin={0} aria-valuemax={100} aria-valuenow={82.3} aria-valuetext="82.3%">
+            <div className="relative h-5 overflow-hidden rounded-full border border-white/10 bg-slate-950/75 p-1 shadow-inner">
+              <div aria-hidden="true" className="h-full rounded-full bg-gradient-to-r from-teal-400 via-cyan-300 to-amber-200 shadow-[0_0_24px_rgba(45,212,191,0.55)] transition-transform duration-700 motion-reduce:transition-none" style={{ transform: "scaleX(0.823)", transformOrigin: "left center" }} />
+              <span aria-hidden="true" className="absolute left-1/2 top-0 h-full w-px bg-slate-950/35" />
+              <span aria-hidden="true" className="absolute left-[82.3%] top-0 h-full w-px bg-white/70" />
+            </div>
+            <div className="mt-3 flex items-center justify-between text-xs font-bold text-slate-300"><span>0%</span><span className="text-teal-100">82.3%</span><span>100%</span></div>
+          </div>
+          <p className="mt-5 max-w-3xl text-sm leading-relaxed text-slate-300">{copy.accuracyContext}</p>
+        </article>
 
         <div className="mt-6 grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
           <article className="rounded-[2rem] border border-teal-300/25 bg-gradient-to-br from-teal-400/15 via-slate-900 to-indigo-500/15 p-7 shadow-2xl shadow-black/20 sm:p-9">
