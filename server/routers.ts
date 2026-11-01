@@ -226,9 +226,65 @@ function fillBulkEmailPlaceholders(
     .replace(/\{email\}/g, values.email);
 }
 
-const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
-  if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
-  return next({ ctx });
+/**
+ * The staff dashboard uses its own HttpOnly staff_session cookie rather than
+ * Manus OAuth. Resolve either an owner-level Manus admin or an active UOIA
+ * staff admin into the same trusted admin identity before a protected CRM
+ * procedure runs. The database lookup makes deactivation take effect
+ * immediately instead of trusting a previously issued seven-day staff token.
+ */
+const adminProcedure = publicProcedure.use(async ({ ctx, next }) => {
+  if (ctx.user?.role === "admin") {
+    return next({ ctx: { ...ctx, user: ctx.user } });
+  }
+
+  const cookieHeader = ctx.req.headers.cookie || "";
+  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
+  if (!match) throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
+
+  let payload: Awaited<ReturnType<typeof jwtVerify>>["payload"];
+  try {
+    ({ payload } = await jwtVerify(match[1], getStaffSecret()));
+  } catch {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
+  }
+
+  if (payload.role !== "admin" || typeof payload.staffId !== "number" || typeof payload.email !== "string") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
+  }
+
+  const db = await getDb();
+  if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+  // Use the same active-email query as the established staffAuth.login flow,
+  // then cross-check the signed staff ID below. This avoids a legacy adapter
+  // failure on the staff_accounts ID lookup without trusting token claims.
+  const [staff] = await db.select().from(staffAccounts)
+    .where(and(
+      eq(staffAccounts.email, payload.email.toLowerCase()),
+      eq(staffAccounts.isActive, true),
+    ))
+    .limit(1);
+
+  if (!staff || staff.id !== payload.staffId || staff.role !== "admin") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
+  }
+
+  return next({
+    ctx: {
+      ...ctx,
+      user: {
+        id: staff.id,
+        openId: `staff-${staff.id}`,
+        name: staff.name,
+        email: staff.email,
+        loginMethod: "staff",
+        role: "admin",
+        createdAt: staff.createdAt,
+        updatedAt: staff.updatedAt,
+        lastSignedIn: staff.lastLoginAt || staff.createdAt,
+      },
+    },
+  });
 });
 
 async function seedPrograms() {
