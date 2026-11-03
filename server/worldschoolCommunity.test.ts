@@ -1,0 +1,71 @@
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import WorldschoolCommunityFeature from "../client/src/components/WorldschoolCommunityFeature";
+import { Router } from "wouter";
+
+const source = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
+const home = source("client/src/pages/Home.tsx");
+const nav = source("client/src/components/NavBar.tsx");
+const page = source("client/src/pages/Worldschool.tsx");
+const app = source("client/src/App.tsx");
+const footer = source("client/src/components/Footer.tsx");
+
+// The server-only Vitest configuration uses the classic JSX transform.
+beforeAll(() => vi.stubGlobal("React", React));
+afterAll(() => vi.unstubAllGlobals());
+
+describe("Worldschool Yucatán eco-community integration", () => {
+  it("adds the overview route and an item in the shared desktop/mobile Student Life navigation", () => {
+    expect(app).toContain('<Route path={"/worldschool"} component={Worldschool} />');
+    const studentLife = nav.slice(nav.indexOf('label: "Student Life"'), nav.indexOf('label: "Admissions"'));
+    expect(studentLife).toContain('label: "Worldschool Yucatán", href: "/worldschool"');
+    expect(studentLife).toContain("Hub in development");
+    expect(nav.match(/link.children.map\(child/g)).toHaveLength(2);
+    expect(footer).toContain('label: "Worldschool Yucatán", href: "/worldschool"');
+  });
+
+  it("promotes the eco-community after core evidence and testimonials, before study travel", () => {
+    const feature = home.indexOf('<WorldschoolCommunityFeature isSpanish={isSpanish} />');
+    expect(feature).toBeGreaterThan(home.indexOf('<FirstWeekLearningProof isSpanish={isSpanish} />'));
+    expect(feature).toBeGreaterThan(home.indexOf('<ParentRecommendationsCarousel isSpanish={isSpanish} />'));
+    expect(feature).toBeLessThan(home.indexOf('<StudyTravelFeature isSpanish={isSpanish} />'));
+  });
+
+  it.each([
+    { spanish: false, heading: "PART OF OUR ECO-COMMUNITY", status: "Hub in development", nature: "Nature &amp; gardening", note: "terms require written confirmation" },
+    { spanish: true, heading: "PARTE DE NUESTRA ECO-COMUNIDAD", status: "Hub en desarrollo", nature: "Naturaleza y huerto", note: "condiciones requieren confirmación por escrito" },
+  ])("renders complete bilingual homepage copy (Spanish: $spanish)", ({ spanish, heading, status, nature, note }) => {
+    const html = renderToStaticMarkup(React.createElement(Router, { ssrPath: "/" }, React.createElement(WorldschoolCommunityFeature, { isSpanish: spanish })));
+    expect(html).toContain(heading);
+    expect(html).toContain(status);
+    expect(html).toContain(nature);
+    expect(html).toContain(note);
+    expect(html).toContain('href="/worldschool"');
+    expect(html).toContain('href="https://worldschoolyucatan.com/" target="_blank" rel="noopener noreferrer"');
+    expect(html).toContain("worldschool-yucatan-garden_00a80f3e.webp");
+    expect(html).toContain('width="960" height="1441"');
+    expect(html).toContain("object-contain");
+  });
+
+  it("offers real Hub and parent-guide destinations without conflating inquiry with booking", () => {
+    expect(page).toContain('href="https://worldschoolyucatan.com/"');
+    expect(page).toContain('href="https://worldschoolyucatan.com/parent-guide"');
+    expect(page.match(/rel="noopener noreferrer"/g)).toHaveLength(2);
+    expect(page).toContain("Existing Academy admissions are separate");
+    expect(page).toContain("An inquiry is not a reservation.");
+    expect(page).toContain("Una consulta no constituye una reservación.");
+    expect(page).toContain("terms require written confirmation");
+    expect(page).toContain("términos requieren confirmación por escrito");
+    expect(page).toContain("S.T.E.A.M.");
+    expect(page).not.toContain("VAPOR");
+    expect(page).toContain("<NavBar />");
+    expect(page).toContain("<Footer />");
+    expect(page).toContain('href="/"');
+    expect(page).toContain('translate="no"');
+    expect(page).toContain("window.scrollTo(0, 0)");
+    expect(page).not.toMatch(/<iframe|<form|Book now|Guaranteed fluency/i);
+  });
+});

@@ -14,6 +14,7 @@ import UniversalOneOrigin from "@/components/UniversalOneOrigin";
 import UOIASeekerFeature from "@/components/UOIASeekerFeature";
 import UniversityToursCarousel from "@/components/UniversityToursCarousel";
 import VideoCarousel from "@/components/VideoCarousel";
+import WorldschoolCommunityFeature from "@/components/WorldschoolCommunityFeature";
 import { Button } from "@/components/ui/button";
 import {
   ArrowRight, Globe, Zap, Leaf, Users, Tent, Sun, Snowflake, Dumbbell,
@@ -594,6 +595,9 @@ export default function Home() {
 
       {/* Recorded family and community recommendations reinforce the program decision before supporting experiences. */}
       <ParentRecommendationsCarousel isSpanish={isSpanish} />
+
+      {/* Our eco-community pathway connects families with the proposed Conkal Worldschool Hub. */}
+      <WorldschoolCommunityFeature isSpanish={isSpanish} />
 
       {/* Premium study-travel feature follows the academic proof for early discovery. */}
       <StudyTravelFeature isSpanish={isSpanish} />

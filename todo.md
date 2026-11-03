@@ -895,3 +895,10 @@
 - [x] Exclude the supplied individual-profile graphic from public publication because it contains learner-level progress information
 - [x] Add clear source/context copy, privacy safeguards, full-image framing, direct graphic viewing, and a no-endorsement notice for named learning platforms
 - [x] Verify desktop/mobile layouts, all four managed-storage image links, TypeScript, production build, and 174 regression tests
+
+## Sprint: Worldschool Yucatán Eco-Community
+- [x] Review the supplied Worldschool site and preserve its in-development status and separate Hub inquiry/admissions process
+- [x] Add a bilingual homepage eco-community promotion after family recommendations and before study travel, with overview and direct website links
+- [x] Create the public `/worldschool` overview with nature, culture, S.T.E.A.M., parent-guide resources, and the full-frame managed-storage garden poster
+- [x] Add Worldschool Yucatán first under Student Life for desktop/mobile navigation, plus a footer link; preserve the brand name and native bilingual copy
+- [x] Verify desktop/mobile layouts, working homepage navigation, loaded artwork and safe external links; pass 52 test files / 184 tests, TypeScript, production build, and diff hygiene

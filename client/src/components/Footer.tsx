@@ -111,6 +111,7 @@ export default function Footer() {
               { label: "AI Academy", href: "/ai-academy" },
               { label: "Polyglot Program", href: "/polyglot" },
               { label: "Athletics", href: "/athletics" },
+              { label: "Worldschool Yucatán", href: "/worldschool" },
               { label: "Blog & News", href: "/blog" },
               { label: "About Us", href: "/about" },
               { label: "Media Gallery", href: "/media" },
@@ -118,7 +119,7 @@ export default function Footer() {
             ].map(link => (
               <li key={link.label}>
                 <Link href={link.href}>
-                  <span className="text-white/50 hover:text-teal-400 text-sm transition-colors cursor-pointer">
+                  <span translate={link.href === "/worldschool" ? "no" : undefined} className={`text-white/50 hover:text-teal-400 text-sm transition-colors cursor-pointer ${link.href === "/worldschool" ? "notranslate" : ""}`}>
                     {link.label}
                   </span>
                 </Link>

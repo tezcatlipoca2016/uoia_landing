@@ -3,7 +3,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar, ShoppingBag, HeartHandshake, BarChart3 } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar, ShoppingBag, HeartHandshake, BarChart3, Leaf } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const NAV_LINKS = [
@@ -21,6 +21,7 @@ const NAV_LINKS = [
     label: "Student Life",
     href: "#",
     children: [
+      { label: "Worldschool Yucatán", href: "/worldschool", icon: Leaf, desc: "Our eco-community · Conkal Hub in development" },
       { label: "Athletics", href: "/athletics", icon: Trophy, desc: "Training, teamwork, and student athletic development" },
       { label: "Gap Year Program", href: "/gap-year", icon: Award, desc: "Learning experiences in Mérida, Dallas, and Denver" },
       { label: "LIOTA Camps", href: "https://liotacamps.com", icon: Tent, desc: "Seasonal camps for ages 4–18", external: true },
@@ -109,9 +110,19 @@ export default function NavBar() {
                 className="relative"
                 onMouseEnter={() => link.children && setActiveDropdown(link.label)}
                 onMouseLeave={() => setActiveDropdown(null)}
+                onFocus={() => link.children && setActiveDropdown(link.label)}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActiveDropdown(null);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setActiveDropdown(null);
+                }}
               >
                 {link.children ? (
                   <button
+                    type="button"
+                    aria-expanded={activeDropdown === link.label}
+                    onClick={() => setActiveDropdown(link.label)}
                     className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
                       location.startsWith(link.href) && link.href !== "#"
                         ? "text-teal-400 bg-teal-500/10"
@@ -178,8 +189,8 @@ export default function NavBar() {
                                 <child.icon className="w-4 h-4 text-teal-400" />
                               </div>
                               <div>
-                                <div className="text-white text-sm font-semibold">{child.label}</div>
-                                <div className="text-white/40 text-xs mt-0.5">{child.desc}</div>
+                                <div translate={child.href === "/worldschool" ? "no" : undefined} className={child.href === "/worldschool" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{child.label}</div>
+                                <div className="text-white/40 text-xs mt-0.5">{child.href === "/worldschool" && language === "es" ? "Nuestra eco-comunidad · Hub Conkal en desarrollo" : child.desc}</div>
                               </div>
                             </div>
                           </Link>
@@ -264,6 +275,8 @@ export default function NavBar() {
                   {link.children ? (
                     <>
                       <button
+                        type="button"
+                        aria-expanded={activeDropdown === link.label}
                         className="w-full flex items-center justify-between px-4 py-3 text-white/80 hover:text-white hover:bg-white/5 rounded-xl text-sm font-semibold transition-all"
                         onClick={() => setActiveDropdown(activeDropdown === link.label ? null : link.label)}
                       >
@@ -299,7 +312,7 @@ export default function NavBar() {
                                 <Link key={child.label} href={child.href}>
                                   <div className="flex items-center gap-3 px-4 py-2.5 text-white/60 hover:text-white hover:bg-white/5 rounded-xl text-sm transition-all cursor-pointer">
                                     <child.icon className="w-4 h-4 text-teal-400 flex-shrink-0" />
-                                    {child.label}
+                                    <span translate={child.href === "/worldschool" ? "no" : undefined} className={child.href === "/worldschool" ? "notranslate" : undefined}>{child.label}</span>
                                   </div>
                                 </Link>
                               )
