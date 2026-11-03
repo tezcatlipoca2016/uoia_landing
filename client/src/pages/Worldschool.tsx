@@ -60,8 +60,8 @@ export default function Worldschool() {
         location: "Conkal, Yucatán · cerca de Mérida",
         explore: "Explora Worldschool Yucatán",
         external: "Se abre en una pestaña nueva",
-        imageAlt: "Póster de aprendizaje en el jardín de Universal One con plántulas y el mensaje en inglés «Desarrolla tus habilidades, un día a la vez»",
-        caption: "Imagen de la Academia; no confirma las instalaciones propuestas del Hub.",
+        imageAlt: "Integrantes de la comunidad Universal One conviven en la costa de Yucatán",
+        caption: "Un momento de nuestra comunidad en Yucatán; no confirma las instalaciones propuestas del Hub.",
         featureLabel: "La propuesta de aprendizaje",
         featureTitle: "Raíces locales. Una mirada al mundo.",
         featureIntro: "Tres ejes que orientan las estancias propuestas; los detalles del programa aún requieren confirmación.",
@@ -83,8 +83,8 @@ export default function Worldschool() {
         location: "Conkal, Yucatán · near Mérida",
         explore: "Explore Worldschool Yucatán",
         external: "Opens in a new tab",
-        imageAlt: "Universal One garden learning poster with seedlings and the message Grow your skills, one day at a time",
-        caption: "Academy image; not confirmation of the Hub’s proposed facilities.",
+        imageAlt: "Members of the Universal One community sharing a moment together on the Yucatán coast",
+        caption: "A moment from our Yucatán community; not confirmation of the Hub’s proposed facilities.",
         featureLabel: "The learning vision",
         featureTitle: "Local roots. A wider world.",
         featureIntro: "Three themes guide the proposed stays; program details still require confirmation.",
@@ -111,7 +111,7 @@ export default function Worldschool() {
               {copy.back}
             </Link>
 
-            <div className="mt-7 grid min-w-0 items-center gap-10 lg:grid-cols-[1.35fr_.65fr] lg:gap-16">
+            <div className="mt-7 grid min-w-0 items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
               <div className="min-w-0">
                 <p className="flex items-center gap-2 text-xs font-bold uppercase leading-5 tracking-[.13em] text-emerald-800">
                   <Leaf aria-hidden="true" className="h-4 w-4 shrink-0" />
@@ -148,13 +148,13 @@ export default function Worldschool() {
                 </div>
               </div>
 
-              <figure className="mx-auto w-full min-w-0 max-w-xs lg:justify-self-end">
+              <figure className="mx-auto w-full min-w-0 max-w-xl lg:justify-self-end">
                 <div className="overflow-hidden rounded-2xl border border-emerald-900/15 bg-[#eef1e4] p-2 shadow-[0_12px_35px_-20px_rgba(6,78,59,.4)]">
                   <img
-                    src="/manus-storage/worldschool-yucatan-garden_00a80f3e.webp"
+                    src="/manus-storage/740343477_1461815379314481_5096174174334504212_n_9a838419.jpg"
                     alt={copy.imageAlt}
-                    width={960}
-                    height={1441}
+                    width={1600}
+                    height={1200}
                     decoding="async"
                     className="block h-auto w-full rounded-xl object-contain"
                   />

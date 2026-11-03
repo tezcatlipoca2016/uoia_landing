@@ -45,9 +45,18 @@ describe("Worldschool Yucatán eco-community integration", () => {
     expect(html).toContain(note);
     expect(html).toContain('href="/worldschool"');
     expect(html).toContain('href="https://worldschoolyucatan.com/" target="_blank" rel="noopener noreferrer"');
-    expect(html).toContain("worldschool-yucatan-garden_00a80f3e.webp");
-    expect(html).toContain('width="960" height="1441"');
+    expect(html).toContain("740343477_1461815379314481_5096174174334504212_n_9a838419.jpg");
+    expect(html).toContain('width="1600" height="1200"');
     expect(html).toContain("object-contain");
+    expect(html).not.toContain("worldschool-yucatan-garden");
+  });
+
+  it("shows the uncropped people photo consistently on the overview page", () => {
+    expect(page).toContain("740343477_1461815379314481_5096174174334504212_n_9a838419.jpg");
+    expect(page).toContain("object-contain");
+    expect(page).toContain("Members of the Universal One community sharing a moment together");
+    expect(page).toContain("Integrantes de la comunidad Universal One conviven");
+    expect(page).not.toContain("worldschool-yucatan-garden");
   });
 
   it("offers real Hub and parent-guide destinations without conflating inquiry with booking", () => {

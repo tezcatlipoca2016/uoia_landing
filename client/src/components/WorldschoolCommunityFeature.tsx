@@ -13,8 +13,8 @@ export default function WorldschoolCommunityFeature({ isSpanish }: { isSpanish: 
     explore: "Conoce Worldschool Yucatán",
     website: "Visita el sitio del Hub",
     note: "Las estancias del Hub son una propuesta en desarrollo, separada de la admisión escolar. Fechas, alojamiento, precios y condiciones requieren confirmación por escrito.",
-    caption: "Imagen de la academia; no confirma las instalaciones propuestas del Hub.",
-    alt: "Póster de Universal One con plantas y semilleros y el mensaje en inglés Grow your skills, one day at a time",
+    caption: "Un momento de nuestra comunidad en Yucatán; no confirma las instalaciones propuestas del Hub.",
+    alt: "Integrantes de la comunidad Universal One conviven en la costa de Yucatán",
   } : {
     eyebrow: "PART OF OUR ECO-COMMUNITY",
     title: "Worldschool Yucatán",
@@ -26,14 +26,14 @@ export default function WorldschoolCommunityFeature({ isSpanish }: { isSpanish: 
     explore: "Explore Worldschool Yucatán",
     website: "Visit the Hub website",
     note: "Hub stays are a proposal in development, separate from school admissions. Dates, housing, pricing, and terms require written confirmation.",
-    caption: "Academy image; not confirmation of the Hub’s proposed facilities.",
-    alt: "Universal One garden learning poster with seedlings and the message Grow your skills, one day at a time",
+    caption: "A moment from our Yucatán community; not confirmation of the Hub’s proposed facilities.",
+    alt: "Members of the Universal One community sharing a moment together on the Yucatán coast",
   };
 
   return (
     <section id="worldschool-community" lang={isSpanish ? "es" : "en"} translate="no" aria-labelledby="worldschool-community-title" className="notranslate scroll-mt-24 overflow-hidden border-y border-emerald-100 bg-[#f5f7ed] py-16 text-slate-950 sm:py-20">
       <div className="container">
-        <div className="grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
+        <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
           <div className="min-w-0">
             <p className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-emerald-800"><Leaf className="h-4 w-4 shrink-0" aria-hidden="true" />{copy.eyebrow}</p>
             <h2 id="worldschool-community-title" className="mt-5 text-4xl font-black tracking-tight text-[#173d2e] sm:text-5xl">{copy.title}</h2>
@@ -52,9 +52,9 @@ export default function WorldschoolCommunityFeature({ isSpanish }: { isSpanish: 
             </div>
             <p className="mt-6 max-w-2xl text-xs leading-5 text-slate-600">{copy.note}</p>
           </div>
-          <figure className="mx-auto w-full max-w-[310px] min-w-0 lg:max-w-[330px]">
+          <figure className="mx-auto w-full max-w-xl min-w-0">
             <div className="overflow-hidden rounded-3xl border border-emerald-200 bg-white p-2 shadow-xl shadow-emerald-950/10">
-              <img src="/manus-storage/worldschool-yucatan-garden_00a80f3e.webp" width={960} height={1441} alt={copy.alt} loading="lazy" decoding="async" className="h-auto w-full rounded-2xl object-contain" />
+              <img src="/manus-storage/740343477_1461815379314481_5096174174334504212_n_9a838419.jpg" width={1600} height={1200} alt={copy.alt} loading="lazy" decoding="async" className="h-auto w-full rounded-2xl object-contain" />
             </div>
             <figcaption className="mt-3 px-2 text-xs leading-5 text-slate-600">{copy.caption}</figcaption>
           </figure>
