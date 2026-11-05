@@ -1,6 +1,8 @@
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import NavBar from "@/components/NavBar";
+import Uni1StarsFeature from "@/components/Uni1StarsFeature";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { ArrowRight, Check, Zap, Clock, Users, Globe, Award } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -20,6 +22,7 @@ const staggerContainer = {
 };
 
 export default function Athletics() {
+  const { language } = useLanguage();
   return (
     <div className="w-full overflow-hidden">
       <NavBar />
@@ -67,6 +70,9 @@ export default function Athletics() {
           </motion.div>
         </div>
       </section>
+
+      {/* Football-learning resource for student athletes, separate from the main student portal. */}
+      <Uni1StarsFeature isSpanish={language === "es"} />
 
       {/* How It Works Section */}
       <section className="relative py-24 lg:py-40 bg-white overflow-hidden">

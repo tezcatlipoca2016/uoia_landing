@@ -1,4 +1,4 @@
-import { ArrowRight, Compass, GraduationCap, MapPin, School, Tent, Trophy } from "lucide-react";
+import { ArrowRight, Compass, ExternalLink, GraduationCap, MapPin, School, Star, Tent, Trophy } from "lucide-react";
 import { Link } from "wouter";
 
 type MicroAcademyPathwaysProps = {
@@ -20,6 +20,10 @@ export default function MicroAcademyPathways({ isSpanish }: MicroAcademyPathways
         camps: ["Campamento de verano", "Campamento de invierno", "Campamento de primavera", "Campamentos de deportes e internacionales"],
         sportTitle: "Dónde juegan y compiten",
         sportBody: "El deporte, el liderazgo y los encuentros internacionales conectan el entrenamiento con oportunidades de juego más allá de un solo campus.",
+        starsTitle: "Fútbol para nuestros estudiantes-atletas",
+        starsBody: "Explora UNI1 Stars FC: lecciones cortas de fútbol, juegos de entrenamiento y actividades de táctica y juego limpio. Un complemento para el aprendizaje en la cancha.",
+        starsCta: "Abrir UNI1 Stars FC",
+        starsNewTab: "Se abre en una pestaña nueva",
         graduationTitle: "Hacia dónde se gradúan",
         graduationBody: "Las rutas de high school se organizan para apoyar una trayectoria de graduación de preparatoria de Estados Unidos, junto con la orientación de la familia y los requisitos aplicables.",
         destinationLabel: "Destino de viaje y campamento",
@@ -41,6 +45,10 @@ export default function MicroAcademyPathways({ isSpanish }: MicroAcademyPathways
         camps: ["Summer camp", "Winter camp", "Spring camp", "Sports and international camps"],
         sportTitle: "Where students play and compete",
         sportBody: "Sport, leadership, and international encounters connect training with opportunities to play beyond a single campus.",
+        starsTitle: "Football for our student athletes",
+        starsBody: "Explore UNI1 Stars FC: short football lessons, training games, and tactics and fair-play activities. A companion to learning on the field.",
+        starsCta: "Open UNI1 Stars FC",
+        starsNewTab: "Opens in a new tab",
         graduationTitle: "Where graduation pathways lead",
         graduationBody: "High-school pathways are organized to support a U.S. high-school graduation track, alongside family guidance and applicable requirements.",
         destinationLabel: "Student travel and camp destination",
@@ -84,6 +92,12 @@ export default function MicroAcademyPathways({ isSpanish }: MicroAcademyPathways
             <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 shadow-lg"><Trophy className="h-6 w-6 text-white" /></span>
             <h3 className="mt-5 text-2xl font-black">{copy.sportTitle}</h3>
             <p className="mt-3 max-w-2xl leading-relaxed text-slate-200">{copy.sportBody}</p>
+            <div id="uni1-stars-home" lang={isSpanish ? "es" : "en"} translate="no" className="notranslate mt-6 scroll-mt-24 rounded-2xl border border-amber-200/30 bg-emerald-950/70 p-5 text-white">
+              <p className="inline-flex items-center gap-2 text-xs font-black tracking-wider text-amber-200"><Star aria-hidden="true" className="h-4 w-4" />UNI1 Stars FC</p>
+              <h4 className="mt-3 text-lg font-black">{copy.starsTitle}</h4>
+              <p className="mt-2 text-sm leading-6 text-emerald-50">{copy.starsBody}</p>
+              <a href="https://uni1stars-e47huwxu.manus.space/" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex max-w-full items-center gap-2 rounded-xl bg-amber-200 px-4 py-3 text-sm font-black text-emerald-950 transition-colors duration-150 hover:bg-amber-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-950">{copy.starsCta}<ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="sr-only">({copy.starsNewTab})</span></a>
+            </div>
             <div className="mt-6 grid grid-cols-2 gap-3">
               <img src="/manus-storage/integral-sports-training_d0ccc1cf.jpg" alt="UOIA students participating in integral sports training" className="aspect-[4/3] w-full rounded-2xl border border-white/20 bg-slate-900 object-contain" />
               <img src="/manus-storage/student-football_d00eafba.jpg" alt="UOIA students playing football together" className="aspect-[4/3] w-full rounded-2xl border border-white/20 bg-slate-900 object-contain" />

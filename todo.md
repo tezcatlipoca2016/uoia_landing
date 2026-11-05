@@ -902,3 +902,10 @@
 - [x] Create the public `/worldschool` overview with nature, culture, S.T.E.A.M., parent-guide resources, and the full-frame managed-storage garden poster
 - [x] Add Worldschool Yucatán first under Student Life for desktop/mobile navigation, plus a footer link; preserve the brand name and native bilingual copy
 - [x] Verify desktop/mobile layouts, working homepage navigation, loaded artwork and safe external links; pass 52 test files / 184 tests, TypeScript, production build, and diff hygiene
+
+## Sprint: UNI1 Stars FC Student-Athlete Learning
+- [x] Review the supplied public UNI1 Stars FC site and accurately describe its youth football lessons, interactive training games, tactics, and fair-play learning
+- [x] Add a prominent bilingual feature immediately after the Athletics hero with managed-storage artwork and a direct external action
+- [x] Add a contextual homepage action inside the sports pathway and a direct Student Life menu entry for desktop/mobile
+- [x] Keep the existing student portal unchanged and omit private profiles, learner metrics, copied sample-player data, and recruitment guarantees from the new feature
+- [x] Verify live destination links, loaded artwork, bilingual copy, and mobile layout; pass 53 test files / 192 tests, TypeScript, production build, and diff hygiene

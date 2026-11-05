@@ -23,6 +23,7 @@ const NAV_LINKS = [
     children: [
       { label: "Worldschool Yucatán", href: "/worldschool", icon: Leaf, desc: "Our eco-community · Conkal Hub in development" },
       { label: "Athletics", href: "/athletics", icon: Trophy, desc: "Training, teamwork, and student athletic development" },
+      { label: "UNI1 Stars FC", href: "https://uni1stars-e47huwxu.manus.space/", icon: Star, desc: "Football lessons and training games for young players", external: true },
       { label: "Gap Year Program", href: "/gap-year", icon: Award, desc: "Learning experiences in Mérida, Dallas, and Denver" },
       { label: "LIOTA Camps", href: "https://liotacamps.com", icon: Tent, desc: "Seasonal camps for ages 4–18", external: true },
     ],
@@ -171,14 +172,14 @@ export default function NavBar() {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-white text-sm font-semibold">{child.label}</span>
+                                  <span translate={child.label === "UNI1 Stars FC" ? "no" : undefined} className={child.label === "UNI1 Stars FC" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{child.label}</span>
                                   {(child as any).featured && (
                                     <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide leading-none">
                                       Featured
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-white/40 text-xs mt-0.5">{child.desc}</div>
+                                <div className="text-white/40 text-xs mt-0.5">{child.label === "UNI1 Stars FC" && language === "es" ? "Lecciones de fútbol y juegos para jóvenes jugadores" : child.desc}</div>
                               </div>
                             </div>
                           </a>
@@ -300,7 +301,7 @@ export default function NavBar() {
                                       : "text-white/60 hover:bg-white/5"
                                   }`}>
                                     <child.icon className={`w-4 h-4 flex-shrink-0 ${ (child as any).featured ? "text-amber-400" : "text-teal-400" }`} />
-                                    <span>{child.label}</span>
+                                    <span translate={child.label === "UNI1 Stars FC" ? "no" : undefined} className={child.label === "UNI1 Stars FC" ? "notranslate" : undefined}>{child.label}</span>
                                     {(child as any).featured && (
                                       <span className="ml-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide leading-none">
                                         Featured
