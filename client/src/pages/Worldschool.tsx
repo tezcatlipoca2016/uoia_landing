@@ -58,7 +58,7 @@ export default function Worldschool() {
         subtitle: "Aprender en familia. Conectar con el mundo.",
         lead: "Universal One Worldschool Hub es un proyecto en desarrollo en Conkal, cerca de Mérida. Su propuesta de estancias de aprendizaje para familias reúne naturaleza, cultura y exploración práctica dentro de nuestra eco-comunidad.",
         location: "Conkal, Yucatán · cerca de Mérida",
-        explore: "Explora Worldschool Yucatán",
+        explore: "Visita Worldschool Yucatán",
         external: "Se abre en una pestaña nueva",
         imageAlt: "Integrantes de la comunidad Universal One conviven en la costa de Yucatán",
         caption: "Un momento de nuestra comunidad en Yucatán; no confirma las instalaciones propuestas del Hub.",
@@ -81,7 +81,7 @@ export default function Worldschool() {
         subtitle: "Learn as a family. Connect with the world.",
         lead: "Universal One Worldschool Hub is in development in Conkal, near Mérida. Its proposed family learning stays bring nature, culture, and hands-on exploration together within our eco-community.",
         location: "Conkal, Yucatán · near Mérida",
-        explore: "Explore Worldschool Yucatán",
+        explore: "Visit Worldschool Yucatán",
         external: "Opens in a new tab",
         imageAlt: "Members of the Universal One community sharing a moment together on the Yucatán coast",
         caption: "A moment from our Yucatán community; not confirmation of the Hub’s proposed facilities.",
@@ -144,7 +144,7 @@ export default function Worldschool() {
                     <ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" />
                     <span className="sr-only">({copy.external})</span>
                   </a>
-                  <p className="mt-3 text-xs text-emerald-950/65">{copy.external}</p>
+                  <p className="mt-3 text-xs text-emerald-950/65">worldschoolyucatan.com · {copy.external}</p>
                 </div>
               </div>
 

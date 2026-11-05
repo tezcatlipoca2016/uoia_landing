@@ -10,8 +10,8 @@ export default function WorldschoolCommunityFeature({ isSpanish }: { isSpanish: 
     place: "Conkal, cerca de Mérida, México",
     status: "Hub en desarrollo",
     pillars: ["Naturaleza y huerto", "Idiomas y cultura", "Conexión entre familias"],
-    explore: "Conoce Worldschool Yucatán",
-    website: "Visita el sitio del Hub",
+    explore: "Conoce nuestra eco-comunidad",
+    website: "Visita Worldschool Yucatán",
     note: "Las estancias del Hub son una propuesta en desarrollo, separada de la admisión escolar. Fechas, alojamiento, precios y condiciones requieren confirmación por escrito.",
     caption: "Un momento de nuestra comunidad en Yucatán; no confirma las instalaciones propuestas del Hub.",
     alt: "Integrantes de la comunidad Universal One conviven en la costa de Yucatán",
@@ -23,8 +23,8 @@ export default function WorldschoolCommunityFeature({ isSpanish }: { isSpanish: 
     place: "Conkal, near Mérida, Mexico",
     status: "Hub in development",
     pillars: ["Nature & gardening", "Languages & culture", "Family connections"],
-    explore: "Explore Worldschool Yucatán",
-    website: "Visit the Hub website",
+    explore: "See our eco-community overview",
+    website: "Visit Worldschool Yucatán",
     note: "Hub stays are a proposal in development, separate from school admissions. Dates, housing, pricing, and terms require written confirmation.",
     caption: "A moment from our Yucatán community; not confirmation of the Hub’s proposed facilities.",
     alt: "Members of the Universal One community sharing a moment together on the Yucatán coast",
@@ -46,9 +46,10 @@ export default function WorldschoolCommunityFeature({ isSpanish }: { isSpanish: 
             <ul className="mt-6 flex flex-wrap gap-2">
               {copy.pillars.map(item => <li key={item} className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-sm font-semibold text-emerald-900">{item}</li>)}
             </ul>
-            <div className="mt-8 flex flex-col items-start gap-4">
-              <Link href="/worldschool" className="inline-flex max-w-full items-center justify-center gap-2 rounded-xl bg-[#1b5b3f] px-5 py-3.5 text-sm font-black text-white shadow-sm transition-colors duration-150 hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 active:scale-[0.98]">{copy.explore}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link>
-              <a href="https://worldschoolyucatan.com/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded text-sm font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">{copy.website}<ExternalLink className="h-4 w-4" aria-hidden="true" /><span className="sr-only">{isSpanish ? "(abre en una pestaña nueva)" : "(opens in a new tab)"}</span></a>
+            <div className="mt-8 flex flex-col items-start gap-3">
+              <a href="https://worldschoolyucatan.com/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 max-w-full items-center justify-center gap-2 rounded-xl bg-[#1b5b3f] px-5 py-3.5 text-sm font-black text-white shadow-sm transition-colors duration-150 hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-safe:active:scale-[0.98]">{copy.website}<ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="sr-only">{isSpanish ? "(abre en una pestaña nueva)" : "(opens in a new tab)"}</span></a>
+              <p className="text-xs font-medium text-emerald-800">worldschoolyucatan.com</p>
+              <Link href="/worldschool" className="inline-flex min-h-11 max-w-full items-center gap-2 rounded text-sm font-bold text-emerald-900 underline underline-offset-4 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">{copy.explore}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link>
             </div>
             <p className="mt-6 max-w-2xl text-xs leading-5 text-slate-600">{copy.note}</p>
           </div>

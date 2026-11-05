@@ -45,6 +45,12 @@ describe("Worldschool Yucatán eco-community integration", () => {
     expect(html).toContain(note);
     expect(html).toContain('href="/worldschool"');
     expect(html).toContain('href="https://worldschoolyucatan.com/" target="_blank" rel="noopener noreferrer"');
+    expect(html).toContain(spanish ? "Visita Worldschool Yucatán" : "Visit Worldschool Yucatán");
+    expect(html).toContain(spanish ? "Conoce nuestra eco-comunidad" : "See our eco-community overview");
+    expect(html.indexOf('href="https://worldschoolyucatan.com/"')).toBeLessThan(html.indexOf('href="/worldschool"'));
+    const externalButton = html.match(/<a[^>]*href="https:\/\/worldschoolyucatan.com\/"[^>]*>/)?.[0];
+    expect(externalButton).toContain("bg-[#1b5b3f]");
+    expect(externalButton).toContain("min-h-12");
     expect(html).toContain("740343477_1461815379314481_5096174174334504212_n_9a838419.jpg");
     expect(html).toContain('width="1600" height="1200"');
     expect(html).toContain("object-contain");
@@ -62,6 +68,9 @@ describe("Worldschool Yucatán eco-community integration", () => {
   it("offers real Hub and parent-guide destinations without conflating inquiry with booking", () => {
     expect(page).toContain('href="https://worldschoolyucatan.com/"');
     expect(page).toContain('href="https://worldschoolyucatan.com/parent-guide"');
+    expect(page).toContain('explore: "Visit Worldschool Yucatán"');
+    expect(page).toContain('explore: "Visita Worldschool Yucatán"');
+    expect(page).toContain("worldschoolyucatan.com · {copy.external}");
     expect(page.match(/rel="noopener noreferrer"/g)).toHaveLength(2);
     expect(page).toContain("Existing Academy admissions are separate");
     expect(page).toContain("An inquiry is not a reservation.");
