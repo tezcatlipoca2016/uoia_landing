@@ -916,3 +916,10 @@
 - [x] Review the academy's recent public Instagram graphics and select three for art, English, and community learning; original-resolution images copied into durable managed storage with editorial selection rather than unverified reach ranking
 - [x] Swap three older homepage slideshow images and three Instagram-highlight images, preserve full content and faces, link original posts, and distinguish selected graphics from an automatically updating feed or academic evidence
 - [x] Add bilingual course and image regression coverage; confirm managed assets and live external links; validate the full test suite, TypeScript, production build, and diff hygiene
+
+## Sprint: Student Resource Dashboard
+- [x] Create a public, privacy-safe bilingual student launchpad at /student-dashboard and /student/dashboard with responsive sidebar/mobile shortcuts, searchable resource cards, category filters, accessible result counts, and empty/reset states
+- [x] Consolidate UNI Forex, UNI1 Stars FC, and Worldschool Yucatán using approved destinations; preserve financial-risk guidance and distinguish the proposed eco-community from graded courses
+- [x] Preserve the existing Student Portal and each destination's own login/progress; do not imply SSO, synchronized grades, or course completion
+- [x] Add shared desktop/mobile Student Life menu access, a homepage hero-area dashboard entry, and a footer link; keep marketing popups and translator DOM rewriting out of the resource workspace
+- [x] Verify bilingual rendering, category/search/reset behavior, safe external actions, responsive desktop/mobile layouts, and explicit new-file Tailwind scanning; pass 57 test files / 210 tests, TypeScript, production build, and diff hygiene

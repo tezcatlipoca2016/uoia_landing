@@ -1,8 +1,10 @@
 import { MapPin, Phone, Mail, Clock, Globe, Facebook, Instagram, Youtube } from "lucide-react";
 import { Link } from "wouter";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { language } = useLanguage();
 
   return (
     <footer className="bg-slate-900 border-t border-white/10 text-white">
@@ -108,6 +110,7 @@ export default function Footer() {
           <ul className="space-y-2.5">
             {[
               { label: "Home", href: "/" },
+              { label: language === "es" ? "Panel del estudiante" : "Student Dashboard", href: "/student-dashboard" },
               { label: "AI Academy", href: "/ai-academy" },
               { label: "Polyglot Program", href: "/polyglot" },
               { label: "Athletics", href: "/athletics" },
@@ -119,7 +122,7 @@ export default function Footer() {
             ].map(link => (
               <li key={link.label}>
                 <Link href={link.href}>
-                  <span translate={link.href === "/worldschool" ? "no" : undefined} className={`text-white/50 hover:text-teal-400 text-sm transition-colors cursor-pointer ${link.href === "/worldschool" ? "notranslate" : ""}`}>
+                  <span translate={link.href === "/worldschool" || link.href === "/student-dashboard" ? "no" : undefined} className={`text-white/50 hover:text-teal-400 text-sm transition-colors cursor-pointer ${link.href === "/worldschool" || link.href === "/student-dashboard" ? "notranslate" : ""}`}>
                     {link.label}
                   </span>
                 </Link>

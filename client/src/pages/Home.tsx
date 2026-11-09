@@ -358,6 +358,10 @@ export default function Home() {
                   <ArrowRight className="h-4 w-4 shrink-0 text-amber-800 transition-transform group-hover:translate-x-1" />
                 </motion.a>
               </div>
+              <a href="/student-dashboard" lang={isSpanish ? "es" : "en"} translate="no" className="notranslate mt-3 flex min-h-11 items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-bold text-emerald-900 shadow-sm hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[.98]">
+                <span>{isSpanish ? "Panel del estudiante · Todos tus recursos" : "Student dashboard · All your resources"}</span>
+                <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+              </a>
 
               {/* Floating badge — globe */}
               <motion.div

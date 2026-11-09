@@ -51,6 +51,7 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import NewFamily from "./pages/NewFamily";
 import AcademyData from "./pages/AcademyData";
 import Worldschool from "./pages/Worldschool";
+import StudentDashboard from "./pages/StudentDashboard";
 
 function Router() {
   return (
@@ -65,6 +66,8 @@ function Router() {
       <Route path={"/new-family"} component={NewFamily} />
       <Route path={"/academy-data"} component={AcademyData} />
       <Route path={"/worldschool"} component={Worldschool} />
+      <Route path={"/student-dashboard"} component={StudentDashboard} />
+      <Route path={"/student/dashboard"} component={StudentDashboard} />
       <Route path={"/admin/login"} component={AdminLogin} />
       <Route path={"/admin/setup"} component={AdminSetup} />
       <Route path={"/admin"}>
@@ -149,6 +152,7 @@ function App() {
   // Google Translate rewrites text nodes in place. Keep high-interaction forms
   // native so an external DOM mutation cannot interrupt a parent submission.
   const isSignupRoute = location.startsWith("/apply") || location.startsWith("/admissions") || location.startsWith("/schedule-visit");
+  const isStudentDashboard = location === "/student-dashboard" || location === "/student/dashboard";
 
   return (
     <ErrorBoundary>
@@ -158,7 +162,7 @@ function App() {
             <Toaster />
             {!isPrivateRoute && <MetaPixel />}
             {!isPrivateRoute && isCampaignRoute && <MetaPixel pixelId={BECA_2026_META_PIXEL_ID} />}
-            {!isPrivateRoute && !isCampaignRoute && !isSignupRoute && <><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
+            {!isPrivateRoute && !isCampaignRoute && !isSignupRoute && !isStudentDashboard && <><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
             <Router />
         </TooltipProvider>
       </ThemeProvider>
