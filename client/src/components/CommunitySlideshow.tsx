@@ -1,29 +1,27 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Pause, Play } from "lucide-react";
+import { recentInstagramHighlights } from "@/lib/recentInstagramHighlights";
 
 type CommunitySlideshowProps = {
   isSpanish: boolean;
 };
 
-const slides = [
+type CommunitySlide = {
+  src: string;
+  alt: string;
+  source?: string;
+  en: { title: string; body: string };
+  es: { title: string; body: string };
+};
+
+const slides: CommunitySlide[] = [
   {
     src: "/manus-storage/WhatsAppImage2026-06-23at9.05.07PM_b5b5963b.jpeg",
     alt: "UOIA educator with students on the Mérida campus",
     en: { title: "A school community that knows each learner", body: "Real people. Real mentoring. A place to grow." },
     es: { title: "Una comunidad escolar que conoce a cada estudiante", body: "Personas reales. Acompañamiento real. Un lugar para crecer." },
   },
-  {
-    src: "/manus-storage/WhatsAppImage2026-06-22at2.58.23PM(1)_1d27fb78.jpeg",
-    alt: "UOIA students working together with a hands-on classroom project",
-    en: { title: "Learning by making", body: "Curiosity, creativity, and hands-on work belong in every week." },
-    es: { title: "Aprender creando", body: "La curiosidad, la creatividad y el trabajo práctico forman parte de cada semana." },
-  },
-  {
-    src: "/manus-storage/WhatsAppImage2026-07-16at4.59.47PM_aa048ef9.jpeg",
-    alt: "UOIA students together in front of campus art",
-    en: { title: "International friendships, everyday", body: "A welcoming campus culture where students belong." },
-    es: { title: "Amistades internacionales todos los días", body: "Una cultura de campus acogedora donde los estudiantes pertenecen." },
-  },
+  ...recentInstagramHighlights,
   {
     src: "/manus-storage/740343477_1461815379314481_5096174174334504212_n_9a838419.jpg",
     alt: "UOIA community gathering at the Yucatán coast",
@@ -35,12 +33,6 @@ const slides = [
     alt: "UOIA students playing football together",
     en: { title: "Teamwork beyond the classroom", body: "Movement, confidence, and connection matter too." },
     es: { title: "Trabajo en equipo más allá del aula", body: "El movimiento, la confianza y la conexión también importan." },
-  },
-  {
-    src: "/manus-storage/uni1vday_4dbc8069.jpg",
-    alt: "UOIA students and educator at a community gathering",
-    en: { title: "A vibrant global community", body: "Families choose UOIA for learning with heart, purpose, and possibility." },
-    es: { title: "Una comunidad global vibrante", body: "Las familias eligen UOIA por un aprendizaje con corazón, propósito y posibilidades." },
   },
   {
     src: "/manus-storage/student-community-moment_5afc1231.jpg",
@@ -91,6 +83,7 @@ export default function CommunitySlideshow({ isSpanish }: CommunitySlideshowProp
   const goToSlide = (index: number) => setActiveIndex((index + slides.length) % slides.length);
 
   return (
+    <div lang={isSpanish ? "es" : "en"} translate="no" className="notranslate">
     <div
       className="relative aspect-[4/3] touch-pan-y select-none overflow-hidden rounded-3xl border-4 border-white bg-slate-950 shadow-2xl"
       role="region"
@@ -114,9 +107,9 @@ export default function CommunitySlideshow({ isSpanish }: CommunitySlideshowProp
         key={activeSlide.src}
         src={activeSlide.src}
         alt={activeSlide.alt}
-        className="h-full w-full bg-slate-950 object-contain object-center animate-in fade-in duration-500"
+        className={`h-full w-full bg-slate-950 object-contain object-center animate-in fade-in duration-500 ${activeSlide.source ? "px-10 pb-12 pt-3 sm:px-12" : ""}`}
       />
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-transparent px-6 pb-6 pt-20">
+      <div className={activeSlide.source ? "sr-only" : "absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-transparent px-6 pb-6 pt-20"}>
         <p className="max-w-md text-lg font-black leading-tight text-white sm:text-xl">{copy.title}</p>
         <p className="mt-1 max-w-md text-sm leading-relaxed text-white/80">{copy.body}</p>
       </div>
@@ -144,6 +137,8 @@ export default function CommunitySlideshow({ isSpanish }: CommunitySlideshowProp
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>
+    </div>
+    {activeSlide.source && <a href={activeSlide.source} target="_blank" rel="noopener noreferrer" lang={isSpanish ? "es" : "en"} translate="no" className="notranslate mt-3 inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-xs font-bold text-emerald-900 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">{isSpanish ? "Gráfico reciente · Ver publicación original" : "Recent graphic · View original post"}<ExternalLink aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /><span className="sr-only">{isSpanish ? "(abre en una pestaña nueva)" : "(opens in a new tab)"}</span></a>}
     </div>
   );
 }

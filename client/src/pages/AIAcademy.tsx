@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Clock, BookOpen, Globe, Music, Code, Leaf, Cpu, ChevronRight, Wifi, Users, Star, Zap, Calculator, PenTool, Keyboard, Languages } from "lucide-react";
 import NavBar from "@/components/NavBar";
 import ProgramStats from "@/components/ProgramStats";
+import UniForexCourseCard from "@/components/UniForexCourseCard";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const fadeInUp = {
@@ -616,6 +617,10 @@ export default function AIAcademy() {
               ))}
             </div>
           </motion.div>
+
+          <div id="uni-forex-course" className="mb-12 scroll-mt-24">
+            <UniForexCourseCard isSpanish={isSpanish} />
+          </div>
 
           {/* Rule #1 callout */}
           <motion.div

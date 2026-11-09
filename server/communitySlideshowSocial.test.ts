@@ -6,15 +6,17 @@ const slideshowSource = readFileSync(resolve(process.cwd(), "client/src/componen
 const socialSource = readFileSync(resolve(process.cwd(), "client/src/components/SocialMediaHub.tsx"), "utf8");
 const mediaHubSource = readFileSync(resolve(process.cwd(), "client/src/pages/MediaHub.tsx"), "utf8");
 const homeSource = readFileSync(resolve(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
+const recentSource = readFileSync(resolve(process.cwd(), "client/src/lib/recentInstagramHighlights.ts"), "utf8");
 
 describe("authentic community slideshow and social media", () => {
   it("uses supplied UOIA community imagery with accessible slideshow controls", () => {
     expect(slideshowSource).toContain("WhatsAppImage2026-06-23at9.05.07PM_b5b5963b.jpeg");
-    expect(slideshowSource).toContain("WhatsAppImage2026-06-22at2.58.23PM(1)_1d27fb78.jpeg");
-    expect(slideshowSource).toContain("WhatsAppImage2026-07-16at4.59.47PM_aa048ef9.jpeg");
+    expect(slideshowSource).toContain("...recentInstagramHighlights");
+    expect(recentSource).toContain("DffreMNlwFJ-web_cce70b5d.webp");
+    expect(recentSource).toContain("DffPl6-GgDV-web_3fa06497.webp");
+    expect(recentSource).toContain("DfckfasGuCG-web_86c5a149.webp");
     expect(slideshowSource).toContain("740343477_1461815379314481_5096174174334504212_n_9a838419.jpg");
     expect(slideshowSource).toContain("740462135_1461814692647883_4355354669969808036_n_a96aba37.jpg");
-    expect(slideshowSource).toContain("uni1vday_4dbc8069.jpg");
     expect(slideshowSource).toContain("student-community-moment_5afc1231.jpg");
     expect(slideshowSource).toContain("welcome-back-family_e54aead4.jpg");
     expect(slideshowSource).toContain("welcome-back-student_a382c349.jpg");

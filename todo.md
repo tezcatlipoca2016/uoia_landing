@@ -909,3 +909,10 @@
 - [x] Add a contextual homepage action inside the sports pathway and a direct Student Life menu entry for desktop/mobile
 - [x] Keep the existing student portal unchanged and omit private profiles, learner metrics, copied sample-player data, and recruitment guarantees from the new feature
 - [x] Verify live destination links, loaded artwork, bilingual copy, and mobile layout; pass 53 test files / 192 tests, TypeScript, production build, and diff hygiene
+
+## Sprint: UNI Forex Student Course and November Instagram Refresh
+- [x] Verify the owner-supplied course and risk disclosure; add native bilingual teacher-guided financial-literacy course cards to homepage electives and AI Academy, plus a secure Programs menu link; keep the main student portal unchanged
+- [x] Preserve the verified four-level, sixteen-lesson, four-knowledge-check course facts and educational-only risk context without income, brokerage, or all-age eligibility claims
+- [x] Review the academy's recent public Instagram graphics and select three for art, English, and community learning; original-resolution images copied into durable managed storage with editorial selection rather than unverified reach ranking
+- [x] Swap three older homepage slideshow images and three Instagram-highlight images, preserve full content and faces, link original posts, and distinguish selected graphics from an automatically updating feed or academic evidence
+- [x] Add bilingual course and image regression coverage; confirm managed assets and live external links; validate the full test suite, TypeScript, production build, and diff hygiene

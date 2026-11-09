@@ -13,6 +13,7 @@ const NAV_LINKS = [
     children: [
       { label: "AI Academy", href: "/ai-academy", icon: BookOpen, desc: "AI-supported learning blocks and STEAM electives", featured: true },
       { label: "STEAM Curriculum", href: "/steam-curriculum", icon: Zap, desc: "Science, technology, engineering, arts, and math" },
+      { label: "UNI Forex Course", labelEs: "Curso UNI Forex", href: "https://uniforex-gwqvmkys.manus.space/", icon: BarChart3, desc: "Student financial literacy · education, not trading advice", descEs: "Educación financiera · no es asesoría de inversión", external: true },
       { label: "Polyglot & LIOTA", href: "/polyglot", icon: Globe, desc: "Multilingual learning with the LIOTA partnership" },
       { label: "English Placement", href: "/english-placement", icon: ClipboardCheck, desc: "Age-appropriate English level guidance" },
     ],
@@ -172,14 +173,14 @@ export default function NavBar() {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span translate={child.label === "UNI1 Stars FC" ? "no" : undefined} className={child.label === "UNI1 Stars FC" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{child.label}</span>
+                                  <span translate={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" ? "no" : undefined} className={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</span>
                                   {(child as any).featured && (
                                     <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide leading-none">
                                       Featured
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-white/40 text-xs mt-0.5">{child.label === "UNI1 Stars FC" && language === "es" ? "Lecciones de fútbol y juegos para jóvenes jugadores" : child.desc}</div>
+                                <div translate={child.label === "UNI Forex Course" ? "no" : undefined} className={`text-white/40 text-xs mt-0.5 ${child.label === "UNI Forex Course" ? "notranslate" : ""}`}>{language === "es" && "descEs" in child ? child.descEs : child.label === "UNI1 Stars FC" && language === "es" ? "Lecciones de fútbol y juegos para jóvenes jugadores" : child.desc}</div>
                               </div>
                             </div>
                           </a>
@@ -301,7 +302,7 @@ export default function NavBar() {
                                       : "text-white/60 hover:bg-white/5"
                                   }`}>
                                     <child.icon className={`w-4 h-4 flex-shrink-0 ${ (child as any).featured ? "text-amber-400" : "text-teal-400" }`} />
-                                    <span translate={child.label === "UNI1 Stars FC" ? "no" : undefined} className={child.label === "UNI1 Stars FC" ? "notranslate" : undefined}>{child.label}</span>
+                                    <span translate={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" ? "no" : undefined} className={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" ? "notranslate" : undefined}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</span>
                                     {(child as any).featured && (
                                       <span className="ml-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide leading-none">
                                         Featured

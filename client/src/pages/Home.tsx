@@ -11,6 +11,7 @@ import ProgramStats from "@/components/ProgramStats";
 import SocialMediaHub from "@/components/SocialMediaHub";
 import StudyTravelFeature from "@/components/StudyTravelFeature";
 import UniversalOneOrigin from "@/components/UniversalOneOrigin";
+import UniForexCourseCard from "@/components/UniForexCourseCard";
 import UOIASeekerFeature from "@/components/UOIASeekerFeature";
 import UniversityToursCarousel from "@/components/UniversityToursCarousel";
 import VideoCarousel from "@/components/VideoCarousel";
@@ -484,6 +485,9 @@ export default function Home() {
               </a>
             </Button>
           </motion.div>
+          <div id="student-financial-literacy" className="mt-6 scroll-mt-24">
+            <UniForexCourseCard isSpanish={isSpanish} />
+          </div>
         </div>
       </section>
 
