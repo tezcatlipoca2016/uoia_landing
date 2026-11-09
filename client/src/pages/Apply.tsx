@@ -501,6 +501,12 @@ export default function Apply() {
             Save this ID to track your application status. Our Admissions Advisor will contact you within <strong>24 hours</strong> to schedule your interview.
           </p>
 
+          <div className="notranslate mb-8 rounded-2xl border border-emerald-200 bg-white p-6 text-left shadow-sm" translate="no" lang={language}>
+            <h2 className="text-xl font-black text-slate-950">{language === "es" ? "Siguiente paso: completar tu expediente" : "Next: complete your enrollment file"}</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">{language === "es" ? "Verifica el correo de tu solicitud, sube cada documento obligatorio y envía tu expediente completo para revisión de Admisiones. Puedes guardar tus avances y continuar después." : "Verify the email on your inquiry, upload each required document, and submit your complete file for Admissions review. You can save your progress and return later."}</p>
+            <a href={`/enrollment?leadId=${encodeURIComponent(leadId)}`} className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-emerald-800 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-900">{language === "es" ? "Subir documentos y completar inscripción" : "Upload documents & complete enrollment"}</a>
+          </div>
+
           {/* Admissions Journey Steps */}
           <div className="bg-white rounded-2xl p-8 shadow-lg border border-teal-100 mb-8 text-left">
             <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">Your Admissions Journey</h3>

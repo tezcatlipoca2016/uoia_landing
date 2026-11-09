@@ -31,6 +31,8 @@ const copy = {
     privacy: "Do not send identity, medical or psychological records through public forms or unconfirmed messaging channels. Wait for Admissions to confirm secure delivery.",
     help: "Need guidance?",
     contact: "Contact Admissions",
+    complete: "Complete enrollment · Upload your documents",
+    completeNote: "After your initial inquiry, verify your email and upload every required document before submitting your full enrollment file.",
   },
   es: {
     eyebrow: "Preparación para la inscripción",
@@ -52,6 +54,8 @@ const copy = {
     privacy: "No envíes documentos de identidad, médicos o psicológicos por formularios públicos ni canales de mensajería no confirmados. Espera a que Admisiones confirme una entrega segura.",
     help: "¿Necesitas orientación?",
     contact: "Contacta a Admisiones",
+    complete: "Completar inscripción · Subir documentos",
+    completeNote: "Después de tu consulta inicial, verifica tu correo y sube cada documento obligatorio antes de enviar tu expediente de inscripción completo.",
   },
 } as const;
 
@@ -167,6 +171,11 @@ export default function EnrollmentRequirements({ isSpanish }: EnrollmentRequirem
           </footer>
         </div>
       </details>
+
+      <div className="mt-4 rounded-xl border border-emerald-200 bg-white p-4">
+        <Link href="/enrollment" className="inline-flex min-h-11 items-center rounded-lg bg-emerald-800 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">{text.complete}</Link>
+        <p className="mt-2 text-sm leading-5 text-slate-600">{text.completeNote}</p>
+      </div>
 
       <p className="mt-3 flex min-w-0 flex-wrap items-center gap-x-2 text-sm leading-6 text-slate-700">
         <span>{text.help}</span>

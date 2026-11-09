@@ -930,3 +930,12 @@
 - [x] Preserve vaccination, previous-school, preparatory transfer, UADY-only English/computing, and external psychology-support conditions; confirm availability/equivalent records with Admissions instead of implying all requirements apply to every program
 - [x] Keep initial inquiries document-free: no new upload controls, sensitive-record collection, validation gates, checklist persistence, or admissions mutation changes; provide secure-delivery guidance and Admissions help
 - [x] Verify live school-level filtering, consistent native English/Spanish copy, responsive mobile/desktop layouts, high contrast, and existing form protections; 59 test files / 224 tests, TypeScript, production build, and diff hygiene pass
+
+## Sprint: Required Full-Enrollment Upload & Admissions Review
+- [x] Add a separate native bilingual Complete Enrollment page, linked from Admissions, the signup preparation section/New Family Guide, and the saved-inquiry confirmation with Lead ID prefill
+- [x] Verify the inquiry email using expiring one-time codes before any file access; scoped HttpOnly session, live application/account checks, request-origin protection, bounded rate limits and no codes in general email history
+- [x] Require explicit school-level/conditional answers, then one PDF/JPEG/PNG upload per applicable source requirement; validate actual content type, size, category, duplicates and server-written metadata; show progress and missing files
+- [x] Block final submission on both client and server until every applicable document is present and stored-file integrity is verified; require parent accuracy/review confirmations, serialize packet changes, and preserve saved progress across re-verification
+- [x] Encrypt files before managed storage, persist metadata only, restrict decrypted downloads to the verified family or live authorized admin/Admissions users, and exclude marketing pixels/popups/public assistant from the upload page
+- [x] Show private draft/submitted/changes-requested/verified file review inside the staff applicant detail view; allow document corrections/resubmission without changing school acceptance/enrollment automatically; align admin/Admissions CRM read permissions while preserving administrator-only mutations
+- [x] Apply the additive three-table migration, update bilingual privacy disclosures, validate anonymous upload/download rejection and HTTPS origin checks, verify browser-only synthetic completeness gates with no real record/upload/submission, and run responsive/TypeScript/production/regression checks

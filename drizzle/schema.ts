@@ -448,3 +448,6 @@ export const trackSelections = mysqlTable("track_selections", {
 });
 export type TrackSelection = typeof trackSelections.$inferSelect;
 export type InsertTrackSelection = typeof trackSelections.$inferInsert;
+
+// Private full-enrollment upload workflow, separate from initial admissions inquiries.
+export { enrollmentPackets, enrollmentDocuments, enrollmentAccessChallenges } from "./enrollmentSchema";

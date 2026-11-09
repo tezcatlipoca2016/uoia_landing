@@ -22,6 +22,8 @@ import { COMPANY_CHAT_SYSTEM_PROMPT } from "./companyKnowledge";
 import { getChatLanguageInstruction } from "@shared/chatLanguage";
 import { sendFamilyResourcesEmail } from "./admissionsFamilyResources";
 import { storageGetSignedUrl } from "./storage";
+import { enrollmentRouter } from "./enrollmentRouter";
+import { requireEnrollmentStaff } from "./enrollmentService";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -287,6 +289,14 @@ const adminProcedure = publicProcedure.use(async ({ ctx, next }) => {
   });
 });
 
+// Admissions can read the pipeline and open private document review, but
+// destructive/account/pricing/status mutations remain administrator-only.
+const admissionsReadProcedure = publicProcedure.use(async ({ ctx, next }) => {
+  if (ctx.user?.role !== "admin") await requireEnrollmentStaff(ctx);
+  ctx.res.setHeader?.("Cache-Control", "no-store");
+  return next();
+});
+
 async function seedPrograms() {
   const db = await getDb();
   if (!db) return;
@@ -466,6 +476,7 @@ const staffAuthRouter = router({
 // ─── Main App Router ─────────────────────────────────────────────────────────
 export const appRouter = router({
   system: systemRouter,
+  enrollment: enrollmentRouter,
 
   becaPioneros: router({
     submit: publicProcedure.input(becaPionerosInput).mutation(async ({ input }) => {
@@ -974,7 +985,7 @@ export const appRouter = router({
         return { leadId, success: true, parentName: applicationInput.parentName, studentLastName: applicationInput.studentLastName };
       }),
 
-    list: adminProcedure
+    list: admissionsReadProcedure
       .input(z.object({ status: z.string().optional(), search: z.string().optional(), showArchived: z.boolean().optional() }).optional())
       .query(async ({ input }) => {
         await seedDemoAdmissions();
@@ -1041,7 +1052,7 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    get: adminProcedure
+    get: admissionsReadProcedure
       .input(z.object({ id: z.number() }))
       .query(async ({ input }) => {
         const db = await getDb();
@@ -1236,7 +1247,7 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    stats: adminProcedure.query(async () => {
+    stats: admissionsReadProcedure.query(async () => {
       const db = await getDb();
       if (!db) return { total: 0, byStatus: {} as Record<string, number>, recentCount: 0, totalRevenue: 0 };
       const all = await db.select().from(applications);

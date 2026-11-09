@@ -12,6 +12,7 @@ import { registerStripeWebhook } from "../stripeWebhook";
 import { registerReturningDocUpload } from "../returningDocUpload";
 import { registerAdminGoogleAuth } from "../adminGoogleAuth";
 import { registerStaffEmailAttachmentUpload } from "../staffEmailAttachmentUpload";
+import { registerEnrollmentUpload } from "../enrollmentUpload";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -34,6 +35,9 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 
 async function startServer() {
   const app = express();
+  // The managed gateway is the immediate HTTPS-terminating proxy. Trust one
+  // hop for protocol/cookie handling, while enrollment compares the raw Host.
+  app.set("trust proxy", 1);
   const server = createServer(app);
   // MUST register Stripe webhook BEFORE express.json to preserve raw body for signature verification
   registerStripeWebhook(app);
@@ -44,6 +48,7 @@ async function startServer() {
   registerOAuthRoutes(app);
   registerReturningDocUpload(app);
   registerStaffEmailAttachmentUpload(app);
+  registerEnrollmentUpload(app);
   registerAdminGoogleAuth(app);
   // tRPC API
   app.use(

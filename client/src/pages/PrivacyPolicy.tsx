@@ -12,7 +12,7 @@ const policy = {
     title: "Privacy Policy",
     intro:
       "Universal One International Academy respects the privacy of students, parents, guardians, applicants, and visitors. This Policy explains the information we collect through this website, how we use it, and the choices available to families.",
-    effective: "Effective date: September 20, 2026",
+    effective: "Effective date: November 9, 2026",
     contactLabel: "Privacy questions or requests",
     contactBody:
       "For questions, corrections, access requests, or to opt out of non-essential communications, contact Admissions.",
@@ -44,6 +44,7 @@ const policy = {
         title: "1. Information we collect",
         paragraphs: [
           "We collect information that a parent, guardian, or visitor chooses to provide. Depending on the form, this may include a parent or guardian name, email address, phone number, a student's name and age, city or country, academic interests, program preferences, referral information, messages, and appointment or application details.",
+          "The separate, email-verified full-enrollment workflow collects the applicable identity, previous-school, enrollment, vaccination, and student-support documents supplied by a parent or guardian. Conditional support records are requested only when applicable. We use them for Admissions review and enrollment administration, not public display or advertising. An initial inquiry does not require uploading these records.",
           "When a family uses a checkout option, payment processing is handled by Stripe. Universal One does not store full payment-card numbers or card security codes on this website.",
           "We also collect limited technical information automatically, such as device and browser information, pages viewed, and approximate interaction data. Public pages use the Meta Pixel for advertising measurement and campaign reporting. Meta may receive browser or cookie data according to its own privacy policy.",
         ],
@@ -73,12 +74,14 @@ const policy = {
         title: "5. Cookies, analytics, and advertising",
         paragraphs: [
           "Cookies and similar technologies help the website function, remember preferences, understand website use, and measure advertising activity. The Meta Pixel may help us understand whether an advertisement led to a visit or completed inquiry. You can manage cookies through your browser settings and manage Meta advertising preferences through your Meta account settings.",
+          "The full-enrollment page uses an essential, short-lived HttpOnly session cookie after email verification. The website does not load its marketing pixels, newsletter popup, or public assistant on this document-upload page. Verification codes are used for access and are not stored in general marketing or email-history messages.",
         ],
       },
       {
         title: "6. Retention and security",
         paragraphs: [
           "We retain information only for as long as reasonably necessary for the purpose for which it was collected, including admissions administration, family communications, recordkeeping, legal obligations, and resolving concerns. We use reasonable administrative, technical, and organizational measures to protect information. No internet service can guarantee absolute security.",
+          "Files received through the full-enrollment workflow are encrypted before managed storage. Access to readable files is restricted to the verified family and currently authorized administrators or Admissions staff. Database records hold document metadata rather than file bytes. A complete upload means the file is ready for review; it does not certify that each record is valid or that admission is approved. Contact Admissions for correction, withdrawal, or retention requests.",
         ],
       },
       {
@@ -101,7 +104,7 @@ const policy = {
     title: "Aviso de Privacidad",
     intro:
       "Universal One International Academy respeta la privacidad de estudiantes, padres, tutores, solicitantes y visitantes. Este Aviso explica la información que recopilamos mediante este sitio web, cómo la usamos y las opciones disponibles para las familias.",
-    effective: "Fecha de vigencia: 20 de septiembre de 2026",
+    effective: "Fecha de vigencia: 9 de noviembre de 2026",
     contactLabel: "Preguntas o solicitudes de privacidad",
     contactBody:
       "Para preguntas, correcciones, solicitudes de acceso o para dejar de recibir comunicaciones no esenciales, contacte a Admisiones.",
@@ -133,6 +136,7 @@ const policy = {
         title: "1. Información que recopilamos",
         paragraphs: [
           "Recopilamos la información que un padre, madre, tutor o visitante decide proporcionar. Según el formulario, puede incluir nombre del padre o tutor, correo electrónico, teléfono, nombre y edad del estudiante, ciudad o país, intereses académicos, preferencias de programa, información de referencia, mensajes y datos de citas o solicitudes.",
+          "El proceso separado de inscripción completa, con correo verificado, recopila los documentos aplicables de identidad, escuela anterior, inscripción, vacunación y apoyo al estudiante que entrega el padre, madre o tutor. Los documentos de apoyo condicionales se solicitan solo cuando aplican. Se usan para revisión de Admisiones y administración de la inscripción, no para publicación ni publicidad. La consulta inicial no requiere subir estos documentos.",
           "Cuando una familia usa una opción de pago, Stripe procesa el pago. Universal One no almacena números completos de tarjetas ni códigos de seguridad de tarjetas en este sitio web.",
           "También recopilamos información técnica limitada de forma automática, como datos del dispositivo y navegador, páginas visitadas y datos aproximados de interacción. Las páginas públicas utilizan el Píxel de Meta para medición publicitaria y reportes de campañas. Meta puede recibir datos del navegador o cookies conforme a su propio aviso de privacidad.",
         ],
@@ -162,12 +166,14 @@ const policy = {
         title: "5. Cookies, análisis y publicidad",
         paragraphs: [
           "Las cookies y tecnologías similares ayudan al funcionamiento del sitio, recuerdan preferencias, permiten entender el uso del sitio y medir la actividad publicitaria. El Píxel de Meta puede ayudarnos a entender si un anuncio llevó a una visita o a una consulta completada. Puede administrar cookies mediante la configuración de su navegador y preferencias de anuncios de Meta desde su cuenta de Meta.",
+          "La página de inscripción completa usa una cookie de sesión esencial, de corta duración y HttpOnly, después de verificar el correo. El sitio no carga sus píxeles publicitarios, ventana de boletín ni asistente público en esta página de documentos. Los códigos de verificación se usan para acceso y no se almacenan en mensajes generales de mercadotecnia ni en el historial de correos.",
         ],
       },
       {
         title: "6. Conservación y seguridad",
         paragraphs: [
           "Conservamos la información solo durante el tiempo razonablemente necesario para el propósito para el que fue recopilada, incluyendo administración de admisiones, comunicaciones familiares, conservación de registros, obligaciones legales y resolución de inquietudes. Usamos medidas administrativas, técnicas y organizativas razonables para proteger la información. Ningún servicio de internet puede garantizar seguridad absoluta.",
+          "Los archivos recibidos por el proceso de inscripción completa se cifran antes de guardarse en almacenamiento administrado. Solo la familia verificada y los administradores o el personal de Admisiones actualmente autorizados pueden acceder a archivos legibles. La base de datos guarda metadatos, no los archivos. Una carga completa indica que el expediente está listo para revisión; no certifica la validez de cada documento ni la aprobación de admisión. Contacte a Admisiones para correcciones, retiro o solicitudes sobre conservación.",
         ],
       },
       {

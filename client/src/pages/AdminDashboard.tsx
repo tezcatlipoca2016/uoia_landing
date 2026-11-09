@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import BulkParentEmailPanel from "@/components/BulkParentEmailPanel";
+import EnrollmentReviewPanel from "@/components/EnrollmentReviewPanel";
 import { EmailAttachmentPicker, type EmailAttachment } from "@/components/EmailAttachmentPicker";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -388,7 +389,10 @@ export default function AdminDashboard() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  {/* Info Grid */}
+                  {(currentRole === "admin" || currentRole === "admissions") && (
+                    <EnrollmentReviewPanel key={detail.application.id} applicationId={detail.application.id} isSpanish={language === "es"} />
+                  )}
+                  {/* Contact Info */}
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     {[
                       { label: t("crm.parent"), value: detail.application.parentName },

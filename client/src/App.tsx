@@ -52,6 +52,7 @@ import NewFamily from "./pages/NewFamily";
 import AcademyData from "./pages/AcademyData";
 import Worldschool from "./pages/Worldschool";
 import StudentDashboard from "./pages/StudentDashboard";
+import Enrollment from "./pages/Enrollment";
 
 function Router() {
   return (
@@ -62,6 +63,7 @@ function Router() {
       <Route path={"/international-athletics"} component={Athletics} />
       <Route path={"/apply"} component={Apply} />
       <Route path={"/admissions"} component={Apply} />
+      <Route path={"/enrollment"} component={Enrollment} />
       <Route path={"/schedule-visit"} component={ScheduleVisit} />
       <Route path={"/new-family"} component={NewFamily} />
       <Route path={"/academy-data"} component={AcademyData} />
@@ -147,7 +149,7 @@ function Router() {
 
 function App() {
   const [location] = useLocation();
-  const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms");
+  const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms") || location.startsWith("/enrollment");
   const isCampaignRoute = location.startsWith("/beca2026") || location.startsWith("/beca-pioneros-ia");
   // Google Translate rewrites text nodes in place. Keep high-interaction forms
   // native so an external DOM mutation cannot interrupt a parent submission.

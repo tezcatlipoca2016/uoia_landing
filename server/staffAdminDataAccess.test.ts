@@ -42,8 +42,9 @@ async function createStaffContext(role: "admin" | "admissions" | "teacher"): Pro
   };
 }
 
-function mockActiveStaffAdminAndApplications() {
-  const staffLimit = vi.fn().mockResolvedValue([STAFF_ADMIN]);
+function mockActiveStaffAdminAndApplications(role: "admin" | "admissions" = "admin") {
+  const staffFor = vi.fn().mockResolvedValue([{ ...STAFF_ADMIN, role }]);
+  const staffLimit = vi.fn().mockReturnValue({ for: staffFor });
   const staffWhere = vi.fn().mockReturnValue({ limit: staffLimit });
   const staffFrom = vi.fn().mockReturnValue({ where: staffWhere });
   const applicationsFrom = vi.fn().mockResolvedValue([
@@ -55,7 +56,7 @@ function mockActiveStaffAdminAndApplications() {
     .mockReturnValueOnce({ from: applicationsFrom });
 
   vi.mocked(getDb).mockResolvedValue({ select } as never);
-  return { select, staffWhere, applicationsFrom };
+  return { select, staffWhere, staffFor, applicationsFrom };
 }
 
 describe("staff administrator CRM data access", () => {
@@ -76,8 +77,23 @@ describe("staff administrator CRM data access", () => {
     expect(select).toHaveBeenCalledTimes(2);
   });
 
-  it("rejects a non-admin staff token before any CRM records are returned", async () => {
+  it("allows active Admissions staff to read CRM totals without administrator mutation privileges", async () => {
+    mockActiveStaffAdminAndApplications("admissions");
     const caller = appRouter.createCaller(await createStaffContext("admissions"));
+    await expect(caller.admissions.stats()).resolves.toMatchObject({ total: 2 });
+    await expect(caller.admissions.delete({ id: 1 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("denies a revoked administrator session before returning CRM records", async () => {
+    const { staffFor, select } = mockActiveStaffAdminAndApplications();
+    staffFor.mockResolvedValue([]);
+    const caller = appRouter.createCaller(await createStaffContext("admin"));
+    await expect(caller.admissions.stats()).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(select).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects a teacher staff token before any CRM records are returned", async () => {
+    const caller = appRouter.createCaller(await createStaffContext("teacher"));
 
     await expect(caller.admissions.stats()).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
