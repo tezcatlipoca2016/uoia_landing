@@ -1,7 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-/* Explicit source keeps the new resource dashboard styled during live preview. */
+/* Explicit sources keep new student and admissions components styled in preview. */
 @source "./pages/StudentDashboard.tsx";
+@source "./components/EnrollmentRequirements.tsx";
 
 /* The UOIA navigation is the language control; keep the fallback translator UI invisible. */
 #uoia-google-translate-element,

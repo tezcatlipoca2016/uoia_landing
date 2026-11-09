@@ -923,3 +923,10 @@
 - [x] Preserve the existing Student Portal and each destination's own login/progress; do not imply SSO, synchronized grades, or course completion
 - [x] Add shared desktop/mobile Student Life menu access, a homepage hero-area dashboard entry, and a footer link; keep marketing popups and translator DOM rewriting out of the resource workspace
 - [x] Verify bilingual rendering, category/search/reset behavior, safe external actions, responsive desktop/mobile layouts, and explicit new-file Tailwind scanning; pass 57 test files / 210 tests, TypeScript, production build, and diff hygiene
+
+## Sprint: Enrollment Document Preparation
+- [x] Read the supplied enrollment-requirements table in ordered overlapping crops and preserve all fourteen rows, five school-level categories, copy designations, and conditional applicability
+- [x] Add a native bilingual light-background checklist with a school-level display filter to student enrollment before the form, application confirmation, and New Family Guide; keep it collapsed initially so the form stays approachable
+- [x] Preserve vaccination, previous-school, preparatory transfer, UADY-only English/computing, and external psychology-support conditions; confirm availability/equivalent records with Admissions instead of implying all requirements apply to every program
+- [x] Keep initial inquiries document-free: no new upload controls, sensitive-record collection, validation gates, checklist persistence, or admissions mutation changes; provide secure-delivery guidance and Admissions help
+- [x] Verify live school-level filtering, consistent native English/Spanish copy, responsive mobile/desktop layouts, high contrast, and existing form protections; 59 test files / 224 tests, TypeScript, production build, and diff hygiene pass

@@ -1,6 +1,7 @@
 import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
 import ParentResourcesCard from "@/components/ParentResourcesCard";
+import EnrollmentRequirements from "@/components/EnrollmentRequirements";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ArrowRight, CalendarDays, CheckCircle2, ClipboardCheck, HeartHandshake, MailCheck, MapPin } from "lucide-react";
@@ -52,7 +53,7 @@ export default function NewFamily() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-950">
       <NavBar />
-      <main className="pt-20">
+      <main className="notranslate pt-20" translate="no" lang={language}>
         <section className="overflow-hidden bg-[radial-gradient(circle_at_85%_10%,rgba(45,212,191,.23),transparent_30%),linear-gradient(135deg,#081c31,#0f766e)] px-4 py-16 text-white sm:py-20">
           <div className="container grid items-center gap-10 lg:grid-cols-[1.1fr_.9fr]">
             <div>
@@ -88,6 +89,7 @@ export default function NewFamily() {
           </div>
         </section>
 
+        <section className="container pb-10"><EnrollmentRequirements isSpanish={spanish} /></section>
         <section className="container pb-16"><ParentResourcesCard /></section>
       </main>
       <Footer />

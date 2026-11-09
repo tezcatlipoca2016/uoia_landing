@@ -16,6 +16,7 @@ import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, 
 import { useState as useLocalState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import ParentResourcesCard from "@/components/ParentResourcesCard";
+import EnrollmentRequirements from "@/components/EnrollmentRequirements";
 
 const STRIPE_PROGRAMS = [
   { id: "early-years-residency", name: "Early Years Residency (Ages 3–6)", type: "residency" },
@@ -517,6 +518,8 @@ export default function Apply() {
             </div>
           </div>
 
+          <div className="mb-8 text-left"><EnrollmentRequirements isSpanish={language === "es"} /></div>
+
           {/* Two-Path Choice: Pay to Start OR Schedule a Visit */}
           <div className="mb-8">
             <h2 className="text-2xl font-black text-gray-900 mb-2">Choose Your Next Step</h2>
@@ -919,6 +922,8 @@ export default function Apply() {
               Work With Us
             </button>
           </div>
+
+          {applyMode === "student" && <div className="mb-6"><EnrollmentRequirements isSpanish={language === "es"} /></div>}
 
           {applyMode === "student" && !selectedProgram && (
             <Card className="border-teal-400/30 bg-gradient-to-br from-teal-500/15 to-emerald-500/10 backdrop-blur-sm">
