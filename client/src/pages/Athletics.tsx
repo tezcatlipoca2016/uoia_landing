@@ -2,6 +2,7 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import NavBar from "@/components/NavBar";
 import Uni1StarsFeature from "@/components/Uni1StarsFeature";
+import SkateboardAcademyFeature from "@/components/SkateboardAcademyFeature";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ArrowRight, Check, Zap, Clock, Users, Globe, Award } from "lucide-react";
 import { motion } from "framer-motion";
@@ -73,6 +74,7 @@ export default function Athletics() {
 
       {/* Football-learning resource for student athletes, separate from the main student portal. */}
       <Uni1StarsFeature isSpanish={language === "es"} />
+      <SkateboardAcademyFeature isSpanish={language === "es"} />
 
       {/* How It Works Section */}
       <section className="relative py-24 lg:py-40 bg-white overflow-hidden">

@@ -53,6 +53,7 @@ import AcademyData from "./pages/AcademyData";
 import Worldschool from "./pages/Worldschool";
 import StudentDashboard from "./pages/StudentDashboard";
 import Enrollment from "./pages/Enrollment";
+import SkateboardAcademy from "./pages/SkateboardAcademy";
 
 function Router() {
   return (
@@ -61,6 +62,7 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/athletics"} component={Athletics} />
       <Route path={"/international-athletics"} component={Athletics} />
+      <Route path={"/skateboard-academy"} component={SkateboardAcademy} />
       <Route path={"/apply"} component={Apply} />
       <Route path={"/admissions"} component={Apply} />
       <Route path={"/enrollment"} component={Enrollment} />

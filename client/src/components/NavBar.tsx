@@ -16,6 +16,7 @@ const NAV_LINKS = [
       { label: "UNI Forex Course", labelEs: "Curso UNI Forex", href: "https://uniforex-gwqvmkys.manus.space/", icon: BarChart3, desc: "Student financial literacy · education, not trading advice", descEs: "Educación financiera · no es asesoría de inversión", external: true },
       { label: "Polyglot & LIOTA", href: "/polyglot", icon: Globe, desc: "Multilingual learning with the LIOTA partnership" },
       { label: "English Placement", href: "/english-placement", icon: ClipboardCheck, desc: "Age-appropriate English level guidance" },
+      { label: "Skateboard Academy", labelEs: "Academia de Skate", href: "/skateboard-academy", icon: Trophy, desc: "NIIK Skate partnership · Friday & Saturday public classes", descEs: "En alianza con NIIK Skate · viernes y sábados abiertos al público" },
     ],
   },
   {

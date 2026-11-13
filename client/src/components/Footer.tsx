@@ -96,9 +96,9 @@ export default function Footer() {
                 <Clock className="w-4 h-4 text-teal-400" />
               </div>
               <div>
-                <div className="text-xs text-white/40 uppercase tracking-wider mb-0.5">Hours</div>
+                <div className="text-xs text-white/40 uppercase tracking-wider mb-0.5">Office hours</div>
                 <div className="text-sm font-semibold text-white/80">Mon – Fri: 8:00 AM – 5:00 PM</div>
-                <div className="text-xs text-white/40 mt-0.5">Closed weekends & public holidays</div>
+                <div className="notranslate text-xs text-white/60 mt-1.5 leading-5" translate="no">{language === "es" ? "Clases públicas de skate: viernes y sábados. Consulta horarios y disponibilidad con el equipo." : "Public skate classes: Friday & Saturday. Confirm session times and availability with the team."}</div>
               </div>
             </div>
           </div>
@@ -114,6 +114,7 @@ export default function Footer() {
               { label: "AI Academy", href: "/ai-academy" },
               { label: "Polyglot Program", href: "/polyglot" },
               { label: "Athletics", href: "/athletics" },
+              { label: language === "es" ? "Academia de Skate" : "Skateboard Academy", href: "/skateboard-academy" },
               { label: "Worldschool Yucatán", href: "/worldschool" },
               { label: "Blog & News", href: "/blog" },
               { label: "About Us", href: "/about" },
@@ -122,7 +123,7 @@ export default function Footer() {
             ].map(link => (
               <li key={link.label}>
                 <Link href={link.href}>
-                  <span translate={link.href === "/worldschool" || link.href === "/student-dashboard" ? "no" : undefined} className={`text-white/50 hover:text-teal-400 text-sm transition-colors cursor-pointer ${link.href === "/worldschool" || link.href === "/student-dashboard" ? "notranslate" : ""}`}>
+                  <span translate={link.href === "/worldschool" || link.href === "/student-dashboard" || link.href === "/skateboard-academy" ? "no" : undefined} className={`text-white/50 hover:text-teal-400 text-sm transition-colors cursor-pointer ${link.href === "/worldschool" || link.href === "/student-dashboard" || link.href === "/skateboard-academy" ? "notranslate" : ""}`}>
                     {link.label}
                   </span>
                 </Link>

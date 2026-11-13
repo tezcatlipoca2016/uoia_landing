@@ -11,6 +11,7 @@ import ProgramStats from "@/components/ProgramStats";
 import SocialMediaHub from "@/components/SocialMediaHub";
 import StudyTravelFeature from "@/components/StudyTravelFeature";
 import UniversalOneOrigin from "@/components/UniversalOneOrigin";
+import SkateboardAcademyFeature from "@/components/SkateboardAcademyFeature";
 import UniForexCourseCard from "@/components/UniForexCourseCard";
 import UOIASeekerFeature from "@/components/UOIASeekerFeature";
 import UniversityToursCarousel from "@/components/UniversityToursCarousel";
@@ -146,6 +147,17 @@ const programsEnglish = [
     href: "https://liotacamps.com",
     external: true,
   },
+  {
+    emoji: "SK",
+    title: "Skateboard Academy",
+    tag: "NIIK Skate Partner",
+    tagColor: "bg-orange-100 text-orange-800 border-orange-200",
+    color: "from-orange-500 to-emerald-700",
+    cardBg: "bg-white border-orange-100 hover:border-orange-300",
+    desc: "Build balance, board skills, confidence, and creativity. Friday and Saturday classes in Conkal / Mérida welcome children from the public, from first-timers to developing riders.",
+    skills: ["Friday & Saturday", "Open to the Public", "Board Skills", "Teamwork"],
+    href: "/skateboard-academy",
+  },
 ];
 
 export default function Home() {
@@ -212,13 +224,14 @@ export default function Home() {
     { emoji: "🏆", title: "Atletismo y liderazgo", tag: "Deportes de alto nivel", tagColor: "bg-red-100 text-red-700 border-red-200", color: "from-red-500 to-rose-600", cardBg: "bg-white border-red-100 hover:border-red-300", desc: "Fútbol americano, baloncesto, atletismo y artes marciales junto con liderazgo y desarrollo académico.", skills: ["Fútbol americano", "Baloncesto", "Atletismo", "Liderazgo"], href: "/athletics" },
     { emoji: "🎸", title: "Artes y música", tag: "Estudio creativo", tagColor: "bg-pink-100 text-pink-700 border-pink-200", color: "from-pink-500 to-purple-600", cardBg: "bg-white border-pink-100 hover:border-pink-300", desc: "Guitarra, teclado, batería y voz, con oportunidades para formar bandas, escribir música y presentarse en eventos escolares.", skills: ["Guitarra", "Teclado", "Batería", "Composición"], href: "/ai-academy" },
     { emoji: "⛺", title: "Campamentos LIOTA", tag: "Programa asociado", tagColor: "bg-amber-100 text-amber-700 border-amber-200", color: "from-amber-500 to-orange-500", cardBg: "bg-white border-amber-100 hover:border-amber-300", desc: "Campamentos de verano e invierno en Mérida con arte, STEM, deportes, videojuegos e idiomas para edades de 4 a 18 años.", skills: ["Campamento de verano", "Campamento de invierno", "Copa FTI", "Edades 4–18"], href: "https://liotacamps.com", external: true },
+    { emoji: "SK", title: "Academia de Skate", tag: "En alianza con NIIK Skate", tagColor: "bg-orange-100 text-orange-800 border-orange-200", color: "from-orange-500 to-emerald-700", cardBg: "bg-white border-orange-100 hover:border-orange-300", desc: "Equilibrio, técnica, confianza y creatividad sobre la tabla. Clases de viernes y sábados en Conkal / Mérida para niños del público, desde principiantes hasta quienes ya practican.", skills: ["Viernes y sábados", "Abierto al público", "Técnica de skate", "Trabajo en equipo"], href: "/skateboard-academy" },
   ] : programsEnglish;
   const dayCopy = isSpanish ? {
     label: "Un día en la vida en UOIA", lead: "La mañana de tu hijo,", accent: "reinventada", body: "La Academia de IA combina cinco sesiones de 20 minutos cada mañana: adaptativas, dinámicas y con propósito.", session: "Sesión", electives: "Optativas de talleres STEAM", electiveBody: "Negocios y finanzas · Música y banda · Ajedrez · Robótica · Atletismo · Artes visuales: los estudiantes eligen sus intereses.", fullSchedule: "Ver el horario completo",
-    programsLabel: "Nuestros programas", programsLead: "Encuentra tu", programsAccent: "camino ideal", programsBody: "Seis programas creados en torno a las fortalezas, intereses y metas de tu hijo, dentro de una misma comunidad.", learnMore: "Conoce más", visitCamps: "Visita liotacamps.com", apply: "Solicita admisión a cualquier programa",
+    programsLabel: "Nuestros programas", programsLead: "Encuentra tu", programsAccent: "camino ideal", programsBody: "Explora programas académicos, idiomas, creatividad y deporte según los intereses de tu hijo, con opciones de fin de semana abiertas a nuestra comunidad.", learnMore: "Conoce más", visitCamps: "Visita liotacamps.com", apply: "Solicita admisión a cualquier programa",
   } : {
     label: "A Day in the Life at UOIA", lead: "Your Child's Morning,", accent: "Reimagined", body: "Our Pomodoro-based AI Academy runs five focused 20-minute sessions every morning — each one adaptive, engaging, and purposeful.", session: "Session", electives: "STEAM Workshop Electives", electiveBody: "Business & Finance · Music & Band · Chess · Robotics · Athletics · Visual Arts — students choose their passion.", fullSchedule: "See Full Schedule",
-    programsLabel: "Our Programs", programsLead: "Find Your", programsAccent: "Perfect Path", programsBody: "Six distinct programs built around your child's strengths, passions, and goals — all under one roof.", learnMore: "Learn more", visitCamps: "Visit liotacamps.com", apply: "Apply to Any Program",
+    programsLabel: "Our Programs", programsLead: "Find Your", programsAccent: "Perfect Path", programsBody: "Explore academics, languages, creativity, and sport around your child's interests, including weekend opportunities open to our wider community.", learnMore: "Learn more", visitCamps: "Visit liotacamps.com", apply: "Apply to Any Program",
   };
 
   return (
@@ -498,7 +511,7 @@ export default function Home() {
       {/* ═══════════════════════════════════════════════════════════════════════
           PROGRAM CARDS
       ═══════════════════════════════════════════════════════════════════════ */}
-      <section className="relative py-24 lg:py-36 bg-gradient-to-b from-teal-50 to-white overflow-hidden">
+      <section id="programs" className="relative scroll-mt-24 py-24 lg:py-36 bg-gradient-to-b from-teal-50 to-white overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-purple-100 to-transparent rounded-full opacity-60 blur-3xl -mr-48 -mt-48" />
 
         <div className="container relative z-10">
@@ -603,6 +616,9 @@ export default function Home() {
 
       {/* Recorded family and community recommendations reinforce the program decision before supporting experiences. */}
       <ParentRecommendationsCarousel isSpanish={isSpanish} />
+
+      {/* Public weekend skating follows the core program decision and community recommendations. */}
+      <SkateboardAcademyFeature isSpanish={isSpanish} />
 
       {/* Our eco-community pathway connects families with the proposed Conkal Worldschool Hub. */}
       <WorldschoolCommunityFeature isSpanish={isSpanish} />

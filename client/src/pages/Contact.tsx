@@ -9,6 +9,7 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import NavBar from "@/components/NavBar";
 import { MapPin, Phone, Mail, Globe, Facebook, Instagram, ArrowRight } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const CAMPUSES = [
   { city: "Mérida", country: "Mexico", flag: "🇲🇽", address: "Calle 18 101, 97345 Conkal, Yucatán", currency: "Day Student: MX$15,000/mo · Residential: MX$25,000/mo" },
@@ -17,7 +18,9 @@ const CAMPUSES = [
 ];
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
+  const { language } = useLanguage();
+  const isSkateboardInquiry = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("program") === "skateboard-academy";
+  const [form, setForm] = useState(() => ({ name: "", email: "", phone: "", subject: isSkateboardInquiry ? "Skateboard Academy / NIIK Skate" : "", message: isSkateboardInquiry ? (language === "es" ? "Me interesan las clases de skate de viernes y sábados. ¿Me pueden compartir horarios, costos, equipo necesario y cómo empezar?" : "I'm interested in Friday and Saturday skateboarding classes. Please send the schedules, fees, equipment requirements, and how to get started.") : "" }));
   const [submitted, setSubmitted] = useState(false);
 
   const submitMutation = trpc.admissions.submit.useMutation({
@@ -42,7 +45,7 @@ export default function Contact() {
       parentPhone: form.phone,
       inquiryType: "contact_form",
       message: `[${form.subject}] ${form.message}`,
-      entryPoint: "contact_page",
+      entryPoint: isSkateboardInquiry ? "skateboard_academy" : "contact_page",
     });
   };
 
@@ -73,6 +76,14 @@ export default function Contact() {
           </motion.div>
         </div>
       </section>
+
+      {isSkateboardInquiry && <div className="notranslate mx-auto mb-8 max-w-6xl px-4" translate="no" lang={language}>
+        <div className="rounded-2xl border border-orange-200 bg-orange-50 p-5 text-slate-900">
+          <h2 className="font-bold">{language === "es" ? "Academia de Skate × NIIK Skate" : "Skateboard Academy × NIIK Skate"}</h2>
+          <p className="mt-2 text-sm leading-6">{language === "es" ? "Pregunta por las sesiones de viernes y sábados abiertas al público en Conkal / Mérida. Esta consulta no requiere solicitar inscripción escolar de tiempo completo." : "Ask about Friday and Saturday public sessions in Conkal / Mérida. You do not need to apply for full-time school enrollment to make this inquiry."}</p>
+          <a className="mt-2 inline-block text-sm font-semibold text-emerald-900 underline" href="/skateboard-academy">{language === "es" ? "Volver a la Academia de Skate" : "Back to Skateboard Academy"}</a>
+        </div>
+      </div>}
 
       {/* Main Content */}
       <section className="pb-24 px-4">
@@ -185,14 +196,14 @@ export default function Contact() {
                     Thank you for reaching out. Our Admissions Advisor will contact you within 24 hours.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <a href="/apply">
+                    <a href={isSkateboardInquiry ? "/skateboard-academy" : "/apply"}>
                       <Button className="bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold">
-                        Start Full Application <ArrowRight className="w-4 h-4 ml-2" />
+                        {isSkateboardInquiry ? (language === "es" ? "Volver a la Academia de Skate" : "Back to Skateboard Academy") : "Start Full Application"} <ArrowRight className="w-4 h-4 ml-2" />
                       </Button>
                     </a>
-                    <a href="/portal">
+                    <a href={isSkateboardInquiry ? "/#programs" : "/portal"}>
                       <Button variant="outline" className="border-white/20 text-white/70 hover:text-white bg-transparent">
-                        Track Your Application
+                        {isSkateboardInquiry ? (language === "es" ? "Explora nuestros programas" : "Explore our programs") : "Track Your Application"}
                       </Button>
                     </a>
                   </div>

@@ -3,6 +3,8 @@
 /* Explicit sources keep new student and admissions components styled in preview. */
 @source "./pages/StudentDashboard.tsx";
 @source "./components/EnrollmentRequirements.tsx";
+@source "./pages/SkateboardAcademy.tsx";
+@source "./components/SkateboardAcademyFeature.tsx";
 
 /* The UOIA navigation is the language control; keep the fallback translator UI invisible. */
 #uoia-google-translate-element,
