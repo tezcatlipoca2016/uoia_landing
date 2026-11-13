@@ -2,19 +2,20 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, ExternalLink, HeartHandshake, MapPin, ShieldCheck } from "lucide-react";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
+import SkateboardPhotoGallery from "@/components/SkateboardPhotoGallery";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { skateboardMedia, skateboardVideoId, skateboardVideos, niikSkateUrl, skateboardInquiryUrl } from "@/lib/skateboardAcademy";
+import { skateboardMedia, skateboardPhotos, skateboardVideoId, skateboardVideos, niikSkateUrl, skateboardInquiryUrl } from "@/lib/skateboardAcademy";
 
 const actionClass = "inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-[#b34724] px-6 py-3 font-bold text-white hover:bg-[#96391b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b34724] focus-visible:ring-offset-4 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[.97]";
 const linkClass = "inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold underline decoration-current/30 underline-offset-4 hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-4";
 
-type IllustrativeImageProps = { src: string; alt: string; isSpanish: boolean; eager?: boolean };
-function IllustrativeImage({ src, alt, isSpanish, eager = false }: IllustrativeImageProps) {
+type ClassPhotoProps = { src: string; alt: string; isSpanish: boolean; eager?: boolean };
+function ClassPhoto({ src, alt, isSpanish, eager = false }: ClassPhotoProps) {
   return src ? (
-    <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : "auto"} className="block h-full w-full object-contain" />
+    <img src={src} alt={alt} width={1600} height={1200} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : "auto"} className="block h-auto w-full object-contain" />
   ) : (
     <div role="img" aria-label={alt} className="flex h-full min-h-52 items-center justify-center bg-emerald-100/60 p-8 text-center text-sm text-emerald-900">
-      {isSpanish ? "Espacio para una imagen ilustrativa" : "Illustrative image placeholder"}
+      {isSpanish ? "Fotografía de clase no disponible" : "Class photo unavailable"}
     </div>
   );
 }
@@ -31,8 +32,8 @@ export function SkateboardAcademyContent({ isSpanish }: { isSpanish: boolean }) 
     inquire: "Pregunta por las clases", watch: "Mira una clase real", partner: "Conoce a nuestro aliado",
     publicDays: "Viernes y sábado", publicLabel: "Clases abiertas al público", location: "Conkal / Mérida, Yucatán",
     levels: "Principiantes y skaters con experiencia", locationLabel: "Para familias de la zona", levelsLabel: "Cada quien a su ritmo",
-    heroAlt: "Imagen ilustrativa generada con IA de un half-pipe; no representa las instalaciones ni estudiantes reales de UOIA.",
-    imageNote: "Imagen ilustrativa generada con IA. No representa estudiantes ni instalaciones reales.",
+    heroAlt: "Participante con casco sonriendo junto a su tabla durante una clase grupal de UOIA y NIIK Skate.",
+    imageNote: "Sonrisas, tablas y momentos compartidos. Fotografía original de nuestras clases.",
     scheduleEyebrow: "Dos formas de aprender", scheduleTitle: "En la escuela. Y con la comunidad.",
     academyLabel: "Para estudiantes de la academia", academyTime: "Dos veces por semana",
     academyBody: "Los estudiantes de Universal One International Academy entrenan dos veces por semana durante la jornada escolar como parte de su experiencia educativa.",
@@ -47,12 +48,8 @@ export function SkateboardAcademyContent({ isSpanish }: { isSpanish: boolean }) 
     ],
     videoEyebrow: "El programa en movimiento", videoTitle: "Así se vive una clase.",
     videoBody: "Este video original muestra una clase real: práctica de equilibrio e impulso, apoyo físico del instructor y una demostración en quarter-pipe. Se ven un quarter-pipe pequeño verde y azul, otro más grande con la marca NIIK Skate y plataformas bajas de madera.",
-    videoNote: "El video de la clase es real; las imágenes ilustrativas de esta página no documentan las instalaciones.",
+    videoNote: "Videos originales de nuestras clases. Elige un momento y conoce el programa en acción.",
     videoFrameTitle: "Clase real de skateboard de UOIA con NIIK Skate", videoFallback: "Ver el video original en YouTube",
-    galleryEyebrow: "Visualiza el aprendizaje", galleryTitle: "Equilibrio, control y nuevas líneas.",
-    galleryNote: "Imágenes ilustrativas generadas con IA: son marcadores de posición, no fotografías de estudiantes ni instalaciones reales.",
-    miniRamp: "Mini-rampa", cones: "Conos y control", rail: "Riel bajo", halfPipe: "Half-pipe",
-    galleryAlt: "Imagen ilustrativa generada con IA; no representa estudiantes ni instalaciones reales:",
     goalEyebrow: "Un equipo que apenas comienza", goalTitle: "Un nuevo equipo. Una meta compartida.",
     goalBody: "Nuestro equipo de skateboard está empezando. La meta es preparar al equipo para una competencia nacional de skateboarding en marzo de 2027, paso a paso y con trabajo en conjunto.",
     goalNote: "Es una meta de preparación, no una participación confirmada ni una garantía de resultados en competencia.",
@@ -70,8 +67,8 @@ export function SkateboardAcademyContent({ isSpanish }: { isSpanish: boolean }) 
     inquire: "Ask about classes", watch: "Watch a real class", partner: "Meet our partner",
     publicDays: "Friday and Saturday", publicLabel: "Classes open to the public", location: "Conkal / Mérida, Yucatán",
     levels: "First-timers & experienced riders", locationLabel: "For local families", levelsLabel: "Progress at your own pace",
-    heroAlt: "AI-generated illustrative half-pipe image; not actual UOIA facilities or students.",
-    imageNote: "AI-generated illustrative image. Not actual students or facilities.",
+    heroAlt: "Smiling helmeted learner with a skateboard during a UOIA and NIIK Skate group class.",
+    imageNote: "Smiles, boards and shared moments. An original photograph from our classes.",
     scheduleEyebrow: "Two ways to learn", scheduleTitle: "At school. And with the community.",
     academyLabel: "For academy students", academyTime: "Twice weekly",
     academyBody: "Universal One International Academy students train twice weekly during the school day as part of their learning experience.",
@@ -86,12 +83,8 @@ export function SkateboardAcademyContent({ isSpanish }: { isSpanish: boolean }) 
     ],
     videoEyebrow: "The program in motion", videoTitle: "A real class. Real practice.",
     videoBody: "This original video shows a real class: balance and pushing practice, hands-on instructor support and a quarter-pipe demonstration. You can see a small green and blue quarter-pipe, a larger NIIK Skate branded quarter-pipe and low wooden practice platforms.",
-    videoNote: "The class video is real; the illustrative images on this page do not document the facilities.",
+    videoNote: "Original videos from our classes. Choose a moment and see the program in action.",
     videoFrameTitle: "Real UOIA skateboard class with NIIK Skate", videoFallback: "Watch the original video on YouTube",
-    galleryEyebrow: "Picture the learning", galleryTitle: "Balance, control and new lines.",
-    galleryNote: "AI-generated illustrative placeholders: these are not photographs of actual students or facilities.",
-    miniRamp: "Mini-ramp", cones: "Cones & control", rail: "Low rail", halfPipe: "Half-pipe",
-    galleryAlt: "AI-generated illustrative image, not actual students or facilities:",
     goalEyebrow: "A squad just getting started", goalTitle: "A new squad. A shared goal.",
     goalBody: "Our skateboard squad is just starting. The goal is to prepare the team for a national skateboarding competition in March 2027, building toward it one step at a time, together.",
     goalNote: "This is a preparation goal, not confirmed competition entry or a guarantee of competition results.",
@@ -102,12 +95,6 @@ export function SkateboardAcademyContent({ isSpanish }: { isSpanish: boolean }) 
     finalBody: "Our team can help with Friday and Saturday public classes, hours, pricing and equipment requirements. Parents and guardians are part of the conversation.",
     finalAction: "Contact the team", contactNote: "Find contact details and send your inquiry through our existing Contact page.",
   };
-  const gallery = [
-    { src: skateboardMedia.miniRamp, label: copy.miniRamp },
-    { src: skateboardMedia.cones, label: copy.cones },
-    { src: skateboardMedia.rail, label: copy.rail },
-    { src: skateboardMedia.hero, label: copy.halfPipe },
-  ];
 
   return (
     <main lang={isSpanish ? "es" : "en"} translate="no" className="notranslate bg-[#fbf8f1] pt-24 text-emerald-950">
@@ -126,9 +113,9 @@ export function SkateboardAcademyContent({ isSpanish }: { isSpanish: boolean }) 
               </div>
               <p className="mt-6 text-sm text-emerald-950/75">{copy.partner}: <a href={niikSkateUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>NIIK Skate<ExternalLink aria-hidden="true" className="h-3.5 w-3.5" /></a></p>
             </div>
-            <figure className="relative rounded-[2rem] border border-emerald-900/10 bg-[#eee8dc] p-3 shadow-[0_24px_70px_-35px_rgba(6,78,59,.3)] sm:p-4 lg:mt-12">
+            <figure className="relative order-first rounded-[2rem] border border-emerald-900/10 bg-[#eee8dc] p-3 shadow-[0_24px_70px_-35px_rgba(6,78,59,.3)] sm:p-4 lg:order-none lg:mt-12">
               <div aria-hidden="true" className="absolute -top-3 left-8 h-1.5 w-20 rounded-full bg-[#b34724]" />
-              <div className="aspect-[4/3] overflow-hidden rounded-3xl bg-emerald-100/50"><IllustrativeImage src={skateboardMedia.hero} alt={copy.heroAlt} isSpanish={isSpanish} eager /></div>
+              <div className="overflow-hidden rounded-3xl bg-emerald-100/50"><ClassPhoto src={skateboardMedia.hero} alt={copy.heroAlt} isSpanish={isSpanish} eager /></div>
               <figcaption className="px-2 pb-1 pt-3 text-xs leading-5 text-emerald-950/75">{copy.imageNote}</figcaption>
             </figure>
           </div>
@@ -139,6 +126,12 @@ export function SkateboardAcademyContent({ isSpanish }: { isSpanish: boolean }) 
               { Icon: HeartHandshake, label: copy.levelsLabel, value: copy.levels },
             ].map(({ Icon, label, value }) => <div key={label}><dt className="flex items-center gap-2 text-xs font-semibold text-emerald-800"><Icon aria-hidden="true" className="h-4 w-4" />{label}</dt><dd className="mt-2 text-base font-bold">{value}</dd></div>)}
           </dl>
+        </div>
+      </section>
+
+      <section aria-label={isSpanish ? "Momentos de nuestras clases" : "Moments from our classes"} className="container pt-12">
+        <div className="grid items-start gap-4 sm:grid-cols-3">
+          {[skateboardPhotos[3], skateboardPhotos[2], skateboardPhotos[8]].map(photo => <figure key={photo.src} className="overflow-hidden rounded-2xl border border-emerald-900/10 bg-white"><a href="#skateboard-gallery" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" aria-label={isSpanish ? "Explora las fotos de clase" : "Explore class photos"}><img src={photo.src} alt={isSpanish ? photo.altEs : photo.altEn} width={photo.width} height={photo.height} loading="lazy" decoding="async" className="block h-auto w-full object-contain" /></a><figcaption className="px-4 py-3 text-sm font-semibold">{isSpanish ? photo.captionEs : photo.captionEn}</figcaption></figure>)}
         </div>
       </section>
 
@@ -164,6 +157,8 @@ export function SkateboardAcademyContent({ isSpanish }: { isSpanish: boolean }) 
         </div>
       </section>
 
+      <SkateboardPhotoGallery isSpanish={isSpanish} />
+
       <section id="skateboard-class-video" aria-labelledby="skateboard-video-heading" className="scroll-mt-24 border-y border-emerald-900/10 bg-emerald-950 py-14 text-white sm:py-20">
         <div className="container grid items-center gap-10 lg:grid-cols-[1fr_.85fr] lg:gap-20">
           <div className="max-w-xl">
@@ -184,16 +179,7 @@ export function SkateboardAcademyContent({ isSpanish }: { isSpanish: boolean }) 
         </div>
       </section>
 
-      <section aria-labelledby="skateboard-gallery-heading" className="container py-14 sm:py-20">
-        <p className="text-xs font-bold uppercase tracking-[.16em] text-[#9d3c1e]">{copy.galleryEyebrow}</p>
-        <h2 id="skateboard-gallery-heading" className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{copy.galleryTitle}</h2>
-        <p id="skateboard-gallery-note" className="mt-4 max-w-3xl rounded-xl border border-[#b34724]/20 bg-[#fff0e5] px-4 py-3 text-sm leading-6 text-[#82341c]">{copy.galleryNote}</p>
-        <div aria-describedby="skateboard-gallery-note" className="mt-7 grid gap-5 sm:grid-cols-2">
-          {gallery.map(({ src, label }) => <figure key={label} className="overflow-hidden rounded-2xl border border-emerald-900/10 bg-white"><div className="aspect-[4/3] bg-[#eee8dc]"><IllustrativeImage src={src} alt={`${copy.galleryAlt} ${label}.`} isSpanish={isSpanish} /></div><figcaption className="px-5 py-4 text-sm font-semibold">{label}</figcaption></figure>)}
-        </div>
-      </section>
-
-      <section aria-labelledby="skateboard-goal-heading" className="container pb-14 sm:pb-20">
+      <section aria-labelledby="skateboard-goal-heading" className="container py-14 sm:py-20">
         <div className="grid gap-6 rounded-3xl border border-emerald-900/15 bg-[#e9eee3] p-7 sm:p-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-12">
           <div><p className="text-xs font-bold uppercase tracking-[.16em] text-emerald-800">{copy.goalEyebrow}</p><h2 id="skateboard-goal-heading" className="mt-4 text-3xl font-bold tracking-tight">{copy.goalTitle}</h2></div>
           <div><p className="text-lg leading-8 text-emerald-950/85">{copy.goalBody}</p><p className="mt-4 text-sm leading-6 text-emerald-950/75">{copy.goalNote}</p></div>

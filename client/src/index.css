@@ -5,6 +5,7 @@
 @source "./components/EnrollmentRequirements.tsx";
 @source "./pages/SkateboardAcademy.tsx";
 @source "./components/SkateboardAcademyFeature.tsx";
+@source "./components/SkateboardPhotoGallery.tsx";
 
 /* The UOIA navigation is the language control; keep the fallback translator UI invisible. */
 #uoia-google-translate-element,

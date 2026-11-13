@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import SkateboardAcademy, { SkateboardAcademyContent } from "../client/src/pages/SkateboardAcademy";
 import SkateboardAcademyFeature from "../client/src/components/SkateboardAcademyFeature";
-import { skateboardMedia, skateboardVideoId, skateboardVideoUrl, niikSkateUrl, skateboardInquiryUrl } from "../client/src/lib/skateboardAcademy";
+import { skateboardMedia, skateboardPhotos, skateboardVideoId, skateboardVideoUrl, niikSkateUrl, skateboardInquiryUrl } from "../client/src/lib/skateboardAcademy";
 
 const languageState = vi.hoisted(() => ({ language: "en" as "en" | "es" }));
 vi.mock("../client/src/contexts/LanguageContext", () => ({ useLanguage: () => languageState }));
@@ -84,21 +84,21 @@ for (const isSpanish of [false, true]) {
       expect(text(section!)).not.toMatch(/half-pipe|halfpipe|cones|conos|metal rail|riel/i);
     });
 
-    it("labels AI illustrative placeholders visibly and preserves full framing in all four gallery images", () => {
+    it("shows original class photography with full framing and nine gallery photos before expansion", () => {
       const html = renderPage(isSpanish);
-      const gallery = html.match(/<section aria-labelledby="skateboard-gallery-heading"[\s\S]*?<\/section>/)?.[0];
+      const gallery = html.match(/<section\b[^>]*aria-labelledby="skateboard-gallery-heading"[\s\S]*?<\/section>/)?.[0];
       expect(gallery).toBeDefined();
-      expect(gallery!.match(/<figure\b/g)).toHaveLength(4);
-      expect(gallery!.match(/loading="lazy"/g)).toHaveLength(4);
-      for (const src of [skateboardMedia.miniRamp, skateboardMedia.cones, skateboardMedia.rail, skateboardMedia.hero]) {
-        expect(gallery).toContain(`src="${src}"`);
-      }
-      expect(text(gallery!)).toContain(isSpanish ? "Imágenes ilustrativas generadas con IA" : "AI-generated illustrative placeholders");
-      expect(text(gallery!)).toContain(isSpanish ? "no fotografías de estudiantes ni instalaciones reales" : "not photographs of actual students or facilities");
-      expect(gallery!.match(/object-contain/g)).toHaveLength(4);
+      expect(gallery!.match(/<figure\b/g)).toHaveLength(9);
+      expect(gallery!.match(/loading="lazy"/g)).toHaveLength(9);
+      for (const photo of skateboardPhotos.slice(0, 9)) expect(gallery).toContain(`src="${photo.src}"`);
+      expect(text(gallery!)).toContain(isSpanish ? "Clases reales. Comunidad real." : "Real classes. Real community.");
+      expect(text(html)).toContain(isSpanish ? "Fotografía original de nuestras clases" : "An original photograph from our classes");
+      expect(gallery!.match(/object-contain/g)).toHaveLength(9);
       expect(html).not.toContain("object-cover");
-      expect(html.match(new RegExp(`src="${skateboardMedia.hero}"`, "g"))).toHaveLength(2);
+      expect(html).toContain(`src="${skateboardMedia.hero}"`);
       expect(html).toContain('loading="eager"');
+      expect(html).not.toContain("AI-generated illustrative placeholders");
+      expect(pageSource.indexOf("<SkateboardPhotoGallery")).toBeLessThan(pageSource.indexOf('<section id="skateboard-class-video"'));
     });
 
     it("qualifies March 2027 as a starting squad's preparation goal, not confirmed entry or promised results", () => {
@@ -132,7 +132,7 @@ for (const isSpanish of [false, true]) {
       expect(text(html)).toContain(isSpanish ? "No es necesario estar inscrito en UOIA" : "Children do not need to be enrolled at UOIA");
       expect(text(html)).toContain(isSpanish ? "durante la jornada escolar" : "during the school day");
       expect(html).toContain(`src="${skateboardMedia.miniRamp}"`);
-      expect(text(html)).toContain(isSpanish ? "Imagen ilustrativa generada con IA" : "AI-generated illustrative image");
+      expect(text(html)).toContain(isSpanish ? "Fotografía original de nuestras clases" : "An original photograph from our classes");
       expect(html).toContain("object-contain");
       expect(html).not.toMatch(/<iframe|<form|<nav|<footer/i);
       expect(featureSource).not.toMatch(/useEffect|useState|useLanguage|window\.|document\./);
@@ -158,9 +158,9 @@ describe("replaceable media catalog behavior", () => {
       for (const isSpanish of [false, true]) {
         const html = renderPage(isSpanish) + renderFeature(isSpanish);
         expect(html).not.toContain('src=""');
-        expect(html).not.toContain("<img");
-        expect(html.match(/role="img"/g)).toHaveLength(6);
-        expect(text(html)).toContain(isSpanish ? "Espacio para una imagen ilustrativa" : "Illustrative image placeholder");
+        expect(html.match(/role="img"/g)).toHaveLength(2);
+        expect(text(html)).toContain(isSpanish ? "Fotografía de clase no disponible" : "Class photo unavailable");
+        expect(html).toContain(skateboardPhotos[0].src);
         expect(html).toContain("youtube-nocookie.com/embed/");
       }
     } finally {

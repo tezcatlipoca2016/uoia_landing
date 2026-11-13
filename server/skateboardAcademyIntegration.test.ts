@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { skateboardMedia, skateboardVideoId, skateboardVideoUrl, skateboardInquiryUrl, skateboardVideos } from "../client/src/lib/skateboardAcademy";
+import { skateboardMedia, skateboardPhotos, skateboardVideoId, skateboardVideoUrl, skateboardInquiryUrl, skateboardVideos } from "../client/src/lib/skateboardAcademy";
 const source = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
 describe("Skateboard Academy website integration", () => {
   it("registers the dedicated page and bilingual Programs entry", () => {
@@ -20,8 +20,18 @@ describe("Skateboard Academy website integration", () => {
     expect(source("client/src/pages/Athletics.tsx")).toContain('<SkateboardAcademyFeature isSpanish={language === "es"} />');
     expect(source("client/src/components/Footer.tsx")).toContain('href: "/skateboard-academy"');
   });
-  it("keeps all four replaceable illustrative assets in managed storage and preserves the original video", () => {
+  it("keeps selected real photos in managed storage and preserves every original video", () => {
     for (const key of ["hero", "miniRamp", "cones", "rail"] as const) expect(skateboardMedia[key]).toMatch(/^\/manus-storage\/.+\.webp$/);
+    expect(skateboardPhotos).toHaveLength(16);
+    expect(new Set(skateboardPhotos.map(photo => photo.src)).size).toBe(16);
+    for (const photo of skateboardPhotos) {
+      expect(photo.src).toMatch(/^\/manus-storage\/skate-session-\d+_[a-f0-9]+\.webp$/);
+      expect(photo.width).toBeGreaterThan(0);
+      expect(photo.height).toBeGreaterThan(0);
+      expect(photo.altEn).toBeTruthy();
+      expect(photo.altEs).toBeTruthy();
+      expect(photo.captionEn + photo.captionEs + photo.src).not.toMatch(/@|WhatsApp|guaranteed|AI-generated|generada con IA/i);
+    }
     expect(skateboardVideoId).toBe("tZjhqJp0oDY");
     expect(skateboardVideoUrl).toBe("https://www.youtube.com/shorts/tZjhqJp0oDY");
     expect(skateboardInquiryUrl).toBe("/contact?program=skateboard-academy");

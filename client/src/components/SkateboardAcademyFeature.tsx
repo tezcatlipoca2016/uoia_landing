@@ -12,9 +12,9 @@ export default function SkateboardAcademyFeature({ isSpanish }: { isSpanish: boo
     welcome: "Para quienes empiezan y quienes ya tienen experiencia. No es necesario estar inscrito en UOIA para participar en las clases públicas.",
     academy: "Los estudiantes de la academia también entrenan dos veces por semana durante la jornada escolar.",
     explore: "Conoce la academia de skateboard", inquire: "Pregunta por horarios y requisitos",
-    imageAlt: "Mini-rampa ilustrativa generada con IA; no representa estudiantes ni instalaciones reales de UOIA.",
-    imageNote: "Imagen ilustrativa generada con IA. No representa estudiantes ni instalaciones reales.",
-    placeholder: "Espacio para una imagen ilustrativa",
+    imageAlt: "Grupo practicando equilibrio sobre tablas con un instructor en una clase real de UOIA y NIIK Skate.",
+    imageNote: "Aprendiendo juntos. Fotografía original de nuestras clases con NIIK Skate.",
+    placeholder: "Fotografía de clase no disponible",
   } : {
     eyebrow: "Universal One International Academy × NIIK Skate",
     title: "One board. New possibilities.",
@@ -24,9 +24,9 @@ export default function SkateboardAcademyFeature({ isSpanish }: { isSpanish: boo
     welcome: "For first-timers and more experienced riders. Children do not need to be enrolled at UOIA to join public classes.",
     academy: "Academy students also train twice weekly during the school day.",
     explore: "Explore the Skateboard Academy", inquire: "Ask about hours and requirements",
-    imageAlt: "AI-generated illustrative mini-ramp; not actual UOIA students or facilities.",
-    imageNote: "AI-generated illustrative image. Not actual students or facilities.",
-    placeholder: "Illustrative image placeholder",
+    imageAlt: "Group balancing on skateboards with an instructor during a real UOIA and NIIK Skate class.",
+    imageNote: "Learning together. An original photograph from our classes with NIIK Skate.",
+    placeholder: "Class photo unavailable",
   };
   const image = skateboardMedia.miniRamp;
   return (
@@ -48,8 +48,8 @@ export default function SkateboardAcademyFeature({ isSpanish }: { isSpanish: boo
           </div>
         </div>
         <figure className="rounded-3xl border border-emerald-900/10 bg-[#eee8dc] p-3 shadow-[0_18px_50px_-30px_rgba(6,78,59,.3)] sm:p-4">
-          <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-emerald-100/50">
-            {image ? <img src={image} alt={copy.imageAlt} loading="lazy" decoding="async" className="block h-full w-full object-contain" /> : <div role="img" aria-label={copy.imageAlt} className="flex h-full min-h-52 items-center justify-center p-6 text-center text-sm text-emerald-900">{copy.placeholder}</div>}
+          <div className="overflow-hidden rounded-2xl bg-emerald-100/50">
+            {image ? <img src={image} alt={copy.imageAlt} width={1280} height={960} loading="lazy" decoding="async" className="block h-auto w-full object-contain" /> : <div role="img" aria-label={copy.imageAlt} className="flex h-full min-h-52 items-center justify-center p-6 text-center text-sm text-emerald-900">{copy.placeholder}</div>}
           </div>
           <figcaption className="px-2 pb-1 pt-3 text-xs leading-5 text-emerald-950/75">{copy.imageNote}</figcaption>
         </figure>
