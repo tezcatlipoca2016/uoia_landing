@@ -18,7 +18,6 @@ export interface StudentLearningResource {
   readonly notice: Localized;
   readonly actionLabel: Localized;
   readonly url: string;
-  readonly status?: Localized;
   readonly secondaryLink?: {
     readonly kind: "external" | "internal";
     readonly href: string;
@@ -124,7 +123,6 @@ export const studentLearningResources: readonly StudentLearningResource[] = [
         "Una visión de aprendizaje S.T.E.A.M. práctico",
       ],
     },
-    status: { en: "Hub in development", es: "Hub en desarrollo" },
     noticeTitle: { en: "Explore the vision", es: "Explora la propuesta" },
     notice: {
       en: "A proposed family experience, not a current graded course or course enrollment. Proposed dates and terms require confirmation before making plans or commitments.",
@@ -164,7 +162,6 @@ export function filterStudentResources(
       ...resource.details[language],
       resource.noticeTitle[language],
       resource.notice[language],
-      resource.status?.[language] ?? "",
     ].join(" "));
 
     return terms.every((term) => searchText.includes(term));

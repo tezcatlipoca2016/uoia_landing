@@ -160,9 +160,9 @@ function ResourceCard({ resource, isSpanish }: {
       id={resource.id}
       data-resource-id={resource.id}
       aria-labelledby={`${resource.id}-title`}
-      className="flex min-w-0 scroll-mt-28 flex-col overflow-hidden rounded-3xl border border-emerald-950/10 bg-white text-emerald-950 shadow-[0_10px_32px_-20px_rgba(6,78,59,.28)]"
+      className="row-span-5 grid min-w-0 scroll-mt-28 grid-rows-subgrid gap-y-0 overflow-hidden rounded-3xl border border-emerald-950/10 bg-white text-emerald-950 shadow-[0_10px_32px_-20px_rgba(6,78,59,.28)]"
     >
-      <div className={`relative overflow-hidden p-6 ${style.top}`}>
+      <div data-resource-section="header" className={`relative overflow-hidden p-6 ${style.top}`}>
         <Icon aria-hidden="true" className="pointer-events-none absolute -right-5 -top-4 h-36 w-36 rotate-12 opacity-[0.07]" strokeWidth={1} />
         <div className="relative flex items-center justify-between gap-3">
           <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${style.iconBox}`}>
@@ -173,19 +173,13 @@ function ResourceCard({ resource, isSpanish }: {
             <p className={`mt-1 inline-flex rounded-full px-3 py-1 text-xs font-bold ${style.category}`}>{resource.category[language]}</p>
           </div>
         </div>
-        {resource.status && (
-          <p className="relative mt-5 inline-flex items-center gap-2 rounded-lg border border-emerald-900/20 bg-white px-3 py-2 text-sm font-bold text-emerald-950">
-            <Info aria-hidden="true" className="h-4 w-4 shrink-0" />
-            {resource.status[language]}
-          </p>
-        )}
-        <h3 id={`${resource.id}-title`} className="relative mt-5 text-2xl font-black leading-tight tracking-tight">{resource.title[language]}</h3>
+        <h3 id={`${resource.id}-title`} className="relative mt-5 min-h-15 text-2xl font-black leading-tight tracking-tight">{resource.title[language]}</h3>
         <p className="relative mt-2 text-sm font-semibold leading-6">{resource.tagline[language]}</p>
       </div>
 
-      <div className="flex flex-1 flex-col p-6">
-        <p className="text-sm leading-6 text-emerald-950/80">{resource.description[language]}</p>
-        <h4 className="mt-6 text-xs font-bold uppercase tracking-[.1em] text-emerald-800">{text.details}</h4>
+      <p data-resource-section="description" className="px-6 pt-6 text-sm leading-6 text-emerald-950/80">{resource.description[language]}</p>
+      <div data-resource-section="details" className="px-6 pt-6">
+        <h4 className="text-xs font-bold uppercase tracking-[.1em] text-emerald-800">{text.details}</h4>
         <ul className="mt-3 space-y-3">
           {resource.details[language].map((detail) => (
             <li key={detail} className="flex items-start gap-2.5 text-sm leading-6 text-emerald-950/85">
@@ -194,28 +188,30 @@ function ResourceCard({ resource, isSpanish }: {
             </li>
           ))}
         </ul>
-        <div className={`mt-6 rounded-2xl p-4 ${style.notice}`}>
-          <p className="flex items-center gap-2 text-sm font-bold">
-            <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0" />
-            {resource.noticeTitle[language]}
-          </p>
-          <p className="mt-2 text-xs leading-6">{resource.notice[language]}</p>
-        </div>
-        <div className="mt-auto pt-6">
-          <Button asChild className={`h-auto min-h-12 w-full whitespace-normal rounded-xl px-4 py-3 text-center font-bold ${style.button} ${focusRing} ${interaction}`}>
-            <a href={resource.url} target="_blank" rel="noopener noreferrer">
-              <span>{resource.actionLabel[language]}</span>
-              <ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" />
-              <span className="sr-only"> ({text.newTab})</span>
-            </a>
-          </Button>
+      </div>
+      <div data-resource-section="notice" className={`mx-6 mt-6 rounded-2xl p-4 ${style.notice}`}>
+        <p className="flex items-center gap-2 text-sm font-bold">
+          <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0" />
+          {resource.noticeTitle[language]}
+        </p>
+        <p className="mt-2 text-xs leading-6">{resource.notice[language]}</p>
+      </div>
+      <div data-resource-section="actions" className="p-6">
+        <Button asChild className={`h-auto min-h-12 w-full whitespace-normal rounded-xl px-4 py-3 text-center font-bold ${style.button} ${focusRing} ${interaction}`}>
+          <a href={resource.url} target="_blank" rel="noopener noreferrer">
+            <span>{resource.actionLabel[language]}</span>
+            <ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <span className="sr-only"> ({text.newTab})</span>
+          </a>
+        </Button>
+        <div className="mt-2 min-h-11">
           {secondary && (
             secondary.kind === "external" ? (
               <a
                 href={secondary.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`mt-2 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-emerald-800 underline decoration-emerald-800/35 underline-offset-4 hover:text-emerald-950 ${focusRing} ${interaction}`}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-emerald-800 underline decoration-emerald-800/35 underline-offset-4 hover:text-emerald-950 ${focusRing} ${interaction}`}
               >
                 <span>{secondary.label[language]}</span>
                 <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
@@ -224,7 +220,7 @@ function ResourceCard({ resource, isSpanish }: {
             ) : (
               <Link
                 href={secondary.href}
-                className={`mt-2 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-emerald-800 underline decoration-emerald-800/35 underline-offset-4 hover:text-emerald-950 ${focusRing} ${interaction}`}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-emerald-800 underline decoration-emerald-800/35 underline-offset-4 hover:text-emerald-950 ${focusRing} ${interaction}`}
               >
                 <span>{secondary.label[language]}</span>
                 <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
@@ -367,7 +363,7 @@ export function StudentDashboardContent({ isSpanish }: { isSpanish: boolean }) {
               )}
             </div>
 
-            <div id="student-resource-results" className="grid min-w-0 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div id="student-resource-results" className="grid min-w-0 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
               {resources.map((resource) => <ResourceCard key={resource.id} resource={resource} isSpanish={isSpanish} />)}
               {resources.length === 0 && (
                 <div className="col-span-full rounded-3xl border border-dashed border-emerald-900/25 bg-white px-6 py-10 text-center text-emerald-950">

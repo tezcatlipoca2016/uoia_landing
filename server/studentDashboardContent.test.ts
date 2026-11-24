@@ -7,6 +7,9 @@ import { filterStudentResources, studentLearningResources } from "../client/src/
 beforeAll(() => vi.stubGlobal("React", React));
 afterAll(() => vi.unstubAllGlobals());
 const ids = (query: string, category: "all" | "finance" | "sport" | "community" = "all", spanish = false) => filterStudentResources(query, category, spanish).map(x => x.id);
+const renderDashboard = (isSpanish: boolean) => renderToStaticMarkup(
+  React.createElement(Router, { ssrPath: "/student-dashboard" }, React.createElement(StudentDashboardContent, { isSpanish })),
+);
 
 describe("student resource dashboard content", () => {
   it("includes only the three approved courses and community resources", () => {
@@ -36,7 +39,7 @@ describe("student resource dashboard content", () => {
     expect(ids("naturaleza", "community", true)).toEqual(["worldschool-yucatan"]);
   });
   it.each([false, true])("renders accessible bilingual cards and separate-site expectations (Spanish: %s)", isSpanish => {
-    const html = renderToStaticMarkup(React.createElement(Router, { ssrPath: "/student-dashboard" }, React.createElement(StudentDashboardContent, { isSpanish })));
+    const html = renderDashboard(isSpanish);
     const text = html.replace(/<[^>]*>/g, "");
     expect(html).toContain(`lang="${isSpanish ? "es" : "en"}" translate="no"`);
     expect(html.match(/data-resource-id=/g)).toHaveLength(3);
@@ -44,7 +47,7 @@ describe("student resource dashboard content", () => {
     expect(text).toContain(isSpanish ? "Panel del estudiante" : "Student Dashboard");
     expect(text).toContain(isSpanish ? "3 recursos disponibles" : "3 resources available");
     expect(text).toContain(isSpanish ? "no se sincronizan calificaciones" : "No grades or course completion are synced here");
-    expect(text).toContain(isSpanish ? "Hub en desarrollo" : "Hub in development");
+    expect(text).not.toContain(isSpanish ? "Hub en desarrollo" : "Hub in development");
     expect(text).toContain(isSpanish ? "no para operar con dinero real" : "not real-money trading");
     expect(text).toContain(isSpanish ? "no un curso actual con calificaciones" : "not a current graded course");
     expect(text).toContain(isSpanish ? "Tu docente elige" : "Your teacher selects");
@@ -52,7 +55,8 @@ describe("student resource dashboard content", () => {
     expect(html).toContain('href="/contact"');
     expect(html).toContain('href="/"');
     expect(html).toContain('href="/worldschool"');
-    expect(html).toContain('htmlFor="student-resource-search"'.replace("htmlFor", "for"));
+    expect(html).toContain('for="student-resource-search"');
+    expect(html).toContain('id="student-resource-search"');
     expect(html).toContain('type="search"');
     expect(html).toContain('role="status" aria-live="polite"');
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
@@ -64,5 +68,25 @@ describe("student resource dashboard content", () => {
       expect(anchor).toContain('rel="noopener noreferrer"');
     }
     expect(html).not.toMatch(/<iframe|type="password"|<form|studentName|guaranteed profit|enrolled badge/i);
+  });
+  it.each([false, true])("renders three equal-height subgrid cards with reserved sections (Spanish: %s)", isSpanish => {
+    const html = renderDashboard(isSpanish);
+    const cardIds = ["uni-forex", "uni1-stars-fc", "worldschool-yucatan"];
+    const sectionNames = ["header", "description", "details", "notice", "actions"];
+
+    for (const id of cardIds) {
+      const card = html.match(new RegExp(`<article[^>]+data-resource-id="${id}"[\\s\\S]*?</article>`))?.[0];
+      expect(card, `missing SSR card for ${id}`).toBeDefined();
+      const cardClass = card?.match(/<article[^>]+class="([^"]+)"/)?.[1] ?? "";
+      for (const className of ["grid", "row-span-5", "grid-rows-subgrid", "gap-y-0"]) {
+        expect(cardClass.split(/\s+/)).toContain(className);
+      }
+      expect(card?.match(/data-resource-section="(header|description|details|notice|actions)"/g)).toHaveLength(5);
+      for (const section of sectionNames) {
+        expect(card).toContain(`data-resource-section="${section}"`);
+      }
+      expect(card).toMatch(/<h3[^>]+class="[^"]*\bmin-h-15\b/);
+      expect(card).toMatch(/data-resource-section="actions"[\s\S]*?\bmin-h-11\b/);
+    }
   });
 });
