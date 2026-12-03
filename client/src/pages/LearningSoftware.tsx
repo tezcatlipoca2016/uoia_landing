@@ -17,6 +17,24 @@ type Tier = "individual" | "family";
 type Currency = "mxn" | "usd";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700";
 
+export function NumeraQuestsFeature({ isSpanish }: { isSpanish: boolean }) {
+  return (
+    <section id="numera-quests" aria-labelledby="numera-quests-title" lang={isSpanish ? "es" : "en"} translate="no" className="notranslate mb-12 grid gap-6 rounded-3xl border border-emerald-900/15 bg-[#eaf1df] p-6 text-emerald-950 sm:p-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div>
+        <div className="flex items-center gap-4">
+          <img src="/manus-storage/public/numera-official-mark_cc19403a.svg" width="64" height="64" alt="" aria-hidden="true" className="h-16 w-16 shrink-0 rounded-2xl object-contain" />
+          <div><p className="text-xs font-bold uppercase tracking-[.14em] text-emerald-800">{isSpanish ? "Matemáticas · Misiones" : "Mathematics · Quests"}</p><h2 id="numera-quests-title" className="mt-2 text-3xl font-black">Numera <span className="block text-base font-semibold sm:inline sm:pl-2">Cities of Wisdom</span></h2></div>
+        </div>
+        <p className="mt-5 max-w-2xl text-base leading-8">{isSpanish ? "Explora las misiones de matemáticas de Numera. Su sección Coach Corner invita a comprobar si una respuesta tiene sentido: revisa las cantidades, las unidades y el tamaño del resultado." : "Explore Numera’s Math Quests. Its Coach Corner encourages you to check whether an answer makes sense: review quantities, units and the size of the result."}</p>
+      </div>
+      <div className="self-center rounded-2xl bg-white/80 p-5">
+        <a href="https://numera-aznmvqt4.manus.space/quests" target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-center text-sm font-bold text-white hover:bg-emerald-900 ${focus}`}>{isSpanish ? "Abrir misiones de matemáticas" : "Open Math Quests"}<ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" /></a>
+        <p className="mt-3 text-xs leading-6 text-emerald-950/75">{isSpanish ? "Se abre en Numera. Para tu cuenta individual, usa los datos de acceso que te dio tu docente. El progreso se gestiona en esa plataforma." : "Opens in Numera. For your individual account, use the sign-in details your teacher gave you. Progress is managed on that platform."}</p>
+      </div>
+    </section>
+  );
+}
+
 export function LicensePlans({ isSpanish }: { isSpanish: boolean }) {
   const language = isSpanish ? "es" : "en";
   const [term, setTerm] = useState<Term>("annual");
@@ -70,9 +88,10 @@ export function LicensePlans({ isSpanish }: { isSpanish: boolean }) {
   return (
     <section id="license-plans" aria-labelledby="license-plans-title" lang={language} translate="no" className="notranslate mx-auto max-w-7xl scroll-mt-24 px-4 py-12 text-emerald-950 sm:px-6 sm:py-16">
       <section aria-labelledby="enrolled-school-access-title" className="mb-8 rounded-3xl border border-emerald-800/20 bg-emerald-50 p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
-        <div className="max-w-2xl"><h2 id="enrolled-school-access-title" className="text-xl font-black">{isSpanish ? "¿Estudias en Universal One? No necesitas pagar." : "A Universal One student? You do not need to pay."}</h2><p className="mt-3 text-sm leading-7 text-emerald-950/80">{isSpanish ? "Las tres herramientas están incluidas para nuestros estudiantes inscritos. Usa el código escolar de tu docente en lugar de comprar una licencia." : "All three tools are included for our enrolled students. Use your teacher’s school code instead of purchasing a license."}</p></div>
+        <div className="max-w-2xl"><h2 id="enrolled-school-access-title" className="text-xl font-black">{isSpanish ? "¿Estudias en Universal One? No necesitas pagar." : "A Universal One student? You do not need to pay."}</h2><p className="mt-3 text-sm leading-7 text-emerald-950/80">{isSpanish ? "Typebridge, StarNet Quest y Amoxcalli están incluidos para nuestros estudiantes inscritos. Usa el código escolar de tu docente en lugar de comprar una licencia." : "Typebridge, StarNet Quest and Amoxcalli are included for our enrolled students. Use your teacher’s school code instead of purchasing a license."}</p></div>
         <Link href="/student-software" className={`mt-4 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-emerald-900 sm:mt-0 ${focus}`}>{isSpanish ? "Entrar con código escolar" : "Enter with school code"}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link>
       </section>
+      <NumeraQuestsFeature isSpanish={isSpanish} />
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[.16em] text-emerald-800">{isSpanish ? "Licencias para aprender desde casa" : "Licenses for learning at home"}</p>
         <h2 id="license-plans-title" className="mt-3 text-3xl font-black leading-tight sm:text-4xl">{isSpanish ? "Elige el acceso que necesita tu familia." : "Choose the access your family needs."}</h2>
@@ -128,7 +147,7 @@ export default function LearningSoftware() {
   const search = useSearch();
   useEffect(() => { const old = document.title; document.title = `${isSpanish ? "Software educativo y licencias" : "Learning software & licenses"} | Universal One`; window.scrollTo(0, 0); return () => { document.title = old; }; }, [isSpanish]);
   return <div className="min-h-screen bg-[#f8f5ec] text-emerald-950"><NavBar /><main lang={language} translate="no" className="notranslate pt-24">
-    <header className="mx-auto max-w-7xl px-4 pt-8 sm:px-6"><Link href="/student-dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-emerald-800 underline underline-offset-4 ${focus}`}>{isSpanish ? "Volver al panel del estudiante" : "Back to Student Dashboard"}</Link><h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">{isSpanish ? "Software educativo para la academia y tu homeschool." : "Learning software for the academy and your homeschool."}</h1><p className="mt-5 max-w-3xl text-lg leading-8 text-emerald-950/80">{isSpanish ? "Tres herramientas que usan nuestros estudiantes. Licencias individuales, familiares y opciones para escuelas." : "Three tools our students use. Individual and household licenses, with options for schools."}</p></header>
+    <header className="mx-auto max-w-7xl px-4 pt-8 sm:px-6"><Link href="/student-dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-emerald-800 underline underline-offset-4 ${focus}`}>{isSpanish ? "Volver al panel del estudiante" : "Back to Student Dashboard"}</Link><h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">{isSpanish ? "Software educativo para la academia y tu homeschool." : "Learning software for the academy and your homeschool."}</h1><p className="mt-5 max-w-3xl text-lg leading-8 text-emerald-950/80">{isSpanish ? "Explora nuestras herramientas educativas y las misiones de matemáticas de Numera. Las licencias de abajo corresponden a Typebridge, StarNet Quest y Amoxcalli." : "Explore our learning tools and Numera’s Math Quests. The license options below cover Typebridge, StarNet Quest and Amoxcalli."}</p></header>
     {new URLSearchParams(search).get("checkout") === "cancelled" && <p role="status" className="mx-auto mt-6 max-w-7xl rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">{isSpanish ? "Pago cancelado. No se activó ninguna licencia. Puedes elegir otra opción o consultar al equipo." : "Checkout cancelled. No license was activated. You can choose another option or ask the team for help."}</p>}
     <LicensePlans isSpanish={isSpanish} />
   </main><Footer /></div>;
