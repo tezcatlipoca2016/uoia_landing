@@ -54,6 +54,8 @@ import Worldschool from "./pages/Worldschool";
 import StudentDashboard from "./pages/StudentDashboard";
 import Enrollment from "./pages/Enrollment";
 import SkateboardAcademy from "./pages/SkateboardAcademy";
+import LearningSoftware from "./pages/LearningSoftware";
+import SoftwareLicenseConfirmation from "./pages/SoftwareLicenseConfirmation";
 
 function Router() {
   return (
@@ -72,6 +74,8 @@ function Router() {
       <Route path={"/worldschool"} component={Worldschool} />
       <Route path={"/student-dashboard"} component={StudentDashboard} />
       <Route path={"/student/dashboard"} component={StudentDashboard} />
+      <Route path={"/learning-software"} component={LearningSoftware} />
+      <Route path={"/software-license-confirmation"} component={SoftwareLicenseConfirmation} />
       <Route path={"/admin/login"} component={AdminLogin} />
       <Route path={"/admin/setup"} component={AdminSetup} />
       <Route path={"/admin"}>
@@ -158,6 +162,7 @@ function App() {
   // native so an external DOM mutation cannot interrupt a parent submission.
   const isSignupRoute = location.startsWith("/apply") || location.startsWith("/admissions") || location.startsWith("/schedule-visit");
   const isStudentDashboard = location === "/student-dashboard" || location === "/student/dashboard";
+  const isSoftwarePage = location === "/learning-software" || location === "/software-license-confirmation";
 
   return (
     <ErrorBoundary>
@@ -167,7 +172,7 @@ function App() {
             <Toaster />
             {!isPrivateRoute && <MetaPixel />}
             {!isPrivateRoute && isCampaignRoute && <MetaPixel pixelId={BECA_2026_META_PIXEL_ID} />}
-            {!isPrivateRoute && !isCampaignRoute && !isSignupRoute && !isStudentDashboard && <><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
+            {!isPrivateRoute && !isCampaignRoute && !isSignupRoute && !isStudentDashboard && !isSoftwarePage && <><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
             <Router />
         </TooltipProvider>
       </ThemeProvider>

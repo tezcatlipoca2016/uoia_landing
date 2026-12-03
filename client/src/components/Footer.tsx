@@ -111,6 +111,7 @@ export default function Footer() {
             {[
               { label: "Home", href: "/" },
               { label: language === "es" ? "Panel del estudiante" : "Student Dashboard", href: "/student-dashboard" },
+              { label: language === "es" ? "Software educativo y licencias" : "Learning Software & Licenses", href: "/learning-software" },
               { label: "AI Academy", href: "/ai-academy" },
               { label: "Polyglot Program", href: "/polyglot" },
               { label: "Athletics", href: "/athletics" },
@@ -123,7 +124,7 @@ export default function Footer() {
             ].map(link => (
               <li key={link.label}>
                 <Link href={link.href}>
-                  <span translate={link.href === "/worldschool" || link.href === "/student-dashboard" || link.href === "/skateboard-academy" ? "no" : undefined} className={`text-white/50 hover:text-teal-400 text-sm transition-colors cursor-pointer ${link.href === "/worldschool" || link.href === "/student-dashboard" || link.href === "/skateboard-academy" ? "notranslate" : ""}`}>
+                  <span translate={link.href === "/worldschool" || link.href === "/student-dashboard" || link.href === "/skateboard-academy" || link.href === "/learning-software" ? "no" : undefined} className={`text-white/50 hover:text-teal-400 text-sm transition-colors cursor-pointer ${link.href === "/worldschool" || link.href === "/student-dashboard" || link.href === "/skateboard-academy" || link.href === "/learning-software" ? "notranslate" : ""}`}>
                     {link.label}
                   </span>
                 </Link>

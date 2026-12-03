@@ -45,7 +45,7 @@ describe("Skateboard Academy website integration", () => {
     const contact = source("client/src/pages/Contact.tsx");
     expect(contact).toContain('get("program") === "skateboard-academy"');
     expect(contact).toContain('"Skateboard Academy / NIIK Skate"');
-    expect(contact).toContain('entryPoint: isSkateboardInquiry ? "skateboard_academy" : "contact_page"');
+    expect(contact).toContain('entryPoint: isSkateboardInquiry ? "skateboard_academy" : licenseInquiry ? "edtech_license" : "contact_page"');
     expect(contact).toContain("do not need to apply for full-time school enrollment");
     expect(contact).toContain("trpc.admissions.submit.useMutation");
   });

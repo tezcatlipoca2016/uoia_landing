@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import NavBar from "@/components/NavBar";
 import { MapPin, Phone, Mail, Globe, Facebook, Instagram, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getEdTechLicenseInquiry } from "@/lib/edTechLicensing";
 
 const CAMPUSES = [
   { city: "Mérida", country: "Mexico", flag: "🇲🇽", address: "Calle 18 101, 97345 Conkal, Yucatán", currency: "Day Student: MX$15,000/mo · Residential: MX$25,000/mo" },
@@ -19,7 +20,12 @@ const CAMPUSES = [
 export default function Contact() {
   const { language } = useLanguage();
   const isSkateboardInquiry = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("program") === "skateboard-academy";
-  const [form, setForm] = useState(() => ({ name: "", email: "", phone: "", subject: isSkateboardInquiry ? "Skateboard Academy / NIIK Skate" : "", message: isSkateboardInquiry ? (language === "es" ? "Me interesan las clases de skate de viernes y sábados. ¿Me pueden compartir horarios, costos, equipo necesario y cómo empezar?" : "I'm interested in Friday and Saturday skateboarding classes. Please send the schedules, fees, equipment requirements, and how to get started.") : "" }));
+  const licenseInquiry = getEdTechLicenseInquiry(new URLSearchParams(typeof window !== "undefined" ? window.location.search : ""), language === "es");
+  const [form, setForm] = useState(() => ({
+    name: "", email: "", phone: "",
+    subject: licenseInquiry?.subject ?? (isSkateboardInquiry ? "Skateboard Academy / NIIK Skate" : ""),
+    message: licenseInquiry?.message ?? (isSkateboardInquiry ? (language === "es" ? "Me interesan las clases de skate de viernes y sábados. ¿Me pueden compartir horarios, costos, equipo necesario y cómo empezar?" : "I'm interested in Friday and Saturday skateboarding classes. Please send the schedules, fees, equipment requirements, and how to get started.") : ""),
+  }));
   const [submitted, setSubmitted] = useState(false);
 
   const submitMutation = trpc.admissions.submit.useMutation({
@@ -44,7 +50,7 @@ export default function Contact() {
       parentPhone: form.phone,
       inquiryType: "contact_form",
       message: `[${form.subject}] ${form.message}`,
-      entryPoint: isSkateboardInquiry ? "skateboard_academy" : "contact_page",
+      entryPoint: isSkateboardInquiry ? "skateboard_academy" : licenseInquiry ? "edtech_license" : "contact_page",
     });
   };
 
@@ -81,6 +87,14 @@ export default function Contact() {
           <h2 className="font-bold">{language === "es" ? "Academia de Skate × NIIK Skate" : "Skateboard Academy × NIIK Skate"}</h2>
           <p className="mt-2 text-sm leading-6">{language === "es" ? "Pregunta por las sesiones de viernes y sábados abiertas al público en Conkal / Mérida. Esta consulta no requiere solicitar inscripción escolar de tiempo completo." : "Ask about Friday and Saturday public sessions in Conkal / Mérida. You do not need to apply for full-time school enrollment to make this inquiry."}</p>
           <a className="mt-2 inline-block text-sm font-semibold text-emerald-900 underline" href="/skateboard-academy">{language === "es" ? "Volver a la Academia de Skate" : "Back to Skateboard Academy"}</a>
+        </div>
+      </div>}
+
+      {licenseInquiry && <div className="notranslate mx-auto mb-8 max-w-6xl px-4" translate="no" lang={language}>
+        <div className="rounded-2xl border border-teal-200 bg-teal-50 p-5 text-slate-900">
+          <h2 className="font-bold">{language === "es" ? "Licencias de software educativo para homeschool" : "Learning-software licenses for homeschool"}</h2>
+          <p className="mt-2 text-sm leading-6">{language === "es" ? "Tu consulta ya indica el software y la modalidad de licencia que elegiste. Nuestro equipo confirmará el precio, la cobertura y la activación antes de cualquier pago. No necesitas solicitar inscripción escolar para consultar." : "Your inquiry already includes the software and license option you selected. Our team will confirm pricing, coverage and activation before any payment. You do not need to apply for school enrollment to inquire."}</p>
+          <a className="mt-2 inline-block text-sm font-semibold text-emerald-900 underline" href="/learning-software">{language === "es" ? "Volver al software educativo" : "Back to learning software"}</a>
         </div>
       </div>}
 

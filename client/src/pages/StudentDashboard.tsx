@@ -9,6 +9,7 @@ import {
   Home,
   Info,
   Leaf,
+  Laptop,
   LifeBuoy,
   Search,
   ShieldCheck,
@@ -62,6 +63,14 @@ const resourceStyles: Record<StudentResourceCategory, {
     button: "bg-emerald-800 text-white hover:bg-emerald-900",
     notice: "bg-[#f0f5e8] text-emerald-950",
   },
+  edtech: {
+    icon: Laptop,
+    top: "bg-[#eff1ff] text-indigo-950",
+    iconBox: "bg-white text-indigo-900",
+    category: "bg-indigo-100 text-indigo-950",
+    button: "bg-indigo-800 text-white hover:bg-indigo-900",
+    notice: "bg-indigo-50 text-indigo-950",
+  },
 };
 
 const copy = {
@@ -69,7 +78,7 @@ const copy = {
     heading: "Student Dashboard",
     eyebrow: "Universal One · Student resources",
     intro: "A little curiosity. A world of possibilities.",
-    lead: "Explore financial learning, grow your game, and discover our eco-community. Choose a resource and continue on its own website.",
+    lead: "Practice typing and reading, explore digital and financial skills, grow your game, and discover our eco-community. Choose a resource and continue on its own website.",
     navigation: "Student resource navigation",
     sidebarTitle: "Your launchpad",
     sidebarBody: "A public resource directory for students and families.",
@@ -86,7 +95,7 @@ const copy = {
     noticeBody: "This dashboard opens resources; each site manages its own sign-in and progress. No grades or course completion are synced here, and signing in to one site does not sign you in to another.",
     resourceEyebrow: "Learn · Play · Connect",
     resourceTitle: "Find your next learning resource",
-    resourceIntro: "Browse all three resources, or narrow your search by interest.",
+    resourceIntro: "Browse learning tools, courses and community resources, or narrow your search by interest.",
     search: "Search resources",
     searchPlaceholder: "Try lessons, soccer, or nature…",
     filterLabel: "Filter resources by category",
@@ -94,11 +103,12 @@ const copy = {
     finance: "Finance",
     sport: "Sport",
     community: "Community",
+    edtech: "Learning software",
     category: "Category",
     details: "What to explore",
     reset: "Clear search and filters",
     emptyTitle: "No matching resources",
-    emptyBody: "Try a shorter search, choose another category, or clear your search and filters to see all three resources.",
+    emptyBody: "Try a shorter search, choose another category, or clear your search and filters to see all resources.",
     supportEyebrow: "A guide for your next step",
     supportHeading: "Not sure where to begin?",
     supportBody: "Ask your teacher which resource fits your readiness and goals. For access questions, use the help available on each destination site.",
@@ -108,7 +118,7 @@ const copy = {
     heading: "Panel del estudiante",
     eyebrow: "Universal One · Recursos para estudiantes",
     intro: "Un poco de curiosidad. Un mundo de posibilidades.",
-    lead: "Explora la educación financiera, mejora tu juego y descubre nuestra eco-comunidad. Elige un recurso y continúa en su propio sitio web.",
+    lead: "Practica mecanografía y lectura, explora habilidades digitales y financieras, mejora tu juego y descubre nuestra eco-comunidad. Elige un recurso y continúa en su propio sitio web.",
     navigation: "Navegación de recursos para estudiantes",
     sidebarTitle: "Tu punto de partida",
     sidebarBody: "Un directorio público de recursos para estudiantes y familias.",
@@ -125,7 +135,7 @@ const copy = {
     noticeBody: "Este panel abre recursos; cada sitio gestiona su propio inicio de sesión y progreso. Aquí no se sincronizan calificaciones ni la finalización de cursos, e iniciar sesión en un sitio no te conecta a otro.",
     resourceEyebrow: "Aprender · Jugar · Conectar",
     resourceTitle: "Encuentra tu próximo recurso de aprendizaje",
-    resourceIntro: "Explora los tres recursos o busca según tus intereses.",
+    resourceIntro: "Explora herramientas, cursos y recursos de la comunidad o busca según tus intereses.",
     search: "Buscar recursos",
     searchPlaceholder: "Prueba lecciones, fútbol o naturaleza…",
     filterLabel: "Filtrar recursos por categoría",
@@ -133,11 +143,12 @@ const copy = {
     finance: "Finanzas",
     sport: "Deporte",
     community: "Comunidad",
+    edtech: "Software educativo",
     category: "Categoría",
     details: "Qué puedes explorar",
     reset: "Borrar búsqueda y filtros",
     emptyTitle: "No hay recursos que coincidan",
-    emptyBody: "Prueba una búsqueda más breve, elige otra categoría o borra la búsqueda y los filtros para ver los tres recursos.",
+    emptyBody: "Prueba una búsqueda más breve, elige otra categoría o borra la búsqueda y los filtros para ver todos los recursos.",
     supportEyebrow: "Orientación para tu siguiente paso",
     supportHeading: "¿No sabes por dónde empezar?",
     supportBody: "Pregunta a tu docente qué recurso se adapta a tu preparación y tus metas. Para dudas de acceso, usa la ayuda disponible en cada sitio de destino.",
@@ -240,7 +251,7 @@ export function StudentDashboardContent({ isSpanish }: { isSpanish: boolean }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<StudentResourceFilterCategory>("all");
   const resources = filterStudentResources(query, category, isSpanish);
-  const filters: StudentResourceFilterCategory[] = ["all", "finance", "sport", "community"];
+  const filters: StudentResourceFilterCategory[] = ["all", "edtech", "finance", "sport", "community"];
   const hasFilters = query.length > 0 || category !== "all";
   const resetFilters = () => {
     setQuery("");

@@ -5,6 +5,7 @@ import { getDb } from "./db";
 import { payments, applications } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
 import { notifyOwner } from "./_core/notification";
+import { handleEdTechLicenseWebhook } from "./edTechLicenseFulfillment";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -41,6 +42,18 @@ export function registerStripeWebhook(app: Express) {
       }
 
       console.log(`[Stripe Webhook] Event received: ${event.type} (${event.id})`);
+
+      // Software licenses have manual activation and must never enroll a student.
+      try {
+        if (await handleEdTechLicenseWebhook(event, getStripe())) {
+          res.json({ received: true });
+          return;
+        }
+      } catch (error) {
+        console.error("[Stripe Webhook] Software-license fulfillment failed:", error);
+        res.status(500).json({ error: "Software-license fulfillment pending; retry required" });
+        return;
+      }
 
       try {
         if (event.type === "checkout.session.completed") {

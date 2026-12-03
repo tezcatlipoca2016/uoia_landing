@@ -1,9 +1,11 @@
+import { edTechTools } from "./edTechTools";
+
 export type Localized<T = string> = {
   readonly en: T;
   readonly es: T;
 };
 
-export type StudentResourceCategory = "finance" | "sport" | "community";
+export type StudentResourceCategory = "finance" | "sport" | "community" | "edtech";
 export type StudentResourceFilterCategory = "all" | StudentResourceCategory;
 
 export interface StudentLearningResource {
@@ -136,6 +138,27 @@ export const studentLearningResources: readonly StudentLearningResource[] = [
       label: { en: "Read our community overview", es: "Leer sobre nuestra comunidad" },
     },
   },
+  ...edTechTools.map(tool => ({
+    id: tool.id,
+    categoryId: "edtech" as const,
+    category: { en: "Learning software", es: "Software educativo" },
+    title: { en: tool.title, es: tool.title },
+    tagline: tool.subtitle,
+    description: tool.description,
+    details: tool.details,
+    noticeTitle: { en: "Student access & homeschool licenses", es: "Acceso estudiantil y licencias homeschool" },
+    notice: {
+      en: "Used by our students. Homeschool families can choose semester or annual UOIA licenses; access is activated by the team after purchase. Each site manages its own sign-in and progress.",
+      es: "Nuestros estudiantes usan esta herramienta. Las familias homeschool pueden elegir licencias UOIA semestrales o anuales; el equipo activa el acceso después de la compra. Cada sitio gestiona su propio inicio de sesión y progreso.",
+    },
+    actionLabel: { en: `Open ${tool.title}`, es: `Abrir ${tool.title}` },
+    url: tool.url,
+    secondaryLink: {
+      kind: "internal" as const,
+      href: "/learning-software",
+      label: { en: "Semester & annual licenses", es: "Licencias semestrales y anuales" },
+    },
+  })),
 ];
 
 function normalizeSearchText(value: string): string {

@@ -24,6 +24,7 @@ const NAV_LINKS = [
     href: "#",
     children: [
       { label: "Student Dashboard", labelEs: "Panel del estudiante", href: "/student-dashboard", icon: LayoutDashboard, desc: "All student courses and community resources in one place", descEs: "Cursos y recursos de la comunidad en un solo lugar" },
+      { label: "Learning Software & Licenses", labelEs: "Software educativo y licencias", href: "/learning-software", icon: BookOpen, desc: "Typebridge, StarNet Quest & Amoxcalli · semester and annual access", descEs: "Typebridge, StarNet Quest y Amoxcalli · acceso semestral y anual" },
       { label: "Worldschool Yucatán", href: "/worldschool", icon: Leaf, desc: "Our eco-community · Conkal Hub in development" },
       { label: "Athletics", href: "/athletics", icon: Trophy, desc: "Training, teamwork, and student athletic development" },
       { label: "UNI1 Stars FC", href: "https://uni1stars-e47huwxu.manus.space/", icon: Star, desc: "Football lessons and training games for young players", external: true },
@@ -193,7 +194,7 @@ export default function NavBar() {
                                 <child.icon className="w-4 h-4 text-teal-400" />
                               </div>
                               <div>
-                                <div translate={child.href === "/worldschool" || child.href === "/student-dashboard" ? "no" : undefined} className={child.href === "/worldschool" || child.href === "/student-dashboard" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</div>
+                                <div translate={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</div>
                                 <div translate={child.href === "/student-dashboard" ? "no" : undefined} className={`text-white/40 text-xs mt-0.5 ${child.href === "/student-dashboard" ? "notranslate" : ""}`}>{language === "es" && "descEs" in child ? child.descEs : child.href === "/worldschool" && language === "es" ? "Nuestra eco-comunidad · Hub Conkal en desarrollo" : child.desc}</div>
                               </div>
                             </div>
@@ -316,7 +317,7 @@ export default function NavBar() {
                                 <Link key={child.label} href={child.href}>
                                   <div className="flex items-center gap-3 px-4 py-2.5 text-white/60 hover:text-white hover:bg-white/5 rounded-xl text-sm transition-all cursor-pointer">
                                     <child.icon className="w-4 h-4 text-teal-400 flex-shrink-0" />
-                                    <span translate={child.href === "/worldschool" || child.href === "/student-dashboard" ? "no" : undefined} className={child.href === "/worldschool" || child.href === "/student-dashboard" ? "notranslate" : undefined}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</span>
+                                    <span translate={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate" : undefined}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</span>
                                   </div>
                                 </Link>
                               )

@@ -6,31 +6,36 @@ import { StudentDashboardContent } from "../client/src/pages/StudentDashboard";
 import { filterStudentResources, studentLearningResources } from "../client/src/lib/studentLearningResources";
 beforeAll(() => vi.stubGlobal("React", React));
 afterAll(() => vi.unstubAllGlobals());
-const ids = (query: string, category: "all" | "finance" | "sport" | "community" = "all", spanish = false) => filterStudentResources(query, category, spanish).map(x => x.id);
+const ids = (query: string, category: "all" | "finance" | "sport" | "community" | "edtech" = "all", spanish = false) => filterStudentResources(query, category, spanish).map(x => x.id);
 const renderDashboard = (isSpanish: boolean) => renderToStaticMarkup(
   React.createElement(Router, { ssrPath: "/student-dashboard" }, React.createElement(StudentDashboardContent, { isSpanish })),
 );
 
 describe("student resource dashboard content", () => {
-  it("includes only the three approved courses and community resources", () => {
+  it("includes the six approved learning and community resources", () => {
     expect(studentLearningResources.map(x => x.url)).toEqual([
       "https://uniforex-gwqvmkys.manus.space/",
       "https://uni1stars-e47huwxu.manus.space/",
       "https://worldschoolyucatan.com/",
+      "https://typebridge.click/",
+      "https://starnetquest.club/",
+      "https://amoxcalli.club/",
     ]);
-    expect(new Set(studentLearningResources.map(x => x.id)).size).toBe(3);
+    expect(new Set(studentLearningResources.map(x => x.id)).size).toBe(6);
     expect(studentLearningResources[0].secondaryLink?.href).toBe("https://uniforex-gwqvmkys.manus.space/risk-disclosure");
     expect(studentLearningResources[2].secondaryLink?.href).toBe("/worldschool");
   });
   it("filters by category and combines search terms without changing the resource catalog", () => {
-    expect(ids(" ")).toHaveLength(3);
+    expect(ids(" ")).toHaveLength(6);
     expect(ids("", "finance")).toEqual(["uni-forex"]);
     expect(ids("", "sport")).toEqual(["uni1-stars-fc"]);
     expect(ids("", "community")).toEqual(["worldschool-yucatan"]);
+    expect(ids("", "edtech")).toEqual(["typebridge", "starnetquest", "amoxcalli"]);
+    expect(ids("amoxcalli")).toEqual(["amoxcalli"]);
     expect(ids("SOCCER TRAINING")).toEqual(["uni1-stars-fc"]);
     expect(ids("forex", "sport")).toEqual([]);
     expect(ids("no-matching-resource")).toEqual([]);
-    expect(studentLearningResources).toHaveLength(3);
+    expect(studentLearningResources).toHaveLength(6);
   });
   it("supports case-insensitive accent-insensitive searches in Spanish", () => {
     expect(ids("futbol", "all", true)).toEqual(["uni1-stars-fc"]);
@@ -42,10 +47,10 @@ describe("student resource dashboard content", () => {
     const html = renderDashboard(isSpanish);
     const text = html.replace(/<[^>]*>/g, "");
     expect(html).toContain(`lang="${isSpanish ? "es" : "en"}" translate="no"`);
-    expect(html.match(/data-resource-id=/g)).toHaveLength(3);
+    expect(html.match(/data-resource-id=/g)).toHaveLength(6);
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(text).toContain(isSpanish ? "Panel del estudiante" : "Student Dashboard");
-    expect(text).toContain(isSpanish ? "3 recursos disponibles" : "3 resources available");
+    expect(text).toContain(isSpanish ? "6 recursos disponibles" : "6 resources available");
     expect(text).toContain(isSpanish ? "no se sincronizan calificaciones" : "No grades or course completion are synced here");
     expect(text).not.toContain(isSpanish ? "Hub en desarrollo" : "Hub in development");
     expect(text).toContain(isSpanish ? "no para operar con dinero real" : "not real-money trading");
@@ -60,18 +65,18 @@ describe("student resource dashboard content", () => {
     expect(html).toContain('type="search"');
     expect(html).toContain('role="status" aria-live="polite"');
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
-    expect(html.match(/aria-pressed="false"/g)).toHaveLength(3);
+    expect(html.match(/aria-pressed="false"/g)).toHaveLength(4);
     const externalAnchors = [...html.matchAll(/<a[^>]+href="https:[^>]+>/g)].map(x => x[0]);
-    expect(externalAnchors).toHaveLength(6);
+    expect(externalAnchors).toHaveLength(9);
     for (const anchor of externalAnchors) {
       expect(anchor).toContain('target="_blank"');
       expect(anchor).toContain('rel="noopener noreferrer"');
     }
     expect(html).not.toMatch(/<iframe|type="password"|<form|studentName|guaranteed profit|enrolled badge/i);
   });
-  it.each([false, true])("renders three equal-height subgrid cards with reserved sections (Spanish: %s)", isSpanish => {
+  it.each([false, true])("renders six equal-height subgrid cards with reserved sections (Spanish: %s)", isSpanish => {
     const html = renderDashboard(isSpanish);
-    const cardIds = ["uni-forex", "uni1-stars-fc", "worldschool-yucatan"];
+    const cardIds = studentLearningResources.map(resource => resource.id);
     const sectionNames = ["header", "description", "details", "notice", "actions"];
 
     for (const id of cardIds) {

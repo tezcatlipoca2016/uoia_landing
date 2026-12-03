@@ -13,6 +13,7 @@ import StudyTravelFeature from "@/components/StudyTravelFeature";
 import UniversalOneOrigin from "@/components/UniversalOneOrigin";
 import SkateboardAcademyFeature from "@/components/SkateboardAcademyFeature";
 import UniForexCourseCard from "@/components/UniForexCourseCard";
+import EdTechToolsFeature from "@/components/EdTechToolsFeature";
 import UOIASeekerFeature from "@/components/UOIASeekerFeature";
 import UniversityToursCarousel from "@/components/UniversityToursCarousel";
 import VideoCarousel from "@/components/VideoCarousel";
@@ -495,6 +496,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <EdTechToolsFeature isSpanish={isSpanish} />
 
       {/* ═══════════════════════════════════════════════════════════════════════
           PROGRAM CARDS

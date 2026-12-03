@@ -33,6 +33,14 @@ Programs
 - Athletics offers student-athlete development and global training pathways; use /athletics for current programs.
 - LIOTA Camps are offered through liotacamps.com; current sessions, dates, eligibility, and prices must be confirmed there.
 
+Learning software and homeschool licenses
+- The Student Dashboard (/student-dashboard) includes Typebridge (Universal One Learning Studio, https://typebridge.click/), StarNet Quest (https://starnetquest.club/), and Amoxcalli (https://amoxcalli.club/) alongside existing student resources.
+- Typebridge supports typing and English-Spanish language practice; StarNet Quest covers computer networks, hardware and interactive network-building; Amoxcalli supports bilingual stories, audio, reading comprehension and vocabulary. Do not claim unverified publishing, coding or math features.
+- UOIA licensing offers and current checkout availability are at /learning-software. Semester licenses cover five months; annual licenses cover twelve. Individual licenses cover one student; household licenses cover up to four learners in the same household. These are one-time payments with no automatic renewal, not school enrollment.
+- The annual family All-Access Academy Bundle covers all three tools. It is included without additional charge for enrolled Universal One / LIOTA / Worldschool students, subject to team verification and activation; direct enrolled families to the included-access inquiry rather than asking them to buy again.
+- Five or more learners, classrooms and micro-schools require a school quote, not a household checkout. Prices are hidden until a license name is clicked, with explicit MXN/USD selection on the licensing page. Do not reuse older prices shown inside the separate apps as the UOIA offer.
+- Stripe payment does not create accounts or activate access automatically. The team confirms dates and activates access on the separate platforms. Test checkout does not charge real money or activate a real license; refer to the licensing page for the current test/live indicator.
+
 International ESL & STEAM Coach Training
 - The UOIA × LIOTA ESL & STEAM Coach Training pathway is at /international-coach-training (also /coach-training).
 - It is a coach-development and cultural-immersion program, not an Au Pair program, job placement, or work-authorization route.
