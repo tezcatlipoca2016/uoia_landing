@@ -963,3 +963,12 @@
 - [x] Send the app-side handoff integration to each existing owner source task (Typebridge w6iZrPCTNYtpuazpIYvbyV; StarNet Quest qDoYpp6esXRp6s1AAEyldb; Amoxcalli qu67ZKxwnqkHOvLcnS99Sa). Delivered does not imply completed or published.
 - [ ] Verify all three destination /academy-access implementations and their production deployments, then verify the full academy-to-tool handoff. Keep individual student sign-ins and progress separate.
 - [ ] Verify the new Academy checkpoint is published on universaloneacademy.com; preview unlock alone is not an end-to-end live release.
+
+## Hotfix: Production School-Code Rejection — December 3, 2026
+- [x] Reproduce all five real codes failing production HTTP 403 before verification while the same five succeed in Preview; isolate the same-origin reverse-proxy mismatch rather than changing the passwords.
+- [x] Accept only exact canonical HTTPS Academy published origins through managed ingress; preserve same-host HTTPS Preview and loopback-only local checks. Reject missing/hostile origins and do not trust arbitrary forwarded-host/protocol headers for origin authorization.
+- [x] Keep school cookie Secure on published HTTPS origins even when the upstream request protocol is internal HTTP; retain HttpOnly, SameSite Strict, /api and matching clear-cookie options.
+- [x] Distinguish invalid codes, security/connection failure, unavailable configuration and throttling in English/Spanish without echoing secrets.
+- [x] Add production-proxy and error-message regressions; independently review the security change. Real local endpoint validates five managed codes, persistent cookie status, all fifteen tool tickets, invalid-code rejection, hostile-origin rejection and lock. Full suite: 78 files / 583 tests passed, one explicitly opt-in endpoint test skipped in the full run and separately passed; TypeScript/build/diff checks pass. Browser Preview invalid/valid unlock and mobile layout verified.
+- [x] Verify real Amoxcalli launch removes the fragment but currently rejects the fresh signed pass. Confirm Preview/production JWK and codesVersion match and send the failing real handoff to its existing source task; do not claim destination integration complete.
+- [ ] Verify this hotfix is published and all five codes unlock on the actual production domains with Secure cookies, persistent status, signed launches and lock. A saved checkpoint is not publication.

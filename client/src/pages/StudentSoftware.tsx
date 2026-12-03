@@ -16,6 +16,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { trpc } from "@/lib/trpc";
 import { edTechTools } from "@/lib/edTechTools";
 import type { EdTechToolId } from "@/lib/edTechLicensing";
+import { schoolAccessUnlockMessage } from "@/lib/schoolAccessErrors";
 
 const focus =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2";
@@ -309,13 +310,13 @@ export function StudentSoftwareContent({
             ))}
           </div>
         </section>
-      <p className="mt-7 text-xs leading-7 text-emerald-950/70">
-        {isSpanish
-          ? "Por seguridad, el acceso escolar vence después de 8 horas. En un equipo compartido, cierra este acceso y también tu sesión en cada herramienta al terminar. Las cuentas y el progreso se gestionan por separado en cada plataforma."
-          : "For security, school access expires after 8 hours. On a shared device, lock this access and sign out of each learning tool when finished. Accounts and progress are managed separately by each platform."}
-      </p>
-      <p className="mt-3 text-sm leading-7 text-emerald-950/75">
-        {isSpanish
+        <p className="mt-7 text-xs leading-7 text-emerald-950/70">
+          {isSpanish
+            ? "Por seguridad, el acceso escolar vence después de 8 horas. En un equipo compartido, cierra este acceso y también tu sesión en cada herramienta al terminar. Las cuentas y el progreso se gestionan por separado en cada plataforma."
+            : "For security, school access expires after 8 hours. On a shared device, lock this access and sign out of each learning tool when finished. Accounts and progress are managed separately by each platform."}
+        </p>
+        <p className="mt-3 text-sm leading-7 text-emerald-950/75">
+          {isSpanish
             ? "¿Aprendes en casa y no estás inscrito en Universal One?"
             : "Homeschooling and not enrolled at Universal One?"}{" "}
           <Link
@@ -375,21 +376,7 @@ export default function StudentSoftware() {
       await status.refetch();
       return true;
     } catch (cause) {
-      const limited =
-        typeof cause === "object" &&
-        cause !== null &&
-        "data" in cause &&
-        (cause as { data?: { code?: string } }).data?.code ===
-          "TOO_MANY_REQUESTS";
-      setError(
-        limited
-          ? isSpanish
-            ? "Demasiados intentos. Espera 15 minutos o pide ayuda a tu docente."
-            : "Too many attempts. Wait 15 minutes or ask your teacher for help."
-          : isSpanish
-            ? "No se pudo desbloquear el acceso. Revisa tu código escolar o pide ayuda a tu docente."
-            : "Unable to unlock access. Check your school code or ask your teacher for help."
-      );
+      setError(schoolAccessUnlockMessage(cause, isSpanish));
       return false;
     } finally {
       unlock.reset();

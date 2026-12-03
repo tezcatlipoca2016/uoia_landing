@@ -67,12 +67,18 @@ export function requireAcademyAccessOrigin(req: Request) {
     const { origin, host } = req.headers;
     if (!origin || !host) throw new Error();
     const url = new URL(origin);
+    if (url.origin !== origin) throw new Error();
+    // The production ingress rewrites Host/protocol to its internal upstream.
+    // Validate the browser-controlled Origin against exact published origins,
+    // not against that internal host, and never trust caller-supplied XFH/XFP.
+    if (ACADEMY_PUBLISHED_ORIGINS.has(origin)) return;
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    const preview = url.hostname.endsWith(".manus.computer");
     if (
-      url.origin !== origin ||
       url.host.toLowerCase() !== host.toLowerCase() ||
       url.protocol !== `${req.protocol}:` ||
-      (url.protocol !== "https:" && !(url.protocol === "http:" && local))
+      (!local && !(preview && url.protocol === "https:")) ||
+      (local && !["https:", "http:"].includes(url.protocol))
     )
       throw new Error();
   } catch {
@@ -82,6 +88,12 @@ export function requireAcademyAccessOrigin(req: Request) {
     );
   }
 }
+
+const ACADEMY_PUBLISHED_ORIGINS = new Set([
+  "https://universaloneacademy.com",
+  "https://www.universaloneacademy.com",
+  "https://uoia-academy-kyh38nq6.manus.space",
+]);
 
 export function academyAccessCookie(req: Request): string | null {
   const matches = (req.headers.cookie ?? "")
@@ -96,7 +108,9 @@ export function academyAccessCookie(req: Request): string | null {
 function cookieOptions(req: Request) {
   return {
     httpOnly: true,
-    secure: req.protocol === "https",
+    secure:
+      req.protocol === "https" ||
+      ACADEMY_PUBLISHED_ORIGINS.has(req.headers.origin || ""),
     sameSite: "strict" as const,
     path: "/api",
   };

@@ -421,7 +421,7 @@ describe("strict input, origin, and non-disclosing errors", () => {
     { origin: "https://universaloneacademy.com:444" },
     { origin: "https://universaloneacademy.com/path" },
     { origin: "http://universaloneacademy.com" },
-    { origin: "https://universaloneacademy.com", host: "attacker.example" },
+    { origin: "https://attacker.example", host: "attacker.example" },
     { host: "" },
   ])(
     "blocks all state mutations for hostile or missing origins %j",
@@ -441,7 +441,7 @@ describe("strict input, origin, and non-disclosing errors", () => {
       expect(test.headers["Cache-Control"]).toBe("private, no-store");
     }
   );
-  it("requires trusted protocol/host equality, not forwarded headers, and allows HTTP only on loopback", () => {
+  it("requires exact preview/loopback origins, never trusting forwarded headers to authorize strangers", () => {
     for (const host of ["localhost:3000", "127.0.0.1:3000", "[::1]:3000"]) {
       expect(() =>
         requireAcademyAccessOrigin(
@@ -456,7 +456,14 @@ describe("strict input, origin, and non-disclosing errors", () => {
     ).toThrow("Same-origin");
     expect(() =>
       requireAcademyAccessOrigin(
-        request({ "x-forwarded-proto": "https" }, "http")
+        request(
+          {
+            origin: "https://stranger.manus.space",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "universaloneacademy.com",
+          },
+          "http"
+        )
       )
     ).toThrow("Same-origin");
     expect(() =>
