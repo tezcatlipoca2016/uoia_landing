@@ -2,7 +2,7 @@ import type { EdTechToolId } from "./edTechLicensing";
 import type { Localized } from "./studentLearningResources";
 
 export interface EdTechTool {
-  readonly id: EdTechToolId;
+  readonly id: Exclude<EdTechToolId, "bundle">;
   readonly title: string;
   readonly subtitle: Localized;
   readonly url: string;

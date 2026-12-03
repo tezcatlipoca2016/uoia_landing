@@ -56,6 +56,7 @@ import Enrollment from "./pages/Enrollment";
 import SkateboardAcademy from "./pages/SkateboardAcademy";
 import LearningSoftware from "./pages/LearningSoftware";
 import SoftwareLicenseConfirmation from "./pages/SoftwareLicenseConfirmation";
+import StudentSoftware from "./pages/StudentSoftware";
 
 function Router() {
   return (
@@ -76,6 +77,7 @@ function Router() {
       <Route path={"/student/dashboard"} component={StudentDashboard} />
       <Route path={"/learning-software"} component={LearningSoftware} />
       <Route path={"/software-license-confirmation"} component={SoftwareLicenseConfirmation} />
+      <Route path={"/student-software"} component={StudentSoftware} />
       <Route path={"/admin/login"} component={AdminLogin} />
       <Route path={"/admin/setup"} component={AdminSetup} />
       <Route path={"/admin"}>
@@ -156,7 +158,7 @@ function Router() {
 function App() {
   const [location] = useLocation();
   const isUnavailableRoute = /^\/gap-year(?:-program)?\/?$/i.test(location);
-  const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms") || location.startsWith("/enrollment") || isUnavailableRoute;
+  const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms") || location.startsWith("/enrollment") || location.startsWith("/student-software") || isUnavailableRoute;
   const isCampaignRoute = location.startsWith("/beca2026") || location.startsWith("/beca-pioneros-ia");
   // Google Translate rewrites text nodes in place. Keep high-interaction forms
   // native so an external DOM mutation cannot interrupt a parent submission.

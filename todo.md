@@ -953,3 +953,13 @@
 - [x] Replaced all skateboard page/homepage/Athletics illustrative placements and wording with authentic photography. Added a smile-led hero, photo-first mobile order, three early class moments, and a prominent real-community gallery before the original video section.
 - [x] Added responsive natural-ratio masonry, first-nine preview with View more/View less, bilingual captions and alt text, full-size dialog, next/previous controls, arrow keys, Escape and focus return. No student names, individual academic data, fabricated quotes or achievement guarantees.
 - [x] Verified expansion to all 16 photos, image loading, dialog navigation, close/focus behavior, desktop/mobile rendering and removal of old AI media references. Full suite: 68 files / 333 tests; TypeScript, production build and diff hygiene pass. Keep all three original YouTube clips and existing signup flow intact.
+
+## Sprint: Included Academy EdTech Access — December 3, 2026
+- [x] Defer live Stripe activation at the owner's request; keep the existing payment configuration unchanged in test mode. Future activation must use Settings → Payment and verify live account/webhook readiness.
+- [x] Save the five owner-supplied school access codes in server-only managed configuration, never public source, browser storage, URLs, analytics, or documentation.
+- [x] Add bilingual /student-software school-code entry with server-verified, 8-hour scoped HttpOnly sessions and protected launches for Typebridge, StarNet Quest and Amoxcalli.
+- [x] Add conspicuous no-purchase school access on the homepage, Student Dashboard, resource cards and licensing page; retain separate paid homeschool license offers.
+- [x] Issue exact-audience, 90-second signed launch proofs in URL fragments and expose only the public verification key. School exemption is not student identity, staff/admin access, enrollment, or permission to view learner records.
+- [x] Send the app-side handoff integration to each existing owner source task (Typebridge w6iZrPCTNYtpuazpIYvbyV; StarNet Quest qDoYpp6esXRp6s1AAEyldb; Amoxcalli qu67ZKxwnqkHOvLcnS99Sa). Delivered does not imply completed or published.
+- [ ] Verify all three destination /academy-access implementations and their production deployments, then verify the full academy-to-tool handoff. Keep individual student sign-ins and progress separate.
+- [ ] Verify the new Academy checkpoint is published on universaloneacademy.com; preview unlock alone is not an end-to-end live release.

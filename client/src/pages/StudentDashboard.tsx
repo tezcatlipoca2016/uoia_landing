@@ -320,6 +320,11 @@ export function StudentDashboardContent({ isSpanish }: { isSpanish: boolean }) {
             </div>
           </header>
 
+          <section aria-labelledby="student-included-software" className="mt-6 rounded-3xl border border-emerald-800/20 bg-emerald-50 p-6 text-emerald-950 sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div className="max-w-2xl"><h2 id="student-included-software" className="text-xl font-black">{isSpanish ? "Estudiantes de Universal One: software incluido" : "Universal One students: your software is included"}</h2><p className="mt-3 text-sm leading-7 text-emerald-950/80">{isSpanish ? "Typebridge, StarNet Quest y Amoxcalli sin costo adicional. Entra con el código escolar que te compartió tu docente; no compres una licencia." : "Typebridge, StarNet Quest and Amoxcalli at no additional charge. Enter the school code your teacher shared—do not buy a license."}</p></div>
+            <Button asChild className="mt-4 h-auto min-h-12 shrink-0 whitespace-normal rounded-xl bg-emerald-800 px-5 py-3 text-white hover:bg-emerald-900 sm:mt-0"><Link href="/student-software"><ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0" />{isSpanish ? "Entrar con código escolar" : "Enter with school code"}</Link></Button>
+          </section>
+
           <section aria-labelledby="student-directory-notice" className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-900/15 bg-white p-5 text-emerald-950">
             <Info aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
             <div>

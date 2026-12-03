@@ -69,6 +69,10 @@ export function LicensePlans({ isSpanish }: { isSpanish: boolean }) {
 
   return (
     <section id="license-plans" aria-labelledby="license-plans-title" lang={language} translate="no" className="notranslate mx-auto max-w-7xl scroll-mt-24 px-4 py-12 text-emerald-950 sm:px-6 sm:py-16">
+      <section aria-labelledby="enrolled-school-access-title" className="mb-8 rounded-3xl border border-emerald-800/20 bg-emerald-50 p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <div className="max-w-2xl"><h2 id="enrolled-school-access-title" className="text-xl font-black">{isSpanish ? "¿Estudias en Universal One? No necesitas pagar." : "A Universal One student? You do not need to pay."}</h2><p className="mt-3 text-sm leading-7 text-emerald-950/80">{isSpanish ? "Las tres herramientas están incluidas para nuestros estudiantes inscritos. Usa el código escolar de tu docente en lugar de comprar una licencia." : "All three tools are included for our enrolled students. Use your teacher’s school code instead of purchasing a license."}</p></div>
+        <Link href="/student-software" className={`mt-4 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-emerald-900 sm:mt-0 ${focus}`}>{isSpanish ? "Entrar con código escolar" : "Enter with school code"}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link>
+      </section>
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[.16em] text-emerald-800">{isSpanish ? "Licencias para aprender desde casa" : "Licenses for learning at home"}</p>
         <h2 id="license-plans-title" className="mt-3 text-3xl font-black leading-tight sm:text-4xl">{isSpanish ? "Elige el acceso que necesita tu familia." : "Choose the access your family needs."}</h2>

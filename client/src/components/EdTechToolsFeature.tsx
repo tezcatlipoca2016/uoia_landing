@@ -36,6 +36,7 @@ export default function EdTechToolsFeature({ isSpanish }: { isSpanish: boolean }
             );
           })}
         </div>
+        <div className="mt-6 rounded-2xl border border-emerald-800/20 bg-emerald-50 p-5 text-emerald-950"><p className="text-sm leading-7"><strong>{isSpanish ? "Estudiantes inscritos de Universal One: acceso incluido, sin pagar." : "Enrolled Universal One students: included access, no payment."}</strong> {isSpanish ? "Usa el código escolar que te dio tu docente." : "Use the school code your teacher gave you."}</p><Link href="/student-software" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg font-bold text-emerald-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800">{isSpanish ? "Entrar con código escolar" : "Enter with school code"}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link></div>
         <p className="mt-5 text-sm leading-6 text-emerald-950/75">{isSpanish ? "Licencias UOIA: un estudiante o una familia de hasta cuatro estudiantes. Cada plataforma gestiona su propio inicio de sesión; el equipo confirma y activa el acceso." : "UOIA licenses: one student or a family of up to four learners. Each platform has its own sign-in; the team confirms and activates access."}</p>
       </div>
     </section>

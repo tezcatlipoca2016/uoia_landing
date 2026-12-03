@@ -9,6 +9,7 @@
 @source "./components/EdTechToolsFeature.tsx";
 @source "./pages/LearningSoftware.tsx";
 @source "./pages/SoftwareLicenseConfirmation.tsx";
+@source "./pages/StudentSoftware.tsx";
 
 /* The UOIA navigation is the language control; keep the fallback translator UI invisible. */
 #uoia-google-translate-element,

@@ -148,15 +148,15 @@ export const studentLearningResources: readonly StudentLearningResource[] = [
     details: tool.details,
     noticeTitle: { en: "Student access & homeschool licenses", es: "Acceso estudiantil y licencias homeschool" },
     notice: {
-      en: "Used by our students. Homeschool families can choose semester or annual UOIA licenses; access is activated by the team after purchase. Each site manages its own sign-in and progress.",
-      es: "Nuestros estudiantes usan esta herramienta. Las familias homeschool pueden elegir licencias UOIA semestrales o anuales; el equipo activa el acceso después de la compra. Cada sitio gestiona su propio inicio de sesión y progreso.",
+      en: "Included at no additional charge for enrolled Universal One students: use your school code instead of buying a license. Homeschool licenses are available separately. Each site manages its own sign-in and progress.",
+      es: "Incluido sin costo adicional para estudiantes inscritos de Universal One: usa tu código escolar en lugar de comprar una licencia. Las licencias homeschool se ofrecen por separado. Cada sitio gestiona su propio inicio de sesión y progreso.",
     },
     actionLabel: { en: `Open ${tool.title}`, es: `Abrir ${tool.title}` },
     url: tool.url,
     secondaryLink: {
       kind: "internal" as const,
-      href: "/learning-software",
-      label: { en: "Semester & annual licenses", es: "Licencias semestrales y anuales" },
+      href: "/student-software",
+      label: { en: "School students: enter with code", es: "Estudiantes: entrar con código escolar" },
     },
   })),
 ];
