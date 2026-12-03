@@ -22,21 +22,21 @@ Identity and contact
 Public pathways
 - Apply or begin an admissions inquiry: /apply. Track an existing public application: /portal.
 - Schedule a campus or virtual visit: /schedule-visit. Select academic/STEAM track preferences: /track-selection.
-- Explore: STEAM Curriculum (/steam-curriculum), AI Academy (/ai-academy), Polyglot (/polyglot), Gap Year (/gap-year), Athletics (/athletics), Camps (https://liotacamps.com).
+- Explore: STEAM Curriculum (/steam-curriculum), AI Academy (/ai-academy), Polyglot (/polyglot), Athletics (/athletics), Camps (https://liotacamps.com).
 
 Programs
 - AI Academy combines AI-powered core learning with hands-on STEAM workshops and electives; its public page describes a focused morning learning block and afternoon elective exploration.
 - Online Academy offers four hours of live learning each day for US$199 per month (approximately MX$3,400; tuition is charged in USD). Direct families to /apply for the current enrollment pathway.
 - The STEAM curriculum covers Science, Technology, Engineering, Arts, and Mathematics through projects, digital skills, creativity, and real-world problem-solving.
 - The Polyglot Program is delivered in partnership with Language Institute of the Americas (LIOTA), supports English, Spanish, Portuguese, Maya, Mandarin Chinese, and French, and connects to https://languageinstituteoftheamericas.com and https://liota.institute.
-- Gap Year provides an international learning pathway connected to Mérida, Dallas, and Denver; use /gap-year for current eligibility and details.
+- The Gap Year page is temporarily unavailable until further notice. Do not promote or link to it, or claim applications or program availability. Direct questions to [Contact UOIA](/contact).
 - Athletics offers student-athlete development and global training pathways; use /athletics for current programs.
 - LIOTA Camps are offered through liotacamps.com; current sessions, dates, eligibility, and prices must be confirmed there.
 
 International ESL & STEAM Coach Training
 - The UOIA × LIOTA ESL & STEAM Coach Training pathway is at /international-coach-training (also /coach-training).
 - It is a coach-development and cultural-immersion program, not an Au Pair program, job placement, or work-authorization route.
-- The public path is five months of preparation in Mérida followed by an eligibility-gated, supervised one-month U.S. residency at a Dallas or Denver campus.
+- The public path is five months of preparation in Mérida followed by an eligibility-gated, supervised one-month U.S. residency at the Denver campus.
 - The Mérida phase covers ESL coaching foundations, technology-enabled learning, STEAM facilitation, mentored practice, and a professional portfolio.
 - During an approved U.S. residency, campus room and board are included; participants arrange and pay for their own flights.
 - Residency placement is confirmed only after participants remain current on all five Mérida-phase payments and meet academic, conduct, travel-document, and health-document requirements.

@@ -103,17 +103,6 @@ const programsEnglish = [
     href: "/polyglot",
   },
   {
-    emoji: "✈️",
-    title: "Gap Year Program",
-    tag: "Ages 16–22",
-    tagColor: "bg-emerald-100 text-emerald-700 border-emerald-200",
-    color: "from-emerald-500 to-teal-600",
-    cardBg: "bg-white border-emerald-100 hover:border-emerald-300",
-    desc: "A structured international gap year combining academics, travel, entrepreneurship, and community service across 3 continents.",
-    skills: ["International Travel", "Entrepreneurship", "Community Service", "Leadership"],
-    href: "/gap-year",
-  },
-  {
     emoji: "🏆",
     title: "Athletics & Leadership",
     tag: "Elite Sports",
@@ -220,7 +209,6 @@ export default function Home() {
   const programs = isSpanish ? [
     { emoji: "🤖", title: "Academia de IA", tag: "Programa insignia", tagColor: "bg-blue-100 text-blue-700 border-blue-200", color: "from-blue-500 to-indigo-600", cardBg: "bg-white border-blue-100 hover:border-blue-300", desc: "Aprendizaje con IA para edades de 5 a 18 años, con currículo adaptativo, proyectos reales y una jornada escolar estructurada.", skills: ["Currículo de IA adaptativa", "Método Pomodoro", "Proyectos STEAM", "Programación y robótica"], href: "/ai-academy" },
     { emoji: "🌍", title: "Instituto Políglota", tag: "Socio LIOTA", tagColor: "bg-yellow-100 text-yellow-700 border-yellow-200", color: "from-yellow-500 to-orange-500", cardBg: "bg-white border-yellow-100 hover:border-yellow-300", desc: "Explora español, inglés, francés o mandarín con el currículo Polyglot Magic y una práctica lingüística guiada.", skills: ["Español", "Inglés", "Francés", "Magic Languages Key"], href: "/polyglot" },
-    { emoji: "✈️", title: "Programa de año sabático", tag: "Edades 16–22", tagColor: "bg-emerald-100 text-emerald-700 border-emerald-200", color: "from-emerald-500 to-teal-600", cardBg: "bg-white border-emerald-100 hover:border-emerald-300", desc: "Un año sabático internacional que reúne aprendizaje, viajes, emprendimiento y servicio comunitario.", skills: ["Viajes internacionales", "Emprendimiento", "Servicio comunitario", "Liderazgo"], href: "/gap-year" },
     { emoji: "🏆", title: "Atletismo y liderazgo", tag: "Deportes de alto nivel", tagColor: "bg-red-100 text-red-700 border-red-200", color: "from-red-500 to-rose-600", cardBg: "bg-white border-red-100 hover:border-red-300", desc: "Fútbol americano, baloncesto, atletismo y artes marciales junto con liderazgo y desarrollo académico.", skills: ["Fútbol americano", "Baloncesto", "Atletismo", "Liderazgo"], href: "/athletics" },
     { emoji: "🎸", title: "Artes y música", tag: "Estudio creativo", tagColor: "bg-pink-100 text-pink-700 border-pink-200", color: "from-pink-500 to-purple-600", cardBg: "bg-white border-pink-100 hover:border-pink-300", desc: "Guitarra, teclado, batería y voz, con oportunidades para formar bandas, escribir música y presentarse en eventos escolares.", skills: ["Guitarra", "Teclado", "Batería", "Composición"], href: "/ai-academy" },
     { emoji: "⛺", title: "Campamentos LIOTA", tag: "Programa asociado", tagColor: "bg-amber-100 text-amber-700 border-amber-200", color: "from-amber-500 to-orange-500", cardBg: "bg-white border-amber-100 hover:border-amber-300", desc: "Campamentos de verano e invierno en Mérida con arte, STEM, deportes, videojuegos e idiomas para edades de 4 a 18 años.", skills: ["Campamento de verano", "Campamento de invierno", "Copa FTI", "Edades 4–18"], href: "https://liotacamps.com", external: true },

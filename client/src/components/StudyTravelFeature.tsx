@@ -11,7 +11,7 @@ export default function StudyTravelFeature({ isSpanish }: StudyTravelFeatureProp
         eyebrow: "EXPERIENCIAS DE ESTUDIO Y VIAJE",
         title: "El aprendizaje puede llevarte más lejos.",
         body: "Los viajes de estudio, las visitas de equipo y las experiencias de inmersión ayudan a los estudiantes a conocer comunidades nuevas, practicar idiomas y visualizar sus próximos objetivos académicos y deportivos.",
-        cta: "Explora el programa de año sabático",
+        cta: "Consulta sobre viajes de estudio",
         note: "Los viajes, las visitas y la participación dependen de la confirmación de la elegibilidad, los socios y la disponibilidad.",
         captions: ["Conoce una nueva comunidad", "Viaja y crece como equipo", "Preséntate preparado"],
         alts: [
@@ -24,7 +24,7 @@ export default function StudyTravelFeature({ isSpanish }: StudyTravelFeatureProp
         eyebrow: "STUDY & TRAVEL EXPERIENCES",
         title: "Learning can take students further.",
         body: "Study travel, team visits, and immersion experiences help students meet new communities, practice languages, and picture their next academic and athletic goals.",
-        cta: "Explore the Gap Year program",
+        cta: "Ask about study travel",
         note: "Travel, visits, and participation depend on confirmed eligibility, partners, and availability.",
         captions: ["Meet a new community", "Travel and grow as a team", "Show up ready"],
         alts: [
@@ -50,7 +50,7 @@ export default function StudyTravelFeature({ isSpanish }: StudyTravelFeatureProp
               <p className="mt-6 text-xs font-black tracking-[0.18em] text-sky-200">{copy.eyebrow}</p>
               <h2 className="mt-3 max-w-xl text-3xl font-black leading-tight text-white sm:text-4xl">{copy.title}</h2>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-200">{copy.body}</p>
-              <Link href="/gap-year" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-black text-slate-950 shadow-lg transition-transform duration-200 hover:-translate-y-0.5 hover:bg-sky-50 active:scale-[0.98]">{copy.cta}<ArrowRight className="h-4 w-4" /></Link>
+              <Link href="/contact" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-black text-slate-950 shadow-lg transition-transform duration-200 hover:-translate-y-0.5 hover:bg-sky-50 active:scale-[0.98]">{copy.cta}<ArrowRight className="h-4 w-4" /></Link>
               <p className="mt-5 max-w-xl text-xs leading-relaxed text-slate-300/75">{copy.note}</p>
             </div>
             <div className="grid min-h-[360px] grid-cols-2 gap-2 p-2 sm:gap-3 sm:p-3">

@@ -61,9 +61,9 @@ const fiveMonthCurriculum = [
 
 const residencyDetails = [
   { icon: Hotel, title: "Room & board included", text: "Campus accommodation and meals during the one-month approved residency are included in the program package." },
-  { icon: Plane, title: "Flights are participant-arranged", text: "Participants book and pay for their own round-trip flight to the assigned Dallas or Denver campus." },
+  { icon: Plane, title: "Flights are participant-arranged", text: "Participants book and pay for their own round-trip flight to the Denver campus." },
   { icon: GraduationCap, title: "Applied coach experience", text: "Take part in supervised language and STEAM learning activities, professional observation, and cultural immersion." },
-  { icon: Globe2, title: "Dallas or Denver placement", text: "Residency placement is coordinated by the program team after eligibility, travel, and payment requirements are completed." },
+  { icon: Globe2, title: "Denver placement", text: "Residency placement is coordinated by the program team after eligibility, travel, and payment requirements are completed." },
 ];
 
 const conductStandards = [
@@ -108,7 +108,7 @@ export default function CoachTraining() {
                 <span className="bg-gradient-to-r from-red-300 via-orange-200 to-amber-200 bg-clip-text text-transparent">language meets technology.</span>
               </motion.h1>
               <motion.p variants={fadeInUp} className="mt-7 max-w-2xl text-lg leading-relaxed text-slate-200 lg:text-xl">
-                A six-month international pathway for aspiring student coaches: five months of ESL and STEAM training in Mérida, followed by an eligible one-month supervised residency at a Dallas or Denver campus.
+                A six-month international pathway for aspiring student coaches: five months of ESL and STEAM training in Mérida, followed by an eligible one-month supervised residency at the Denver campus.
               </motion.p>
               <motion.p variants={fadeInUp} className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
                 This is a coach-development and cultural-immersion program, not an Au Pair or employment placement. It is built for future educators and mentors who want a practical foundation in language learning, AI tools, and STEAM facilitation.
@@ -125,7 +125,7 @@ export default function CoachTraining() {
                 {[
                   ["5", "months in Mérida"],
                   ["1", "month U.S. residency"],
-                  ["2", "U.S. campus options"],
+                  ["Denver", "U.S. campus"],
                   ["ESL + STEAM", "coach focus"],
                 ].map(([value, label]) => (
                   <div key={label} className="rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur-sm">
@@ -201,7 +201,7 @@ export default function CoachTraining() {
                 <div className="grid h-16 w-16 place-items-center rounded-2xl bg-white/10 text-amber-200"><Plane className="h-8 w-8" /></div>
                 <div>
                   <div className="text-sm font-bold uppercase tracking-[0.16em] text-red-200">Month 06 · Eligible U.S. residency</div>
-                  <h3 className="mt-1 text-2xl font-black">Dallas, Texas or Denver, Colorado</h3>
+                  <h3 className="mt-1 text-2xl font-black">Denver, Colorado</h3>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/70">Complete a one-month approved campus residency with applied ESL and STEAM coaching, supervised observation, cultural immersion, and final portfolio work.</p>
                 </div>
                 <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-center">

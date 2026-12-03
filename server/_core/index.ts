@@ -13,6 +13,8 @@ import { registerReturningDocUpload } from "../returningDocUpload";
 import { registerAdminGoogleAuth } from "../adminGoogleAuth";
 import { registerStaffEmailAttachmentUpload } from "../staffEmailAttachmentUpload";
 import { registerEnrollmentUpload } from "../enrollmentUpload";
+import { registerGapYearOffline } from "../gapYearOffline";
+import { registerFamilyMaterialRedirects } from "../familyMaterialRedirects";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -44,6 +46,7 @@ async function startServer() {
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  registerFamilyMaterialRedirects(app);
   registerStorageProxy(app);
   registerOAuthRoutes(app);
   registerReturningDocUpload(app);
@@ -58,6 +61,7 @@ async function startServer() {
       createContext,
     })
   );
+  registerGapYearOffline(app);
   // development mode uses Vite, production mode uses static files
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);

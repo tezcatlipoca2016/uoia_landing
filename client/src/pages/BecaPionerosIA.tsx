@@ -107,7 +107,7 @@ const programExperienceRows = [
   {
     icon: Globe,
     component: "Rutas internacionales",
-    learning: "Una comunidad conectada con experiencias de aprendizaje en Mérida, Dallas y Denver.",
+    learning: "Una comunidad conectada con experiencias de aprendizaje en Mérida y Denver.",
     approach: "Orientación individual para explorar el siguiente paso de cada familia.",
   },
 ];
@@ -633,11 +633,11 @@ export default function BecaPionerosIA() {
 
         <section className="bg-[#f1f7f0] py-20 sm:py-28">
           <div className="container grid items-center gap-10 lg:grid-cols-[.95fr_1.05fr] lg:gap-20">
-            <div className="relative overflow-hidden rounded-[30px] bg-slate-950 shadow-2xl"><img src={MEDIA.campus} alt="Comunidad de estudiantes de Universal One" className="aspect-[4/3] h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" /><p className="absolute bottom-7 left-7 right-7 font-serif text-3xl font-semibold leading-tight text-white">Mérida, Dallas y Denver: una comunidad de aprendizaje conectada.</p></div>
+            <div className="relative overflow-hidden rounded-[30px] bg-slate-950 shadow-2xl"><img src={MEDIA.campus} alt="Comunidad de estudiantes de Universal One" className="aspect-[4/3] h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" /><p className="absolute bottom-7 left-7 right-7 font-serif text-3xl font-semibold leading-tight text-white">Mérida y Denver: una comunidad de aprendizaje conectada.</p></div>
             <div>
               <p className="text-xs font-black uppercase tracking-[.18em] text-emerald-700">Mirada internacional</p>
-              <h2 className="mt-4 font-serif text-5xl font-semibold leading-[.95] tracking-[-.04em] sm:text-6xl">Explora una ruta hacia <span className="italic text-emerald-700">Dallas y Denver.</span></h2>
-              <p className="mt-6 text-base leading-7 text-slate-600">Para familias que planean a futuro, UOIA puede orientar conversaciones sobre experiencias de aprendizaje y preparación para transiciones educativas en Dallas y Denver. Cada posibilidad se revisa de forma individual durante el proceso de admisión.</p>
+              <h2 className="mt-4 font-serif text-5xl font-semibold leading-[.95] tracking-[-.04em] sm:text-6xl">Explora una ruta hacia <span className="italic text-emerald-700">Denver.</span></h2>
+              <p className="mt-6 text-base leading-7 text-slate-600">Para familias que planean a futuro, UOIA puede orientar conversaciones sobre experiencias de aprendizaje y preparación para transiciones educativas en Denver. Cada posibilidad se revisa de forma individual durante el proceso de admisión.</p>
               <div className="mt-8 flex flex-wrap gap-3 text-sm font-bold text-slate-700"><span className="rounded-full bg-white px-4 py-2 shadow-sm">Plan personalizado</span><span className="rounded-full bg-white px-4 py-2 shadow-sm">Comunidad internacional</span><span className="rounded-full bg-white px-4 py-2 shadow-sm">Orientación familiar</span></div>
               <button onClick={scrollToForm} className="mt-8 inline-flex h-14 items-center gap-3 rounded-full bg-slate-950 px-7 text-base font-black text-white hover:bg-slate-800">Hablar sobre la ruta de mi hijo <ArrowRight className="h-5 w-5" /></button>
             </div>

@@ -33,7 +33,8 @@ describe("curated U.S. study-travel imagery", () => {
     expect(homeSource).toContain('import StudyTravelFeature from "@/components/StudyTravelFeature"');
     expect(homeSource.indexOf("<StudyTravelFeature isSpanish={isSpanish} />")).toBeLessThan(homeSource.indexOf("<VideoCarousel />"));
     expect(studyTravelSource).toContain("STUDY & TRAVEL EXPERIENCES");
-    expect(studyTravelSource).toContain('href="/gap-year"');
+    expect(studyTravelSource).toContain('href="/contact"');
+    expect(studyTravelSource).not.toContain('href="/gap-year"');
     expect(studyTravelSource).toContain("usa-stadium-day_62d8f9cf.jpg");
     expect(studyTravelSource).toContain("usa-team-visit_acc7079d.jpg");
     expect(studyTravelSource).toContain("usa-athlete-focus_59cf83bb.jpg");

@@ -113,7 +113,7 @@ export default function Athletics() {
                 title: "IN THIS TIME",
                 items: [
                   "6 MONTHS - Mexico & USA",
-                  "3 MONTHS - Dallas or Denver",
+                  "3 MONTHS - Denver",
                   "Structured progression"
                 ]
               },
@@ -170,18 +170,13 @@ export default function Athletics() {
           </motion.div>
 
           <motion.div 
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
             viewport={{ once: true }}
           >
             {[
-              {
-                city: "DALLAS, USA",
-                description: "Elite facilities & pro scouting network.",
-                emoji: "🏟️"
-              },
               {
                 city: "DENVER, USA",
                 description: "High-altitude performance training.",

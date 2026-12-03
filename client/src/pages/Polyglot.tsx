@@ -1185,7 +1185,7 @@ export default function Polyglot() {
             <p className="text-white/40 text-sm">
               {finalCopy.questions}{" "}
               <a href="mailto:info@liota.institute" className="text-white/60 hover:text-white underline">info@liota.institute</a>
-              {" "}· Conkal, Mérida, Yucatán · Dallas, Texas
+              {" "}· Conkal, Mérida, Yucatán
             </p>
           </motion.div>
         </div>

@@ -304,7 +304,7 @@ async function seedPrograms() {
   if (existing.length === 0) {
     await db.insert(programs).values([
       { name: "Mérida Campus Program", location: "merida", description: "Full STEAM curriculum at our flagship Mérida, Mexico campus", currency: "MXN", baseTuition: "15000.00" },
-      { name: "USA Residency Program", location: "usa_residency", description: "Dallas and Denver learning residency pathway; Denver program: USD $1,500 per month for five months", currency: "USD", baseTuition: "1500.00" },
+      { name: "USA Residency Program", location: "usa_residency", description: "Denver learning residency pathway; Denver program: USD $1,500 per month for five months", currency: "USD", baseTuition: "1500.00" },
       { name: "Online Academy · 4 Hours Daily", location: "online", description: "Four hours of live online learning per day with the UOIA academic team", currency: "USD", baseTuition: "199.00" },
     ]);
     return;

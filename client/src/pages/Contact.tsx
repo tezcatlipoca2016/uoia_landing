@@ -13,7 +13,6 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 const CAMPUSES = [
   { city: "Mérida", country: "Mexico", flag: "🇲🇽", address: "Calle 18 101, 97345 Conkal, Yucatán", currency: "Day Student: MX$15,000/mo · Residential: MX$25,000/mo" },
-  { city: "Dallas", country: "USA", flag: "🇺🇸", address: "Dallas, Texas, USA", currency: "Residency details confirmed by Admissions" },
   { city: "Denver", country: "USA", flag: "🇺🇸", address: "Denver, Colorado, USA", currency: "USD $1,500/month · 5-month program" },
 ];
 

@@ -958,7 +958,7 @@ export default function AdminDashboard() {
               <div className="border-t pt-4">
                 <div className="font-bold text-slate-800">Universal One International Academy</div>
                 <div className="text-slate-500 text-sm">admissions@universaloneacademy.com</div>
-                <div className="text-slate-400 text-xs mt-2">Campuses: Mérida, Mexico · Dallas, USA · Denver, USA</div>
+                <div className="text-slate-400 text-xs mt-2">Campuses: Mérida, Mexico · Denver, USA</div>
               </div>
             </div>
 

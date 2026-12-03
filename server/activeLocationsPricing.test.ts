@@ -17,7 +17,9 @@ describe("active locations and public pricing", () => {
   });
 
   it("keeps only the active USA network locations in public pricing definitions", () => {
-    expect(productsSource).toContain("Dallas and Denver");
+    expect(productsSource).toContain("U.S. campus access (Denver)");
+    expect(productsSource).not.toMatch(/dallas/i);
+    expect(routerSource).not.toMatch(/dallas/i);
     expect(productsSource).not.toContain("Vienna");
     expect(productsSource).not.toContain("Austria residency");
     expect(routerSource).not.toContain('name: "UK Residency Camp"');

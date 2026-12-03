@@ -18,7 +18,7 @@ describe("homepage visual-and-data rhythm", () => {
     expect(homeSource.indexOf("<MicroAcademyPathways isSpanish={isSpanish} />")).toBeGreaterThan(homeSource.indexOf("<ProgramStats />"));
     expect(homeSource.indexOf("<MicroAcademyPathways isSpanish={isSpanish} />")).toBeLessThan(homeSource.indexOf("PHILOSOPHY"));
     expect(microAcademySource).toContain("Mérida, Yucatán, Mexico");
-    expect(microAcademySource).toContain("Dallas, Texas, USA");
+    expect(microAcademySource).not.toMatch(/dallas/i);
     expect(microAcademySource).toContain("Denver, Colorado, USA");
     expect(microAcademySource).toContain("Vienna, Austria");
     expect(microAcademySource).toContain("not presented as an active UOIA campus");

@@ -4,8 +4,8 @@ import { buildHtmlEmail, sendEmail } from "./emailService";
 export type FamilyResourceLanguage = "en" | "es";
 
 export const FAMILY_RESOURCE_LINKS = {
-  englishMediaKit: "/manus-storage/UOIA-Parent-Media-Kit-English_c54ba6dc.pdf",
-  spanishMediaKit: "/manus-storage/UOIA-Parent-Media-Kit-Spanish_03f7b67d.pdf",
+  englishMediaKit: "/manus-storage/UOIA-Parent-Media-Kit-English-Updated-Locations_2c0e7627.pdf",
+  spanishMediaKit: "/manus-storage/UOIA-Parent-Media-Kit-Spanish-Updated-Locations_96995502.pdf",
   spanishPitchDeck: "/manus-storage/UOIA-Parent-Pitch-Deck-Spanish-Light_420311b8.pdf",
   septemberEvidenceEnglish: "/manus-storage/UOIA-September-2026-Academy-Evidence-EN_dd8c9deb.pdf",
   septemberEvidenceSpanish: "/manus-storage/UOIA-September-2026-Resumen-Evidencia-ES_03a08758.pdf",

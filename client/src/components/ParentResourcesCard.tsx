@@ -2,8 +2,8 @@ import { BookOpenCheck, Download, FileText, Presentation, Sparkles } from "lucid
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export const PARENT_RESOURCES = {
-  mediaKitEnglish: "/manus-storage/UOIA-Parent-Media-Kit-English_c54ba6dc.pdf",
-  mediaKitSpanish: "/manus-storage/UOIA-Parent-Media-Kit-Spanish_03f7b67d.pdf",
+  mediaKitEnglish: "/manus-storage/UOIA-Parent-Media-Kit-English-Updated-Locations_2c0e7627.pdf",
+  mediaKitSpanish: "/manus-storage/UOIA-Parent-Media-Kit-Spanish-Updated-Locations_96995502.pdf",
   pitchDeckSpanish: "/manus-storage/UOIA-Parent-Pitch-Deck-Spanish-Light_420311b8.pdf",
   pitchDeckSpanishEditable: "/manus-storage/UOIA-Parent-Pitch-Deck-Spanish_8f0e3c9b.pptx",
   septemberEvidenceEnglish: "/manus-storage/UOIA-September-2026-Academy-Evidence-EN_dd8c9deb.pdf",

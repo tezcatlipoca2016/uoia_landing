@@ -32,7 +32,7 @@ export const PROGRAMS: Program[] = [
     features: [
       "Trilingual immersion (English, Spanish + 1 more)",
       "Solarpunk STEAM foundation",
-      "U.S. campus access (Dallas and Denver)",
+      "U.S. campus access (Denver)",
       "Personalized learning plan",
       "Monthly progress reports",
     ],
@@ -95,7 +95,7 @@ export const PROGRAMS: Program[] = [
     type: "residency",
     features: [
       "Mexico and USA training pathway",
-      "Dallas or Denver residency planning",
+      "Denver residency planning",
       "Professional match experience opportunities",
       "College recruitment support",
       "Academic continuation support",

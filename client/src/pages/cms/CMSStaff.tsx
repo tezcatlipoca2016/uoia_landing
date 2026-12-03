@@ -44,7 +44,7 @@ const ROLE_COLORS: Record<StaffRole, string> = {
   content: "border-teal-200 text-teal-700 bg-teal-50",
 };
 
-const CAMPUSES = ["Mérida", "Dallas", "Denver", "Remote"];
+const CAMPUSES = ["Mérida", "Denver", "Remote"];
 const DEPARTMENTS = ["Administration", "Academics", "Athletics", "Admissions", "Content & Media", "Technology", "Operations"];
 
 interface StaffForm {

@@ -25,7 +25,7 @@ const TEAM = [
   { name: "Mathematics & Robotics Instructor", role: "Mathematics & Robotics", desc: "Guiding students through mathematical thinking, creative engineering challenges, and hands-on robotics exploration.", image: "/manus-storage/uoia-avatar-math-robotics-instructor_272ecc99.png", accent: "from-violet-300 to-teal-300" },
   { name: "Miss Felecia", role: "Botany Instructor", desc: "Helping students investigate plants, ecosystems, and the living systems that connect science with everyday life.", image: "/manus-storage/uoia-avatar-miss-felecia_168112f3.png", accent: "from-lime-300 to-emerald-300" },
   { name: "Alex", role: "Physical Education Instructor", desc: "Supporting healthy movement, teamwork, athletic confidence, and lifelong habits of well-being.", image: "/manus-storage/uoia-avatar-alex_c1a05761.png", accent: "from-cyan-300 to-amber-300" },
-  { name: "Dixie Aragon", role: "International Director", location: "Dallas, Texas, USA", desc: "Coordinating international opportunities and supporting the academy's cross-campus learning community.", image: "/manus-storage/uoia-avatar-dixie-aragon_14a06cfd.png", accent: "from-teal-300 to-violet-300" },
+  { name: "Dixie Aragon", role: "International Director", desc: "Coordinating international opportunities and supporting the academy's cross-campus learning community.", image: "/manus-storage/uoia-avatar-dixie-aragon_14a06cfd.png", accent: "from-teal-300 to-violet-300" },
   { name: "Bob Davis", role: "Director of Human Resources", desc: "Supporting the people, systems, and professional culture that help the UOIA community thrive.", image: "/manus-storage/uoia-avatar-bob-davis_544cdda6.png", accent: "from-coral-300 to-amber-300" },
   { name: "Earl Garland", role: "Denver Director of Administration", location: "Denver, Colorado, USA", desc: "Leading administrative coordination for UOIA's Denver operations and student-support experience.", image: "/manus-storage/uoia-avatar-earl-garland_b64f6bc0.png", accent: "from-cyan-300 to-blue-300" },
   { name: "Yosef Bennett", role: "Youth Programs Director", desc: "Developing youth experiences that build leadership, curiosity, belonging, and practical confidence.", image: "/manus-storage/uoia-avatar-yosef-bennett_751cf62c.png", accent: "from-emerald-300 to-amber-300" },
@@ -38,7 +38,7 @@ const TEAM = [
 const STATS = [
   { number: "150k+", label: "Scholarships Awarded", icon: "🏆" },
   { number: "50+", label: "Countries Represented", icon: "🌍" },
-  { number: "4", label: "Global Campuses", icon: "🏫" },
+  { number: "2", label: "Global Campuses", icon: "🏫" },
   { number: "100%", label: "STEAM Integrated", icon: "🔬" },
 ];
 
@@ -234,13 +234,12 @@ export default function About() {
         <div className="max-w-5xl mx-auto">
           <motion.div {...fadeInUp} className="text-center mb-12">
             <div className="text-teal-400 uppercase text-xs font-bold tracking-widest mb-4">Where We Are</div>
-            <h2 className="text-4xl font-black text-white mb-4">Three Global Campuses</h2>
-            <p className="text-white/50 max-w-2xl mx-auto">From the tropical heart of Mexico to the cities of North America.</p>
+            <h2 className="text-4xl font-black text-white mb-4">Two Global Campuses</h2>
+            <p className="text-white/50 max-w-2xl mx-auto">From the tropical heart of Mexico to Denver, Colorado.</p>
           </motion.div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {[
               { flag: "🇲🇽", city: "Mérida", country: "Mexico", label: "Flagship Campus", desc: "The heart of UOIA in the Yucatán Peninsula, with day-student and residential learning options.", tuition: "MX$15,000–MX$25,000 / month", accent: "from-teal-400 to-emerald-300" },
-              { flag: "🇺🇸", city: "Dallas", country: "USA", label: "U.S. Residency Hub", desc: "A Texas-based setting for athletic development, mentorship, and cross-campus opportunities.", tuition: "U.S. residency opportunities", accent: "from-amber-300 to-orange-400" },
               { flag: "🇺🇸", city: "Denver", country: "USA", label: "U.S. Residency Hub", desc: "A Colorado setting supporting gap-year learning, leadership development, and international connections.", tuition: "U.S. residency opportunities", accent: "from-sky-300 to-indigo-400" },
             ].map((campus, i) => (
               <motion.div

@@ -27,7 +27,6 @@ const NAV_LINKS = [
       { label: "Worldschool Yucatán", href: "/worldschool", icon: Leaf, desc: "Our eco-community · Conkal Hub in development" },
       { label: "Athletics", href: "/athletics", icon: Trophy, desc: "Training, teamwork, and student athletic development" },
       { label: "UNI1 Stars FC", href: "https://uni1stars-e47huwxu.manus.space/", icon: Star, desc: "Football lessons and training games for young players", external: true },
-      { label: "Gap Year Program", href: "/gap-year", icon: Award, desc: "Learning experiences in Mérida, Dallas, and Denver" },
       { label: "LIOTA Camps", href: "https://liotacamps.com", icon: Tent, desc: "Seasonal camps for ages 4–18", external: true },
     ],
   },

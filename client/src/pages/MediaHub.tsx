@@ -162,7 +162,7 @@ const TIMELINE = [
   { year: "2014", title: "Founded in Mérida, Mexico", desc: "Universal One International Academy opens its doors with a vision for Solarpunk education." },
   { year: "2016", title: "First International Students", desc: "Students from 15 countries join, establishing our multilingual, multicultural identity." },
   { year: "2018", title: "STEAM Curriculum Launch", desc: "Full Science, Technology, Engineering, Arts & Mathematics integration across all programs." },
-  { year: "2020", title: "Global Athletics Program", desc: "International athletic gap year program launches with residency partnerships in Dallas and Denver, USA." },
+  { year: "2020", title: "Global Athletics Program", desc: "International athletic gap year program launches with U.S. residency partnerships." },
   { year: "2022", title: "50+ Countries Milestone", desc: "Our community now spans over 50 countries across 6 continents." },
   { year: "2024", title: "10 Year Anniversary", desc: "Celebrating a decade of empowering Knowledge Seekers worldwide with $150K+ in scholarships awarded." },
 ];

@@ -21,7 +21,7 @@ import BlogPost from "./pages/BlogPost";
 import AIAcademy from "./pages/AIAcademy";
 import SteamCurriculum from "./pages/SteamCurriculum";
 import Polyglot from "./pages/Polyglot";
-import GapYear from "./pages/GapYear";
+import GapYearUnavailable from "./pages/GapYearUnavailable";
 import CoachTraining from "./pages/CoachTraining";
 import ScheduleVisit from "./pages/ScheduleVisit";
 import StudentJournal from "./pages/StudentJournal";
@@ -95,8 +95,8 @@ function Router() {
       <Route path={"/steam"} component={SteamCurriculum} />
       <Route path={"/polyglot"} component={Polyglot} />
       <Route path={"/polyglot-program"} component={Polyglot} />
-      <Route path={"/gap-year"} component={GapYear} />
-      <Route path={"/gap-year-program"} component={GapYear} />
+      <Route path={"/gap-year"} component={GapYearUnavailable} />
+      <Route path={"/gap-year-program"} component={GapYearUnavailable} />
       <Route path={"/international-coach-training"} component={CoachTraining} />
       <Route path={"/coach-training"} component={CoachTraining} />
       {/* Track Selection Form */}
@@ -151,7 +151,8 @@ function Router() {
 
 function App() {
   const [location] = useLocation();
-  const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms") || location.startsWith("/enrollment");
+  const isUnavailableRoute = /^\/gap-year(?:-program)?\/?$/i.test(location);
+  const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms") || location.startsWith("/enrollment") || isUnavailableRoute;
   const isCampaignRoute = location.startsWith("/beca2026") || location.startsWith("/beca-pioneros-ia");
   // Google Translate rewrites text nodes in place. Keep high-interaction forms
   // native so an external DOM mutation cannot interrupt a parent submission.
