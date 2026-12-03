@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearch } from "wouter";
-import { ArrowRight, Check, ChevronDown, ExternalLink, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, BarChart3, Check, ChevronDown, ExternalLink, ShieldCheck, Trophy, Users } from "lucide-react";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { edTechTools } from "@/lib/edTechTools";
+import { learningSoftwareDirectory } from "@/lib/learningSoftwareDirectory";
 import { edTechLicenseHref } from "@/lib/edTechLicensing";
 import { getEdTechLicensePrice } from "@shared/edTechLicenseCatalog";
 
@@ -17,19 +18,39 @@ type Tier = "individual" | "family";
 type Currency = "mxn" | "usd";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700";
 
-export function NumeraQuestsFeature({ isSpanish }: { isSpanish: boolean }) {
+export function LearningToolsDirectory({ isSpanish }: { isSpanish: boolean }) {
+  const language = isSpanish ? "es" : "en";
   return (
-    <section id="numera-quests" aria-labelledby="numera-quests-title" lang={isSpanish ? "es" : "en"} translate="no" className="notranslate mb-12 grid gap-6 rounded-3xl border border-emerald-900/15 bg-[#eaf1df] p-6 text-emerald-950 sm:p-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-      <div>
-        <div className="flex items-center gap-4">
-          <img src="/manus-storage/public/numera-official-mark_cc19403a.svg" width="64" height="64" alt="" aria-hidden="true" className="h-16 w-16 shrink-0 rounded-2xl object-contain" />
-          <div><p className="text-xs font-bold uppercase tracking-[.14em] text-emerald-800">{isSpanish ? "Matemáticas · Misiones" : "Mathematics · Quests"}</p><h2 id="numera-quests-title" className="mt-2 text-3xl font-black">Numera <span className="block text-base font-semibold sm:inline sm:pl-2">Cities of Wisdom</span></h2></div>
-        </div>
-        <p className="mt-5 max-w-2xl text-base leading-8">{isSpanish ? "Explora las misiones de matemáticas de Numera. Su sección Coach Corner invita a comprobar si una respuesta tiene sentido: revisa las cantidades, las unidades y el tamaño del resultado." : "Explore Numera’s Math Quests. Its Coach Corner encourages you to check whether an answer makes sense: review quantities, units and the size of the result."}</p>
+    <section id="learning-tools" aria-labelledby="learning-tools-title" lang={language} translate="no" className="notranslate mb-14 scroll-mt-28 text-emerald-950">
+      <div className="max-w-3xl">
+        <p className="text-xs font-bold uppercase tracking-[.16em] text-emerald-800">{isSpanish ? "Academia · Tecnología educativa" : "Academy · EdTech"}</p>
+        <h2 id="learning-tools-title" className="mt-3 text-3xl font-black leading-tight sm:text-4xl">{isSpanish ? "Tus herramientas de aprendizaje, en un solo lugar." : "Your learning tools, all in one place."}</h2>
+        <p className="mt-4 text-base leading-7 text-emerald-950/80">{isSpanish ? "Idiomas, lectura, tecnología, matemáticas, finanzas y fútbol. Elige una herramienta y continúa en su propio sitio. Cada plataforma gestiona su acceso y progreso por separado." : "Languages, reading, technology, mathematics, finance and football. Choose a tool and continue on its own website. Each platform manages its own access and progress."}</p>
       </div>
-      <div className="self-center rounded-2xl bg-white/80 p-5">
-        <a href="https://numera-aznmvqt4.manus.space/quests" target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-center text-sm font-bold text-white hover:bg-emerald-900 ${focus}`}>{isSpanish ? "Abrir misiones de matemáticas" : "Open Math Quests"}<ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" /></a>
-        <p className="mt-3 text-xs leading-6 text-emerald-950/75">{isSpanish ? "Se abre en Numera. Para tu cuenta individual, usa los datos de acceso que te dio tu docente. El progreso se gestiona en esa plataforma." : "Opens in Numera. For your individual account, use the sign-in details your teacher gave you. Progress is managed on that platform."}</p>
+      <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {learningSoftwareDirectory.map(resource => {
+          const Icon = resource.categoryId === "finance" ? BarChart3 : Trophy;
+          const secondary = resource.secondaryLink;
+          return <article key={resource.id} id={resource.id} data-learning-tool={resource.id} aria-labelledby={`${resource.id}-title`} className="row-span-5 grid min-w-0 scroll-mt-28 grid-rows-subgrid gap-y-0 overflow-hidden rounded-3xl border border-emerald-900/15 bg-white shadow-sm">
+            <div data-tool-section="header" className="bg-[#eaf1df] p-6">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-emerald-900/10 bg-white p-1">
+                  {resource.logo ? <img src={resource.logo} width="64" height="64" alt="" aria-hidden="true" className="h-full w-full object-contain" /> : <Icon className="h-8 w-8 text-emerald-800" aria-hidden="true" />}
+                </div>
+                <p className="rounded-full bg-white/80 px-3 py-1 text-right text-xs font-bold text-emerald-900">{resource.category[language]}</p>
+              </div>
+              <h3 id={`${resource.id}-title`} className="mt-5 text-2xl font-black leading-tight">{resource.title[language]}</h3>
+              <p className="mt-2 min-h-12 text-sm font-semibold leading-6 text-emerald-800">{resource.tagline[language]}</p>
+            </div>
+            <p data-tool-section="description" className="px-6 pt-5 text-sm leading-7 text-emerald-950/80">{resource.description[language]}</p>
+            <ul data-tool-section="details" className="space-y-2 px-6 pt-5 text-sm leading-6">{resource.details[language].map(detail => <li key={detail} className="flex items-start gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" /><span>{detail}</span></li>)}</ul>
+            <div data-tool-section="notice" className="mx-6 mt-5 rounded-2xl bg-[#f8f5ec] p-4"><p className="text-sm font-bold">{resource.noticeTitle[language]}</p><p className="mt-2 text-xs leading-6 text-emerald-950/80">{resource.notice[language]}</p></div>
+            <div data-tool-section="actions" className="p-6">
+              <a href={resource.url} target="_blank" rel="noopener noreferrer" className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-center text-sm font-bold text-white transition-transform duration-150 hover:bg-emerald-900 motion-reduce:transition-none motion-safe:active:scale-[0.98] ${focus}`}><span>{resource.actionLabel[language]}</span><ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="sr-only"> ({isSpanish ? "Se abre en una pestaña nueva" : "Opens in a new tab"})</span></a>
+              <div className="mt-2 min-h-11">{secondary && (secondary.kind === "external" ? <a href={secondary.href} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-emerald-800 underline underline-offset-4 ${focus}`}>{secondary.label[language]}<ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="sr-only"> ({isSpanish ? "Se abre en una pestaña nueva" : "Opens in a new tab"})</span></a> : <Link href={secondary.href} className={`inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-emerald-800 underline underline-offset-4 ${focus}`}>{secondary.label[language]}</Link>)}</div>
+            </div>
+          </article>;
+        })}
       </div>
     </section>
   );
@@ -91,7 +112,7 @@ export function LicensePlans({ isSpanish }: { isSpanish: boolean }) {
         <div className="max-w-2xl"><h2 id="enrolled-school-access-title" className="text-xl font-black">{isSpanish ? "¿Estudias en Universal One? No necesitas pagar." : "A Universal One student? You do not need to pay."}</h2><p className="mt-3 text-sm leading-7 text-emerald-950/80">{isSpanish ? "Typebridge, StarNet Quest y Amoxcalli están incluidos para nuestros estudiantes inscritos. Usa el código escolar de tu docente en lugar de comprar una licencia." : "Typebridge, StarNet Quest and Amoxcalli are included for our enrolled students. Use your teacher’s school code instead of purchasing a license."}</p></div>
         <Link href="/student-software" className={`mt-4 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-emerald-900 sm:mt-0 ${focus}`}>{isSpanish ? "Entrar con código escolar" : "Enter with school code"}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link>
       </section>
-      <NumeraQuestsFeature isSpanish={isSpanish} />
+      <LearningToolsDirectory isSpanish={isSpanish} />
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[.16em] text-emerald-800">{isSpanish ? "Licencias para aprender desde casa" : "Licenses for learning at home"}</p>
         <h2 id="license-plans-title" className="mt-3 text-3xl font-black leading-tight sm:text-4xl">{isSpanish ? "Elige el acceso que necesita tu familia." : "Choose the access your family needs."}</h2>
@@ -147,7 +168,7 @@ export default function LearningSoftware() {
   const search = useSearch();
   useEffect(() => { const old = document.title; document.title = `${isSpanish ? "Software educativo y licencias" : "Learning software & licenses"} | Universal One`; window.scrollTo(0, 0); return () => { document.title = old; }; }, [isSpanish]);
   return <div className="min-h-screen bg-[#f8f5ec] text-emerald-950"><NavBar /><main lang={language} translate="no" className="notranslate pt-24">
-    <header className="mx-auto max-w-7xl px-4 pt-8 sm:px-6"><Link href="/student-dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-emerald-800 underline underline-offset-4 ${focus}`}>{isSpanish ? "Volver al panel del estudiante" : "Back to Student Dashboard"}</Link><h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">{isSpanish ? "Software educativo para la academia y tu homeschool." : "Learning software for the academy and your homeschool."}</h1><p className="mt-5 max-w-3xl text-lg leading-8 text-emerald-950/80">{isSpanish ? "Explora nuestras herramientas educativas y las misiones de matemáticas de Numera. Las licencias de abajo corresponden a Typebridge, StarNet Quest y Amoxcalli." : "Explore our learning tools and Numera’s Math Quests. The license options below cover Typebridge, StarNet Quest and Amoxcalli."}</p></header>
+    <header className="mx-auto max-w-7xl px-4 pt-8 sm:px-6"><Link href="/student-dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-emerald-800 underline underline-offset-4 ${focus}`}>{isSpanish ? "Volver al panel del estudiante" : "Back to Student Dashboard"}</Link><h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">{isSpanish ? "Software educativo para la academia y tu homeschool." : "Learning software for the academy and your homeschool."}</h1><p className="mt-5 max-w-3xl text-lg leading-8 text-emerald-950/80">{isSpanish ? "Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex y UNI1 Stars FC: todas tus herramientas en una misma página. Las licencias de abajo corresponden únicamente a Typebridge, StarNet Quest y Amoxcalli." : "Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex and UNI1 Stars FC: all your tools on one page. The license options below cover only Typebridge, StarNet Quest and Amoxcalli."}</p></header>
     {new URLSearchParams(search).get("checkout") === "cancelled" && <p role="status" className="mx-auto mt-6 max-w-7xl rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">{isSpanish ? "Pago cancelado. No se activó ninguna licencia. Puedes elegir otra opción o consultar al equipo." : "Checkout cancelled. No license was activated. You can choose another option or ask the team for help."}</p>}
     <LicensePlans isSpanish={isSpanish} />
   </main><Footer /></div>;

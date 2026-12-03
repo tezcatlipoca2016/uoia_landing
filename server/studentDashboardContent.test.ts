@@ -67,7 +67,7 @@ describe("student resource dashboard content", () => {
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(html.match(/aria-pressed="false"/g)).toHaveLength(4);
     const externalAnchors = [...html.matchAll(/<a[^>]+href="https:[^>]+>/g)].map(x => x[0]);
-    expect(externalAnchors).toHaveLength(9);
+    expect(externalAnchors).toHaveLength(10);
     for (const anchor of externalAnchors) {
       expect(anchor).toContain('target="_blank"');
       expect(anchor).toContain('rel="noopener noreferrer"');

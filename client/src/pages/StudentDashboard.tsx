@@ -14,12 +14,14 @@ import {
   Search,
   ShieldCheck,
   Trophy,
+  Vote,
   type LucideIcon,
 } from "lucide-react";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { STUDENT_COUNCIL_VOTING_URL } from "@/lib/studentCouncilVoting";
 import {
   filterStudentResources,
   type StudentLearningResource,
@@ -244,6 +246,22 @@ function ResourceCard({ resource, isSpanish }: {
   );
 }
 
+export function StudentCouncilVotingCard({ isSpanish }: { isSpanish: boolean }) {
+  return (
+    <section id="student-council-voting" aria-labelledby="student-council-voting-title" lang={isSpanish ? "es" : "en"} translate="no" className="notranslate mt-6 grid gap-5 rounded-3xl border border-indigo-900/15 bg-[#eff1ff] p-6 text-indigo-950 sm:p-7 xl:grid-cols-[minmax(0,1fr)_260px]">
+      <div>
+        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-indigo-800"><Vote className="h-5 w-5 shrink-0" aria-hidden="true" />{isSpanish ? "Votación especial · Participación estudiantil" : "Special voting · Student voice"}</p>
+        <h2 id="student-council-voting-title" className="mt-3 text-2xl font-black">{isSpanish ? "Votación del Consejo Estudiantil" : "Student Council Voting"}</h2>
+        <p className="mt-3 max-w-2xl text-sm leading-7 text-indigo-950/80">{isSpanish ? "Conoce a los candidatos y entra al portal de votación del Consejo Estudiantil. Usa tu ID de estudiante y el código privado de votación que te entregó tu docente." : "Meet the candidates and open the Student Council voting portal. Use your student ID and the private voting code your teacher provided."}</p>
+      </div>
+      <div className="self-center">
+        <Button asChild className={`h-auto min-h-12 w-full whitespace-normal rounded-xl bg-indigo-800 px-4 py-3 text-center font-bold text-white hover:bg-indigo-900 ${focusRing} ${interaction}`}><a href={STUDENT_COUNCIL_VOTING_URL} target="_blank" rel="noopener noreferrer">{isSpanish ? "Abrir votación estudiantil" : "Open student voting"}<ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="sr-only"> ({isSpanish ? "Se abre en una pestaña nueva" : "Opens in a new tab"})</span></a></Button>
+        <p className="mt-3 text-xs leading-6 text-indigo-950/70">{isSpanish ? "Vota solo en el portal oficial. Tu código de votación es distinto del código del software escolar; no lo compartas." : "Vote only on the official portal. Your voting code is separate from the school software code; keep it private."}</p>
+      </div>
+    </section>
+  );
+}
+
 /** Standalone public content; SSR-safe and independent of auth or providers. */
 export function StudentDashboardContent({ isSpanish }: { isSpanish: boolean }) {
   const language = isSpanish ? "es" : "en";
@@ -324,6 +342,8 @@ export function StudentDashboardContent({ isSpanish }: { isSpanish: boolean }) {
             <div className="max-w-2xl"><h2 id="student-included-software" className="text-xl font-black">{isSpanish ? "Estudiantes de Universal One: software incluido" : "Universal One students: your software is included"}</h2><p className="mt-3 text-sm leading-7 text-emerald-950/80">{isSpanish ? "Typebridge, StarNet Quest y Amoxcalli sin costo adicional. Entra con el código escolar que te compartió tu docente; no compres una licencia." : "Typebridge, StarNet Quest and Amoxcalli at no additional charge. Enter the school code your teacher shared—do not buy a license."}</p></div>
             <Button asChild className="mt-4 h-auto min-h-12 shrink-0 whitespace-normal rounded-xl bg-emerald-800 px-5 py-3 text-white hover:bg-emerald-900 sm:mt-0"><Link href="/student-software"><ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0" />{isSpanish ? "Entrar con código escolar" : "Enter with school code"}</Link></Button>
           </section>
+
+          <StudentCouncilVotingCard isSpanish={isSpanish} />
 
           <section aria-labelledby="student-directory-notice" className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-900/15 bg-white p-5 text-emerald-950">
             <Info aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />

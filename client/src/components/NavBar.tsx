@@ -3,8 +3,9 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar, ShoppingBag, HeartHandshake, BarChart3, Leaf, LayoutDashboard } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar, ShoppingBag, HeartHandshake, BarChart3, Leaf, LayoutDashboard, Vote } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { STUDENT_COUNCIL_VOTING_URL } from "@/lib/studentCouncilVoting";
 
 const NAV_LINKS = [
   {
@@ -24,7 +25,8 @@ const NAV_LINKS = [
     href: "#",
     children: [
       { label: "Student Dashboard", labelEs: "Panel del estudiante", href: "/student-dashboard", icon: LayoutDashboard, desc: "All student courses and community resources in one place", descEs: "Cursos y recursos de la comunidad en un solo lugar" },
-      { label: "Learning Software & Licenses", labelEs: "Software educativo y licencias", href: "/learning-software", icon: BookOpen, desc: "Typebridge, StarNet Quest & Amoxcalli · semester and annual access", descEs: "Typebridge, StarNet Quest y Amoxcalli · acceso semestral y anual" },
+      { label: "Student Council Voting", labelEs: "Votación del Consejo Estudiantil", href: STUDENT_COUNCIL_VOTING_URL, icon: Vote, desc: "Special voting · use your student ID and private voting code", descEs: "Votación especial · usa tu ID de estudiante y código privado", external: true },
+      { label: "Learning Software & Licenses", labelEs: "Software educativo y licencias", href: "/learning-software", icon: BookOpen, desc: "Tools & licenses · Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex & UNI1 Stars", descEs: "Herramientas y licencias · Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex y UNI1 Stars" },
       { label: "Worldschool Yucatán", href: "/worldschool", icon: Leaf, desc: "Our eco-community · Conkal Hub in development" },
       { label: "Athletics", href: "/athletics", icon: Trophy, desc: "Training, teamwork, and student athletic development" },
       { label: "UNI1 Stars FC", href: "https://uni1stars-e47huwxu.manus.space/", icon: Star, desc: "Football lessons and training games for young players", external: true },
@@ -176,14 +178,14 @@ export default function NavBar() {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span translate={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" ? "no" : undefined} className={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</span>
+                                  <span translate={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "no" : undefined} className={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</span>
                                   {(child as any).featured && (
                                     <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide leading-none">
                                       Featured
                                     </span>
                                   )}
                                 </div>
-                                <div translate={child.label === "UNI Forex Course" ? "no" : undefined} className={`text-white/40 text-xs mt-0.5 ${child.label === "UNI Forex Course" ? "notranslate" : ""}`}>{language === "es" && "descEs" in child ? child.descEs : child.label === "UNI1 Stars FC" && language === "es" ? "Lecciones de fútbol y juegos para jóvenes jugadores" : child.desc}</div>
+                                <div translate={child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "no" : undefined} className={`text-white/40 text-xs mt-0.5 ${child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "notranslate" : ""}`}>{language === "es" && "descEs" in child ? child.descEs : child.label === "UNI1 Stars FC" && language === "es" ? "Lecciones de fútbol y juegos para jóvenes jugadores" : child.desc}</div>
                               </div>
                             </div>
                           </a>
@@ -195,7 +197,7 @@ export default function NavBar() {
                               </div>
                               <div>
                                 <div translate={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</div>
-                                <div translate={child.href === "/student-dashboard" ? "no" : undefined} className={`text-white/40 text-xs mt-0.5 ${child.href === "/student-dashboard" ? "notranslate" : ""}`}>{language === "es" && "descEs" in child ? child.descEs : child.href === "/worldschool" && language === "es" ? "Nuestra eco-comunidad · Hub Conkal en desarrollo" : child.desc}</div>
+                                <div translate={child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={`text-white/40 text-xs mt-0.5 ${child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate" : ""}`}>{language === "es" && "descEs" in child ? child.descEs : child.href === "/worldschool" && language === "es" ? "Nuestra eco-comunidad · Hub Conkal en desarrollo" : child.desc}</div>
                               </div>
                             </div>
                           </Link>
@@ -305,7 +307,12 @@ export default function NavBar() {
                                       : "text-white/60 hover:bg-white/5"
                                   }`}>
                                     <child.icon className={`w-4 h-4 flex-shrink-0 ${ (child as any).featured ? "text-amber-400" : "text-teal-400" }`} />
-                                    <span translate={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" ? "no" : undefined} className={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" ? "notranslate" : undefined}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</span>
+                                    <div>
+                                      <span translate={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "no" : undefined} className={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "notranslate" : undefined}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</span>
+                                      {child.label === "Student Council Voting" && (
+                                        <p translate="no" className="notranslate mt-1 text-xs leading-5 text-white/40">{language === "es" && "descEs" in child ? child.descEs : child.desc}</p>
+                                      )}
+                                    </div>
                                     {(child as any).featured && (
                                       <span className="ml-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide leading-none">
                                         Featured
