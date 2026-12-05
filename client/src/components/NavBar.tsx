@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar, ShoppingBag, HeartHandshake, BarChart3, Leaf, LayoutDashboard, Vote } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { STUDENT_COUNCIL_VOTING_URL } from "@/lib/studentCouncilVoting";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { navigationLabel, navigationDescription } from "@/lib/navigationLocalization";
 
-const NAV_LINKS = [
+export const NAV_LINKS = [
   {
     label: "Programs",
     href: "#",
@@ -69,11 +71,7 @@ export default function NavBar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [location] = useLocation();
-  const { language, switchLanguage, t } = useLanguage();
-  const togglePublicLanguage = () => {
-    const nextLanguage = language === "en" ? "es" : "en";
-    switchLanguage(nextLanguage);
-  };
+  const { language, t } = useLanguage();
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 20);
@@ -88,7 +86,9 @@ export default function NavBar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      lang={language}
+      translate="no"
+      className={`notranslate fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled ? "bg-slate-900/98 backdrop-blur-xl shadow-2xl border-b border-white/10" : "bg-slate-900/80 backdrop-blur-md border-b border-white/5"
       }`}
     >
@@ -99,18 +99,18 @@ export default function NavBar() {
             <div className="flex items-center gap-3 cursor-pointer group">
               <img
                 src="/manus-storage/uoia_logo_full_e7bcd73a.webp"
-                alt="Universal One International Academy Logo"
+                alt={language === "es" ? "Logotipo de Universal One International Academy" : "Universal One International Academy Logo"}
                 className="w-10 h-10 rounded-xl object-contain shadow-lg group-hover:shadow-teal-500/30 transition-all"
               />
               <div className="hidden sm:block">
                 <div className="text-white font-black text-sm leading-tight">Universal One</div>
-                <div className="text-teal-400 text-xs font-semibold tracking-wider">INTERNATIONAL ACADEMY</div>
+                <div className="text-teal-400 text-xs font-semibold tracking-wider">{language === "es" ? "ACADEMIA INTERNACIONAL" : "INTERNATIONAL ACADEMY"}</div>
               </div>
             </div>
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav aria-label={language === "es" ? "Navegación principal" : "Main navigation"} className="hidden xl:flex items-center gap-1">
             {NAV_LINKS.map(link => (
               <div
                 key={link.label}
@@ -136,7 +136,7 @@ export default function NavBar() {
                         : "text-white/80 hover:text-white hover:bg-white/10"
                     }`}
                   >
-                    {link.label}
+                    {navigationLabel(link, language)}
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform ${activeDropdown === link.label ? "rotate-180" : ""}`} />
                   </button>
                 ) : (
@@ -148,7 +148,7 @@ export default function NavBar() {
                           : "text-white/80 hover:text-white hover:bg-white/10"
                       }`}
                     >
-                      {link.label}
+                      {navigationLabel(link, language)}
                     </span>
                   </Link>
                 )}
@@ -178,14 +178,14 @@ export default function NavBar() {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span translate={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "no" : undefined} className={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</span>
+                                  <span translate={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "no" : undefined} className={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{navigationLabel(child, language)}</span>
                                   {(child as any).featured && (
                                     <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide leading-none">
-                                      Featured
+                                      {language === "es" ? "Destacado" : "Featured"}
                                     </span>
                                   )}
                                 </div>
-                                <div translate={child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "no" : undefined} className={`text-white/40 text-xs mt-0.5 ${child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "notranslate" : ""}`}>{language === "es" && "descEs" in child ? child.descEs : child.label === "UNI1 Stars FC" && language === "es" ? "Lecciones de fútbol y juegos para jóvenes jugadores" : child.desc}</div>
+                                <div translate={child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "no" : undefined} className={`text-white/40 text-xs mt-0.5 ${child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "notranslate" : ""}`}>{navigationDescription(child, language)}</div>
                               </div>
                             </div>
                           </a>
@@ -196,8 +196,8 @@ export default function NavBar() {
                                 <child.icon className="w-4 h-4 text-teal-400" />
                               </div>
                               <div>
-                                <div translate={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</div>
-                                <div translate={child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={`text-white/40 text-xs mt-0.5 ${child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate" : ""}`}>{language === "es" && "descEs" in child ? child.descEs : child.href === "/worldschool" && language === "es" ? "Nuestra eco-comunidad · Hub Conkal en desarrollo" : child.desc}</div>
+                                <div translate={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{navigationLabel(child, language)}</div>
+                                <div translate={child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={`text-white/40 text-xs mt-0.5 ${child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate" : ""}`}>{navigationDescription(child, language)}</div>
                               </div>
                             </div>
                           </Link>
@@ -212,15 +212,7 @@ export default function NavBar() {
 
           {/* CTA + Mobile Toggle */}
           <div className="flex items-center gap-3">
-            {/* Language Toggle */}
-            <button
-              onClick={togglePublicLanguage}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 text-white/80 hover:text-white hover:bg-white/10 text-xs font-bold transition-all"
-              title={language === "en" ? "Cambiar a Español" : "Switch to English"}
-            >
-              <Globe className="w-3.5 h-3.5" />
-              {t("nav.lang")}
-            </button>
+            <LanguageSwitcher />
             {isAdminOrStaff && (
               <Link href="/cms">
                 <Button
@@ -245,7 +237,7 @@ export default function NavBar() {
                 className="border-yellow-400/60 text-yellow-300 hover:text-yellow-200 hover:bg-yellow-500/10 gap-1.5 font-bold"
               >
                 <Star className="w-3.5 h-3.5" />
-                Student Portal
+                {language === "es" ? "Portal del estudiante" : "Student Portal"}
               </Button>
             </a>
             <Link href="/apply">
@@ -257,9 +249,10 @@ export default function NavBar() {
               </Button>
             </Link>
             <button
-              className="lg:hidden w-10 h-10 flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-all"
+              className="xl:hidden w-10 h-10 flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-all"
               onClick={() => setOpen(!open)}
-              aria-label="Toggle menu"
+              aria-label={language === "es" ? "Abrir o cerrar menú" : "Toggle menu"}
+              aria-expanded={open}
             >
               {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -274,7 +267,7 @@ export default function NavBar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-slate-900/98 backdrop-blur-xl border-t border-white/10 overflow-hidden"
+            className="xl:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto bg-slate-900/98 backdrop-blur-xl border-t border-white/10"
           >
             <div className="px-4 py-4 space-y-1">
               {NAV_LINKS.map(link => (
@@ -287,7 +280,7 @@ export default function NavBar() {
                         className="w-full flex items-center justify-between px-4 py-3 text-white/80 hover:text-white hover:bg-white/5 rounded-xl text-sm font-semibold transition-all"
                         onClick={() => setActiveDropdown(activeDropdown === link.label ? null : link.label)}
                       >
-                        {link.label}
+                        {navigationLabel(link, language)}
                         <ChevronDown className={`w-4 h-4 transition-transform ${activeDropdown === link.label ? "rotate-180" : ""}`} />
                       </button>
                       <AnimatePresence>
@@ -308,14 +301,14 @@ export default function NavBar() {
                                   }`}>
                                     <child.icon className={`w-4 h-4 flex-shrink-0 ${ (child as any).featured ? "text-amber-400" : "text-teal-400" }`} />
                                     <div>
-                                      <span translate={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "no" : undefined} className={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "notranslate" : undefined}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</span>
+                                      <span translate={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "no" : undefined} className={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "notranslate" : undefined}>{navigationLabel(child, language)}</span>
                                       {child.label === "Student Council Voting" && (
-                                        <p translate="no" className="notranslate mt-1 text-xs leading-5 text-white/40">{language === "es" && "descEs" in child ? child.descEs : child.desc}</p>
+                                        <p translate="no" className="notranslate mt-1 text-xs leading-5 text-white/40">{navigationDescription(child, language)}</p>
                                       )}
                                     </div>
                                     {(child as any).featured && (
                                       <span className="ml-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide leading-none">
-                                        Featured
+                                        {language === "es" ? "Destacado" : "Featured"}
                                       </span>
                                     )}
                                   </div>
@@ -324,7 +317,7 @@ export default function NavBar() {
                                 <Link key={child.label} href={child.href}>
                                   <div className="flex items-center gap-3 px-4 py-2.5 text-white/60 hover:text-white hover:bg-white/5 rounded-xl text-sm transition-all cursor-pointer">
                                     <child.icon className="w-4 h-4 text-teal-400 flex-shrink-0" />
-                                    <span translate={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate" : undefined}>{language === "es" && "labelEs" in child ? child.labelEs : child.label}</span>
+                                    <span translate={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate" : undefined}>{navigationLabel(child, language)}</span>
                                   </div>
                                 </Link>
                               )
@@ -338,26 +331,19 @@ export default function NavBar() {
                       <div className={`px-4 py-3 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                         location === link.href ? "text-teal-400 bg-teal-500/10" : "text-white/80 hover:text-white hover:bg-white/5"
                       }`}>
-                        {link.label}
+                        {navigationLabel(link, language)}
                       </div>
                     </Link>
                   )}
                 </div>
               ))}
               <div className="pt-3 border-t border-white/10 space-y-2">
-                {/* Language toggle in mobile menu */}
-                <button
-                  onClick={() => switchLanguage(language === "en" ? "es" : "en")}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-white/20 text-white/80 hover:text-white hover:bg-white/5 text-sm font-semibold transition-all"
-                >
-                  <Globe className="w-4 h-4" />
-                  {language === "en" ? "🇲🇽 Cambiar a Español" : "🇺🇸 Switch to English"}
-                </button>
+                <LanguageSwitcher className="w-full justify-center" />
                 {isAdminOrStaff && (
                   <Link href="/cms">
                     <Button variant="outline" className="w-full border-white/20 text-white/80 hover:text-white hover:bg-white/10 gap-2">
                       <Settings className="w-4 h-4" />
-                      CMS Dashboard
+                      {language === "es" ? "Panel de administración" : "CMS Dashboard"}
                     </Button>
                   </Link>
                 )}
@@ -369,7 +355,7 @@ export default function NavBar() {
                 >
                   <Button variant="outline" className="w-full border-yellow-400/60 text-yellow-300 hover:text-yellow-200 hover:bg-yellow-500/10 gap-2 font-bold">
                     <Star className="w-4 h-4" />
-                    Student Portal
+                    {language === "es" ? "Portal del estudiante" : "Student Portal"}
                   </Button>
                 </a>
                 <Link href="/apply">

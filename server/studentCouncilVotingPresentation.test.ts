@@ -99,8 +99,8 @@ describe("Student Council voting presentation", () => {
     for (const section of [desktop, mobile]) {
       expect(section).toContain('href={child.href} target="_blank" rel="noopener noreferrer"');
       expect(section).toMatch(/<span translate=\{[^\n]+child\.label === "Student Council Voting"[^\n]+className=\{[^\n]+child\.label === "Student Council Voting"[^\n]+notranslate/);
-      expect(section).toContain('language === "es" && "labelEs" in child ? child.labelEs : child.label');
-      expect(section).toContain('language === "es" && "descEs" in child ? child.descEs');
+      expect(section).toContain('navigationLabel(child, language)');
+      expect(section).toContain('navigationDescription(child, language)');
     }
     expect(desktop).toMatch(/<div translate=\{child\.label === "UNI Forex Course" \|\| child\.label === "Student Council Voting"[^\n]+notranslate/);
     expect(mobile).toMatch(/child\.label === "Student Council Voting" && \([\s\S]*?<p translate="no" className="notranslate/);
@@ -123,6 +123,6 @@ describe("Student Council voting presentation", () => {
     }
     expect(descriptions[0]).toContain("Tools & licenses");
     expect(descriptions[1]).toContain("Herramientas y licencias");
-    expect(nav).toMatch(/<div translate=\{child\.href === "\/student-dashboard" \|\| child\.href === "\/learning-software"[^\n]+notranslate[^\n]+"descEs" in child/);
+    expect(nav).toMatch(/<div translate=\{child\.href === "\/student-dashboard" \|\| child\.href === "\/learning-software"[^\n]+notranslate[^\n]+navigationDescription\(child, language\)/);
   });
 });

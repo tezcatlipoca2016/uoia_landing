@@ -1,18 +1,60 @@
 import NavBar from "@/components/NavBar";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { XCircle, ArrowLeft, CreditCard, MessageCircle } from "lucide-react";
 import { Link, useSearch } from "wouter";
 import { motion } from "framer-motion";
 
 export default function PaymentCancel() {
+  const { language } = useLanguage();
+  const isSpanish = language === "es";
   const params = new URLSearchParams(useSearch());
   const isMerchandise = params.get("type") === "merch";
-  const heading = isMerchandise ? "Checkout Cancelled" : "Payment Cancelled";
-  const intro = isMerchandise
-    ? "No payment was completed. Your selected LIOTA × UOIA merchandise remains available whenever you are ready."
-    : "No worries — your application is still saved and your spot is still available. You can complete your deposit whenever you are ready.";
+  const copy = isSpanish ? {
+    merchandiseHeading: "Compra cancelada",
+    applicationHeading: "Pago cancelado",
+    merchandiseIntro: "No se completó ningún pago. Los productos LIOTA × UOIA que seleccionaste siguen disponibles para cuando decidas continuar.",
+    applicationIntro: "No te preocupes: tu solicitud sigue guardada y tu lugar continúa disponible. Puedes completar el pago de tu depósito cuando decidas continuar.",
+    merchandiseCardTitle: "Tu carrito está listo para cuando decidas continuar",
+    applicationCardTitle: "Tu solicitud está a salvo",
+    merchandiseDetails: [
+      "No se realizó ningún cargo a tu tarjeta.",
+      "Puedes volver a la tienda y seleccionar los productos nuevamente en cualquier momento.",
+      "Contacta a la academia si tienes dudas sobre disponibilidad, tallas, entrega o recolección.",
+    ],
+    applicationDetails: [
+      "Los datos de tu solicitud se han guardado en nuestro sistema.",
+      "Nuestro equipo de admisiones revisará tu solicitud de todas formas.",
+      "Puedes regresar a pagar tu depósito en cualquier momento.",
+      "Contáctanos si necesitas ayuda con el pago o tienes alguna duda.",
+    ],
+    merchandiseRetry: "Volver a la tienda",
+    applicationRetry: "Intentar el pago de nuevo",
+  } : {
+    merchandiseHeading: "Checkout Cancelled",
+    applicationHeading: "Payment Cancelled",
+    merchandiseIntro: "No payment was completed. Your selected LIOTA × UOIA merchandise remains available whenever you are ready.",
+    applicationIntro: "No worries — your application is still saved and your spot is still available. You can complete your deposit whenever you are ready.",
+    merchandiseCardTitle: "Your Cart Is Ready When You Are",
+    applicationCardTitle: "Your Application is Safe",
+    merchandiseDetails: [
+      "No charge was made to your card.",
+      "You can return to the shop and select products again at any time.",
+      "Contact the academy if you have a question about availability, sizing, delivery, or pickup.",
+    ],
+    applicationDetails: [
+      "Your application details have been saved in our system.",
+      "Our admissions team will still review your application.",
+      "You can return to pay your deposit at any time.",
+      "Contact us if you need help with payment or have questions.",
+    ],
+    merchandiseRetry: "Return to Shop",
+    applicationRetry: "Try Payment Again",
+  };
+  const heading = isMerchandise ? copy.merchandiseHeading : copy.applicationHeading;
+  const intro = isMerchandise ? copy.merchandiseIntro : copy.applicationIntro;
   const returnPath = isMerchandise ? "/merch" : "/apply";
-  const retryLabel = isMerchandise ? "Return to Shop" : "Try Payment Again";
+  const retryLabel = isMerchandise ? copy.merchandiseRetry : copy.applicationRetry;
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-orange-50">
       <NavBar />
@@ -61,18 +103,9 @@ export default function PaymentCancel() {
             transition={{ delay: 0.6 }}
             className="bg-white border border-orange-100 rounded-2xl p-6 mb-8 shadow-lg text-left"
           >
-            <h2 className="text-lg font-bold text-gray-900 mb-4">{isMerchandise ? "Your Cart Is Ready When You Are" : "Your Application is Safe"}</h2>
+            <h2 className="text-lg font-bold text-gray-900 mb-4">{isMerchandise ? copy.merchandiseCardTitle : copy.applicationCardTitle}</h2>
             <div className="space-y-3">
-              {(isMerchandise ? [
-                "No charge was made to your card.",
-                "You can return to the shop and select products again at any time.",
-                "Contact the academy if you have a question about availability, sizing, delivery, or pickup.",
-              ] : [
-                "Your application details have been saved in our system.",
-                "Our admissions team will still review your application.",
-                "You can return to pay your deposit at any time.",
-                "Contact us if you need help with payment or have questions.",
-              ]).map((text, i) => (
+              {(isMerchandise ? copy.merchandiseDetails : copy.applicationDetails).map((text, i) => (
                 <div key={i} className="flex items-start gap-3">
                   <div className="w-2 h-2 rounded-full bg-teal-500 mt-2 flex-shrink-0" />
                   <p className="text-gray-600 text-sm">{text}</p>
@@ -97,13 +130,13 @@ export default function PaymentCancel() {
             <Link href="/contact">
               <Button variant="outline" className="gap-2 w-full sm:w-auto border-teal-300 text-teal-700 hover:bg-teal-50">
                 <MessageCircle className="w-4 h-4" />
-                Contact Admissions
+                {isSpanish ? "Contactar a admisiones" : "Contact Admissions"}
               </Button>
             </Link>
             <Link href="/">
               <Button variant="outline" className="gap-2 w-full sm:w-auto">
                 <ArrowLeft className="w-4 h-4" />
-                Return Home
+                {isSpanish ? "Volver al inicio" : "Return Home"}
               </Button>
             </Link>
           </motion.div>
@@ -114,7 +147,7 @@ export default function PaymentCancel() {
             transition={{ delay: 0.9 }}
             className="text-sm text-gray-400 mt-8"
           >
-            Need help? Email us at{" "}
+            {isSpanish ? "¿Necesitas ayuda? Escríbenos a" : "Need help? Email us at"}{" "}
             <a href="mailto:info@universaloneacademy.com" className="text-teal-600 hover:underline">
               info@universaloneacademy.com
             </a>

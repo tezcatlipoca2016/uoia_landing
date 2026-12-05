@@ -5,27 +5,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { readOptionalStorage, writeOptionalStorage } from "@/lib/optionalBrowserStorage";
 
 const STORAGE_KEY = "uoia_newsletter_dismissed";
 const DELAY_MS = 25000; // 25 seconds
 
 export default function NewsletterPopup() {
+  const { language } = useLanguage();
+  const isSpanish = language === "es";
   const [visible, setVisible] = useState(false);
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const subscribeMutation = trpc.newsletter.subscribe.useMutation({
     onSuccess: () => {
       setSubmitted(true);
-      localStorage.setItem(STORAGE_KEY, "subscribed");
+      writeOptionalStorage(STORAGE_KEY, "subscribed");
     },
     onError: (err: { message?: string }) => {
-      toast.error(err.message || "Something went wrong. Please try again.");
+      toast.error(err.message || (isSpanish ? "Ocurrió un error. Inténtalo de nuevo." : "Something went wrong. Please try again."));
     },
   });
 
   useEffect(() => {
     // Don't show if already dismissed or subscribed
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = readOptionalStorage(STORAGE_KEY);
     if (stored) return;
 
     const timer = setTimeout(() => {
@@ -37,7 +41,7 @@ export default function NewsletterPopup() {
 
   const handleDismiss = () => {
     setVisible(false);
-    localStorage.setItem(STORAGE_KEY, "dismissed");
+    writeOptionalStorage(STORAGE_KEY, "dismissed");
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -76,7 +80,7 @@ export default function NewsletterPopup() {
                 <button
                   onClick={handleDismiss}
                   className="absolute top-4 right-4 text-white/40 hover:text-white/80 transition-colors"
-                  aria-label="Close"
+                  aria-label={isSpanish ? "Cerrar" : "Close"}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -95,16 +99,17 @@ export default function NewsletterPopup() {
                       <div className="flex items-center justify-center gap-1.5 mb-2">
                         <Sparkles className="w-4 h-4 text-amber-400" />
                         <span className="text-amber-400 text-xs font-bold uppercase tracking-widest">
-                          Stay in the Loop
+                          {isSpanish ? "Mantente al día" : "Stay in the Loop"}
                         </span>
                         <Sparkles className="w-4 h-4 text-amber-400" />
                       </div>
                       <h2 className="text-white text-2xl font-black leading-tight mb-2">
-                        Join the UOIA Community
+                        {isSpanish ? "Únete a la comunidad UOIA" : "Join the UOIA Community"}
                       </h2>
                       <p className="text-white/60 text-sm leading-relaxed">
-                        Get updates on admissions, scholarships, STEAM events, and
-                        campus news delivered straight to your inbox.
+                        {isSpanish
+                          ? "Recibe información sobre admisiones, becas, eventos STEAM y noticias del campus directamente en tu correo."
+                          : "Get updates on admissions, scholarships, STEAM events, and campus news delivered straight to your inbox."}
                       </p>
                     </div>
 
@@ -114,7 +119,8 @@ export default function NewsletterPopup() {
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Enter your email address"
+                        placeholder={isSpanish ? "Ingresa tu correo electrónico" : "Enter your email address"}
+                        aria-label={isSpanish ? "Correo electrónico" : "Email address"}
                         required
                         className="bg-white/10 border-white/20 text-white placeholder:text-white/40 rounded-xl h-12 text-sm"
                       />
@@ -125,18 +131,18 @@ export default function NewsletterPopup() {
                       >
                         {subscribeMutation.isPending ? (
                           <span className="flex items-center gap-2">
-                            <span className="animate-spin">⏳</span> Subscribing...
+                            <span className="animate-spin">⏳</span> {isSpanish ? "Suscribiendo..." : "Subscribing..."}
                           </span>
                         ) : (
                           <span className="flex items-center gap-2">
-                            Subscribe Now <ArrowRight className="w-4 h-4" />
+                            {isSpanish ? "Suscríbete ahora" : "Subscribe Now"} <ArrowRight className="w-4 h-4" />
                           </span>
                         )}
                       </Button>
                     </form>
 
                     <p className="text-white/30 text-xs text-center mt-4">
-                      No spam, ever. Unsubscribe at any time.
+                      {isSpanish ? "Sin spam, nunca. Puedes cancelar tu suscripción en cualquier momento." : "No spam, ever. Unsubscribe at any time."}
                     </p>
                   </>
                 ) : (
@@ -148,17 +154,18 @@ export default function NewsletterPopup() {
                       </div>
                     </div>
                     <h2 className="text-white text-2xl font-black mb-2">
-                      You're In!
+                      {isSpanish ? "¡Ya estás en la comunidad!" : "You're In!"}
                     </h2>
                     <p className="text-white/60 text-sm leading-relaxed mb-6">
-                      Welcome to the UOIA community. Check your inbox for a
-                      confirmation and your first update soon.
+                      {isSpanish
+                        ? "Te damos la bienvenida a la comunidad UOIA. Revisa tu correo: pronto recibirás una confirmación y las primeras novedades."
+                        : "Welcome to the UOIA community. Check your inbox for a confirmation and your first update soon."}
                     </p>
                     <Button
                       onClick={() => setVisible(false)}
                       className="bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl px-8"
                     >
-                      Continue Exploring
+                      {isSpanish ? "Seguir explorando" : "Continue Exploring"}
                     </Button>
                   </div>
                 )}

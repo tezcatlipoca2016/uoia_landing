@@ -124,9 +124,9 @@ export function LicensePlans({ isSpanish }: { isSpanish: boolean }) {
             {option === "annual" ? (isSpanish ? "Anual · 12 meses" : "Annual · 12 months") : (isSpanish ? "Semestral · 5 meses" : "Semester · 5 months")}
           </button>)}
         </div>
-        <div>
+        <div className="min-w-0 w-full sm:w-auto">
           <label htmlFor="license-currency" className="mb-2 block text-sm font-bold">{isSpanish ? "Moneda del pago" : "Payment currency"}</label>
-          <select id="license-currency" value={currency} onChange={event => { setCurrency(event.target.value as Currency); setPrepared(null); }} className={`min-h-12 rounded-xl border border-emerald-900/20 bg-white px-4 py-2 text-base text-emerald-950 ${focus}`}>
+          <select id="license-currency" value={currency} onChange={event => { setCurrency(event.target.value as Currency); setPrepared(null); }} className={`w-full min-w-0 max-w-full min-h-12 rounded-xl border border-emerald-900/20 bg-white px-4 py-2 text-base text-emerald-950 ${focus}`}>
             <option value="mxn">MXN · {isSpanish ? "Pesos mexicanos" : "Mexican pesos"}</option><option value="usd">USD · {isSpanish ? "Dólares estadounidenses" : "US dollars"}</option>
           </select>
         </div>

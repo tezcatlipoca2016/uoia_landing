@@ -11,6 +11,7 @@ const domGuardSource = readFileSync(resolve(root, "client/src/components/Transla
 
 describe("signup translation safety", () => {
   it("does not mount the Google translation bridge on public enrollment or visit forms", () => {
+    expect(appSource).not.toContain("SiteTranslationBridge");
     expect(appSource).toContain('const isSignupRoute = location.startsWith("/apply") || location.startsWith("/admissions") || location.startsWith("/schedule-visit")');
     expect(appSource).toContain('!isPrivateRoute && !isCampaignRoute && !isSignupRoute');
   });
@@ -21,10 +22,12 @@ describe("signup translation safety", () => {
     expect(applySource).toContain('data-translation-safe-form="admissions"');
   });
 
-  it("keeps the language control native on signup routes and clears the translator cookie", () => {
-    expect(languageSource).toContain('const isSignupRoute = window.location.pathname.startsWith("/apply") || window.location.pathname.startsWith("/admissions") || window.location.pathname.startsWith("/schedule-visit")');
-    expect(languageSource).toContain('document.cookie = "googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax"');
+  it("keeps every language control native without reloads and expires only the retired translator preference", () => {
+    expect(languageSource).toContain('googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax');
+    expect(languageSource).toContain('setLanguageState(lang);');
     expect(languageSource).toContain('setLanguage(lang);');
+    expect(languageSource).not.toMatch(/location\.(?:reload|assign|replace)|googtrans=\/en\/|translate\.google/);
+    expect(languageSource.match(/document\.cookie\s*=/g)).toHaveLength(1);
   });
 
   it("safely ignores only a removeChild call after an external translator moved the node", () => {

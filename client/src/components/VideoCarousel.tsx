@@ -1,54 +1,76 @@
-import { useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface VideoItem {
   id: string;
   title: string;
+  titleEs: string;
   subtitle: string;
+  subtitleEs: string;
   tag: string;
+  tagEs: string;
   tagColor: string;
 }
 
+// These are editorial captions; the original recordings remain unchanged.
 const videos: VideoItem[] = [
   {
     id: "5lDWygBbjsc",
     title: "Student Voices",
+    titleEs: "Voces de nuestros estudiantes",
     subtitle: "Hear directly from our students about their UOIA experience",
+    subtitleEs: "Conoce la experiencia en UOIA de viva voz de nuestros estudiantes",
     tag: "Student Story",
+    tagEs: "Historia estudiantil",
     tagColor: "bg-teal-100 text-teal-700 border-teal-200",
   },
   {
     id: "hrv1l3ztU-w",
     title: "Life at UOIA",
+    titleEs: "La vida en UOIA",
     subtitle: "A day in the life — what makes our academy truly different",
+    subtitleEs: "Un día en nuestra academia — lo que realmente nos hace diferentes",
     tag: "Student Story",
+    tagEs: "Historia estudiantil",
     tagColor: "bg-purple-100 text-purple-700 border-purple-200",
   },
   {
     id: "2hT2TiZ3B-4",
     title: "Why UOIA?",
+    titleEs: "¿Por qué UOIA?",
     subtitle: "Students share what they love most about learning here",
+    subtitleEs: "Nuestros estudiantes comparten lo que más disfrutan de aprender aquí",
     tag: "Student Story",
+    tagEs: "Historia estudiantil",
     tagColor: "bg-orange-100 text-orange-700 border-orange-200",
   },
   {
     id: "80K9XKw1y0M",
     title: "From the Director",
+    titleEs: "Mensaje del director",
     subtitle: "Our vision for global education and what sets UOIA apart",
+    subtitleEs: "Nuestra visión de la educación global y lo que distingue a UOIA",
     tag: "Director",
+    tagEs: "Director",
     tagColor: "bg-emerald-100 text-emerald-700 border-emerald-200",
   },
   {
     id: "tHz2b2gUvhA",
     title: "Student Council Speaks",
+    titleEs: "El consejo estudiantil toma la palabra",
     subtitle: "Student council members share their honest take on the 2-hour Ed Tech block",
+    subtitleEs: "Integrantes del consejo estudiantil comparten su opinión sincera sobre el bloque de 2 horas de Ed Tech",
     tag: "Student Council",
+    tagEs: "Consejo estudiantil",
     tagColor: "bg-blue-100 text-blue-700 border-blue-200",
   },
 ];
 
 export default function VideoCarousel() {
+  const { language } = useLanguage();
+  const isSpanish = language === "es";
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState<number | null>(null);
 
@@ -93,16 +115,18 @@ export default function VideoCarousel() {
         >
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-100 border border-teal-200 text-teal-700 text-sm font-semibold mb-6">
             <Play className="w-4 h-4 fill-teal-600" />
-            Real Stories from Real Students
+            {isSpanish ? "Historias reales de nuestros estudiantes" : "Real Stories from Real Students"}
           </div>
           <h2 className="text-4xl lg:text-5xl font-black text-gray-900 mb-4">
-            Hear It From{" "}
+            {isSpanish ? "Escucha a " : "Hear It From "}
             <span className="bg-gradient-to-r from-teal-600 to-emerald-500 bg-clip-text text-transparent">
-              Our Community
+              {isSpanish ? "nuestra comunidad" : "Our Community"}
             </span>
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            No marketing scripts — just students and our director speaking from the heart about what makes UOIA special.
+            {isSpanish
+              ? "Sin guiones publicitarios — solo nuestros estudiantes y nuestro director hablando de corazón sobre lo que hace especial a UOIA."
+              : "No marketing scripts — just students and our director speaking from the heart about what makes UOIA special."}
           </p>
         </motion.div>
 
@@ -112,7 +136,7 @@ export default function VideoCarousel() {
           <button
             onClick={prev}
             className="flex-shrink-0 w-12 h-12 rounded-full bg-white shadow-lg border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-700 transition-all z-10"
-            aria-label="Previous video"
+            aria-label={isSpanish ? "Video anterior" : "Previous video"}
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
@@ -121,6 +145,9 @@ export default function VideoCarousel() {
           <div className="flex items-center gap-4 lg:gap-6 overflow-visible">
             {visible.map((vidIdx, pos) => {
               const video = videos[vidIdx];
+              const title = isSpanish ? video.titleEs : video.title;
+              const subtitle = isSpanish ? video.subtitleEs : video.subtitle;
+              const tag = isSpanish ? video.tagEs : video.tag;
               const isCenter = pos === 1;
               const isPlaying = playing === vidIdx;
 
@@ -155,7 +182,7 @@ export default function VideoCarousel() {
                     {isCenter && isPlaying ? (
                       <iframe
                         src={`https://www.youtube.com/embed/${video.id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
-                        title={video.title}
+                        title={title}
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
                         className="absolute inset-0 w-full h-full"
@@ -166,7 +193,7 @@ export default function VideoCarousel() {
                         {/* YouTube thumbnail */}
                         <img
                           src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}
-                          alt={video.title}
+                          alt={title}
                           className="absolute inset-0 w-full h-full object-cover"
                         />
                         {/* Dark overlay */}
@@ -177,7 +204,7 @@ export default function VideoCarousel() {
                           <button
                             onClick={() => setPlaying(vidIdx)}
                             className="absolute inset-0 flex items-center justify-center group"
-                            aria-label="Play video"
+                            aria-label={isSpanish ? "Reproducir video" : "Play video"}
                           >
                             <div className="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center shadow-2xl group-hover:scale-110 group-hover:bg-white transition-all duration-200">
                               <Play className="w-7 h-7 text-teal-600 fill-teal-600 ml-1" />
@@ -190,10 +217,10 @@ export default function VideoCarousel() {
                           <span
                             className={`inline-block text-xs font-bold px-2.5 py-1 rounded-full border mb-2 ${video.tagColor}`}
                           >
-                            {video.tag}
+                            {tag}
                           </span>
                           <p className="text-white font-bold text-sm leading-tight">
-                            {video.title}
+                            {title}
                           </p>
                         </div>
                       </>
@@ -208,7 +235,7 @@ export default function VideoCarousel() {
                       transition={{ delay: 0.2 }}
                       className="text-center text-sm text-gray-600 mt-3 px-2 leading-relaxed"
                     >
-                      {video.subtitle}
+                      {subtitle}
                     </motion.p>
                   )}
                 </motion.div>
@@ -220,7 +247,7 @@ export default function VideoCarousel() {
           <button
             onClick={next}
             className="flex-shrink-0 w-12 h-12 rounded-full bg-white shadow-lg border border-gray-200 flex items-center justify-center text-gray-700 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-700 transition-all z-10"
-            aria-label="Next video"
+            aria-label={isSpanish ? "Siguiente video" : "Next video"}
           >
             <ChevronRight className="w-6 h-6" />
           </button>
@@ -237,7 +264,7 @@ export default function VideoCarousel() {
                   ? "w-8 h-3 bg-teal-500"
                   : "w-3 h-3 bg-gray-300 hover:bg-teal-300"
               }`}
-              aria-label={`Go to video ${idx + 1}`}
+              aria-label={isSpanish ? `Ir al video ${idx + 1}` : `Go to video ${idx + 1}`}
             />
           ))}
         </div>
@@ -251,7 +278,7 @@ export default function VideoCarousel() {
             className="inline-flex items-center gap-2 text-sm font-semibold text-teal-600 hover:text-teal-700 underline-offset-4 hover:underline transition-colors"
           >
             <Play className="w-4 h-4 fill-teal-600" />
-            See all videos on our YouTube channel
+            {isSpanish ? "Ver todos los videos en nuestro canal de YouTube" : "See all videos on our YouTube channel"}
           </a>
         </div>
       </div>

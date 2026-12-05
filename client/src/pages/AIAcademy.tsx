@@ -265,27 +265,184 @@ const onlineFeatures = [
   { icon: Cpu, title: "AI Learning Tools", desc: "Personalized AI tutors adapt to each student's pace and learning style." },
 ];
 
+// Native, page-local catalog copy. The English catalogs retain the program facts
+// and visual metadata; only visitor-facing labels change with the shared language.
+const elementaryElectivesEs = [
+  { title: "Diseño gráfico", tag: "Artes + Tecnología" },
+  { title: "Producción de video", tag: "Medios" },
+  { title: "Fotografía", tag: "Artes" },
+  { title: "Música y banda", tag: "Artes" },
+  { title: "Ajedrez", tag: "Pensamiento crítico" },
+  { title: "Programación (Scratch)", tag: "Tecnología" },
+  { title: "Robótica", tag: "Ingeniería" },
+  { title: "Botánica y naturaleza", tag: "Ciencias" },
+  { title: "Oratoria", tag: "Liderazgo" },
+  { title: "Cocina y nutrición", tag: "Habilidades para la vida" },
+  { title: "Atención plena", tag: "Bienestar" },
+  { title: "Fundamentos de negocios", tag: "Emprendimiento" },
+] satisfies Pick<(typeof elementaryElectives)[number], "title" | "tag">[];
+
+const middleElectivesEs = [
+  {
+    title: "Diseño gráfico", tag: "Artes + Tecnología",
+    desc: "De Canva a Adobe Illustrator: diseño de logotipos, carteles, identidad de marca y gráficos para redes sociales. Crea un portafolio de diseño con trabajos reales.",
+    skills: ["Canva", "Illustrator", "Tipografía", "Identidad de marca"],
+  },
+  {
+    title: "Producción y edición de video", tag: "Medios + Tecnología",
+    desc: "Graba, escribe guiones y edita cortometrajes, YouTube Shorts y documentales escolares con DaVinci Resolve o CapCut.",
+    skills: ["Escritura de guiones", "Grabación", "DaVinci Resolve", "Narrativa"],
+  },
+  {
+    title: "Animación y gráficos en movimiento", tag: "Medios + Diseño",
+    desc: "Da vida a tus ideas mediante guiones gráficos, animación digital, secuencias de títulos y diseño en movimiento para proyectos estudiantiles reales.",
+    skills: ["Guion gráfico", "Animación", "Diseño en movimiento", "Narrativa visual"],
+  },
+  {
+    title: "Gestión de canales de YouTube", tag: "Medios + Emprendimiento",
+    desc: "Crea y administra un canal escolar real de YouTube: miniaturas, SEO, análisis de datos, guiones y presentación frente a cámara.",
+    skills: ["SEO", "Miniaturas", "Análisis de datos", "Presencia frente a cámara"],
+  },
+  {
+    title: "Estudio de podcast y blog", tag: "Medios + Escritura",
+    desc: "Escribe entradas de blog, graba episodios de podcast, aprende edición de audio y desarrolla tu marca personal en línea.",
+    skills: ["Edición de audio", "Escritura para blogs", "Marca personal", "Publicación"],
+  },
+  {
+    title: "Vibe Coding", tag: "Tecnología + Creatividad",
+    desc: "Crea aplicaciones y sitios web reales con herramientas de IA e instrucciones en lenguaje natural. Programa de forma intuitiva: describe lo que quieres y hazlo realidad.",
+    skills: ["Instrucciones para IA", "Creación de aplicaciones", "Herramientas sin código", "Creación de prototipos"],
+  },
+  {
+    title: "IA e ingeniería de instrucciones", tag: "Tecnología",
+    desc: "Aprende cómo funcionan las herramientas de IA, redacta instrucciones eficaces y crea proyectos sencillos con IA. Una habilidad clave para la próxima década.",
+    skills: ["Diseño de instrucciones", "ChatGPT", "Herramientas de IA", "Ética"],
+  },
+  {
+    title: "Código y programación", tag: "Tecnología",
+    desc: "Python, JavaScript y Scratch. El alumnado crea proyectos reales, desde sitios web hasta scripts, con apoyo de IA para la programación en pareja.",
+    skills: ["Python", "JavaScript", "Scratch", "Algoritmos"],
+  },
+  {
+    title: "Desarrollo de videojuegos", tag: "Tecnología + Artes",
+    desc: "Diseña y crea videojuegos con Unity y Godot. Incluye diseño de juegos, arte 2D/3D, física y narrativa.",
+    skills: ["Unity", "Godot", "Diseño de videojuegos", "Creación de niveles"],
+  },
+  {
+    title: "Música — aprende a tocar en una banda", tag: "Artes",
+    desc: "Aprende guitarra, teclado, batería o canto. El alumnado forma bandas reales, escribe canciones originales y se presenta en eventos escolares.",
+    skills: ["Guitarra", "Teclado", "Batería", "Composición de canciones"],
+  },
+  {
+    title: "Ajedrez y pensamiento estratégico", tag: "Pensamiento crítico",
+    desc: "Desde nivel principiante hasta nivel de torneo. El ajedrez desarrolla paciencia, reconocimiento de patrones y pensamiento estratégico profundo en todas las materias.",
+    skills: ["Aperturas", "Tácticas", "Finales", "Juego en torneos"],
+  },
+  {
+    title: "Oratoria y debate", tag: "Liderazgo",
+    desc: "Charlas al estilo TED, debates Oxford y Modelo de Naciones Unidas. Desarrolla confianza, pensamiento crítico y la capacidad de persuadir a cualquier audiencia.",
+    skills: ["Debate", "Charlas TED", "Modelo de Naciones Unidas", "Persuasión"],
+  },
+  {
+    title: "Negocios y educación financiera", tag: "Emprendimiento",
+    desc: "Crea un plan de negocios, administra un presupuesto, comprende las inversiones y presenta tus ideas. Simulaciones del mundo real con empresas virtuales.",
+    skills: ["Presupuestos", "Emprendimiento", "Inversiones", "Presentaciones de negocios"],
+  },
+] satisfies Pick<(typeof middleElectives)[number], "title" | "tag" | "desc" | "skills">[];
+
+const highSchoolElectivesEs = [
+  {
+    title: "Producción de video y cine", tag: "Medios + Tecnología",
+    desc: "Producción cinematográfica de nivel profesional: cinematografía, corrección de color, diseño sonoro y producción documental. Crea una muestra audiovisual para tus solicitudes universitarias.",
+    skills: ["Cinematografía", "Corrección de color", "Diseño sonoro", "Documental"],
+  },
+  {
+    title: "Canal de YouTube y economía de creadores", tag: "Medios + Emprendimiento",
+    desc: "Monetiza un canal real. Conoce la economía de creadores: patrocinios, membresías, productos y acuerdos con marcas.",
+    skills: ["Monetización", "Acuerdos con marcas", "Análisis de datos", "Crecimiento de audiencia"],
+  },
+  {
+    title: "Vibe Coding — avanzado", tag: "Tecnología + Creatividad",
+    desc: "Lanza productos reales con desarrollo asistido por IA. Crea aplicaciones full-stack, automatiza flujos de trabajo y llega a usuarios reales.",
+    skills: ["Desarrollo full-stack", "Herramientas de desarrollo con IA", "Lanzamiento de productos", "Automatización"],
+  },
+  {
+    title: "IA y aprendizaje automático", tag: "Tecnología",
+    desc: "Entrena modelos, trabaja con conjuntos de datos y crea herramientas con IA. Introducción a los conceptos de aprendizaje automático mediante proyectos reales en Python.",
+    skills: ["Python", "Fundamentos de aprendizaje automático", "Conjuntos de datos", "Entrenamiento de modelos"],
+  },
+  {
+    title: "Diseño gráfico e identidad de marca", tag: "Artes + Tecnología",
+    desc: "Identidad de marca profesional, diseño UI/UX y desarrollo de portafolio. El alumnado egresa con un portafolio de diseño con trabajos reales.",
+    skills: ["Adobe Suite", "UI/UX", "Identidad de marca", "Portafolio"],
+  },
+  {
+    title: "Impresión 3D y diseño de ingeniería", tag: "Ingeniería",
+    desc: "Diseña e imprime objetos reales en Tinkercad y Fusion 360. Puentes, prótesis, modelos arquitectónicos y prototipos funcionales.",
+    skills: ["Tinkercad", "Fusion 360", "Creación de prototipos", "Diseño de ingeniería"],
+  },
+  {
+    title: "Pilotaje de drones y fotografía aérea", tag: "Tecnología + Ingeniería",
+    desc: "Conceptos de FAA Part 107, física del vuelo y captura y edición de video aéreo. El curso desarrolla conocimientos fundamentales; los requisitos de certificación externa, la elegibilidad, los exámenes y los resultados son independientes y UOIA no los garantiza.",
+    skills: ["Física del vuelo", "Conceptos de la FAA", "Video aéreo", "Conceptos de certificación"],
+  },
+  {
+    title: "Robótica y Arduino", tag: "Ingeniería",
+    desc: "Construye y programa robots reales con microcontroladores Arduino. Sensores, motores, sistemas autónomos y preparación para competencias.",
+    skills: ["Arduino", "Sensores", "Sistemas autónomos", "Competencias"],
+  },
+  {
+    title: "Estudio de podcast y blog", tag: "Medios + Escritura",
+    desc: "Lanza un podcast o blog real. Producción de audio, estrategia de contenido, SEO y creación de una audiencia desde cero.",
+    skills: ["Producción de audio", "Estrategia de contenido", "SEO", "Creación de audiencia"],
+  },
+  {
+    title: "Oratoria y debate", tag: "Liderazgo",
+    desc: "Debate competitivo, Modelo de Naciones Unidas y presentaciones al estilo TEDx. Prepara al alumnado para entrevistas universitarias y funciones de liderazgo.",
+    skills: ["Debate competitivo", "Modelo de Naciones Unidas", "TEDx", "Liderazgo"],
+  },
+  {
+    title: "Negocios y emprendimiento", tag: "Emprendimiento",
+    desc: "Lanza un micronegocio real. Planes de negocios, presentaciones ante inversionistas, investigación de mercado y modelación financiera con simulaciones de dinero real.",
+    skills: ["Plan de negocios", "Presentación ante inversionistas", "Investigación de mercado", "Modelación financiera"],
+  },
+  {
+    title: "Estudios multilingües Polyglot", tag: "Idiomas",
+    desc: "Desarrolla tus habilidades en español, francés o mandarín con el currículo Polyglot Magic de LIOTA Institute. El progreso y los resultados de las evaluaciones varían según el nivel inicial, la asistencia, la práctica y la ruta del curso.",
+    skills: ["Español", "Francés", "Mandarín", "Evaluación del progreso"],
+  },
+] satisfies Pick<(typeof highSchoolElectives)[number], "title" | "tag" | "desc" | "skills">[];
+
 export default function AIAcademy() {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const isSpanish = language === "es";
+  const activeElementaryElectives = elementaryElectives.map((elective, idx) => ({
+    ...elective, ...(isSpanish ? elementaryElectivesEs[idx] : {}),
+  }));
+  const activeMiddleElectives = middleElectives.map((elective, idx) => ({
+    ...elective, ...(isSpanish ? middleElectivesEs[idx] : {}),
+  }));
+  const activeHighSchoolElectives = highSchoolElectives.map((elective, idx) => ({
+    ...elective, ...(isSpanish ? highSchoolElectivesEs[idx] : {}),
+  }));
   const nativeSchedule = isSpanish ? [
     ["Matemáticas", "Matemáticas adaptativas con IA: aritmética, álgebra, geometría y resolución de problemas."],
     ["Pausa de movimiento", "Estírate, respira y vuelve a enfocarte."],
-    ["Lectura y comprensión", "Lectura guiada y actividades de comprensión adaptadas al nivel del estudiante."],
+    ["Lectura y comprensión", "Lectura guiada por IA según tu nivel Lexile, con actividades para verificar la comprensión."],
     ["Pausa para hidratarse", "Agua, refrigerio y recarga."],
-    ["Mecanografía y teclado", "Práctica de mecanografía al tacto con ejercicios de precisión y velocidad."],
+    ["Mecanografía y teclado", "Dominio de la mecanografía al tacto: de 20 WPM a 60+ WPM con ejercicios de precisión."],
     ["Pausa mental", "Un minuto de atención plena o una actividad breve."],
-    ["Escritura y expresión", "Escritura creativa y académica con retroalimentación sobre estructura y estilo."],
+    ["Escritura y expresión", "Escritura creativa, ensayos y diarios: retroalimentación de IA sobre estructura y estilo."],
     ["Pausa de transición", "Prepárate para la siguiente sesión."],
-    ["Idiomas (Políglota)", "Español, inglés o un tercer idioma con el apoyo del currículo LIOTA."],
+    ["Idiomas (Políglota)", "Español, inglés o un tercer idioma con el currículo de LIOTA Institute."],
   ] : morningSchedule.map((session) => [session.subject, session.desc]);
   const activeOnlineFeatures = isSpanish ? [
     { icon: Wifi, title: "Clases virtuales en vivo", desc: "Sesiones en tiempo real con el mismo equipo docente, no videos pregrabados." },
-    { icon: Users, title: "Acompañamiento del equipo en línea", desc: "Coordinadores, tutores y consejeros disponibles durante la jornada." },
-    { icon: Globe, title: "Cohortes globales", desc: "Aprende con estudiantes de distintos lugares en salas de proyectos y optativas compartidas." },
-    { icon: Star, title: "Mismo currículo", desc: "Los bloques de enfoque y las optativas están disponibles también en línea." },
+    { icon: Users, title: "Acompañamiento del equipo en línea", desc: "Coordinadores, tutores y consejeros dedicados al programa en línea, disponibles diariamente." },
+    { icon: Globe, title: "Cohortes globales", desc: "Únete a estudiantes de 50+ países en salas de proyectos y optativas compartidas." },
+    { icon: Star, title: "Mismo currículo", desc: "Cada optativa y cada bloque Pomodoro están disponibles por completo en línea." },
     { icon: Clock, title: "Horarios flexibles", desc: "Coordinación consciente de zonas horarias para familias en distintas regiones." },
-    { icon: Cpu, title: "Herramientas de aprendizaje con IA", desc: "Apoyos de IA personalizados que se ajustan al ritmo y estilo de aprendizaje de cada estudiante." },
+    { icon: Cpu, title: "Herramientas de aprendizaje con IA", desc: "Tutores de IA personalizados que se ajustan al ritmo y estilo de aprendizaje de cada estudiante." },
   ] : onlineFeatures;
   const dailyBlocks = isSpanish ? [
     { time: "8:00 AM – 10:00 AM", title: "Bloque central con IA", color: "from-blue-500 to-indigo-600", icon: "🧠", items: ["Matemáticas (20 min)", "Lectura (20 min)", "Mecanografía (20 min)", "Escritura (20 min)", "Idiomas (20 min)", "3 pausas de 5 min"] },
@@ -349,7 +506,7 @@ export default function AIAcademy() {
                 { num: "6", label: isSpanish ? "Sesiones de enfoque / día" : "Focus Sessions / Day" },
                 { num: "9", label: isSpanish ? "Áreas optativas STEAM" : "STEAM Elective Areas" },
                 { num: "20 min", label: isSpanish ? "Bloques de enfoque" : "Focus Blocks" },
-                { num: "En línea", label: isSpanish ? "Ruta disponible" : "Pathway available" },
+                { num: isSpanish ? "En línea" : "Online", label: isSpanish ? "Ruta disponible" : "Pathway available" },
               ].map((s, i) => (
                 <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-4 text-center">
                   <div className="text-3xl font-black text-blue-300">{s.num}</div>
@@ -495,7 +652,7 @@ export default function AIAcademy() {
               </div>
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
-              {elementaryElectives.map((el, idx) => (
+              {activeElementaryElectives.map((el, idx) => (
                 <div
                   key={idx}
                   className="bg-white rounded-2xl shadow-md hover:shadow-lg transition-all p-4 text-center border border-gray-100 hover:border-gray-200 cursor-default"
@@ -529,7 +686,7 @@ export default function AIAcademy() {
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {middleElectives.map((elective, idx) => (
+              {activeMiddleElectives.map((elective, idx) => (
                 <div
                   key={idx}
                   className={`relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all border-2 ${
@@ -538,7 +695,7 @@ export default function AIAcademy() {
                 >
                   {elective.featured && (
                     <div className="absolute top-3 right-3 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-xs font-black px-3 py-1 rounded-full flex items-center gap-1">
-                      <Star className="w-3 h-3" /> NEW
+                      <Star className="w-3 h-3" /> {isSpanish ? "NUEVO" : "NEW"}
                     </div>
                   )}
                   <div className={`h-2 bg-gradient-to-r ${elective.color}`} />
@@ -581,7 +738,7 @@ export default function AIAcademy() {
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {highSchoolElectives.map((elective, idx) => (
+              {activeHighSchoolElectives.map((elective, idx) => (
                 <div
                   key={idx}
                   className={`relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all border-2 ${
@@ -590,7 +747,7 @@ export default function AIAcademy() {
                 >
                   {elective.featured && (
                     <div className="absolute top-3 right-3 bg-gradient-to-r from-violet-500 to-purple-600 text-white text-xs font-black px-3 py-1 rounded-full flex items-center gap-1">
-                      <Star className="w-3 h-3" /> NEW
+                      <Star className="w-3 h-3" /> {isSpanish ? "NUEVO" : "NEW"}
                     </div>
                   )}
                   <div className={`h-2 bg-gradient-to-r ${elective.color}`} />
@@ -678,7 +835,7 @@ export default function AIAcademy() {
             >
               <img
                 src="/manus-storage/uoia_chess_tournament_e0534a1c.jpg"
-                alt="UOIA students competing in chess tournament"
+                alt={isSpanish ? "Estudiantes de UOIA compitiendo en un torneo de ajedrez" : "UOIA students competing in chess tournament"}
                 className="w-full h-72 object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
@@ -695,13 +852,13 @@ export default function AIAcademy() {
             >
               <img
                 src="/manus-storage/uoia_botany_garden_def8d4d5.jpg"
-                alt="UOIA students working in the school botany garden"
+                alt={isSpanish ? "Estudiantes de UOIA trabajando en el jardín botánico escolar" : "UOIA students working in the school botany garden"}
                 className="w-full h-72 object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-5">
                 <p className="text-white font-bold text-base">{isSpanish ? "Botánica y ciencias ambientales" : "Botany & Environmental Science"}</p>
-                <p className="text-white/75 text-sm">{isSpanish ? "Principios de sostenibilidad en nuestro jardín escolar." : "Solarpunk principles in our school garden."}</p>
+                <p className="text-white/75 text-sm">{isSpanish ? "Principios Solarpunk en nuestro jardín escolar." : "Solarpunk principles in our school garden."}</p>
               </div>
             </motion.div>
 
@@ -712,7 +869,7 @@ export default function AIAcademy() {
             >
               <img
                 src="/manus-storage/uoia_guitar_music_351546ac.jpg"
-                alt="UOIA student playing guitar in music class"
+                alt={isSpanish ? "Estudiante de UOIA tocando la guitarra en clase de música" : "UOIA student playing guitar in music class"}
                 className="w-full h-72 object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
@@ -867,7 +1024,7 @@ export default function AIAcademy() {
                   {isSpanish ? <>Cada estudiante de Universal One gana <strong>Estrellas</strong>, nuestra moneda escolar de reconocimiento al esfuerzo, los logros y el buen carácter. Las Estrellas se registran en tiempo real mediante la plataforma <strong>Uni1 Stars Timeback</strong>, visible para estudiantes, familias y docentes.</> : <>Every student at Universal One earns <strong>Stars</strong> — our school-wide reward currency that recognizes effort, achievement, and great character. Stars are tracked in real time through the <strong>Uni1 Stars Timeback</strong> platform, visible to students, parents, and teachers at all times.</>}
                 </p>
                 <p className="text-gray-600 leading-relaxed mb-8">
-                  {isSpanish ? "Las familias tienen su propio portal para seguir el saldo de Estrellas, revisar la actividad y acompañar los mismos valores desde casa. El equipo docente reconoce sesiones de enfoque completadas, trabajo destacado, ayuda a compañeros y la práctica de los valores escolares." : "Parents have their own portal to monitor their child's star balance, view activity logs, and even add or remove stars from home — reinforcing the same values at school and at home. Teachers award stars for completing Pomodoro sessions, excellent work, helping classmates, and demonstrating the school's core values."}
+                  {isSpanish ? "Las familias tienen su propio portal para seguir el saldo de Estrellas de su estudiante, revisar los registros de actividad e incluso agregar o quitar Estrellas desde casa, reforzando los mismos valores en la escuela y en el hogar. El equipo docente otorga Estrellas por completar sesiones Pomodoro, realizar trabajos destacados, ayudar a compañeros y demostrar los valores fundamentales de la escuela." : "Parents have their own portal to monitor their child's star balance, view activity logs, and even add or remove stars from home — reinforcing the same values at school and at home. Teachers award stars for completing Pomodoro sessions, excellent work, helping classmates, and demonstrating the school's core values."}
                 </p>
                 <div className="flex flex-wrap gap-3 mb-8">
                   {[
@@ -903,14 +1060,14 @@ export default function AIAcademy() {
                   </h3>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     {[
-                      { action: "Complete Pomodoro Session", stars: "+10 ⭐" },
-                      { action: "Perfect Score on Assignment", stars: "+25 ⭐" },
-                      { action: "Help a Classmate", stars: "+15 ⭐" },
-                      { action: "On Time Every Day (Week)", stars: "+30 ⭐" },
-                      { action: "STEAM Project Completed", stars: "+50 ⭐" },
-                      { action: "Acts of Kindness", stars: "+20 ⭐" },
-                    ].map(r => (
-                      <div key={r.action} className="flex justify-between items-center bg-white rounded-lg px-3 py-2 border border-yellow-100">
+                      { action: isSpanish ? "Completar una sesión Pomodoro" : "Complete Pomodoro Session", stars: "+10 ⭐" },
+                      { action: isSpanish ? "Calificación perfecta en una tarea" : "Perfect Score on Assignment", stars: "+25 ⭐" },
+                      { action: isSpanish ? "Ayudar a un compañero" : "Help a Classmate", stars: "+15 ⭐" },
+                      { action: isSpanish ? "Puntualidad diaria (toda la semana)" : "On Time Every Day (Week)", stars: "+30 ⭐" },
+                      { action: isSpanish ? "Proyecto STEAM completado" : "STEAM Project Completed", stars: "+50 ⭐" },
+                      { action: isSpanish ? "Actos de amabilidad" : "Acts of Kindness", stars: "+20 ⭐" },
+                    ].map((r, idx) => (
+                      <div key={idx} className="flex justify-between items-center bg-white rounded-lg px-3 py-2 border border-yellow-100">
                         <span className="text-gray-700 text-xs font-medium">{r.action}</span>
                         <span className="text-yellow-600 font-black text-xs whitespace-nowrap ml-2">{r.stars}</span>
                       </div>
@@ -924,14 +1081,14 @@ export default function AIAcademy() {
                   </h3>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     {[
-                      { action: "Disruptive Behavior", stars: "-15 ⭐" },
-                      { action: "Disrespect", stars: "-20 ⭐" },
-                      { action: "Cheating on Work", stars: "-25 ⭐" },
-                      { action: "Bullying", stars: "-30 ⭐" },
-                      { action: "Phone Misuse", stars: "-10 ⭐" },
-                      { action: "Incomplete Work", stars: "-5 ⭐" },
-                    ].map(r => (
-                      <div key={r.action} className="flex justify-between items-center bg-white rounded-lg px-3 py-2 border border-red-100">
+                      { action: isSpanish ? "Conducta que interrumpe la clase" : "Disruptive Behavior", stars: "-15 ⭐" },
+                      { action: isSpanish ? "Faltas de respeto" : "Disrespect", stars: "-20 ⭐" },
+                      { action: isSpanish ? "Hacer trampa en los trabajos" : "Cheating on Work", stars: "-25 ⭐" },
+                      { action: isSpanish ? "Acoso escolar" : "Bullying", stars: "-30 ⭐" },
+                      { action: isSpanish ? "Uso indebido del teléfono" : "Phone Misuse", stars: "-10 ⭐" },
+                      { action: isSpanish ? "Trabajo incompleto" : "Incomplete Work", stars: "-5 ⭐" },
+                    ].map((r, idx) => (
+                      <div key={idx} className="flex justify-between items-center bg-white rounded-lg px-3 py-2 border border-red-100">
                         <span className="text-gray-700 text-xs font-medium">{r.action}</span>
                         <span className="text-red-500 font-black text-xs whitespace-nowrap ml-2">{r.stars}</span>
                       </div>
@@ -975,7 +1132,7 @@ export default function AIAcademy() {
               <h3 className="text-2xl font-black text-white">{isSpanish ? "¿Ya estás inscrito?" : "Already Enrolled?"}</h3>
             </div>
             <p className="text-white/70 text-base mb-6">
-              {isSpanish ? <>Accede a tus sesiones diarias de enfoque, sigue tus Estrellas, revisa tu progreso y conéctate con tus docentes dentro de la plataforma <strong className="text-yellow-300">Uni1 Stars Timeback</strong>.</> : <>Access your daily Pomodoro sessions, track your Stars, view your progress, and connect with your teachers — all inside the <strong className="text-yellow-300">Uni1 Stars Timeback</strong> platform. This is where the real learning happens every day.</>}
+              {isSpanish ? <>Accede a tus sesiones diarias Pomodoro, sigue tus Estrellas, revisa tu progreso y conéctate con tus docentes dentro de la plataforma <strong className="text-yellow-300">Uni1 Stars Timeback</strong>. Aquí es donde el aprendizaje real ocurre cada día.</> : <>Access your daily Pomodoro sessions, track your Stars, view your progress, and connect with your teachers — all inside the <strong className="text-yellow-300">Uni1 Stars Timeback</strong> platform. This is where the real learning happens every day.</>}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
               <a

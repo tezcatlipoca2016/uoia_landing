@@ -21,7 +21,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
-import { useState } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 24 },
@@ -164,7 +164,7 @@ const CONTENT: Record<Lang, {
 };
 
 export default function Careers() {
-  const [lang, setLang] = useState<Lang>("es");
+  const { language: lang, switchLanguage: setLang } = useLanguage();
   const c = CONTENT[lang];
 
   return (
@@ -184,14 +184,18 @@ export default function Careers() {
               <button
                 onClick={() => setLang("es")}
                 className={`px-5 py-2 text-sm font-bold transition-colors ${lang === "es" ? "bg-teal-600 text-white" : "bg-white/5 text-white/50 hover:bg-white/10"}`}
+                aria-pressed={lang === "es"}
+                lang="es"
               >
-                ES
+                Español
               </button>
               <button
                 onClick={() => setLang("en")}
                 className={`px-5 py-2 text-sm font-bold transition-colors ${lang === "en" ? "bg-teal-600 text-white" : "bg-white/5 text-white/50 hover:bg-white/10"}`}
+                aria-pressed={lang === "en"}
+                lang="en"
               >
-                EN
+                English
               </button>
             </div>
           </div>

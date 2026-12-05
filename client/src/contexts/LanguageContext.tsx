@@ -933,36 +933,39 @@ export const translations: Record<Language, Record<string, string>> = {
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() => {
-    const stored = localStorage.getItem("uoia_language");
-    if (stored === "es" || stored === "en") return stored;
-    return navigator.language.toLowerCase().startsWith("es") ? "es" : "en";
+    if (typeof window === "undefined") return "en";
+    try {
+      const stored = window.localStorage.getItem("uoia_language");
+      if (stored === "es" || stored === "en") return stored;
+    } catch { /* Privacy settings may block storage; the selector still works. */ }
+    return window.navigator.language?.toLowerCase().startsWith("es") ? "es" : "en";
   });
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dataset.language = language;
+    try { window.localStorage.setItem("uoia_language", language); } catch { /* Optional preference persistence. */ }
+  }, [language]);
+
+  useEffect(() => {
+    // Expire only the retired translator's preference. Never touch school,
+    // enrollment or staff-session cookies.
+    const domains = ["", window.location.hostname, `.${window.location.hostname}`];
+    if (window.location.hostname === "universaloneacademy.com" || window.location.hostname.endsWith(".universaloneacademy.com")) domains.push(".universaloneacademy.com");
+    for (const domain of domains) {
+      document.cookie = `googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${domain ? `; domain=${domain}` : ""}`;
+    }
+    document.body.classList.remove("uoia-language-switching");
+  }, []);
+
   const setLanguage = (lang: Language) => {
+    if (lang !== "en" && lang !== "es") return;
     setLanguageState(lang);
-    localStorage.setItem("uoia_language", lang);
-    document.documentElement.lang = lang;
-    document.documentElement.dataset.language = lang;
   };
 
   const switchLanguage = (lang: Language) => {
     if (lang === language) return;
-
-    const isSignupRoute = window.location.pathname.startsWith("/apply") || window.location.pathname.startsWith("/admissions") || window.location.pathname.startsWith("/schedule-visit");
-    if (isSignupRoute) {
-      // Google Translate mutates form text nodes and can conflict with React while
-      // families change fields. The admissions flow uses its native language state.
-      document.cookie = "googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
-      setLanguage(lang);
-      return;
-    }
-
-    localStorage.setItem("uoia_language", lang);
-    document.cookie = `googtrans=/en/${lang}; path=/; SameSite=Lax`;
-    document.documentElement.lang = lang;
-    document.documentElement.dataset.language = lang;
-    document.body.classList.add("uoia-language-switching");
-    window.setTimeout(() => window.location.reload(), 220);
+    setLanguage(lang);
   };
 
   const t = (key: string): string => {

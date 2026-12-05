@@ -2,6 +2,7 @@ import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { TRPCClientError } from "@trpc/client";
 import { useCallback, useEffect, useMemo } from "react";
+import { writeOptionalStorage } from "@/lib/optionalBrowserStorage";
 
 type UseAuthOptions = {
   redirectOnUnauthenticated?: boolean;
@@ -42,7 +43,7 @@ export function useAuth(options?: UseAuthOptions) {
   }, [logoutMutation, utils]);
 
   const state = useMemo(() => {
-    localStorage.setItem(
+    writeOptionalStorage(
       "manus-runtime-user-info",
       JSON.stringify(meQuery.data)
     );

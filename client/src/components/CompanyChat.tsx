@@ -7,20 +7,24 @@ import type { ChatLanguage } from "@shared/chatLanguage";
 import { buildTourBookingUrl, isValidTourEmail } from "@shared/chatTour";
 import { Bot, Calendar, ChevronDown, Languages, Mail, MessageCircle, Minus, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { readOptionalStorage, writeOptionalStorage } from "@/lib/optionalBrowserStorage";
 
 const CHAT_COPY = {
   en: {
     quickReplies: ["Tell me about the AI Academy.", "How do I apply?", "Tell me about the ESL & STEAM International Program.", "How do I schedule a campus tour?", "Tell me about the LIOTA Polyglot Program."],
     newProgram: "New: ESL & STEAM International Program", welcome: "Explore five months of coach training in Mérida and an eligibility-gated U.S. residency.", askProgram: "Ask about the program →", apply: "Apply Now", title: "Ask UOIA Guide", subtitle: "Programs, visits, admissions & LIOTA", privacy: "General public information only. Please do not share private documents, passwords, payment details, or application records.", placeholder: "Ask about UOIA...", empty: "How can UOIA help you today?", typing: "UOIA Guide is typing", ready: "Ready to request a visit?", emailHelp: "Optionally enter your email to unlock the visit date and time picker. These details only prefill the booking form.", email: "Email for visit booking", date: "Preferred visit date", time: "Preferred visit time", continue: "Continue to Visit Booking", records: "The guide cannot access private student or staff records.", show: "Show UOIA Guide", hide: "Minimize and hide UOIA Guide", open: "Open UOIA Guide chat", minimize: "Minimize", ask: "Ask UOIA",
+    dismissAnnouncement: "Dismiss program announcement", switchLanguage: "Switch to Spanish",
   },
   es: {
     quickReplies: ["Cuéntame sobre la Academia de IA.", "¿Cómo solicito admisión?", "Cuéntame sobre el Programa Internacional de ESL y STEAM.", "¿Cómo programo un recorrido por el campus?", "Cuéntame sobre el Programa Políglota de LIOTA."],
-    newProgram: "Nuevo: Programa Internacional de ESL y STEAM", welcome: "Conoce cinco meses de formación para coaches en Mérida y una residencia supervisada en EE. UU., sujeta a elegibilidad.", askProgram: "Conoce el programa →", apply: "Solicitar admisión", title: "Guía UOIA", subtitle: "Programas, visitas, admisiones y LIOTA", privacy: "Solo información pública general. No compartas documentos privados, contraseñas, datos de pago ni expedientes de solicitud.", placeholder: "Pregunta sobre UOIA...", empty: "¿Cómo puede ayudarte UOIA hoy?", typing: "La Guía UOIA está escribiendo", ready: "¿Listo para solicitar una visita?", emailHelp: "Opcionalmente escribe tu correo para desbloquear el selector de fecha y hora. Estos datos solo completan el formulario de visita.", email: "Correo para la reserva", date: "Fecha de visita preferida", time: "Hora de visita preferida", continue: "Continuar a la reserva", records: "La guía no puede acceder a expedientes privados de estudiantes ni del personal.", show: "Mostrar Guía UOIA", hide: "Minimizar y ocultar Guía UOIA", open: "Abrir chat de Guía UOIA", minimize: "Minimizar", ask: "Pregunta a UOIA",
+    newProgram: "Nuevo: Programa Internacional de ESL y STEAM", welcome: "Conoce cinco meses de formación para entrenadores en Mérida y una residencia supervisada en EE. UU., sujeta a elegibilidad.", askProgram: "Conoce el programa →", apply: "Solicitar admisión", title: "Guía UOIA", subtitle: "Programas, visitas, admisiones y LIOTA", privacy: "Solo información pública general. No compartas documentos privados, contraseñas, datos de pago ni expedientes de solicitud.", placeholder: "Pregunta sobre UOIA...", empty: "¿Cómo puede ayudarte UOIA hoy?", typing: "La Guía UOIA está escribiendo", ready: "¿Listo para solicitar una visita?", emailHelp: "Si lo deseas, ingresa tu correo electrónico para habilitar el selector de fecha y hora de la visita. Estos datos solo se usan para prellenar el formulario de reserva.", email: "Correo electrónico para reservar la visita", date: "Fecha preferida de visita", time: "Hora preferida de visita", continue: "Continuar a la reserva de visita", records: "La guía no puede acceder a expedientes privados de estudiantes ni del personal.", show: "Mostrar Guía UOIA", hide: "Minimizar y ocultar Guía UOIA", open: "Abrir chat de Guía UOIA", minimize: "Minimizar", ask: "Pregunta a UOIA",
+    dismissAnnouncement: "Cerrar anuncio del programa", switchLanguage: "Cambiar a inglés",
   },
 } as const;
 
 export default function CompanyChat() {
   const { language, switchLanguage } = useLanguage();
+  const isSpanish = language === "es";
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [tourEmail, setTourEmail] = useState("");
@@ -31,12 +35,12 @@ export default function CompanyChat() {
   const chatLanguage = language as ChatLanguage;
 
   useEffect(() => {
-    const dismissed = window.localStorage.getItem(`uoia-guide-esl-welcome-dismissed-${chatLanguage}`);
+    const dismissed = readOptionalStorage(`uoia-guide-esl-welcome-dismissed-${chatLanguage}`);
     setShowWelcome(!dismissed);
   }, [chatLanguage]);
 
   const dismissWelcome = () => {
-    window.localStorage.setItem(`uoia-guide-esl-welcome-dismissed-${chatLanguage}`, "true");
+    writeOptionalStorage(`uoia-guide-esl-welcome-dismissed-${chatLanguage}`, "true");
     setShowWelcome(false);
   };
   const chat = trpc.companyChat.ask.useMutation({
@@ -62,7 +66,7 @@ export default function CompanyChat() {
     const nextLanguage: ChatLanguage = chatLanguage === "en" ? "es" : "en";
     switchLanguage(nextLanguage);
   };
-  const copy = CHAT_COPY[chatLanguage];
+  const copy = isSpanish ? CHAT_COPY.es : CHAT_COPY.en;
 
   if (isWidgetHidden) {
     return (
@@ -79,7 +83,7 @@ export default function CompanyChat() {
           <div className="flex items-start gap-3">
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-[#c1121f] text-white"><Sparkles className="h-4 w-4" /></div>
             <div className="min-w-0 flex-1"><p className="text-sm font-black text-slate-900">{copy.newProgram}</p><p className="mt-1 text-xs leading-relaxed text-slate-600">{copy.welcome}</p></div>
-            <button onClick={dismissWelcome} className="text-slate-400 transition hover:text-slate-700" aria-label={chatLanguage === "es" ? "Cerrar anuncio del programa" : "Dismiss program announcement"}><X className="h-4 w-4" /></button>
+            <button onClick={dismissWelcome} className="text-slate-400 transition hover:text-slate-700" aria-label={copy.dismissAnnouncement}><X className="h-4 w-4" /></button>
           </div>
           <div className="mt-3 flex items-center gap-3"><button onClick={() => { dismissWelcome(); setIsOpen(true); sendMessage(copy.quickReplies[1]); }} className="text-xs font-bold text-teal-700 hover:text-teal-900">{copy.askProgram}</button><a href="/apply" className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-black text-white transition hover:bg-teal-800">{copy.apply}</a></div>
         </aside>
@@ -88,7 +92,7 @@ export default function CompanyChat() {
         <section className="w-[calc(100vw-2.5rem)] max-w-[25rem] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/25">
           <header className="flex items-start justify-between gap-3 bg-gradient-to-r from-[#083344] via-teal-700 to-[#c1121f] px-5 py-4 text-white">
             <div className="flex gap-3"><div className="grid h-10 w-10 place-items-center rounded-2xl bg-white/15"><Bot className="h-5 w-5" /></div><div><h2 className="font-black leading-tight">{copy.title}</h2><p className="mt-0.5 text-xs text-white/75">{copy.subtitle}</p></div></div>
-            <div className="flex items-center gap-1"><Button aria-label={chatLanguage === "en" ? "Cambiar a español" : "Switch to English"} title={chatLanguage === "en" ? "Español" : "English"} variant="ghost" size="sm" onClick={toggleLanguage} className="h-8 px-2 text-xs font-black text-white hover:bg-white/15 hover:text-white"><Languages className="mr-1 h-3.5 w-3.5" />{chatLanguage === "en" ? "ES" : "EN"}</Button><Button aria-label={copy.hide} title={copy.minimize} variant="ghost" size="icon" onClick={hideWidget} className="h-8 w-8 text-white hover:bg-white/15 hover:text-white"><Minus className="h-4 w-4" /></Button></div>
+            <div className="flex items-center gap-1"><Button aria-label={copy.switchLanguage} title={isSpanish ? "English" : "Español"} variant="ghost" size="sm" onClick={toggleLanguage} className="h-8 px-2 text-xs font-black text-white hover:bg-white/15 hover:text-white"><Languages className="mr-1 h-3.5 w-3.5" />{isSpanish ? "EN" : "ES"}</Button><Button aria-label={copy.hide} title={copy.minimize} variant="ghost" size="icon" onClick={hideWidget} className="h-8 w-8 text-white hover:bg-white/15 hover:text-white"><Minus className="h-4 w-4" /></Button></div>
           </header>
           <div className="px-4 pt-3 text-xs leading-relaxed text-slate-500">{copy.privacy}</div>
           <AIChatBox messages={messages} onSendMessage={sendMessage} isLoading={chat.isPending} height={wantsTour ? "19rem" : "31rem"} className="border-0 shadow-none" placeholder={copy.placeholder} emptyStateMessage={copy.empty} suggestedPrompts={[...copy.quickReplies]} typingLabel={copy.typing} />

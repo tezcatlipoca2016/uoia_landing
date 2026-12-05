@@ -24,8 +24,9 @@ const staggerContainer = {
 
 export default function Athletics() {
   const { language } = useLanguage();
+  const isSpanish = language === "es";
   return (
-    <div className="w-full overflow-hidden">
+    <div className="w-full overflow-hidden" lang={language}>
       <NavBar />
       {/* Hero Section */}
       <section className="relative pt-36 pb-24 lg:pt-48 lg:pb-40 bg-gradient-to-br from-orange-50 via-white to-red-50 overflow-hidden">
@@ -40,21 +41,21 @@ export default function Athletics() {
           >
             <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-100 to-red-100 text-orange-700 rounded-full text-sm font-semibold mb-6 border border-orange-200 shadow-sm">
               <span className="text-lg">⚡</span>
-              <span>The Ultimate Gap Year for Athletes</span>
+              <span>{isSpanish ? "Desarrollo integral para deportistas" : "Comprehensive Development for Athletes"}</span>
             </motion.div>
 
             <motion.h1 variants={fadeInUp} className="text-5xl lg:text-7xl font-black mb-6 leading-tight tracking-tight">
-              TRAIN. <br />
-              <span className="text-orange-600">COMPETE.</span> <br />
-              <span className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">TRANSFORM.</span>
+              {isSpanish ? "ENTRENA." : "TRAIN."} <br />
+              <span className="text-orange-600">{isSpanish ? "COMPITE." : "COMPETE."}</span> <br />
+              <span className="bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">{isSpanish ? "TRANSFÓRMATE." : "TRANSFORM."}</span>
             </motion.h1>
 
             <motion.p variants={fadeInUp} className="text-xl lg:text-2xl text-gray-700 mb-8 font-medium">
-              Don't just take a year off. Take a year to level up.
+              {isSpanish ? "Lleva tu desarrollo deportivo al siguiente nivel." : "Take your athletic development to the next level."}
             </motion.p>
 
             <motion.p variants={fadeInUp} className="text-lg text-gray-600 mb-8 leading-relaxed">
-              A structured gap year program for dedicated student-athletes ready to elevate their game on a global stage.
+              {isSpanish ? "Un programa estructurado de desarrollo deportivo para estudiantes deportistas comprometidos, listos para mejorar su desempeño en el ámbito internacional." : "A structured athletic development program for dedicated student-athletes ready to elevate their game on a global stage."}
             </motion.p>
 
             <motion.div variants={fadeInUp}>
@@ -64,7 +65,7 @@ export default function Athletics() {
                 className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-lg hover:shadow-2xl transition-all font-semibold text-base"
               >
                 <a href="https://universaloneacademy.com/registration-2026" target="_blank" rel="noopener noreferrer">
-                  Start Your Journey <ArrowRight className="w-5 h-5 ml-2" />
+                  {isSpanish ? "Comienza tu camino" : "Start Your Journey"} <ArrowRight className="w-5 h-5 ml-2" />
                 </a>
               </Button>
             </motion.div>
@@ -87,7 +88,7 @@ export default function Athletics() {
             viewport={{ once: true }}
           >
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              How the <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Program Works</span>
+              {isSpanish ? "Cómo funciona el " : "How the "}<span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">{isSpanish ? "programa" : "Program Works"}</span>
             </h2>
           </motion.div>
 
@@ -101,29 +102,29 @@ export default function Athletics() {
             {[
               {
                 icon: Zap,
-                title: "DO THIS",
+                title: isSpanish ? "QUÉ HARÁS" : "DO THIS",
                 items: [
-                  "Commit to professional daily training",
-                  "Compete in international club matches",
-                  "Engage in cultural immersion"
+                  isSpanish ? "Comprométete con el entrenamiento profesional diario" : "Commit to professional daily training",
+                  isSpanish ? "Compite en partidos internacionales entre clubes" : "Compete in international club matches",
+                  isSpanish ? "Participa en experiencias de inmersión cultural" : "Engage in cultural immersion"
                 ]
               },
               {
                 icon: Clock,
-                title: "IN THIS TIME",
+                title: isSpanish ? "EN ESTE TIEMPO" : "IN THIS TIME",
                 items: [
-                  "6 MONTHS - Mexico & USA",
-                  "3 MONTHS - Denver",
-                  "Structured progression"
+                  isSpanish ? "6 MESES - México y Estados Unidos" : "6 MONTHS - Mexico & USA",
+                  isSpanish ? "3 MESES - Denver" : "3 MONTHS - Denver",
+                  isSpanish ? "Progreso estructurado" : "Structured progression"
                 ]
               },
               {
                 icon: Users,
-                title: "WITH THIS SUPPORT",
+                title: isSpanish ? "CON ESTE APOYO" : "WITH THIS SUPPORT",
                 items: [
-                  "Premium housing included",
-                  "Academic & college placement support",
-                  "24/7 on-site mentorship"
+                  isSpanish ? "Alojamiento de primera incluido" : "Premium housing included",
+                  isSpanish ? "Apoyo académico y orientación para el ingreso a la universidad" : "Academic & college placement support",
+                  isSpanish ? "Acompañamiento presencial 24/7" : "24/7 on-site mentorship"
                 ]
               }
             ].map((section, idx) => (
@@ -164,9 +165,9 @@ export default function Athletics() {
             viewport={{ once: true }}
           >
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              Global <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Training Hubs</span>
+              {isSpanish ? "Centros de " : "Global "}<span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">{isSpanish ? "entrenamiento internacional" : "Training Hubs"}</span>
             </h2>
-            <p className="text-xl text-gray-600 font-medium">Choose your base. Own your future.</p>
+            <p className="text-xl text-gray-600 font-medium">{isSpanish ? "Elige tu sede. Toma las riendas de tu futuro." : "Choose your base. Own your future."}</p>
           </motion.div>
 
           <motion.div 
@@ -178,18 +179,18 @@ export default function Athletics() {
           >
             {[
               {
-                city: "DENVER, USA",
-                description: "High-altitude performance training.",
+                city: isSpanish ? "DENVER, ESTADOS UNIDOS" : "DENVER, USA",
+                description: isSpanish ? "Entrenamiento de alto rendimiento en altitud." : "High-altitude performance training.",
                 emoji: "⛰️"
               },
               {
-                city: "VIENNA, AUSTRIA",
-                description: "European tactical immersion.",
+                city: isSpanish ? "VIENA, AUSTRIA" : "VIENNA, AUSTRIA",
+                description: isSpanish ? "Inmersión en la táctica europea." : "European tactical immersion.",
                 emoji: "🏰"
               },
               {
-                city: "MÉRIDA, MEXICO",
-                description: "Technical mastery & Latin flair.",
+                city: isSpanish ? "MÉRIDA, MÉXICO" : "MÉRIDA, MEXICO",
+                description: isSpanish ? "Dominio técnico y estilo latinoamericano." : "Technical mastery & Latin flair.",
                 emoji: "🌴"
               }
             ].map((hub, idx) => (
@@ -223,7 +224,7 @@ export default function Athletics() {
           viewport={{ once: true }}
         >
           <h2 className="text-4xl lg:text-5xl font-black mb-8 text-white">
-            If You Put In The Work, We Guarantee The Transformation:
+            {isSpanish ? "Si te esfuerzas, garantizamos tu transformación:" : "If You Put In The Work, We Guarantee The Transformation:"}
           </h2>
 
           <motion.div 
@@ -234,8 +235,8 @@ export default function Athletics() {
             viewport={{ once: true }}
           >
             {[
-              { icon: Globe, text: "Global Match Experience" },
-              { icon: Award, text: "College Recruitment Support" }
+              { icon: Globe, text: isSpanish ? "Experiencia en partidos internacionales" : "Global Match Experience" },
+              { icon: Award, text: isSpanish ? "Apoyo para el reclutamiento deportivo universitario" : "College Recruitment Support" }
             ].map((item, idx) => (
               <motion.div 
                 key={idx}
@@ -250,11 +251,11 @@ export default function Athletics() {
           </motion.div>
 
           <motion.p variants={fadeInUp} className="text-white/90 text-xl font-semibold mt-12 italic">
-            "No fluff. No tourism. Just elite development."
+            {isSpanish ? '"Sin promesas vacías. Sin turismo. Solo desarrollo de élite."' : '"No fluff. No tourism. Just elite development."'}
           </motion.p>
 
           <motion.blockquote variants={fadeInUp} className="text-white text-2xl lg:text-3xl font-black mt-8 italic">
-            "THIS ISN'T A VACATION. IT'S A CAREER LAUNCHPAD."
+            {isSpanish ? '"NO SON VACACIONES. ES EL IMPULSO PARA TU CARRERA."' : '"THIS ISN\'T A VACATION. IT\'S A CAREER LAUNCHPAD."'}
           </motion.blockquote>
         </motion.div>
       </section>
@@ -270,7 +271,7 @@ export default function Athletics() {
             viewport={{ once: true }}
           >
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              Who Is This <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">For?</span>
+              {isSpanish ? "¿Para quién es " : "Who Is This "}<span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">{isSpanish ? "este programa?" : "For?"}</span>
             </h2>
           </motion.div>
 
@@ -282,10 +283,10 @@ export default function Athletics() {
             viewport={{ once: true }}
           >
             {[
-              "High school graduates seeking college placement",
-              "Athletes wanting European/Latin American exposure",
-              "Students needing time to mature before university",
-              "Players recovering from injury needing a bridge year"
+              isSpanish ? "Egresados de preparatoria que buscan ingresar a la universidad" : "High school graduates seeking college placement",
+              isSpanish ? "Deportistas que buscan experiencia en Europa o Latinoamérica" : "Athletes wanting European/Latin American exposure",
+              isSpanish ? "Estudiantes que necesitan tiempo para madurar antes de la universidad" : "Students needing time to mature before university",
+              isSpanish ? "Jugadores en recuperación de una lesión que necesitan un año de transición" : "Players recovering from injury needing a bridge year"
             ].map((item, idx) => (
               <motion.div 
                 key={idx}
@@ -306,14 +307,14 @@ export default function Athletics() {
             whileInView="animate"
             viewport={{ once: true }}
           >
-            <p className="text-gray-600 text-lg mb-6 font-medium">Limited spots available for the upcoming season.</p>
+            <p className="text-gray-600 text-lg mb-6 font-medium">{isSpanish ? "Cupo limitado para la próxima temporada." : "Limited spots available for the upcoming season."}</p>
             <Button
               asChild
               size="lg"
               className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-lg hover:shadow-2xl transition-all font-semibold text-base"
             >
               <a href="https://universaloneacademy.com/registration-2026" target="_blank" rel="noopener noreferrer">
-                Earn Your Spot. Own Your Future. <ArrowRight className="w-5 h-5 ml-2" />
+                {isSpanish ? "Gana tu lugar. Toma las riendas de tu futuro." : "Earn Your Spot. Own Your Future."} <ArrowRight className="w-5 h-5 ml-2" />
               </a>
             </Button>
           </motion.div>
@@ -330,13 +331,13 @@ export default function Athletics() {
             viewport={{ once: true }}
           >
             <h2 className="text-4xl lg:text-5xl font-black mb-4">
-              Campus Life{" "}
+              {isSpanish ? "Vida en el campus" : "Campus Life"}{" "}
               <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-                in Action
+                {isSpanish ? "en acción" : "in Action"}
               </span>
             </h2>
             <p className="text-xl text-gray-600 font-medium max-w-2xl mx-auto">
-              Real students. Real achievements. Real moments from our Conkal campus.
+              {isSpanish ? "Estudiantes reales. Logros reales. Momentos reales de nuestro campus en Conkal." : "Real students. Real achievements. Real moments from our Conkal campus."}
             </p>
           </motion.div>
 
@@ -354,13 +355,13 @@ export default function Athletics() {
             >
               <img
                 src="/manus-storage/uoia_medal_girl_0bc5e00c.jpg"
-                alt="UOIA student proudly displaying her competition medals"
+                alt={isSpanish ? "Estudiante de UOIA mostrando con orgullo sus medallas de competencia" : "UOIA student proudly displaying her competition medals"}
                 className="w-full h-80 object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6">
-                <p className="text-white font-bold text-lg">Award-Winning Athletes</p>
-                <p className="text-white/80 text-sm">Our students compete — and win — at every level.</p>
+                <p className="text-white font-bold text-lg">{isSpanish ? "Deportistas premiados" : "Award-Winning Athletes"}</p>
+                <p className="text-white/80 text-sm">{isSpanish ? "Nuestros estudiantes compiten — y ganan — en todos los niveles." : "Our students compete — and win — at every level."}</p>
               </div>
             </motion.div>
 
@@ -371,13 +372,13 @@ export default function Athletics() {
             >
               <img
                 src="/manus-storage/uoia_taekwondo_0fd1bdec.jpg"
-                alt="UOIA students in taekwondo group training session"
+                alt={isSpanish ? "Estudiantes de UOIA en una sesión grupal de entrenamiento de taekwondo" : "UOIA students in taekwondo group training session"}
                 className="w-full h-80 object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6">
-                <p className="text-white font-bold text-lg">Martial Arts &amp; Discipline</p>
-                <p className="text-white/80 text-sm">Taekwondo builds focus, respect, and physical excellence.</p>
+                <p className="text-white font-bold text-lg">{isSpanish ? "Artes marciales y disciplina" : "Martial Arts & Discipline"}</p>
+                <p className="text-white/80 text-sm">{isSpanish ? "El taekwondo desarrolla concentración, respeto y excelencia física." : "Taekwondo builds focus, respect, and physical excellence."}</p>
               </div>
             </motion.div>
           </motion.div>

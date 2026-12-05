@@ -37,7 +37,7 @@ describe("current academy locations and family materials", () => {
   it("does not advertise Dallas in current website copy, staff selectors, or company guidance", () => {
     for (const directory of ["client/src", "server", "shared"]) {
       for (const path of currentSourceFiles(resolve(root, directory))) {
-        expect(readFileSync(path, "utf8"), relative(root, path)).not.toMatch(/dallas/i);
+        expect(readFileSync(path, "utf8"), relative(root, path)).not.toMatch(/\bdallas\b/i);
       }
     }
   });

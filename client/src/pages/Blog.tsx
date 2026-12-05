@@ -1,5 +1,6 @@
 import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
@@ -20,7 +21,26 @@ const CATEGORY_COLORS: Record<string, string> = {
   steam: "bg-red-100 text-red-700 border-red-200",
 };
 
+// Translate only known UI categories; custom CMS categories remain verbatim.
+const SPANISH_CATEGORY_LABELS: Record<string, string> = {
+  news: "Noticias",
+  announcements: "Anuncios",
+  athletics: "Deportes",
+  academics: "Vida académica",
+  events: "Eventos",
+  alumni: "Egresados",
+  solarpunk: "Solarpunk",
+  polyglot: "Políglota",
+  steam: "STEAM",
+};
+
 export default function Blog() {
+  const { language } = useLanguage();
+  const isSpanish = language === "es";
+  const categoryLabel = (category: string | null | undefined) =>
+    category && isSpanish
+      ? SPANISH_CATEGORY_LABELS[category] ?? category
+      : category;
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const { data: posts, isLoading, error } = trpc.cms.publicBlog.listPublished.useQuery();
 
@@ -50,7 +70,7 @@ export default function Blog() {
             className="inline-flex items-center gap-2 bg-teal-500/20 border border-teal-400/30 rounded-full px-4 py-1.5 mb-6"
           >
             <Newspaper className="w-4 h-4 text-teal-300" />
-            <span className="text-teal-200 text-sm font-medium">UOIA News & Updates</span>
+            <span className="text-teal-200 text-sm font-medium">{isSpanish ? "Noticias y novedades de UOIA" : "UOIA News & Updates"}</span>
           </motion.div>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -58,7 +78,7 @@ export default function Blog() {
             transition={{ delay: 0.1 }}
             className="text-4xl md:text-5xl font-black text-white mb-4"
           >
-            Academy Blog
+            {isSpanish ? "Blog de la academia" : "Academy Blog"}
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -66,7 +86,9 @@ export default function Blog() {
             transition={{ delay: 0.2 }}
             className="text-slate-300 text-lg max-w-2xl mx-auto"
           >
-            Stories, announcements, and insights from Universal One International Academy — Mérida's premier STEAM, Polyglot, and Athletic institution.
+            {isSpanish
+              ? "Historias, anuncios y perspectivas de Universal One International Academy — la institución líder de Mérida en STEAM, formación políglota y desarrollo deportivo."
+              : "Stories, announcements, and insights from Universal One International Academy — Mérida's premier STEAM, Polyglot, and Athletic institution."}
           </motion.p>
         </div>
       </section>
@@ -83,7 +105,7 @@ export default function Blog() {
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
-              All Posts
+              {isSpanish ? "Todas las publicaciones" : "All Posts"}
             </button>
             {categories.map((cat) => (
               <button
@@ -95,7 +117,7 @@ export default function Blog() {
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
-                {cat}
+                {categoryLabel(cat)}
               </button>
             ))}
           </div>
@@ -119,18 +141,22 @@ export default function Blog() {
         ) : error ? (
           <div className="text-center py-24">
             <BookOpen className="w-12 h-12 text-red-300 mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-slate-700 mb-2">Could not load posts</h2>
-            <p className="text-slate-500 mb-4">There was a problem fetching the blog posts. Please try again.</p>
-            <Button variant="outline" onClick={() => window.location.reload()}>Retry</Button>
+            <h2 className="text-xl font-bold text-slate-700 mb-2">{isSpanish ? "No se pudieron cargar las publicaciones" : "Could not load posts"}</h2>
+            <p className="text-slate-500 mb-4">{isSpanish ? "Ocurrió un problema al cargar las publicaciones del blog. Inténtalo de nuevo." : "There was a problem fetching the blog posts. Please try again."}</p>
+            <Button variant="outline" onClick={() => window.location.reload()}>{isSpanish ? "Reintentar" : "Retry"}</Button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-24">
             <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-slate-700 mb-2">No posts yet</h2>
+            <h2 className="text-xl font-bold text-slate-700 mb-2">{isSpanish ? "Aún no hay publicaciones" : "No posts yet"}</h2>
             <p className="text-slate-500">
               {selectedCategory
-                ? `No posts in the "${selectedCategory}" category yet.`
-                : "Check back soon for news and updates from UOIA!"}
+                ? isSpanish
+                  ? `Aún no hay publicaciones en la categoría "${categoryLabel(selectedCategory)}".`
+                  : `No posts in the "${selectedCategory}" category yet.`
+                : isSpanish
+                  ? "¡Vuelve pronto para conocer las noticias y novedades de UOIA!"
+                  : "Check back soon for news and updates from UOIA!"}
             </p>
             {selectedCategory && (
               <Button
@@ -138,7 +164,7 @@ export default function Blog() {
                 onClick={() => setSelectedCategory(null)}
                 className="mt-4"
               >
-                View all posts
+                {isSpanish ? "Ver todas las publicaciones" : "View all posts"}
               </Button>
             )}
           </div>
@@ -168,10 +194,10 @@ export default function Blog() {
                     )}
                     <div className="md:w-1/2 p-6 md:p-8 flex flex-col justify-center">
                       <div className="flex items-center gap-2 mb-3">
-                        <span className="text-xs font-semibold text-teal-600 uppercase tracking-wide">Featured</span>
+                        <span className="text-xs font-semibold text-teal-600 uppercase tracking-wide">{isSpanish ? "Destacado" : "Featured"}</span>
                         <span className="text-slate-300">·</span>
                         <Badge variant="outline" className={`text-xs capitalize ${CATEGORY_COLORS[featured.category ?? "news"] ?? ""}`}>
-                          {featured.category}
+                          {categoryLabel(featured.category)}
                         </Badge>
                       </div>
                       <h2 className="text-2xl font-black text-slate-900 mb-3 group-hover:text-teal-700 transition-colors">
@@ -191,7 +217,7 @@ export default function Blog() {
                         </span>
                       </div>
                       <div className="flex items-center gap-1 text-teal-600 text-sm font-semibold group-hover:gap-2 transition-all">
-                        Read article <ArrowRight className="w-4 h-4" />
+                        {isSpanish ? "Leer artículo" : "Read article"} <ArrowRight className="w-4 h-4" />
                       </div>
                     </div>
                   </div>
@@ -227,7 +253,7 @@ export default function Blog() {
                         <div className="p-5 flex flex-col flex-1">
                           <div className="flex items-center gap-2 mb-2">
                             <Badge variant="outline" className={`text-xs capitalize ${CATEGORY_COLORS[post.category ?? "news"] ?? ""}`}>
-                              {post.category}
+                              {categoryLabel(post.category)}
                             </Badge>
                           </div>
                           <h3 className="text-base font-bold text-slate-900 mb-2 group-hover:text-teal-700 transition-colors line-clamp-2 flex-1">
@@ -260,11 +286,11 @@ export default function Blog() {
       {/* Footer CTA */}
       <section className="bg-gradient-to-r from-teal-600 to-emerald-600 py-12 mt-8">
         <div className="max-w-3xl mx-auto px-6 text-center">
-          <h2 className="text-2xl font-black text-white mb-3">Ready to Join UOIA?</h2>
-          <p className="text-teal-100 mb-6">Apply for enrollment and begin your journey at Universal One International Academy.</p>
+          <h2 className="text-2xl font-black text-white mb-3">{isSpanish ? "¿Listo para formar parte de UOIA?" : "Ready to Join UOIA?"}</h2>
+          <p className="text-teal-100 mb-6">{isSpanish ? "Solicita tu admisión y comienza tu camino en Universal One International Academy." : "Apply for enrollment and begin your journey at Universal One International Academy."}</p>
           <Link href="/apply">
             <Button className="bg-white text-teal-700 hover:bg-teal-50 font-bold px-8">
-              Apply Now <ArrowRight className="w-4 h-4 ml-2" />
+              {isSpanish ? "Solicitar admisión" : "Apply Now"} <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </Link>
         </div>

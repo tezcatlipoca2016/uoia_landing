@@ -1,3 +1,4 @@
+import { useNativeStaticCopy } from "@/lib/nativeStaticCopy";
 import NavBar from "@/components/NavBar";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, ArrowRight, Home, FileText } from "lucide-react";
@@ -6,6 +7,7 @@ import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function PaymentSuccess() {
+  const nativeCopy = useNativeStaticCopy();
   const search = useSearch();
   const { language } = useLanguage();
   const params = new URLSearchParams(search);
@@ -86,7 +88,7 @@ export default function PaymentSuccess() {
             transition={{ delay: 0.4 }}
             className="text-4xl font-bold text-gray-900 mb-3"
           >
-            {heading}
+            {nativeCopy(heading)}
           </motion.h1>
 
           <motion.p
@@ -95,7 +97,7 @@ export default function PaymentSuccess() {
             transition={{ delay: 0.5 }}
             className="text-lg text-gray-600 mb-8"
           >
-            {intro}
+            {nativeCopy(intro)}
           </motion.p>
 
           {/* Assessment subjects banner */}
@@ -106,7 +108,7 @@ export default function PaymentSuccess() {
               transition={{ delay: 0.55 }}
               className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 mb-6"
             >
-              <p className="text-amber-800 text-sm font-bold mb-3">Your child's assessment includes:</p>
+              <p className="text-amber-800 text-sm font-bold mb-3">{nativeCopy("Your child's assessment includes:")}</p>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { icon: "🔢", label: "Math" },
@@ -116,9 +118,9 @@ export default function PaymentSuccess() {
                   { icon: "🎨", label: "Art Piece" },
                   { icon: "✍️", label: "Writing" },
                 ].map(item => (
-                  <div key={item.label} className="bg-white rounded-xl p-2 border border-amber-100 text-center">
+                  <div key={nativeCopy(item.label)} className="bg-white rounded-xl p-2 border border-amber-100 text-center">
                     <div className="text-xl mb-1">{item.icon}</div>
-                    <div className="text-xs font-semibold text-gray-700">{item.label}</div>
+                    <div className="text-xs font-semibold text-gray-700">{nativeCopy(item.label)}</div>
                   </div>
                 ))}
               </div>
@@ -135,11 +137,11 @@ export default function PaymentSuccess() {
                 isAssessment ? "bg-amber-50 border-amber-200" : "bg-white border-teal-200"
               }`}
             >
-              <p className="text-sm text-gray-500 mb-1">Your Application Lead ID</p>
+              <p className="text-sm text-gray-500 mb-1">{nativeCopy("Your Application Lead ID")}</p>
               <p className={`text-3xl font-bold tracking-widest font-mono ${
                 isAssessment ? "text-amber-600" : "text-teal-600"
               }`}>{leadId}</p>
-              <p className="text-sm text-gray-500 mt-2">Save this ID to track your application status</p>
+              <p className="text-sm text-gray-500 mt-2">{nativeCopy("Save this ID to track your application status")}</p>
             </motion.div>
           )}
 
@@ -150,7 +152,7 @@ export default function PaymentSuccess() {
             transition={{ delay: 0.7 }}
             className="bg-white rounded-2xl p-6 mb-8 shadow-lg text-left"
           >
-            <h2 className="text-lg font-bold text-gray-900 mb-4">What Happens Next?</h2>
+            <h2 className="text-lg font-bold text-gray-900 mb-4">{nativeCopy("What Happens Next?")}</h2>
             <div className="space-y-3">
               {nextSteps.map((item) => (
                 <div key={item.step} className="flex items-start gap-3">
@@ -159,7 +161,7 @@ export default function PaymentSuccess() {
                   }`}>
                     {("icon" in item ? (item as { icon: string; step: string; text: string }).icon : item.step)}
                   </div>
-                  <p className="text-gray-600 text-sm">{item.text}</p>
+                  <p className="text-gray-600 text-sm">{nativeCopy(item.text)}</p>
                 </div>
               ))}
             </div>
@@ -176,8 +178,7 @@ export default function PaymentSuccess() {
               <Link href={`/portal?leadId=${leadId}`}>
                 <Button className="bg-teal-600 hover:bg-teal-700 text-white gap-2 w-full sm:w-auto">
                   <FileText className="w-4 h-4" />
-                  Track My Application
-                </Button>
+                  {nativeCopy(" Track My Application ")}</Button>
               </Link>
             )}
             {isMerchandise && (
@@ -191,8 +192,7 @@ export default function PaymentSuccess() {
             <Link href="/">
               <Button variant="outline" className="gap-2 w-full sm:w-auto border-teal-300 text-teal-700 hover:bg-teal-50">
                 <Home className="w-4 h-4" />
-                Return Home
-              </Button>
+                {nativeCopy(" Return Home ")}</Button>
             </Link>
           </motion.div>
 
@@ -203,7 +203,7 @@ export default function PaymentSuccess() {
             transition={{ delay: 1 }}
             className="text-sm text-gray-400 mt-8"
           >
-            Questions? Email us at{" "}
+            {nativeCopy(" Questions? Email us at")}{" "}
             <a href="mailto:info@universaloneacademy.com" className="text-teal-600 hover:underline">
               info@universaloneacademy.com
             </a>

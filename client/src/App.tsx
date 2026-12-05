@@ -36,7 +36,6 @@ import CMSMediaLibrary from "./pages/cms/CMSMediaLibrary";
 import CMSSiteSettings from "./pages/cms/CMSSiteSettings";
 import NewsletterPopup from "./components/NewsletterPopup";
 import CompanyChat from "./components/CompanyChat";
-import SiteTranslationBridge from "./components/SiteTranslationBridge";
 import TranslationDomGuard from "./components/TranslationDomGuard";
 import MetaPixel, { BECA_2026_META_PIXEL_ID } from "./components/MetaPixel";
 import AdminLogin from "./pages/AdminLogin";
@@ -160,8 +159,8 @@ function App() {
   const isUnavailableRoute = /^\/gap-year(?:-program)?\/?$/i.test(location);
   const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms") || location.startsWith("/enrollment") || location.startsWith("/student-software") || isUnavailableRoute;
   const isCampaignRoute = location.startsWith("/beca2026") || location.startsWith("/beca-pioneros-ia");
-  // Google Translate rewrites text nodes in place. Keep high-interaction forms
-  // native so an external DOM mutation cannot interrupt a parent submission.
+  // Language changes use native React copy on every route. Keep marketing
+  // overlays out of admissions and student workspaces as before.
   const isSignupRoute = location.startsWith("/apply") || location.startsWith("/admissions") || location.startsWith("/schedule-visit");
   const isStudentDashboard = location === "/student-dashboard" || location === "/student/dashboard";
   const isSoftwarePage = location === "/learning-software" || location === "/software-license-confirmation";
@@ -174,7 +173,7 @@ function App() {
             <Toaster />
             {!isPrivateRoute && <MetaPixel />}
             {!isPrivateRoute && isCampaignRoute && <MetaPixel pixelId={BECA_2026_META_PIXEL_ID} />}
-            {!isPrivateRoute && !isCampaignRoute && !isSignupRoute && !isStudentDashboard && !isSoftwarePage && <><SiteTranslationBridge /><NewsletterPopup /><CompanyChat /></>}
+            {!isPrivateRoute && !isCampaignRoute && !isSignupRoute && !isStudentDashboard && !isSoftwarePage && <><NewsletterPopup /><CompanyChat /></>}
             <Router />
         </TooltipProvider>
       </ThemeProvider>

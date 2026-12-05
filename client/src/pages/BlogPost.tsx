@@ -1,5 +1,6 @@
 import Footer from "@/components/Footer";
 import NavBar from "@/components/NavBar";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { trpc } from "@/lib/trpc";
 import { Link, useParams } from "wouter";
 import { motion } from "framer-motion";
@@ -19,7 +20,22 @@ const CATEGORY_COLORS: Record<string, string> = {
   steam: "bg-red-100 text-red-700 border-red-200",
 };
 
+// Localize only the predefined category labels, never custom CMS content.
+const SPANISH_CATEGORY_LABELS: Record<string, string> = {
+  news: "Noticias",
+  announcements: "Avisos",
+  athletics: "Deportes",
+  academics: "Vida académica",
+  events: "Eventos",
+  alumni: "Egresados",
+  solarpunk: "Solarpunk",
+  polyglot: "Políglota",
+  steam: "S.T.E.A.M.",
+};
+
 export default function BlogPost() {
+  const { language } = useLanguage();
+  const isSpanish = language === "es";
   const params = useParams<{ slug: string }>();
   const { data: post, isLoading, error } = trpc.cms.publicBlog.getPublishedBySlug.useQuery(
     { slug: params.slug ?? "" },
@@ -39,7 +55,7 @@ export default function BlogPost() {
       <div className="min-h-screen bg-slate-50">
         <NavBar />
         <div className="max-w-3xl mx-auto px-6 pt-28 pb-16">
-          <div className="animate-pulse space-y-4">
+          <div className="animate-pulse space-y-4" role="status" aria-label={isSpanish ? "Cargando artículo..." : "Loading article..."}>
             <div className="h-6 bg-slate-200 rounded w-1/4" />
             <div className="h-10 bg-slate-200 rounded w-3/4" />
             <div className="h-64 bg-slate-200 rounded-2xl" />
@@ -58,12 +74,12 @@ export default function BlogPost() {
         <NavBar />
         <div className="max-w-3xl mx-auto px-6 pt-28 pb-16 text-center">
           <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-slate-700 mb-2">Post not found</h1>
-          <p className="text-slate-500 mb-6">This article may have been removed or the link is incorrect.</p>
+          <h1 className="text-2xl font-bold text-slate-700 mb-2">{isSpanish ? "Artículo no encontrado" : "Post not found"}</h1>
+          <p className="text-slate-500 mb-6">{isSpanish ? "Es posible que este artículo se haya eliminado o que el enlace sea incorrecto." : "This article may have been removed or the link is incorrect."}</p>
           <Link href="/blog">
             <Button variant="outline" className="gap-2">
               <ArrowLeft className="w-4 h-4" />
-              Back to Blog
+              {isSpanish ? "Volver al blog" : "Back to Blog"}
             </Button>
           </Link>
         </div>
@@ -87,7 +103,7 @@ export default function BlogPost() {
         <Link href="/blog">
           <button className="flex items-center gap-1.5 text-slate-500 hover:text-teal-600 text-sm mb-6 transition-colors">
             <ArrowLeft className="w-4 h-4" />
-            Back to Blog
+            {isSpanish ? "Volver al blog" : "Back to Blog"}
           </button>
         </Link>
 
@@ -99,7 +115,7 @@ export default function BlogPost() {
           <div className="flex flex-wrap items-center gap-3 mb-4">
             {post.category && (
               <Badge variant="outline" className={`capitalize ${CATEGORY_COLORS[post.category] ?? ""}`}>
-                {post.category}
+                {isSpanish ? (SPANISH_CATEGORY_LABELS[post.category] ?? post.category) : post.category}
               </Badge>
             )}
             {post.tags && post.tags.split(",").map((tag: string) => (
@@ -126,7 +142,7 @@ export default function BlogPost() {
               </span>
               <span className="flex items-center gap-1.5">
                 <Calendar className="w-4 h-4" />
-                {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString("en-US", {
+                {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString(isSpanish ? "es-MX" : "en-US", {
                   weekday: "long",
                   month: "long",
                   day: "numeric",
@@ -136,7 +152,7 @@ export default function BlogPost() {
             </div>
             <Button variant="ghost" size="sm" onClick={handleShare} className="gap-1.5 text-slate-500">
               <Share2 className="w-4 h-4" />
-              Share
+              {isSpanish ? "Compartir" : "Share"}
             </Button>
           </div>
 
@@ -159,12 +175,12 @@ export default function BlogPost() {
             <Link href="/blog">
               <Button variant="outline" className="gap-2">
                 <ArrowLeft className="w-4 h-4" />
-                All Posts
+                {isSpanish ? "Todos los artículos" : "All Posts"}
               </Button>
             </Link>
             <Link href="/apply">
               <Button className="bg-teal-600 hover:bg-teal-700 text-white">
-                Apply to UOIA
+                {isSpanish ? "Solicitar admisión a UOIA" : "Apply to UOIA"}
               </Button>
             </Link>
           </div>

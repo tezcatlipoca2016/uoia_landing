@@ -151,9 +151,60 @@ const programsEnglish = [
 ];
 
 export default function Home() {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const isSpanish = language === "es";
   const { user } = useAuth();
+  const homeCopy = isSpanish ? {
+    campusBadge: "Campus global",
+    campusBadgeSub: "Conectando mentes",
+    aiBadge: "Con",
+    aiPowered: "IA",
+    philosophyLabel: "Nuestra filosofía",
+    philosophyTitle: "Donde la naturaleza se encuentra con la tecnología",
+    philosophyBody: "En UOIA, creemos en un futuro Solarpunk donde la tecnología está en armonía con el mundo natural. Nuestro currículo está diseñado para fomentar:",
+    philosophyItems: [
+      "Pensamiento crítico: resolver problemas del mundo real.",
+      "Expresión creativa: el arte como catalizador de la innovación.",
+      "Ciudadanía global: comprender nuestro mundo interconectado.",
+    ],
+    philosophyCta: "Conoce nuestra misión",
+    gardenAlt: "Estudiantes aprendiendo al aire libre en el jardín del campus",
+    communityTitle: "Comunidad global",
+    communitySubtitle: "Estudiantes de 50+ países aprendiendo y creciendo juntos.",
+    muralAlt: "Estudiantes de UOIA pintando juntos un mural lleno de color",
+    storiesTitle: "Descubre UOIA en acción",
+    storiesSubtitle: "Explora historias grabadas de la comunidad, la vida en el campus y los próximos pasos para tu familia.",
+    enrollment: "Inscripciones abiertas para 2026",
+    ctaTitle: "Comienza tu camino",
+    ctaSubtitle: "Únete a miles de familias que han elegido Universal One International Academy para el futuro de sus hijos.",
+    ctaApply: "Solicita admisión ahora",
+    ctaContact: "Contáctanos",
+  } : {
+    campusBadge: "Global Campus",
+    campusBadgeSub: "Connecting Minds",
+    aiBadge: "AI",
+    aiPowered: "Powered",
+    philosophyLabel: "Our Philosophy",
+    philosophyTitle: "Where Nature Meets Technology",
+    philosophyBody: "At UOIA, we believe in a Solarpunk future where technology harmonizes with the natural world. Our curriculum is designed to foster:",
+    philosophyItems: [
+      "Critical Thinking: Solving real-world problems.",
+      "Creative Expression: Art as a catalyst for innovation.",
+      "Global Citizenship: Understanding our interconnected world.",
+    ],
+    philosophyCta: "Read Our Mission",
+    gardenAlt: "Students learning outdoors in the campus garden",
+    communityTitle: "Global Community",
+    communitySubtitle: "Students from 50+ countries learning and growing together.",
+    muralAlt: "UOIA students painting a colorful mural together",
+    storiesTitle: "See UOIA in Motion",
+    storiesSubtitle: "Explore recorded community stories, campus life, and the next steps for your family.",
+    enrollment: "Enrolment Open for 2026",
+    ctaTitle: "Begin Your Journey",
+    ctaSubtitle: "Join thousands of families who have chosen Universal One International Academy for their children's future.",
+    ctaApply: "Apply Now",
+    ctaContact: "Contact Us",
+  };
   const featuredCopy = isSpanish ? {
     badge: "Programa destacado", titleLead: "Conoce la", titleAccent: "Academia de IA", body: "Una ruta de aprendizaje enfocada que combina práctica adaptativa, acompañamiento y exploración STEAM práctica para desarrollar habilidades duraderas.",
     core: "Base adaptativa", coreText: "Práctica guiada en matemáticas, lectura, escritura, teclado e idiomas.", steam: "Estudio STEAM", steamText: "Tardes de programación, robótica, diseño, medios y más.", growth: "Crecimiento acompañado", growthText: "Educadores apoyan la reflexión, la colaboración y proyectos reales.", explore: "Explora la Academia de IA", apply: "Solicitar admisión", rhythm: "Tu ritmo de aprendizaje", points: ["Bloques de aprendizaje de 20 minutos", "Retroalimentación adaptada al progreso", "Optativas STEAM creativas y proyectos", "Una ruta equilibrada de 5 a 18 años"], full: "Conoce la experiencia completa de la Academia de IA",
@@ -201,22 +252,22 @@ export default function Home() {
     onlineTitle: "Connect through flexible learning", onlineBody: "Keep your child connected to an international community and guided learning experience, even when relocation is not the right step yet.", onlineCta: "Talk with Admissions",
   };
   const daySchedule = isSpanish ? [
-    { time: "8:00 – 8:20", subject: "Matemáticas", icon: Calculator, color: "from-blue-500 to-indigo-600", lightBg: "bg-blue-50 border-blue-200", desc: "Matemáticas adaptativas: aritmética, álgebra, geometría y resolución de problemas" },
-    { time: "8:25 – 8:45", subject: "Lectura y comprensión", icon: BookOpen, color: "from-purple-500 to-pink-600", lightBg: "bg-purple-50 border-purple-200", desc: "Lectura guiada con IA, ajustada al nivel del estudiante y con ejercicios de comprensión" },
-    { time: "8:50 – 9:10", subject: "Mecanografía y teclado", icon: Keyboard, color: "from-orange-500 to-red-600", lightBg: "bg-orange-50 border-orange-200", desc: "Práctica de escritura al tacto con precisión y velocidad progresivas" },
-    { time: "8:50 – 9:10", subject: "Escritura y expresión", icon: PenTool, color: "from-teal-500 to-emerald-600", lightBg: "bg-teal-50 border-teal-200", desc: "Escritura creativa, ensayos y diarios, con retroalimentación sobre estructura y estilo" },
+    { time: "8:00 – 8:20", subject: "Matemáticas", icon: Calculator, color: "from-blue-500 to-indigo-600", lightBg: "bg-blue-50 border-blue-200", desc: "Matemáticas adaptativas con IA: aritmética, álgebra, geometría y resolución de problemas" },
+    { time: "8:25 – 8:45", subject: "Lectura y comprensión", icon: BookOpen, color: "from-purple-500 to-pink-600", lightBg: "bg-purple-50 border-purple-200", desc: "Lectura guiada con IA a tu nivel Lexile, con ejercicios de comprensión" },
+    { time: "8:50 – 9:10", subject: "Mecanografía y teclado", icon: Keyboard, color: "from-orange-500 to-red-600", lightBg: "bg-orange-50 border-orange-200", desc: "Domina la mecanografía sin mirar el teclado: de 20 WPM a 60+ WPM, con ejercicios de precisión" },
+    { time: "8:50 – 9:10", subject: "Escritura y expresión", icon: PenTool, color: "from-teal-500 to-emerald-600", lightBg: "bg-teal-50 border-teal-200", desc: "Escritura creativa, ensayos y diarios, con retroalimentación de IA sobre estructura y estilo" },
     { time: "9:40 – 10:00", subject: "Idiomas (Políglota)", icon: Languages, color: "from-yellow-500 to-orange-600", lightBg: "bg-yellow-50 border-yellow-200", desc: "Español, inglés o un tercer idioma, con el currículo de LIOTA Institute" },
   ] : dayScheduleEnglish;
   const programs = isSpanish ? [
-    { emoji: "🤖", title: "Academia de IA", tag: "Programa insignia", tagColor: "bg-blue-100 text-blue-700 border-blue-200", color: "from-blue-500 to-indigo-600", cardBg: "bg-white border-blue-100 hover:border-blue-300", desc: "Aprendizaje con IA para edades de 5 a 18 años, con currículo adaptativo, proyectos reales y una jornada escolar estructurada.", skills: ["Currículo de IA adaptativa", "Método Pomodoro", "Proyectos STEAM", "Programación y robótica"], href: "/ai-academy" },
-    { emoji: "🌍", title: "Instituto Políglota", tag: "Socio LIOTA", tagColor: "bg-yellow-100 text-yellow-700 border-yellow-200", color: "from-yellow-500 to-orange-500", cardBg: "bg-white border-yellow-100 hover:border-yellow-300", desc: "Explora español, inglés, francés o mandarín con el currículo Polyglot Magic y una práctica lingüística guiada.", skills: ["Español", "Inglés", "Francés", "Magic Languages Key"], href: "/polyglot" },
-    { emoji: "🏆", title: "Atletismo y liderazgo", tag: "Deportes de alto nivel", tagColor: "bg-red-100 text-red-700 border-red-200", color: "from-red-500 to-rose-600", cardBg: "bg-white border-red-100 hover:border-red-300", desc: "Fútbol americano, baloncesto, atletismo y artes marciales junto con liderazgo y desarrollo académico.", skills: ["Fútbol americano", "Baloncesto", "Atletismo", "Liderazgo"], href: "/athletics" },
-    { emoji: "🎸", title: "Artes y música", tag: "Estudio creativo", tagColor: "bg-pink-100 text-pink-700 border-pink-200", color: "from-pink-500 to-purple-600", cardBg: "bg-white border-pink-100 hover:border-pink-300", desc: "Guitarra, teclado, batería y voz, con oportunidades para formar bandas, escribir música y presentarse en eventos escolares.", skills: ["Guitarra", "Teclado", "Batería", "Composición"], href: "/ai-academy" },
-    { emoji: "⛺", title: "Campamentos LIOTA", tag: "Programa asociado", tagColor: "bg-amber-100 text-amber-700 border-amber-200", color: "from-amber-500 to-orange-500", cardBg: "bg-white border-amber-100 hover:border-amber-300", desc: "Campamentos de verano e invierno en Mérida con arte, STEM, deportes, videojuegos e idiomas para edades de 4 a 18 años.", skills: ["Campamento de verano", "Campamento de invierno", "Copa FTI", "Edades 4–18"], href: "https://liotacamps.com", external: true },
+    { emoji: "🤖", title: "Academia de IA", tag: "Programa insignia", tagColor: "bg-blue-100 text-blue-700 border-blue-200", color: "from-blue-500 to-indigo-600", cardBg: "bg-white border-blue-100 hover:border-blue-300", desc: "Aprendizaje con IA basado en el método Pomodoro para edades de 5 a 18 años. Currículo adaptativo, proyectos reales y una jornada escolar estructurada de 5 horas.", skills: ["Currículo de IA adaptativa", "Método Pomodoro", "Proyectos STEAM", "Programación y robótica"], href: "/ai-academy" },
+    { emoji: "🌍", title: "Instituto Políglota", tag: "Socio LIOTA", tagColor: "bg-yellow-100 text-yellow-700 border-yellow-200", color: "from-yellow-500 to-orange-500", cardBg: "bg-white border-yellow-100 hover:border-yellow-300", desc: "Domina español, inglés, francés o mandarín con el currículo Polyglot Magic. Conviértete en una persona verdaderamente multilingüe en 12 meses.", skills: ["Español", "Inglés", "Francés", "Magic Languages Key"], href: "/polyglot" },
+    { emoji: "🏆", title: "Deportes y liderazgo", tag: "Deportes de alto nivel", tagColor: "bg-red-100 text-red-700 border-red-200", color: "from-red-500 to-rose-600", cardBg: "bg-white border-red-100 hover:border-red-300", desc: "Fútbol americano, baloncesto, atletismo y artes marciales junto con desarrollo del liderazgo y excelencia académica.", skills: ["Fútbol americano", "Baloncesto", "Atletismo", "Liderazgo"], href: "/athletics" },
+    { emoji: "🎸", title: "Artes y música", tag: "Estudio creativo", tagColor: "bg-pink-100 text-pink-700 border-pink-200", color: "from-pink-500 to-purple-600", cardBg: "bg-white border-pink-100 hover:border-pink-300", desc: "Aprende guitarra, teclado, batería o canto. Los estudiantes forman bandas reales, escriben canciones originales y se presentan en eventos escolares.", skills: ["Guitarra", "Teclado", "Batería", "Composición"], href: "/ai-academy" },
+    { emoji: "⛺", title: "Liota Camps", tag: "Programa asociado", tagColor: "bg-amber-100 text-amber-700 border-amber-200", color: "from-amber-500 to-orange-500", cardBg: "bg-white border-amber-100 hover:border-amber-300", desc: "Campamentos de verano e invierno en Mérida, Yucatán, con arte, STEM, deportes, videojuegos e idiomas para edades de 4 a 18 años. 10 años de experiencias inolvidables.", skills: ["Campamento de verano", "Campamento de invierno", "FTI Football Bowl", "Edades 4–18"], href: "https://liotacamps.com", external: true },
     { emoji: "SK", title: "Academia de Skate", tag: "En alianza con NIIK Skate", tagColor: "bg-orange-100 text-orange-800 border-orange-200", color: "from-orange-500 to-emerald-700", cardBg: "bg-white border-orange-100 hover:border-orange-300", desc: "Equilibrio, técnica, confianza y creatividad sobre la tabla. Clases de viernes y sábados en Conkal / Mérida para niños del público, desde principiantes hasta quienes ya practican.", skills: ["Viernes y sábados", "Abierto al público", "Técnica de skate", "Trabajo en equipo"], href: "/skateboard-academy" },
   ] : programsEnglish;
   const dayCopy = isSpanish ? {
-    label: "Un día en la vida en UOIA", lead: "La mañana de tu hijo,", accent: "reinventada", body: "La Academia de IA combina cinco sesiones de 20 minutos cada mañana: adaptativas, dinámicas y con propósito.", session: "Sesión", electives: "Optativas de talleres STEAM", electiveBody: "Negocios y finanzas · Música y banda · Ajedrez · Robótica · Atletismo · Artes visuales: los estudiantes eligen sus intereses.", fullSchedule: "Ver el horario completo",
+    label: "Un día en la vida en UOIA", lead: "La mañana de tu hijo,", accent: "reinventada", body: "La Academia de IA, basada en el método Pomodoro, combina cinco sesiones enfocadas de 20 minutos cada mañana: adaptativas, dinámicas y con propósito.", session: "Sesión", electives: "Optativas de talleres STEAM", electiveBody: "Negocios y finanzas · Música y banda · Ajedrez · Robótica · Deportes · Artes visuales: los estudiantes eligen sus intereses.", fullSchedule: "Ver el horario completo",
     programsLabel: "Nuestros programas", programsLead: "Encuentra tu", programsAccent: "camino ideal", programsBody: "Explora programas académicos, idiomas, creatividad y deporte según los intereses de tu hijo, con opciones de fin de semana abiertas a nuestra comunidad.", learnMore: "Conoce más", visitCamps: "Visita liotacamps.com", apply: "Solicita admisión a cualquier programa",
   } : {
     label: "A Day in the Life at UOIA", lead: "Your Child's Morning,", accent: "Reimagined", body: "Our Pomodoro-based AI Academy runs five focused 20-minute sessions every morning — each one adaptive, engaging, and purposeful.", session: "Session", electives: "STEAM Workshop Electives", electiveBody: "Business & Finance · Music & Band · Chess · Robotics · Athletics · Visual Arts — students choose their passion.", fullSchedule: "See Full Schedule",
@@ -337,7 +388,7 @@ export default function Home() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                 >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-cyan-600 text-sm font-black text-white">AI</span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-cyan-600 text-sm font-black text-white">{isSpanish ? "IA" : "AI"}</span>
                   <span className="min-w-0 text-left">
                     <span className="block text-[10px] font-black uppercase tracking-[0.14em] text-teal-700">{positioningCopy.aiLabel}</span>
                     <span className="block text-sm font-bold leading-tight text-slate-800">{positioningCopy.aiCore}</span>
@@ -377,9 +428,9 @@ export default function Home() {
                   </div>
                   <div>
                     <div className="text-xs text-gray-500 uppercase tracking-widest font-bold">
-                      {t("home.hero.badge")}
+                      {homeCopy.campusBadge}
                     </div>
-                    <div className="text-sm font-bold text-gray-900">{t("home.hero.badgeSub")}</div>
+                    <div className="text-sm font-bold text-gray-900">{homeCopy.campusBadgeSub}</div>
                   </div>
                 </div>
               </motion.div>
@@ -391,8 +442,8 @@ export default function Home() {
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
               >
                 <div className="text-white text-center">
-                  <div className="text-2xl font-black">AI</div>
-                  <div className="text-xs font-bold opacity-90">Powered</div>
+                  <div className="text-2xl font-black">{homeCopy.aiBadge}</div>
+                  <div className="text-xs font-bold opacity-90">{homeCopy.aiPowered}</div>
                 </div>
               </motion.div>
             </motion.div>
@@ -710,7 +761,7 @@ export default function Home() {
             </motion.div>
             <motion.div initial={{ opacity: 0, scale: 0.94 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.55, delay: 0.1 }} className="relative">
               <div className="rounded-[2rem] border border-teal-300/25 bg-gradient-to-br from-teal-300/15 via-slate-900 to-indigo-500/20 p-6 shadow-2xl shadow-black/30 backdrop-blur-sm sm:p-8">
-                <div className="flex items-center justify-between border-b border-white/10 pb-5"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">AI Academy</p><p className="mt-1 text-xl font-black text-white">{featuredCopy.rhythm}</p></div><div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 shadow-lg shadow-teal-500/20"><Cpu className="h-6 w-6 text-slate-950" /></div></div>
+                <div className="flex items-center justify-between border-b border-white/10 pb-5"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">{positioningCopy.aiLabel}</p><p className="mt-1 text-xl font-black text-white">{featuredCopy.rhythm}</p></div><div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 shadow-lg shadow-teal-500/20"><Cpu className="h-6 w-6 text-slate-950" /></div></div>
                 <div className="mt-6 space-y-3">{featuredCopy.points.map((point, index) => <div key={point} className="flex items-center gap-3 rounded-xl border border-white/10 bg-slate-950/30 px-4 py-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-teal-400/15 text-xs font-black text-teal-200">{index + 1}</span><span className="text-sm font-medium text-slate-200">{point}</span></div>)}</div>
                 <a href="/ai-academy" className="mt-6 flex items-center justify-between rounded-xl bg-white px-4 py-3 text-sm font-black text-slate-900 transition hover:bg-teal-50">{featuredCopy.full} <ChevronRight className="h-4 w-4" /></a>
               </div>
@@ -740,7 +791,7 @@ export default function Home() {
               <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
                 <img
                   src="/manus-storage/uoia_playground_nature_b2a3c2ae.webp"
-                  alt="Students learning outdoors in the campus garden"
+                  alt={homeCopy.gardenAlt}
                   className="w-full h-auto"
                 />
               </div>
@@ -749,20 +800,20 @@ export default function Home() {
             <motion.div variants={fadeInUp} className="order-1 lg:order-2">
               <div className="text-teal-600 uppercase text-sm font-bold tracking-widest mb-4 flex items-center gap-2">
                 <Leaf className="w-5 h-5" />
-                {t("home.philosophy.label")}
+                {homeCopy.philosophyLabel}
               </div>
               <h2 className="text-4xl lg:text-5xl font-black mb-6 leading-tight text-gray-900">
-                {t("home.philosophy.title")}
+                {homeCopy.philosophyTitle}
               </h2>
               <p className="text-lg text-gray-700 mb-8 leading-relaxed font-medium">
-                {t("home.philosophy.body")}
+                {homeCopy.philosophyBody}
               </p>
 
               <ul className="space-y-4 mb-8">
                 {[
-                  { icon: Zap, text: t("home.philosophy.item1") },
-                  { icon: Leaf, text: t("home.philosophy.item2") },
-                  { icon: Globe, text: t("home.philosophy.item3") },
+                  { icon: Zap, text: homeCopy.philosophyItems[0] },
+                  { icon: Leaf, text: homeCopy.philosophyItems[1] },
+                  { icon: Globe, text: homeCopy.philosophyItems[2] },
                 ].map((item, idx) => (
                   <motion.li
                     key={idx}
@@ -780,7 +831,7 @@ export default function Home() {
                 className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold"
               >
                 <a href="https://universaloneacademy.com/about" target="_blank" rel="noopener noreferrer">
-                  {t("home.philosophy.cta")} <ArrowRight className="w-5 h-5 ml-2" />
+                  {homeCopy.philosophyCta} <ArrowRight className="w-5 h-5 ml-2" />
                 </a>
               </Button>
             </motion.div>
@@ -801,9 +852,9 @@ export default function Home() {
             transition={{ duration: 0.6 }}
           >
             <h2 className="text-4xl lg:text-5xl font-black text-gray-900 mb-4">
-              {t("home.community.title")}
+              {homeCopy.communityTitle}
             </h2>
-            <p className="text-xl text-gray-600">{t("home.community.subtitle")}</p>
+            <p className="text-xl text-gray-600">{homeCopy.communitySubtitle}</p>
           </motion.div>
           <motion.div
             className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white"
@@ -812,7 +863,7 @@ export default function Home() {
           >
             <img
               src="/manus-storage/uoia_mural_art_7cebb486.jpg"
-              alt="UOIA students painting a colorful mural together"
+              alt={homeCopy.muralAlt}
               className="w-full h-auto"
             />
           </motion.div>
@@ -832,9 +883,9 @@ export default function Home() {
             transition={{ duration: 0.6 }}
           >
             <h2 className="text-4xl lg:text-5xl font-black text-gray-900 mb-4">
-              {t("home.testimonials.title")}
+              {homeCopy.storiesTitle}
             </h2>
-            <p className="text-xl text-gray-600">{t("home.testimonials.subtitle")}</p>
+            <p className="text-xl text-gray-600">{homeCopy.storiesSubtitle}</p>
           </motion.div>
 
           <motion.div
@@ -912,13 +963,13 @@ export default function Home() {
         >
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 border border-white/30 text-white text-sm font-semibold mb-8">
             <Award className="w-4 h-4" />
-            Enrolment Open for 2026
+            {homeCopy.enrollment}
           </div>
           <h2 className="text-4xl lg:text-5xl font-black mb-4 text-white">
-            {t("home.cta.title")}
+            {homeCopy.ctaTitle}
           </h2>
           <p className="text-xl text-white/90 mb-10 font-medium max-w-2xl mx-auto">
-            {t("home.cta.subtitle")}
+            {homeCopy.ctaSubtitle}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
@@ -928,7 +979,7 @@ export default function Home() {
                 className="bg-white text-teal-600 hover:bg-gray-100 font-bold text-base shadow-xl px-10"
               >
                 <a href="/apply">
-                  {t("home.cta.apply")} <ArrowRight className="w-5 h-5 ml-2" />
+                  {homeCopy.ctaApply} <ArrowRight className="w-5 h-5 ml-2" />
                 </a>
               </Button>
             </motion.div>
@@ -939,7 +990,7 @@ export default function Home() {
                 className="bg-white/20 text-white hover:bg-white/30 border-2 border-white/40 font-bold text-base px-10"
               >
                 <a href="/apply">
-                  {t("home.cta.contact")}
+                  {homeCopy.ctaContact}
                 </a>
               </Button>
             </motion.div>

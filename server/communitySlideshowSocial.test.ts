@@ -63,7 +63,8 @@ describe("authentic community slideshow and social media", () => {
     expect(mediaHubSource).toContain("https://www.tiktok.com/@universaloneacademy");
     expect(mediaHubSource).toContain('platform="Instagram"');
     expect(mediaHubSource).toContain('platform="TikTok"');
-    expect(mediaHubSource).toContain('aria-label={`${platform} visual highlights`}');
+    expect(mediaHubSource).toContain('`${platform} visual highlights`');
+    expect(mediaHubSource).toMatch(/aria-label=\{isSpanish \?/);
     expect(mediaHubSource).toContain("Visit the official profile for the complete, current feed.");
     expect(mediaHubSource).toContain("Campus community");
     expect(mediaHubSource).toContain("Team spirit");

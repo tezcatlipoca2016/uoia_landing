@@ -39,6 +39,6 @@ describe("student resource dashboard navigation", () => {
     expect(app).toContain('const isStudentDashboard = location === "/student-dashboard" || location === "/student/dashboard";');
     expect(app).toContain("!isSignupRoute && !isStudentDashboard");
     expect(app).toContain("<NewsletterPopup />");
-    expect(app).toContain("<SiteTranslationBridge />");
+    expect(app).not.toContain("SiteTranslationBridge");
   });
 });

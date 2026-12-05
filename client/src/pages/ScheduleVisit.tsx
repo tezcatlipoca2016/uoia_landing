@@ -1,3 +1,4 @@
+import { useNativeStaticCopy } from "@/lib/nativeStaticCopy";
 import { useState } from "react";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
@@ -27,6 +28,7 @@ const VISIT_TYPES = [
 ];
 
 export default function ScheduleVisit() {
+  const nativeCopy = useNativeStaticCopy();
   const search = useSearch();
   const params = new URLSearchParams(search);
   const { language } = useLanguage();
@@ -49,17 +51,17 @@ export default function ScheduleVisit() {
   const submitVisit = trpc.admissions.scheduleVisit.useMutation({
     onSuccess: () => {
       setSubmitted(true);
-      toast.success("Visit scheduled! We'll confirm within 24 hours.");
+      toast.success(nativeCopy("Visit scheduled! We'll confirm within 24 hours."));
     },
     onError: (err: { message?: string }) => {
-      toast.error(err.message || "Could not schedule visit. Please try again.");
+      toast.error(err.message || nativeCopy("Could not schedule visit. Please try again."));
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.parentName || !form.email || !form.preferredDate) {
-      toast.error("Please fill in your name, email, and preferred date.");
+      toast.error(nativeCopy("Please fill in your name, email, and preferred date."));
       return;
     }
     submitVisit.mutate({ ...form, preferredLanguage: language });
@@ -82,42 +84,42 @@ export default function ScheduleVisit() {
             </div>
             <h1 className="text-4xl font-black text-gray-900 mb-4">{isSpanish ? "¡Visita solicitada!" : "Visit Requested! 🎉"}</h1>
             <p className="text-lg text-gray-600 mb-8">
-              {isSpanish ? "Confirmaremos tu visita al campus dentro de " : "We'll confirm your campus visit within "}<strong>24 hours</strong>{isSpanish ? " y enviaremos los detalles a " : " and send details to "}<strong>{form.email}</strong>.
+              {isSpanish ? "Confirmaremos tu visita al campus dentro de " : "We'll confirm your campus visit within "}<strong>{nativeCopy("24 hours")}</strong>{isSpanish ? " y enviaremos los detalles a " : " and send details to "}<strong>{form.email}</strong>.
             </p>
 
             <div className="bg-white rounded-2xl p-6 shadow-lg border border-teal-100 mb-8 text-left">
-              <h3 className="font-bold text-gray-900 mb-4">Your Visit Details</h3>
+              <h3 className="font-bold text-gray-900 mb-4">{nativeCopy("Your Visit Details")}</h3>
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <Calendar className="w-4 h-4 text-teal-600" />
-                  <span className="text-sm text-gray-700"><strong>Date:</strong> {form.preferredDate}</span>
+                  <span className="text-sm text-gray-700"><strong>{nativeCopy("Date:")}</strong> {form.preferredDate}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Clock className="w-4 h-4 text-teal-600" />
-                  <span className="text-sm text-gray-700"><strong>Time:</strong> {form.preferredTime}</span>
+                  <span className="text-sm text-gray-700"><strong>{nativeCopy("Time:")}</strong> {form.preferredTime}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <MapPin className="w-4 h-4 text-teal-600" />
-                  <span className="text-sm text-gray-700"><strong>Location:</strong> Universal One International Academy, Mérida, Yucatán</span>
+                  <span className="text-sm text-gray-700"><strong>{nativeCopy("Location:")}</strong> {nativeCopy(" Universal One International Academy, Mérida, Yucatán")}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Users className="w-4 h-4 text-teal-600" />
-                  <span className="text-sm text-gray-700"><strong>Visit type:</strong> {VISIT_TYPES.find(v => v.id === form.visitType)?.label}</span>
+                  <span className="text-sm text-gray-700"><strong>{nativeCopy("Visit type:")}</strong> {nativeCopy(VISIT_TYPES.find(v => v.id === form.visitType)?.label)}</span>
                 </div>
               </div>
             </div>
 
             <div className="bg-teal-50 border border-teal-200 rounded-2xl p-5 mb-8 text-left">
-              <p className="text-teal-800 text-sm font-bold mb-2">Ready to take the next step?</p>
-              <p className="text-teal-700 text-xs mb-4">After your visit, you can complete the application by paying the $99 Assessment Fee to officially register for 2026–2027.</p>
+              <p className="text-teal-800 text-sm font-bold mb-2">{nativeCopy("Ready to take the next step?")}</p>
+              <p className="text-teal-700 text-xs mb-4">{nativeCopy("After your visit, you can complete the application by paying the $99 Assessment Fee to officially register for 2026–2027.")}</p>
               <a href="/apply">
                 <button className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2">
-                  Complete Your Application <ArrowRight className="w-4 h-4" />
+                  {nativeCopy(" Complete Your Application ")}<ArrowRight className="w-4 h-4" />
                 </button>
               </a>
             </div>
 
-            <a href="/" className="text-teal-600 hover:underline text-sm">← Return to Home</a>
+            <a href="/" className="text-teal-600 hover:underline text-sm">{nativeCopy("← Return to Home")}</a>
           </motion.div>
         </div>
       </div>
@@ -140,7 +142,7 @@ export default function ScheduleVisit() {
               <Calendar className="w-4 h-4" /> {isSpanish ? "Visita al campus sin costo" : "Free Campus Visit"}
             </div>
             <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4">
-              {isSpanish ? <>Agenda una <span className="text-teal-600">visita al campus</span></> : <>Schedule a <span className="text-teal-600">Campus Visit</span></>}
+              {isSpanish ? <>{nativeCopy("Agenda una ")}<span className="text-teal-600">{nativeCopy("visita al campus")}</span></> : <>{nativeCopy("Schedule a ")}<span className="text-teal-600">{nativeCopy("Campus Visit")}</span></>}
             </h1>
             <p className="text-xl text-gray-600 max-w-xl mx-auto">
               {isSpanish ? "Ven a conocer Universal One en acción. Conoce a nuestros educadores, recorre el campus y permite que tu estudiante experimente un día en nuestra comunidad, sin compromiso." : "Come see Universal One in action. Meet our teachers, tour the campus, and let your child experience a day in our community — no commitment required."}
@@ -170,10 +172,10 @@ export default function ScheduleVisit() {
               { icon: "🎒", label: "Shadow a Class", desc: "Your child joins for a morning" },
               { icon: "❓", label: "Q&A Session", desc: "All your questions answered" },
             ].map(item => (
-              <div key={item.label} className="bg-white rounded-2xl p-4 text-center shadow-sm border border-teal-100">
+              <div key={nativeCopy(item.label)} className="bg-white rounded-2xl p-4 text-center shadow-sm border border-teal-100">
                 <div className="text-3xl mb-2">{item.icon}</div>
-                <div className="font-bold text-gray-900 text-sm">{item.label}</div>
-                <div className="text-xs text-gray-500 mt-1">{item.desc}</div>
+                <div className="font-bold text-gray-900 text-sm">{nativeCopy(item.label)}</div>
+                <div className="text-xs text-gray-500 mt-1">{nativeCopy(item.desc)}</div>
               </div>
             ))}
           </motion.div>
@@ -192,21 +194,21 @@ export default function ScheduleVisit() {
             <div className="mb-8">
               <div className="flex items-center gap-3 mb-5">
                 <div className="w-8 h-8 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm font-black">1</div>
-                <h2 className="text-lg font-black text-gray-900">Your Contact Information</h2>
+                <h2 className="text-lg font-black text-gray-900">{nativeCopy("Your Contact Information")}</h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">Parent / Guardian Name *</Label>
+                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Parent / Guardian Name *")}</Label>
                   <Input
                     value={form.parentName}
                     onChange={e => set("parentName", e.target.value)}
-                    placeholder="Your full name"
+                    placeholder={nativeCopy("Your full name")}
                     required
                     className="border-gray-200 focus:border-teal-400 focus:ring-teal-400"
                   />
                 </div>
                 <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">Email Address *</Label>
+                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Email Address *")}</Label>
                   <Input
                     type="email"
                     value={form.email}
@@ -217,7 +219,7 @@ export default function ScheduleVisit() {
                   />
                 </div>
                 <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">Phone / WhatsApp</Label>
+                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Phone / WhatsApp")}</Label>
                   <Input
                     value={form.phone}
                     onChange={e => set("phone", e.target.value)}
@@ -226,20 +228,20 @@ export default function ScheduleVisit() {
                   />
                 </div>
                 <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">Student's Name</Label>
+                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Student's Name")}</Label>
                   <Input
                     value={form.studentName}
                     onChange={e => set("studentName", e.target.value)}
-                    placeholder="Child's full name"
+                    placeholder={nativeCopy("Child's full name")}
                     className="border-gray-200 focus:border-teal-400 focus:ring-teal-400"
                   />
                 </div>
                 <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">Student's Age</Label>
+                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Student's Age")}</Label>
                   <Input
                     value={form.studentAge}
                     onChange={e => set("studentAge", e.target.value)}
-                    placeholder="e.g. 8"
+                    placeholder={nativeCopy("e.g. 8")}
                     className="border-gray-200 focus:border-teal-400 focus:ring-teal-400"
                   />
                 </div>
@@ -250,12 +252,12 @@ export default function ScheduleVisit() {
             <div className="mb-8">
               <div className="flex items-center gap-3 mb-5">
                 <div className="w-8 h-8 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm font-black">2</div>
-                <h2 className="text-lg font-black text-gray-900">Visit Preferences</h2>
+                <h2 className="text-lg font-black text-gray-900">{nativeCopy("Visit Preferences")}</h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
                 <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">Preferred Date *</Label>
+                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Preferred Date *")}</Label>
                   <Input
                     type="date"
                     value={form.preferredDate}
@@ -264,10 +266,10 @@ export default function ScheduleVisit() {
                     required
                     className="border-gray-200 focus:border-teal-400 focus:ring-teal-400"
                   />
-                  <p className="text-xs text-gray-400 mt-1">Monday – Friday only. We'll confirm availability.</p>
+                  <p className="text-xs text-gray-400 mt-1">{nativeCopy("Monday – Friday only. We'll confirm availability.")}</p>
                 </div>
                 <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">Preferred Time</Label>
+                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Preferred Time")}</Label>
                   <div className="grid grid-cols-3 gap-2">
                     {TIME_SLOTS.map(slot => (
                       <button
@@ -288,7 +290,7 @@ export default function ScheduleVisit() {
               </div>
 
               <div>
-                <Label className="text-sm font-semibold text-gray-700 mb-3 block">Type of Visit</Label>
+                <Label className="text-sm font-semibold text-gray-700 mb-3 block">{nativeCopy("Type of Visit")}</Label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {VISIT_TYPES.map(vt => (
                     <button
@@ -303,8 +305,8 @@ export default function ScheduleVisit() {
                     >
                       <span className="text-2xl flex-shrink-0">{vt.icon}</span>
                       <div>
-                        <div className="font-bold text-sm text-gray-900">{vt.label}</div>
-                        <div className="text-xs text-gray-500 mt-0.5">{vt.desc}</div>
+                        <div className="font-bold text-sm text-gray-900">{nativeCopy(vt.label)}</div>
+                        <div className="text-xs text-gray-500 mt-0.5">{nativeCopy(vt.desc)}</div>
                       </div>
                     </button>
                   ))}
@@ -316,12 +318,12 @@ export default function ScheduleVisit() {
             <div className="mb-8">
               <div className="flex items-center gap-3 mb-5">
                 <div className="w-8 h-8 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm font-black">3</div>
-                <h2 className="text-lg font-black text-gray-900">Anything You'd Like Us to Know?</h2>
+                <h2 className="text-lg font-black text-gray-900">{nativeCopy("Anything You'd Like Us to Know?")}</h2>
               </div>
               <Textarea
                 value={form.questions}
                 onChange={e => set("questions", e.target.value)}
-                placeholder="Any questions, special needs, or topics you'd like to discuss during your visit..."
+                placeholder={nativeCopy("Any questions, special needs, or topics you'd like to discuss during your visit...")}
                 rows={4}
                 className="border-gray-200 focus:border-teal-400 focus:ring-teal-400"
               />
@@ -331,9 +333,9 @@ export default function ScheduleVisit() {
             <div className="bg-teal-50 border border-teal-200 rounded-2xl p-5 mb-8 flex items-start gap-4">
               <MapPin className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-teal-800 text-sm">Universal One International Academy</p>
-                <p className="text-teal-700 text-xs mt-1">Mérida, Yucatán, México · Monday through Friday</p>
-                <p className="text-teal-600 text-xs mt-1">Exact address and directions will be sent upon confirmation.</p>
+                <p className="font-bold text-teal-800 text-sm">{nativeCopy("Universal One International Academy")}</p>
+                <p className="text-teal-700 text-xs mt-1">{nativeCopy("Mérida, Yucatán, México · Monday through Friday")}</p>
+                <p className="text-teal-600 text-xs mt-1">{nativeCopy("Exact address and directions will be sent upon confirmation.")}</p>
               </div>
             </div>
 
@@ -343,14 +345,13 @@ export default function ScheduleVisit() {
               className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black py-4 text-lg rounded-xl shadow-lg"
             >
               {submitVisit.isPending ? (
-                <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Scheduling...</>
+                <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> {nativeCopy(" Scheduling...")}</>
               ) : (
-                <><Calendar className="w-5 h-5 mr-2" /> Request Campus Visit</>
+                <><Calendar className="w-5 h-5 mr-2" /> {nativeCopy(" Request Campus Visit")}</>
               )}
             </Button>
             <p className="text-xs text-gray-400 text-center mt-3">
-              Free · No commitment required · We'll confirm within 24 hours
-            </p>
+              {nativeCopy(" Free · No commitment required · We'll confirm within 24 hours ")}</p>
           </motion.form>
         </div>
       </div>

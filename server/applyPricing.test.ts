@@ -9,7 +9,7 @@ const applyPageSource = readFileSync(
 
 describe("Mérida tuition presentation", () => {
   it("places scholarship information before tuition options", () => {
-    const scholarshipIndex = applyPageSource.indexOf("Scholarships &amp; Becas Available");
+    const scholarshipIndex = applyPageSource.indexOf("Scholarships & Becas Available");
     const residentialIndex = applyPageSource.indexOf("Residential Program — With Housing");
     const dayStudentIndex = applyPageSource.indexOf("UNI1 Mérida Campus — Day Student");
 

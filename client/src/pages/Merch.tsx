@@ -19,6 +19,7 @@ type MerchProduct = {
   price: number;
   image: string;
   alt: string;
+  altEs: string;
   tone: string;
 };
 
@@ -34,6 +35,7 @@ const products: MerchProduct[] = [
     price: 250,
     image: "/manus-storage/liota-black-shirt_372adec6.jpeg",
     alt: "Black LIOTA Institute logo T-shirt",
+    altEs: "Playera negra con el logo de LIOTA Institute",
     tone: "from-slate-900 to-slate-700",
   },
   {
@@ -47,6 +49,7 @@ const products: MerchProduct[] = [
     price: 250,
     image: "/manus-storage/liota-white-shirt_e3e98ab4.jpeg",
     alt: "White LIOTA Institute logo T-shirt",
+    altEs: "Playera blanca con el logo de LIOTA Institute",
     tone: "from-sky-500 to-cyan-500",
   },
   {
@@ -60,6 +63,7 @@ const products: MerchProduct[] = [
     price: 150,
     image: "/manus-storage/liota-white-hat_4270b7d3.jpeg",
     alt: "White LIOTA Institute logo cap",
+    altEs: "Gorra blanca con el logo de LIOTA Institute",
     tone: "from-amber-400 to-orange-500",
   },
   {
@@ -73,6 +77,7 @@ const products: MerchProduct[] = [
     price: 250,
     image: "/manus-storage/uoia-black-shirt_1682e2fb.jpeg",
     alt: "Black UOIA Knowledge Seeker crest T-shirt",
+    altEs: "Playera negra con el escudo UOIA Knowledge Seeker",
     tone: "from-blue-800 to-slate-900",
   },
   {
@@ -86,6 +91,7 @@ const products: MerchProduct[] = [
     price: 250,
     image: "/manus-storage/uoia-white-shirt_8ba59fc2.jpeg",
     alt: "White UOIA Knowledge Seeker crest T-shirt",
+    altEs: "Playera blanca con el escudo UOIA Knowledge Seeker",
     tone: "from-emerald-600 to-teal-600",
   },
   {
@@ -99,6 +105,7 @@ const products: MerchProduct[] = [
     price: 150,
     image: "/manus-storage/uoia-white-hat_0dac8ce2.jpeg",
     alt: "White UOIA Knowledge Seeker crest cap",
+    altEs: "Gorra blanca con el escudo UOIA Knowledge Seeker",
     tone: "from-sky-600 to-blue-700",
   },
   {
@@ -112,6 +119,7 @@ const products: MerchProduct[] = [
     price: 150,
     image: "/manus-storage/uoia-black-hat_85ad0907.jpeg",
     alt: "Black UOIA Knowledge Seeker crest cap",
+    altEs: "Gorra negra con el escudo UOIA Knowledge Seeker",
     tone: "from-violet-700 to-indigo-900",
   },
   {
@@ -125,6 +133,7 @@ const products: MerchProduct[] = [
     price: 500,
     image: "/manus-storage/l2-espanol-cover-001_ca9a72e1.png",
     alt: "L2 Español Spanish as a Second Language book by Sarah Lopes",
+    altEs: "Libro L2 Español, español como segunda lengua, de Sarah Lopes",
     tone: "from-orange-600 to-red-700",
   },
   {
@@ -138,6 +147,7 @@ const products: MerchProduct[] = [
     price: 500,
     image: "/manus-storage/liota-magic-cover-001_76950735.png",
     alt: "LIOTA Magic Spanish Class learning book cover",
+    altEs: "Portada del libro de aprendizaje LIOTA Magic para clase de español",
     tone: "from-sky-500 to-cyan-700",
   },
 ];
@@ -150,7 +160,7 @@ export default function Merch() {
 
   const copy = isSpanish
     ? {
-        eyebrow: "MERCH OFICIAL",
+        eyebrow: "PRODUCTOS OFICIALES",
         title: "Lleva el aprendizaje contigo.",
         intro: "Colecciones LIOTA × UOIA para estudiantes, familias, educadores y Knowledge Seekers.",
         shirts: "Playeras",
@@ -247,7 +257,7 @@ export default function Merch() {
     return (
       <article key={`${product.brand}-${product.titleEn}`} className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
         <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-slate-50 to-slate-200 p-3">
-          <img src={product.image} alt={product.alt} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]" />
+          <img src={product.image} alt={isSpanish ? product.altEs : product.alt} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]" />
           <div className={`absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r ${product.tone} px-3 py-1.5 text-xs font-black tracking-wider text-white shadow-lg`}>
             <Icon className="h-3.5 w-3.5" /> {product.brand}
           </div>
