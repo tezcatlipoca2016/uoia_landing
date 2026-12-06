@@ -1075,3 +1075,9 @@
 - [x] Close with the six-tool software directory (and the exact three-tool school-code boundary), the 2025–2026 full-year figures and the September 2026 snapshot, then a tour invitation.
 - [x] Keep every statistic to the verified values in `AcademyData.tsx` and label the September window as a one-month snapshot that is not comparable to the full year. No invented outcomes, rankings or guarantees.
 - [ ] If the owner wants the same subject story as website pages rather than slides only, mirror it on the site as a follow-up (the pending clarification on slide-only versus site pages is still open).
+
+## Software screenshot dialog fix and live verification — 2026-12-06
+- [x] Confirmed on the live domain that the new production bundle serves the three screenshots and their captions, all three managed WebP files return HTTP 200, and the full-screen dialog opens and closes with Escape at 1440px with no mobile overflow at 390px.
+- [x] Fixed a real defect found only in the live dialog: the floating "Ask UOIA" launcher sat above the full-screen preview and covered the "Open Typebridge" link. The launcher is now hidden whenever any dialog is open, verified as visible before, hidden during, and restored after Escape.
+- [x] Added a regression that fails if the launcher loses its hook or the dialog rule is removed.
+- [x] Re-ran the full suite: 109 files / 982 tests pass with one opt-in skipped; TypeScript, production build and diff hygiene pass.

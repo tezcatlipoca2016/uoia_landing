@@ -1,4 +1,6 @@
 import React from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
 import {
@@ -179,6 +181,21 @@ describe("real-software screenshot previews", () => {
   );
 
   it("renders nothing for unsupported resources or a capture that has not been uploaded", () => {
+    // The floating chat launcher sat above the full-screen preview and covered
+    // its tool link, so it must be hidden whenever any dialog is open.
+    const css = readFileSync(resolve(__dirname, "../client/src/index.css"), "utf8");
+    const chat = readFileSync(
+      resolve(__dirname, "../client/src/components/CompanyChat.tsx"),
+      "utf8"
+    );
+    expect(chat.match(/data-company-chat/g)).toHaveLength(2);
+    expect(css).toContain(
+      'body:has([data-slot="dialog-content"]) [data-company-chat]'
+    );
+    expect(css).toMatch(
+      /body:has\(\[data-slot="dialog-content"\]\) \[data-company-chat\] \{\s*display: none;/
+    );
+
     for (const toolId of [
       "numera-quests",
       "uni-forex",

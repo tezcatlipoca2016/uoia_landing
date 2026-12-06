@@ -302,3 +302,9 @@
     transition: none !important;
   }
 }
+
+/* A floating chat launcher must never sit on top of a full-screen preview dialog
+   and hide its controls or links. Hide it while any dialog is open. */
+body:has([data-slot="dialog-content"]) [data-company-chat] {
+  display: none;
+}

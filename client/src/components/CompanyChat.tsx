@@ -70,14 +70,14 @@ export default function CompanyChat() {
 
   if (isWidgetHidden) {
     return (
-      <div className="fixed bottom-5 right-5 z-[70] sm:bottom-6 sm:right-6">
+      <div data-company-chat className="fixed bottom-5 right-5 z-[70] sm:bottom-6 sm:right-6">
         <Button onClick={() => setIsWidgetHidden(false)} size="icon" className="h-11 w-11 rounded-full bg-teal-700 text-white shadow-xl shadow-slate-950/25 hover:bg-teal-800" aria-label={copy.show} title={copy.show}><MessageCircle className="h-5 w-5" /></Button>
       </div>
     );
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div data-company-chat className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
       {showWelcome && !isOpen && (
         <aside className="w-[calc(100vw-3rem)] max-w-sm rounded-2xl border border-teal-100 bg-white p-4 shadow-xl shadow-slate-950/15" aria-label={copy.newProgram}>
           <div className="flex items-start gap-3">
