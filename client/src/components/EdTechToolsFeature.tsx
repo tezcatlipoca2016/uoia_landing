@@ -2,6 +2,7 @@ import { ArrowRight, ExternalLink, Keyboard, Network, BookOpen } from "lucide-re
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { edTechTools } from "@/lib/edTechTools";
+import SoftwareScreenshotPreview from "@/components/SoftwareScreenshotPreview";
 
 const icons = [Keyboard, Network, BookOpen];
 export default function EdTechToolsFeature({ isSpanish }: { isSpanish: boolean }) {
@@ -24,6 +25,7 @@ export default function EdTechToolsFeature({ isSpanish }: { isSpanish: boolean }
             const Icon = icons[index];
             return (
               <article key={tool.id} className="flex min-w-0 flex-col rounded-3xl border border-emerald-900/10 bg-white p-6 shadow-sm">
+                <SoftwareScreenshotPreview toolId={tool.id} isSpanish={isSpanish} className="mb-6" />
                 <div className="flex items-center justify-between gap-3">
                   <img src={tool.logo} alt="" aria-hidden="true" className="h-16 w-16 rounded-xl bg-white object-contain p-1" loading="lazy" />
                   <Icon className="h-7 w-7 text-emerald-700" aria-hidden="true" />

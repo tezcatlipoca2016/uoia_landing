@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { edTechTools } from "@/lib/edTechTools";
 import { learningSoftwareDirectory } from "@/lib/learningSoftwareDirectory";
 import { edTechLicenseHref } from "@/lib/edTechLicensing";
+import SoftwareScreenshotPreview from "@/components/SoftwareScreenshotPreview";
 import { getEdTechLicensePrice } from "@shared/edTechLicenseCatalog";
 
 type ProductId = "typebridge" | "starnetquest" | "amoxcalli" | "bundle";
@@ -32,7 +33,8 @@ export function LearningToolsDirectory({ isSpanish }: { isSpanish: boolean }) {
           const Icon = resource.categoryId === "finance" ? BarChart3 : Trophy;
           const secondary = resource.secondaryLink;
           return <article key={resource.id} id={resource.id} data-learning-tool={resource.id} aria-labelledby={`${resource.id}-title`} className="row-span-5 grid min-w-0 scroll-mt-28 grid-rows-subgrid gap-y-0 overflow-hidden rounded-3xl border border-emerald-900/15 bg-white shadow-sm">
-            <div data-tool-section="header" className="bg-[#eaf1df] p-6">
+            <div data-tool-section="header" className="flex flex-col justify-end bg-[#eaf1df] p-6">
+              <SoftwareScreenshotPreview toolId={resource.id} isSpanish={isSpanish} className="mb-6" />
               <div className="flex items-center justify-between gap-3">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-emerald-900/10 bg-white p-1">
                   {resource.logo ? <img src={resource.logo} width="64" height="64" alt="" aria-hidden="true" className="h-full w-full object-contain" /> : <Icon className="h-8 w-8 text-emerald-800" aria-hidden="true" />}

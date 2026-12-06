@@ -175,7 +175,9 @@ describe("AI Academy native page localization", () => {
     const photos = [...html.matchAll(/<img\b[^>]*src="\/manus-storage\/uoia_[^>]*>/g)].map(match => match[0]);
     expect(photos).toHaveLength(3);
     for (const photo of photos) expect(photo).toContain("object-contain");
-    expect(html.match(/<figcaption/g)).toHaveLength(3);
+    // Three hero photo captions, plus the separate captions beneath the real
+    // Typebridge, StarNet Quest and Amoxcalli software previews.
+    expect(html.match(/<figcaption/g)).toHaveLength(6);
     expect(html).not.toMatch(/object-cover|group-hover:scale/);
     expect(text(html)).not.toMatch(/\p{Extended_Pictographic}/u);
   });

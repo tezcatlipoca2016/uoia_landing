@@ -1058,3 +1058,20 @@
 - [x] Browser-verified at 1440/768/390/320 in EN and ES: hero, six-tool links, three-tool banner, botany images and dialog/Escape, all four downloads (correct filenames and byte counts, URL unchanged), file-language swap without changing page language, share intents, creator-platform panels, clipboard fallback, no horizontal overflow and no console/page errors.
 - [x] Full108-file/972-test suite passes with1 opt-in skipped; TypeScript, production build and diff hygiene pass. No Stripe, admissions, email, account, DNS or domain changes.
 - [ ] Publish this checkpoint and verify the exact production /ai-academy page and download URLs separately.
+
+## Real software screenshots on the homepage and software directory — 2026-12-06
+- [x] Capture authentic, non-fabricated screenshots of the three school-code tools: Typebridge public guest practice (cropped to the practice column with the keyboard and hand guide visible), Amoxcalli public sample reading "La casa de los vientos", and the real Dec 3 StarNet Quest lesson path.
+- [x] Note the StarNet Quest change honestly: the tool is now login-only, so the existing dated capture is labelled as a preview with sign-in currently required. No login bypass, invented gameplay, pricing or entitlement claims.
+- [x] Convert all three to lossless WebP, upload to managed storage outside the repository, and add a manifest (`client/src/lib/softwareScreenshots.ts`) with native English/Spanish alt text and factual captions.
+- [x] Add `SoftwareScreenshotPreview`: a 6/5 thumbnail with a visible caption, a full-screen accessible dialog (Escape and focus restore) and the exact tool link, so the real product is shown above each logo on the homepage cards and in the directory headers.
+- [x] Browser-verified at 1440/390/320 on `/`, `/ai-academy` and `/learning-software`: three screenshots per page, images loaded, dialogs open and close correctly with focus restored, no horizontal overflow and no page errors.
+- [x] Correct a false-positive regression test that counted only the three hero photos as captions; it now expects six (three photos plus three software previews).
+- [x] Full suite 109 files / 982 tests pass with one opt-in skipped; TypeScript, production build and diff hygiene pass. No Stripe, admissions, email, account, DNS or domain changes; current Mérida/Denver scope and the withdrawn Gap Year page are untouched.
+- [ ] Publish this checkpoint and verify the exact production screenshots and dialogs separately.
+
+## Full program presentation — every subject, one deck — 2026-12-06
+- [x] Build "Universal One — Every Subject, One Program": 31 slides covering the daily 2-hour core plus every studio the user listed — mathematics, English, Spanish, literacy, writing, AI tools, robotics, game design, 3D printing, Minecraft English, ebook publishing, art, music, music production, capoeira, skateboarding, fútbol, physical education, meditation, yoga, cooking, chess, history, financial literacy and philosophy.
+- [x] Give every subject its own page with a generated full-bleed documentary photograph, a short honest description and its skills line, in the cream/emerald editorial style with consistent margins and page numbers.
+- [x] Close with the six-tool software directory (and the exact three-tool school-code boundary), the 2025–2026 full-year figures and the September 2026 snapshot, then a tour invitation.
+- [x] Keep every statistic to the verified values in `AcademyData.tsx` and label the September window as a one-month snapshot that is not comparable to the full year. No invented outcomes, rankings or guarantees.
+- [ ] If the owner wants the same subject story as website pages rather than slides only, mirror it on the site as a follow-up (the pending clarification on slide-only versus site pages is still open).

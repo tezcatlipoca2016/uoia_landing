@@ -7,6 +7,7 @@
 @source "./components/SkateboardAcademyFeature.tsx";
 @source "./components/SkateboardPhotoGallery.tsx";
 @source "./components/EdTechToolsFeature.tsx";
+@source "./components/SoftwareScreenshotPreview.tsx";
 @source "./pages/LearningSoftware.tsx";
 @source "./pages/SoftwareLicenseConfirmation.tsx";
 @source "./pages/StudentSoftware.tsx";
