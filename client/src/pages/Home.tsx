@@ -5,6 +5,7 @@ import FirstWeekLearningProof from "@/components/FirstWeekLearningProof";
 import HomeMerchSlider from "@/components/HomeMerchSlider";
 import MicroAcademyPathways from "@/components/MicroAcademyPathways";
 import ParentRecommendationsCarousel from "@/components/ParentRecommendationsCarousel";
+import ParentStoriesFeature from "@/components/ParentStoriesFeature";
 import { useLanguage } from "@/contexts/LanguageContext";
 import NavBar from "@/components/NavBar";
 import ProgramStats from "@/components/ProgramStats";
@@ -657,6 +658,7 @@ export default function Home() {
       </section>
 
       {/* Recorded family and community recommendations reinforce the program decision before supporting experiences. */}
+      <ParentStoriesFeature />
       <ParentRecommendationsCarousel isSpanish={isSpanish} />
 
       {/* Public weekend skating follows the core program decision and community recommendations. */}

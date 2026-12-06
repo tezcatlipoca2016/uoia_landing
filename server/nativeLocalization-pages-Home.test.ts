@@ -20,6 +20,7 @@ vi.mock("@/components/FirstWeekLearningProof", () => ({ default: () => null }));
 vi.mock("@/components/HomeMerchSlider", () => ({ default: () => null }));
 vi.mock("@/components/MicroAcademyPathways", () => ({ default: () => null }));
 vi.mock("@/components/ParentRecommendationsCarousel", () => ({ default: () => null }));
+vi.mock("@/components/ParentStoriesFeature", () => ({ default: () => null }));
 vi.mock("@/components/ProgramStats", () => ({ default: () => null }));
 vi.mock("@/components/SocialMediaHub", () => ({ default: () => null }));
 vi.mock("@/components/StudyTravelFeature", () => ({ default: () => null }));

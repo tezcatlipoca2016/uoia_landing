@@ -15,6 +15,7 @@ import { registerStaffEmailAttachmentUpload } from "../staffEmailAttachmentUploa
 import { registerEnrollmentUpload } from "../enrollmentUpload";
 import { registerGapYearOffline } from "../gapYearOffline";
 import { registerFamilyMaterialRedirects } from "../familyMaterialRedirects";
+import { registerParentStoryPreviews } from "../parentStoryPreviews";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -62,6 +63,7 @@ async function startServer() {
     })
   );
   registerGapYearOffline(app);
+  registerParentStoryPreviews(app);
   // development mode uses Vite, production mode uses static files
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);

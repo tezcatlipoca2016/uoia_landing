@@ -14,6 +14,7 @@ import { useSearch } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import ParentResourcesCard from "@/components/ParentResourcesCard";
 import VisitExperienceSlideshow from "@/components/VisitExperienceSlideshow";
+import ParentStoryQuestions from "@/components/ParentStoryQuestions";
 
 const TIME_SLOTS = [
   "9:00 AM", "10:00 AM", "11:00 AM",
@@ -181,6 +182,7 @@ export default function ScheduleVisit() {
           </motion.div>
 
           <div id="family-resources" className="mb-10 scroll-mt-24"><ParentResourcesCard compact /></div>
+          <div className="mb-10"><ParentStoryQuestions /></div>
 
           {/* Form */}
           <motion.form

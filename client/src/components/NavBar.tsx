@@ -41,6 +41,7 @@ export const NAV_LINKS = [
     children: [
       { label: "Schedule a Visit", href: "/schedule-visit", icon: Calendar, desc: "Book a campus tour with Admissions", featured: true },
       { label: "New Family Guide", href: "/new-family", icon: HeartHandshake, desc: "Downloads, tour guidance, and next steps" },
+      { label: "Parent Stories", href: "/parent-stories", icon: Users, desc: "Real parent interviews about learning, English, and school life" },
       { label: "Start an Application", href: "/apply", icon: GraduationCap, desc: "Begin your family’s UOIA application" },
       { label: "Complete Enrollment", labelEs: "Completar inscripción", href: "/enrollment", icon: ClipboardCheck, desc: "Verify your email, upload required documents, and submit your full file", descEs: "Verifica tu correo, sube documentos y envía el expediente completo" },
       { label: "Scholarships & Becas", href: "/apply#scholarships", icon: Award, desc: "Merit, need-based, athletic, and sibling support" },

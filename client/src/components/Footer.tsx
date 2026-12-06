@@ -115,6 +115,7 @@ export default function Footer() {
           <ul className="space-y-2.5">
             {[
               { label: isSpanish ? "Inicio" : "Home", href: "/" },
+              { label: isSpanish ? "Testimonios de familias" : "Parent Stories", href: "/parent-stories" },
               { label: language === "es" ? "Panel del estudiante" : "Student Dashboard", href: "/student-dashboard" },
               { label: language === "es" ? "Software educativo y licencias" : "Learning Software & Licenses", href: "/learning-software" },
               { label: isSpanish ? "Academia de IA" : "AI Academy", href: "/ai-academy" },

@@ -107,7 +107,8 @@ describe("CompanyChat native EN/ES localization", () => {
       : ["Ask UOIA Guide", "Programs, visits, admissions &amp; LIOTA", "General public information only.", "Ask about UOIA...", "How can UOIA help you today?", "UOIA Guide is typing", "How do I apply?", "LIOTA Polyglot Program", "Switch to Spanish", "Minimize and hide UOIA Guide"]) {
       expect(html).toContain(label);
     }
-    expect(runtime.chatProps?.suggestedPrompts).toHaveLength(5);
+    expect(runtime.chatProps?.suggestedPrompts).toHaveLength(6);
+    expect(runtime.chatProps?.suggestedPrompts).toContain(language === "es" ? "Muéstrame testimonios de familias." : "Show me parent testimonials.");
   });
 
   it.each(["en", "es"] as const)("localizes visit labels in %s without changing booking values or messages", (language) => {

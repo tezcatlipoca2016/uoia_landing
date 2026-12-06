@@ -1,5 +1,6 @@
 import { useNativeStaticCopy } from "@/lib/nativeStaticCopy";
 import Footer from "@/components/Footer";
+import ParentStoryQuestions from "@/components/ParentStoryQuestions";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -297,6 +298,8 @@ export default function Contact() {
           </motion.div>
         </div>
       </section>
+
+      <div className="container pb-12"><ParentStoryQuestions dark /></div>
 
       {/* Footer CTA */}
       <section className="border-t border-white/10 py-12 px-4">

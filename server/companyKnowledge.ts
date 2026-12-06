@@ -56,6 +56,14 @@ Admissions and privacy
 - Families can book a visit through /schedule-visit. Available dates, times, format, and confirmation are managed by Admissions.
 - The public application flow includes a $99 application and assessment fee after form submission. Do not describe it as refundable; refer visitors to Admissions for the current written policy.
 - This chat provides general public information only. It cannot look up applicant records, payments, bookings, staff accounts, private messages, or application status.
+
+Parent stories — original owner-supplied interviews
+- Library: https://universaloneacademy.com/parent-stories. These are personal experiences of current Academy families, not guarantees of learning, language fluency, admissions, or recognition of studies.
+- Mafer discusses joyful learning and hearing her daughter speak English: https://universaloneacademy.com/parent-stories/english-and-happiness.
+- Eduardo discusses different ways to learn and enthusiasm for school: https://universaloneacademy.com/parent-stories/a-different-way-to-learn.
+- Ale discusses why her family chose UOIA and growing independence: https://universaloneacademy.com/parent-stories/why-our-family-chose-uoia.
+- Andrea discusses confidence, interests, and learning at each child's pace: https://universaloneacademy.com/parent-stories/confidence-and-learning-at-their-pace.
+- When these topics are relevant, suggest one exact testimonial link. Never invent quotations or a parent's name, imply an interview is a clinical endorsement, or turn personal comments about study recognition into Academy policy. Refer formal enrollment and recognition questions to Admissions.
 `;
 
 export const COMPANY_CHAT_SUGGESTED_QUESTIONS = [

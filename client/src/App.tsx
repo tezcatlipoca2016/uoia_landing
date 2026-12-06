@@ -56,6 +56,7 @@ import SkateboardAcademy from "./pages/SkateboardAcademy";
 import LearningSoftware from "./pages/LearningSoftware";
 import SoftwareLicenseConfirmation from "./pages/SoftwareLicenseConfirmation";
 import StudentSoftware from "./pages/StudentSoftware";
+import ParentStories from "./pages/ParentStories";
 
 function Router() {
   return (
@@ -71,6 +72,8 @@ function Router() {
       <Route path={"/schedule-visit"} component={ScheduleVisit} />
       <Route path={"/new-family"} component={NewFamily} />
       <Route path={"/academy-data"} component={AcademyData} />
+      <Route path={"/parent-stories/:slug"} component={ParentStories} />
+      <Route path={"/parent-stories"} component={ParentStories} />
       <Route path={"/worldschool"} component={Worldschool} />
       <Route path={"/student-dashboard"} component={StudentDashboard} />
       <Route path={"/student/dashboard"} component={StudentDashboard} />
@@ -164,6 +167,7 @@ function App() {
   const isSignupRoute = location.startsWith("/apply") || location.startsWith("/admissions") || location.startsWith("/schedule-visit");
   const isStudentDashboard = location === "/student-dashboard" || location === "/student/dashboard";
   const isSoftwarePage = location === "/learning-software" || location === "/software-license-confirmation";
+  const isParentStoryPage = location === "/parent-stories" || location.startsWith("/parent-stories/");
 
   return (
     <ErrorBoundary>
@@ -173,7 +177,7 @@ function App() {
             <Toaster />
             {!isPrivateRoute && <MetaPixel />}
             {!isPrivateRoute && isCampaignRoute && <MetaPixel pixelId={BECA_2026_META_PIXEL_ID} />}
-            {!isPrivateRoute && !isCampaignRoute && !isSignupRoute && !isStudentDashboard && !isSoftwarePage && <><NewsletterPopup /><CompanyChat /></>}
+            {!isPrivateRoute && !isCampaignRoute && !isSignupRoute && !isStudentDashboard && !isSoftwarePage && !isParentStoryPage && <><NewsletterPopup /><CompanyChat /></>}
             <Router />
         </TooltipProvider>
       </ThemeProvider>

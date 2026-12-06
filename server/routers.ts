@@ -20,6 +20,7 @@ import { getMerchCheckoutProduct } from "./merchProducts";
 import { invokeLLM } from "./_core/llm";
 import { COMPANY_CHAT_SYSTEM_PROMPT } from "./companyKnowledge";
 import { getChatLanguageInstruction } from "@shared/chatLanguage";
+import { PARENT_STORIES, isParentTestimonialQuestion, parentStoryLinkCopy, parentStoryUrl, suggestedParentStory } from "@shared/parentStories";
 import { sendFamilyResourcesEmail } from "./admissionsFamilyResources";
 import { storageGetSignedUrl } from "./storage";
 import { enrollmentRouter } from "./enrollmentRouter";
@@ -562,6 +563,14 @@ export const appRouter = router({
             answer: "I can’t access, retrieve, or share private applicant, payment, staff, or account information. For help with your own case, please contact Admissions through [Contact UOIA](/contact).",
           };
         }
+        const parentStory = suggestedParentStory(latestQuestion);
+        if (parentStory && isParentTestimonialQuestion(latestQuestion)) {
+          const intro = input.language === "es"
+            ? "Escucha cuatro entrevistas originales con familias actuales de Universal One. Son experiencias personales, no garantías de resultados."
+            : "Hear four original interviews with current Universal One families. These are personal experiences, not guarantees of results.";
+          const library = input.language === "es" ? "[Ver todos los testimonios](https://universaloneacademy.com/parent-stories)" : "[Explore all parent stories](https://universaloneacademy.com/parent-stories)";
+          return { answer: `${intro}\n\n${parentStoryLinkCopy(parentStory, input.language)}\n\n${library}` };
+        }
         await seedPrograms();
         const db = await getDb();
         const publicPrograms = db
@@ -587,7 +596,9 @@ export const appRouter = router({
               ? content.filter((part) => part.type === "text").map((part) => part.text).join("\n").trim()
               : "";
           if (!answer) throw new Error("The company information assistant returned no answer.");
-          return { answer };
+          const linkedAnswer = PARENT_STORIES.reduce((text, story) => text.replaceAll(`](/parent-stories/${story.slug})`, `](${parentStoryUrl(story.slug)})`), answer)
+            .replaceAll("](/parent-stories)", `](${parentStoryUrl()})`);
+          return { answer: parentStory && !linkedAnswer.includes("/parent-stories") ? `${linkedAnswer}\n\n${parentStoryLinkCopy(parentStory, input.language)}` : linkedAnswer };
         } catch (error) {
           console.error("[companyChat.ask]", error);
           throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "The UOIA Guide is unavailable right now. Please contact Admissions or try again shortly." });
