@@ -29,16 +29,18 @@ describe("curated U.S. study-travel imagery", () => {
     expect(gapYearSource).toContain("bg-slate-950 object-contain object-center");
   });
 
-  it("places the premium linked study-travel story directly below the homepage hero", () => {
+  it("keeps the Denver study-abroad feature in its existing homepage position", () => {
     expect(homeSource).toContain('import StudyTravelFeature from "@/components/StudyTravelFeature"');
     expect(homeSource.indexOf("<StudyTravelFeature isSpanish={isSpanish} />")).toBeLessThan(homeSource.indexOf("<VideoCarousel />"));
-    expect(studyTravelSource).toContain("STUDY & TRAVEL EXPERIENCES");
+    expect(studyTravelSource).toContain("DENVER, COLORADO · STUDY ABROAD");
     expect(studyTravelSource).toContain('href="/contact"');
     expect(studyTravelSource).not.toContain('href="/gap-year"');
-    expect(studyTravelSource).toContain("usa-stadium-day_62d8f9cf.jpg");
-    expect(studyTravelSource).toContain("usa-team-visit_acc7079d.jpg");
-    expect(studyTravelSource).toContain("usa-athlete-focus_59cf83bb.jpg");
-    expect(studyTravelSource).toContain("Travel, visits, and participation depend on confirmed eligibility");
+    expect(studyTravelSource).toContain("red-rocks-running_9dfda3ee.webp");
+    expect(studyTravelSource).toContain("folsom-field_6e9a1d2d.webp");
+    expect(studyTravelSource).not.toContain("usa-stadium-day_62d8f9cf.jpg");
+    expect(studyTravelSource).not.toContain("usa-team-visit_acc7079d.jpg");
+    expect(studyTravelSource).not.toContain("usa-athlete-focus_59cf83bb.jpg");
+    expect(studyTravelSource).toContain("Admissions confirms ages, dates, eligibility, activities and availability.");
     expect(studyTravelSource).toContain("bg-slate-950 object-contain object-center");
   });
 });

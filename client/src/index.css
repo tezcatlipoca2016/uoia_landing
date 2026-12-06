@@ -11,6 +11,7 @@
 @source "./pages/SoftwareLicenseConfirmation.tsx";
 @source "./pages/StudentSoftware.tsx";
 @source "./components/LanguageSwitcher.tsx";
+@source "./components/StudyTravelFeature.tsx";
 
 @custom-variant dark (&:is(.dark *));
 
