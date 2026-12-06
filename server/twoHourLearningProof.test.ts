@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const statsSource = readFileSync(resolve(process.cwd(), "client/src/components/ProgramStats.tsx"), "utf8");
 const homeSource = readFileSync(resolve(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
+const styles = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
 
 describe("focused two-hour learning proof", () => {
   it("centers verified annual UOIA learning evidence on a focused two-hour academic model", () => {
@@ -18,8 +19,10 @@ describe("focused two-hour learning proof", () => {
 
   it("keeps all six public metrics aligned on desktop and gives annual evidence a stable homepage anchor", () => {
     expect(statsSource).toContain("lg:grid-cols-6");
-    expect(homeSource).toContain("grid grid-cols-2 gap-x-4 gap-y-6 pt-8 sm:grid-cols-4");
-    expect(homeSource).toContain("whitespace-nowrap leading-none text-[clamp(1.05rem,2.3vw,1.5rem)]");
+    expect(homeSource).toContain('className="homepage-hero-facts"');
+    expect(styles).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
+    expect(styles).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))');
+    expect(styles).toMatch(/\.homepage-hero-fact-value \{[^}]*white-space: nowrap/);
     expect(homeSource).toContain('{ number: "S.T.E.A.M."');
     expect(homeSource).toContain("https://www.facebook.com/universaloneacademy/reviews");
     expect(homeSource).toContain("Read real recommendations on Facebook.");

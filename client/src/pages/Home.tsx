@@ -279,109 +279,36 @@ export default function Home() {
     <div className="w-full overflow-hidden bg-white">
       <NavBar />
 
-      {/* ═══════════════════════════════════════════════════════════════════════
-          HERO — light/warm gradient
-      ═══════════════════════════════════════════════════════════════════════ */}
-      <section className="relative pt-36 pb-24 lg:pt-48 lg:pb-40 bg-gradient-to-br from-teal-50 via-white to-purple-50 overflow-hidden">
-        {/* Animated background blobs */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-teal-200 to-transparent rounded-full opacity-30 blur-3xl -mr-48 -mt-48 animate-pulse" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-purple-200 to-transparent rounded-full opacity-20 blur-3xl -ml-48 -mb-48 animate-pulse" style={{ animationDelay: "1s" }} />
-
+      {/* Image-first editorial hero — original community media, native copy. */}
+      <section className="homepage-editorial-hero" aria-labelledby="homepage-hero-title">
         <div className="container relative z-10">
-          <motion.div
-            className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center"
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-          >
-            {/* Left — copy */}
-            <motion.div variants={fadeInUp}>
-              {/* Badge row */}
-              <div className="flex flex-wrap gap-2 mb-8">
-                {[
-                  { icon: "✦", label: positioningCopy.badgeLabels[0] },
-                  { icon: "◌", label: positioningCopy.badgeLabels[1] },
-                  { icon: "◎", label: positioningCopy.badgeLabels[2] },
-                ].map((b) => (
-                  <motion.span
-                    key={b.label}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-700 border border-gray-200 shadow-sm"
-                    whileHover={{ scale: 1.05, y: -2 }}
-                  >
-                    <span>{b.icon}</span> {b.label}
-                  </motion.span>
-                ))}
+          <div className="homepage-hero-layout">
+            <div className="homepage-hero-copy">
+              <p className="homepage-hero-kicker">{isSpanish ? "UNA MICROACADEMIA. UN MUNDO DE POSIBILIDADES." : "A MICRO ACADEMY. A WORLD OF POSSIBILITY."}</p>
+              <div className="homepage-hero-badges">
+                {positioningCopy.badgeLabels.map(label => <span key={label} className="homepage-hero-badge">{label}</span>)}
               </div>
-
-              <h1 className="text-5xl lg:text-7xl font-black mb-6 leading-[1.05] tracking-tight text-gray-900">
+              <h1 id="homepage-hero-title" className="homepage-hero-heading">
                 {positioningCopy.heroLead}{" "}
-                <span className="bg-gradient-to-r from-teal-600 via-emerald-500 to-cyan-600 bg-clip-text text-transparent block">
-                  {positioningCopy.heroAccent}
-                </span>
-                <span className="bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent">
-                  {positioningCopy.heroEnd}
-                </span>
+                <span className="homepage-hero-heading-accent">{positioningCopy.heroAccent}</span>
+                <span className="homepage-hero-heading-end">{positioningCopy.heroEnd}</span>
               </h1>
-
-              <p className="text-lg lg:text-xl text-gray-600 mb-10 max-w-lg leading-relaxed font-medium">
-                {positioningCopy.heroBody}
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-4 mb-5">
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Button
-                    asChild
-                    size="lg"
-                    className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg hover:shadow-2xl transition-all font-semibold text-base px-8"
-                  >
-                    <a href="/schedule-visit">
-                      {positioningCopy.tour} <ArrowRight className="w-5 h-5 ml-2" />
-                    </a>
-                  </Button>
-                </motion.div>
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Button
-                    asChild
-                    size="lg"
-                    variant="outline"
-                    className="border-2 border-teal-600 text-teal-700 hover:bg-teal-50 font-semibold text-base px-8"
-                  >
-                    <a href="/ai-academy">
-                      {positioningCopy.explore}
-                    </a>
-                  </Button>
-                </motion.div>
+              <p className="homepage-hero-body">{positioningCopy.heroBody}</p>
+              <div className="homepage-hero-cta">
+                <a href="/schedule-visit">{positioningCopy.tour}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
+                <a href="/ai-academy">{positioningCopy.explore}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
               </div>
-
-              {/* Stats */}
-              <motion.div variants={fadeInUp} className="grid grid-cols-2 gap-x-4 gap-y-6 pt-8 sm:grid-cols-4 sm:gap-x-5 border-t border-gray-200">
+              <div className="homepage-hero-facts">
                 {[
-                  { number: "IA", label: isSpanish ? "Apoyo adaptativo" : "Adaptive support" },
+                  { number: isSpanish ? "IA" : "AI", label: isSpanish ? "Apoyo adaptativo" : "Adaptive support" },
                   { number: "ES / EN", label: isSpanish ? "Enfoque bilingüe" : "Bilingual focus" },
                   { number: "S.T.E.A.M.", label: isSpanish ? "Aprendizaje práctico" : "Hands-on learning" },
                   { number: "1:1", label: isSpanish ? "Revisión individual" : "Individual review" },
-                ].map((stat, idx) => (
-                  <motion.div key={idx} whileHover={{ scale: 1.06 }} className="min-w-0">
-                    <div className="whitespace-nowrap leading-none text-[clamp(1.05rem,2.3vw,1.5rem)] font-black bg-gradient-to-r from-teal-600 to-purple-600 bg-clip-text text-transparent">
-                      {stat.number}
-                    </div>
-                    <div className="text-xs text-gray-500 uppercase tracking-widest font-bold mt-0.5">
-                      {stat.label}
-                    </div>
-                  </motion.div>
-                ))}
-              </motion.div>
-            </motion.div>
-
-            {/* Right — hero image */}
-            <motion.div
-              variants={fadeInUp}
-              className="relative"
-              whileHover={{ scale: 1.02 }}
-              transition={{ duration: 0.3 }}
-            >
+                ].map(stat => <div key={stat.number} className="min-w-0"><span className="homepage-hero-fact-value">{stat.number}</span><span className="homepage-hero-fact-label">{stat.label}</span></div>)}
+              </div>
+            </div>
+            <div className="homepage-hero-media">
               <CommunitySlideshow isSpanish={isSpanish} />
-
               <div className="mt-8 grid gap-3 sm:grid-cols-2">
                 <motion.a
                   href="/ai-academy"
@@ -416,39 +343,8 @@ export default function Home() {
                 <span>{isSpanish ? "Panel del estudiante · Todos tus recursos" : "Student dashboard · All your resources"}</span>
                 <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
               </a>
-
-              {/* Floating badge — globe */}
-              <motion.div
-                className="absolute -left-5 -top-5 hidden max-w-xs rounded-2xl border-2 border-teal-100 bg-white p-4 shadow-2xl lg:block"
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center text-xl shadow-lg">
-                    🌍
-                  </div>
-                  <div>
-                    <div className="text-xs text-gray-500 uppercase tracking-widest font-bold">
-                      {homeCopy.campusBadge}
-                    </div>
-                    <div className="text-sm font-bold text-gray-900">{homeCopy.campusBadgeSub}</div>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Floating badge — AI */}
-              <motion.div
-                className="absolute -top-4 -right-4 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-2xl p-3 shadow-2xl"
-                animate={{ y: [0, -6, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-              >
-                <div className="text-white text-center">
-                  <div className="text-2xl font-black">{homeCopy.aiBadge}</div>
-                  <div className="text-xs font-bold opacity-90">{homeCopy.aiPowered}</div>
-                </div>
-              </motion.div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </div>
       </section>
 

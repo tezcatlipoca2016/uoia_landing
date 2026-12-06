@@ -1039,3 +1039,11 @@
 - [x] Synthetic desktop/mobile390/320 and native Spanish UI checks, reviewed recipient dialog, safe rendering, attachment link and pending retry flows pass; unauthenticated actual inbox API denied403/private,no-store.
 - [ ] Publish saved inbox update and verify the exact production /admin?tab=inbox UI. No Gmail forwarding or DNS changes were made by this integration.
 - [x] Final full validation:105 test files/910 tests pass with one opt-in skipped; TypeScript, production build and git diff hygiene pass. Production publication remains separate from verified real provider mail delivery and local/backend integration tests.
+
+## Homepage editorial gallery upgrade — 2026-12-06
+- [x] Refresh homepage hero with image-first mobile layout, cream/emerald styling, clearer headline, and unchanged tour/AI Academy/Student Portal/Student Dashboard links.
+- [x] Replace Community and University Tours photo renderers with one shared installed Embla engine; preserve all11 community images/graphics and13 Summit photographs, leading with authentic photos. Add thumbnail rail, looping touch drag, arrows/Home/End, full-image dialog, independent captions and safe source links.
+- [x] Preserve complete foreground photos and graphics; ambient fill is decorative only. Native English/Mexican Spanish switching keeps selected images. Persistent manual pause, explicit focused Resume, hover/focus/drag/offscreen/tab guards, reduced motion/initial Save-Data handling, loaded-image gate and graceful failures verified.
+- [x] Real browser tests pass at1440/768/390/320px: all24 photos loaded, mobile drag versus vertical scroll, pause/resume/hover/offscreen behavior, thumbnails/wrap/keyboard, source links, bilingual full-image view/focus restoration, no overflow and no desktop page errors. Newsletter dismissed only in isolated test preferences; no subscription or form submitted.
+- [x] Full106-file/921-test suite passes with1 opt-in skipped; TypeScript, production build, final gallery tests and diff hygiene pass. No dependencies, database/migrations, admissions/email/accounts, payments, DNS or domain configuration changed. Denver gallery, parent stories, current locations and withdrawn Gap Year retained.
+- [ ] Publish this new homepage checkpoint and verify exact production appearance separately.

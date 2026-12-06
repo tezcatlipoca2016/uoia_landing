@@ -7,6 +7,8 @@ const socialSource = readFileSync(resolve(process.cwd(), "client/src/components/
 const mediaHubSource = readFileSync(resolve(process.cwd(), "client/src/pages/MediaHub.tsx"), "utf8");
 const homeSource = readFileSync(resolve(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
 const recentSource = readFileSync(resolve(process.cwd(), "client/src/lib/recentInstagramHighlights.ts"), "utf8");
+const gallerySource = readFileSync(resolve(process.cwd(), "client/src/components/EditorialPhotoCarousel.tsx"), "utf8");
+const styles = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
 
 describe("authentic community slideshow and social media", () => {
   it("uses supplied UOIA community imagery with accessible slideshow controls", () => {
@@ -22,18 +24,16 @@ describe("authentic community slideshow and social media", () => {
     expect(slideshowSource).toContain("welcome-back-student_a382c349.jpg");
     expect(slideshowSource).toContain("mindfulness-mural_ca80e055.jpg");
     expect(slideshowSource).toContain("investigate-experiment-learn_0d7d80b9.jpg");
-    expect(slideshowSource).toContain('aria-roledescription="carousel"');
-    expect(slideshowSource).toContain("Pause slideshow");
-    expect(slideshowSource).toContain("Previous photo");
-    expect(slideshowSource).toContain("Next photo");
-    expect(slideshowSource).toContain('bg-slate-950 object-contain object-center');
-    expect(slideshowSource).toContain('onTouchStart={(event) => setTouchStartX(event.touches[0]?.clientX ?? null)}');
-    expect(slideshowSource).toContain('onTouchEnd={(event) => {');
-    expect(slideshowSource).toContain('Math.abs(horizontalDistance) >= 48');
-    expect(slideshowSource).toContain('horizontalDistance > 0 ? -1 : 1');
-    expect(slideshowSource).toContain('onTouchCancel={() => setTouchStartX(null)}');
-    expect(slideshowSource).toContain('aria-describedby="community-swipe-instructions"');
-    expect(slideshowSource).toContain('Swipe left or right to change photos.');
+    expect(slideshowSource).toContain("<EditorialPhotoCarousel");
+    expect(gallerySource).toContain('aria-roledescription="carousel"');
+    expect(gallerySource).toContain("Pause slideshow");
+    expect(gallerySource).toContain("Previous photo");
+    expect(gallerySource).toContain("Next photo");
+    expect(styles).toMatch(/\.editorial-gallery-photo \{[^}]*object-fit: contain/);
+    expect(gallerySource).toContain('from "embla-carousel-react"');
+    expect(gallerySource).toContain('touch-pan-y');
+    expect(gallerySource).toContain('aria-describedby={`${id}-instructions`}');
+    expect(gallerySource).toContain('Swipe left or right to change photos.');
   });
 
   it("links families to the official Facebook feed, live recommendations, and official Instagram", () => {

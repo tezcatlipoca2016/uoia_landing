@@ -28,7 +28,7 @@ describe("student resource dashboard navigation", () => {
     const portal = home.indexOf('href="https://uni1starstimeback.click/login"');
     const hub = home.indexOf('href="/student-dashboard"');
     expect(hub).toBeGreaterThan(portal);
-    expect(hub).toBeLessThan(home.indexOf("{/* Floating badge — globe */}"));
+    expect(hub).toBeLessThan(home.indexOf("</section>", portal));
     expect(home).toContain("Student dashboard · All your resources");
     expect(home).toContain("Panel del estudiante · Todos tus recursos");
     expect(footer).toContain('href: "/student-dashboard"');

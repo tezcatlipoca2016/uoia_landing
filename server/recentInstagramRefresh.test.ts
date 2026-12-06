@@ -9,6 +9,7 @@ import CommunitySlideshow from "../client/src/components/CommunitySlideshow";
 const source = (file: string) => readFileSync(resolve(process.cwd(), file), "utf8");
 const slides = source("client/src/components/CommunitySlideshow.tsx");
 const social = source("client/src/components/SocialMediaHub.tsx");
+const gallery = source("client/src/components/EditorialPhotoCarousel.tsx");
 beforeAll(() => vi.stubGlobal("React", React));
 afterAll(() => vi.unstubAllGlobals());
 
@@ -30,9 +31,9 @@ describe("November Instagram image refresh", () => {
     expect(slides).toContain("...recentInstagramHighlights");
     expect(slides).not.toContain("WhatsAppImage2026-06-22at2.58.23PM(1)_1d27fb78.jpeg");
     expect(slides).not.toContain("uni1vday_4dbc8069.jpg");
-    expect(slides).toContain('activeSlide.source ? "sr-only"');
-    expect(slides).toContain('activeSlide.source ? "px-10 pb-12 pt-3 sm:px-12"');
-    expect(slides).toContain('href={activeSlide.source}');
+    expect(gallery).toContain('className="editorial-gallery-photo"');
+    expect(gallery).toContain('className="editorial-gallery-caption"');
+    expect(gallery).toContain('href={active.source}');
     const html = renderToStaticMarkup(React.createElement(CommunitySlideshow, { isSpanish: false }));
     expect(html).toContain("WhatsAppImage2026-06-23at9.05.07PM_b5b5963b.jpeg");
     expect(html.match(/aria-label="Go to photo \d+"/g)).toHaveLength(11);

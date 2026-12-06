@@ -58,7 +58,7 @@ describe("Home native localization", () => {
     const html = render("en");
     for (const text of [
       "School should move", "Already enrolled?", "Student Portal",
-      "Global Campus", "Connecting Minds", "Powered", "Our Philosophy",
+      "A MICRO ACADEMY. A WORLD OF POSSIBILITY.", "Adaptive support", "Our Philosophy",
       "Where Nature Meets Technology", "Critical Thinking: Solving real-world problems.",
       "Read Our Mission", "Global Community", "See UOIA in Motion",
       "Enrolment Open for 2026", "Begin Your Journey", "Apply Now", "Contact Us",
@@ -73,7 +73,7 @@ describe("Home native localization", () => {
     const html = render("es");
     for (const text of [
       "La escuela debe avanzar", "¿Ya eres parte?", "Portal del Estudiante",
-      "Campus global", "Conectando mentes", "Nuestra filosofía",
+      "UNA MICROACADEMIA. UN MUNDO DE POSIBILIDADES.", "Apoyo adaptativo", "Nuestra filosofía",
       "Donde la naturaleza se encuentra con la tecnología",
       "Pensamiento crítico: resolver problemas del mundo real.",
       "Expresión creativa: el arte como catalizador de la innovación.",
