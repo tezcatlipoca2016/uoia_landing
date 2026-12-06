@@ -44,6 +44,7 @@ import { LearningToolsDirectory } from "../client/src/pages/LearningSoftware";
 import { Dialog, DialogContent } from "../client/src/components/ui/dialog";
 import { edTechTools } from "../client/src/lib/edTechTools";
 import { learningSoftwareDirectory } from "../client/src/lib/learningSoftwareDirectory";
+import { EDTECH_LICENSE_CATALOG } from "../shared/edTechLicenseCatalog";
 import {
   softwareScreenshots,
   type SoftwareScreenshot,
@@ -65,6 +66,9 @@ const cardById = (html: string, id: string) =>
 const anchorTags = (html: string) =>
   [...html.matchAll(/<a[^>]+href="https:[^>]+>/g)].map(match => match[0]);
 
+const screenshotById = (id: string) =>
+  softwareScreenshots[id as SoftwareScreenshotId];
+
 function dialogProps() {
   return vi
     .mocked(DialogContent)
@@ -78,12 +82,18 @@ function renderDialogBody() {
 }
 
 describe("real-software screenshot previews", () => {
-  it("limits the manifest to the three supported tools with native bilingual metadata", () => {
+  it("covers all six canonical learning resources with native bilingual metadata", () => {
     expect(Object.keys(softwareScreenshots)).toEqual([
       "typebridge",
       "starnetquest",
       "amoxcalli",
+      "numera-quests",
+      "uni-forex",
+      "uni1-stars-fc",
     ]);
+    expect(Object.keys(softwareScreenshots)).toEqual(
+      learningSoftwareDirectory.map(resource => resource.id)
+    );
     for (const screenshot of Object.values(softwareScreenshots)) {
       for (const language of ["en", "es"] as const) {
         expect(screenshot.name[language]).toBeTruthy();
@@ -93,12 +103,26 @@ describe("real-software screenshot previews", () => {
     }
   });
 
+  it("keeps school-code tools and paid licenses limited to the original three", () => {
+    expect(edTechTools.map(tool => tool.id)).toEqual([
+      "typebridge",
+      "starnetquest",
+      "amoxcalli",
+    ]);
+    expect(Object.keys(EDTECH_LICENSE_CATALOG)).toEqual([
+      "typebridge",
+      "starnetquest",
+      "amoxcalli",
+      "bundle",
+    ]);
+  });
+
   it.each([false, true])(
     "renders accessible equal-ratio, uncropped SSR previews (Spanish=%s)",
     isSpanish => {
       const language = isSpanish ? "es" : "en";
-      for (const tool of edTechTools) {
-        const screenshot = softwareScreenshots[tool.id];
+      for (const tool of learningSoftwareDirectory) {
+        const screenshot = screenshotById(tool.id);
         const html = render(
           React.createElement(SoftwareScreenshotPreview, {
             toolId: tool.id,
@@ -132,7 +156,7 @@ describe("real-software screenshot previews", () => {
     "provides a fullscreen localized dialog, heading, caption, close control and exact original link (Spanish=%s)",
     isSpanish => {
       const language = isSpanish ? "es" : "en";
-      for (const tool of edTechTools) {
+      for (const tool of learningSoftwareDirectory) {
         render(
           React.createElement(SoftwareScreenshotPreview, {
             toolId: tool.id,
@@ -154,7 +178,7 @@ describe("real-software screenshot previews", () => {
           expect(props.className?.split(" ")).toContain(className);
         }
         const html = renderDialogBody();
-        const screenshot = softwareScreenshots[tool.id];
+        const screenshot = screenshotById(tool.id);
         expect(html).toContain('data-slot="dialog-title"');
         expect(html).toContain(
           isSpanish
@@ -196,13 +220,7 @@ describe("real-software screenshot previews", () => {
       /body:has\(\[data-slot="dialog-content"\]\) \[data-company-chat\] \{\s*display: none;/
     );
 
-    for (const toolId of [
-      "numera-quests",
-      "uni-forex",
-      "uni1-stars-fc",
-      "unknown",
-      "toString",
-    ]) {
+    for (const toolId of ["unknown", "toString", "__proto__", "worldschool-yucatan"]) {
       expect(
         render(
           React.createElement(SoftwareScreenshotPreview, {
@@ -234,27 +252,58 @@ describe("real-software screenshot previews", () => {
   });
 
   it.each([false, true])(
-    "places all three homepage previews before logos while preserving links and school access (Spanish=%s)",
+    "places all six homepage previews before aligned branding while preserving links and three-tool school access (Spanish=%s)",
     isSpanish => {
+      const language = isSpanish ? "es" : "en";
       const html = render(
         React.createElement(EdTechToolsFeature, { isSpanish })
       );
-      expect(html.match(/<article/g)).toHaveLength(3);
-      expect(html.match(/data-software-screenshot=/g)).toHaveLength(3);
+      expect(html.match(/<article/g)).toHaveLength(6);
+      expect(html.match(/data-software-screenshot=/g)).toHaveLength(6);
+      expect(html).toContain(`lang="${language}" translate="no"`);
       const articles = html.match(/<article[\s\S]*?<\/article>/g) ?? [];
-      edTechTools.forEach((tool, index) => {
+      const classes = articles.map(card => card.match(/class="([^"]+)"/)?.[1]);
+      expect(new Set(classes).size).toBe(1);
+      learningSoftwareDirectory.forEach((resource, index) => {
         const card = articles[index];
+        expect(card).toContain(`data-learning-resource="${resource.id}"`);
+        expect(card).toContain("row-span-6");
+        expect(card).toContain("grid-rows-subgrid");
+        const screenshotStart = card.indexOf(
+          `data-software-screenshot="${resource.id}"`
+        );
+        expect(screenshotStart).toBeGreaterThan(-1);
         expect(
-          card.indexOf(`data-software-screenshot="${tool.id}"`)
-        ).toBeLessThan(card.indexOf(`src="${tool.logo}"`));
-        expect(card).toContain(`href="${tool.url}"`);
-        expect(card).toContain(tool.description[isSpanish ? "es" : "en"]);
+          screenshotStart
+        ).toBeLessThan(card.indexOf("data-resource-branding"));
+        if (resource.logo) {
+          expect(card).toContain(`src="${resource.logo}"`);
+          expect(screenshotStart).toBeLessThan(card.indexOf(`src="${resource.logo}"`));
+        } else {
+          expect(card).toContain("h-8 w-8 text-emerald-800");
+        }
+        expect(card).toContain(resource.title[language]);
+        expect(card).toContain(resource.tagline[language]);
+        expect(card).toContain(`href="${resource.url}"`);
+        expect(card).toContain(resource.description[language]);
+        expect(card).toContain(resource.actionLabel[language]);
       });
       expect(html).toContain('href="/learning-software"');
       expect(html).toContain('href="/student-software"');
       expect(html).toContain(
         isSpanish ? "acceso incluido, sin pagar" : "included access, no payment"
       );
+      expect(html).toContain(isSpanish ? "seis recursos de aprendizaje" : "six learning resources");
+      expect(html).toContain(isSpanish
+        ? "licencias semestrales y anuales de UOIA cubren únicamente Typebridge, StarNet Quest y Amoxcalli"
+        : "Semester and annual UOIA licenses cover only Typebridge, StarNet Quest and Amoxcalli");
+      expect(html).toContain(isSpanish
+        ? "acceso con código escolar incluye únicamente Typebridge, StarNet Quest y Amoxcalli"
+        : "School-code access covers only Typebridge, StarNet Quest and Amoxcalli");
+      expect(html).toContain(isSpanish
+        ? "Numera, UNI Forex y UNI1 Stars FC gestionan su acceso por separado"
+        : "Numera, UNI Forex and UNI1 Stars FC manage access separately");
+      expect(html).not.toMatch(/data-license-plan|#ticket=|<iframe/);
       for (const anchor of anchorTags(html)) {
         expect(anchor).toContain('target="_blank"');
         expect(anchor).toContain('rel="noopener noreferrer"');
@@ -263,13 +312,13 @@ describe("real-software screenshot previews", () => {
   );
 
   it.each([false, true])(
-    "keeps six directory cards, exact links and five aligned subgrid rows with screenshots only in supported headers (Spanish=%s)",
+    "keeps six directory cards, exact links and five aligned subgrid rows with screenshots in all headers (Spanish=%s)",
     isSpanish => {
       const html = render(
         React.createElement(LearningToolsDirectory, { isSpanish })
       );
       expect(html.match(/data-learning-tool=/g)).toHaveLength(6);
-      expect(html.match(/data-software-screenshot=/g)).toHaveLength(3);
+      expect(html.match(/data-software-screenshot=/g)).toHaveLength(6);
       for (const resource of learningSoftwareDirectory) {
         const card = cardById(html, resource.id);
         expect(card).toContain("row-span-5");
@@ -289,18 +338,14 @@ describe("real-software screenshot previews", () => {
         const descriptionStart = card.indexOf(
           'data-tool-section="description"'
         );
-        if (edTechTools.some(tool => tool.id === resource.id)) {
-          const screenshotStart = card.indexOf(
-            `data-software-screenshot="${resource.id}"`
-          );
-          expect(screenshotStart).toBeGreaterThan(headerStart);
-          expect(screenshotStart).toBeLessThan(descriptionStart);
-          expect(screenshotStart).toBeLessThan(
-            card.indexOf(`id="${resource.id}-title"`)
-          );
-        } else {
-          expect(card).not.toContain("data-software-screenshot");
-        }
+        const screenshotStart = card.indexOf(
+          `data-software-screenshot="${resource.id}"`
+        );
+        expect(screenshotStart).toBeGreaterThan(headerStart);
+        expect(screenshotStart).toBeLessThan(descriptionStart);
+        expect(screenshotStart).toBeLessThan(
+          card.indexOf(`id="${resource.id}-title"`)
+        );
       }
       expect(anchorTags(html)).toHaveLength(7);
       for (const anchor of anchorTags(html)) {

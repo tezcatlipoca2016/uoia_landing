@@ -1,6 +1,12 @@
 import type { Localized } from "./studentLearningResources";
 
-export type SoftwareScreenshotId = "typebridge" | "starnetquest" | "amoxcalli";
+export type SoftwareScreenshotId =
+  | "typebridge"
+  | "starnetquest"
+  | "amoxcalli"
+  | "numera-quests"
+  | "uni-forex"
+  | "uni1-stars-fc";
 
 export interface SoftwareScreenshot {
   /** Managed storage URL of a real, reviewed software capture. */
@@ -46,6 +52,42 @@ export const softwareScreenshots: Readonly<Record<SoftwareScreenshotId, Software
     caption: {
       en: "A real bilingual reading sample with listening and vocabulary tools. Guest practice is not saved.",
       es: "Una lectura bilingüe de muestra con audio y herramientas de vocabulario. La práctica de invitado no se guarda.",
+    },
+  },
+  "numera-quests": {
+    url: "/manus-storage/public/numera-math-practice_4bbaeb25.webp",
+    name: { en: "Numera", es: "Numera" },
+    alt: {
+      en: "Numera math practice with a scientific-notation question, four answer choices and guidance in the Cities of Wisdom demo workspace",
+      es: "Práctica de matemáticas de Numera con una pregunta de notación científica, cuatro opciones de respuesta y orientación en la demostración de Cities of Wisdom",
+    },
+    caption: {
+      en: "A real Math Quests practice question with guidance. Public demo; progress stays on this device, not in a student account.",
+      es: "Una pregunta real de práctica de Math Quests con orientación. Demostración pública; el progreso queda en este dispositivo, no en una cuenta estudiantil.",
+    },
+  },
+  "uni-forex": {
+    url: "/manus-storage/public/uni-forex-lesson_7c288cd1.webp",
+    name: { en: "UNI Forex", es: "UNI Forex" },
+    alt: {
+      en: "UNI Forex Currency Pairs and Quoting lesson with its four-level curriculum sidebar and an explanation of base and quote currencies",
+      es: "Lección Currency Pairs and Quoting de UNI Forex con el menú del curso de cuatro niveles y una explicación de las monedas base y cotizada",
+    },
+    caption: {
+      en: "A real public lesson on currency pairs and quoting. Classroom education only—not financial advice or real-money trading.",
+      es: "Una lección pública real sobre pares de divisas y cotizaciones. Solo educación en el aula: no es asesoría financiera ni operación con dinero real.",
+    },
+  },
+  "uni1-stars-fc": {
+    url: "/manus-storage/public/uni1-stars-training-complete_a8420c20.webp",
+    name: { en: "UNI1 Stars FC", es: "UNI1 Stars FC" },
+    alt: {
+      en: "UNI1 Stars FC Training Camp showing a soccer pitch, goalkeeper and three target choices in the Find the open corner exercise",
+      es: "Training Camp de UNI1 Stars FC con una cancha de fútbol, portero y tres opciones de tiro en el ejercicio Find the open corner",
+    },
+    caption: {
+      en: "A real guest soccer decision-making exercise. Practice progress stays on this device; it does not measure real athletic performance.",
+      es: "Un ejercicio real de toma de decisiones en fútbol para invitados. El progreso de práctica queda en este dispositivo; no mide el rendimiento deportivo real.",
     },
   },
 };

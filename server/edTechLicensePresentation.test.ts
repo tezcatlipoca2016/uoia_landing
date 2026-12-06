@@ -11,6 +11,7 @@ vi.mock("../client/src/lib/trpc", () => ({ trpc: { edTechLicenses: {
 import { LicensePlans } from "../client/src/pages/LearningSoftware";
 import EdTechToolsFeature from "../client/src/components/EdTechToolsFeature";
 import { edTechTools } from "../client/src/lib/edTechTools";
+import { learningSoftwareDirectory } from "../client/src/lib/learningSoftwareDirectory";
 import { getEdTechLicenseInquiry } from "../client/src/lib/edTechLicensing";
 
 beforeAll(() => vi.stubGlobal("React", React));
@@ -38,15 +39,20 @@ describe("educational-software licensing presentation", () => {
     expect(html).toContain("request=included-access");
     expect(html).toContain("request=school-quote");
   });
-  it.each([false, true])("promotes all three verified tools and the shared licensing page on the homepage (Spanish: %s)", isSpanish => {
+  it.each([false, true])("promotes six resources while limiting homepage license and school-code access to three tools (Spanish: %s)", isSpanish => {
+    const language = isSpanish ? "es" : "en";
     const html = render(React.createElement(EdTechToolsFeature, { isSpanish }));
-    expect(html.match(/<article/g)).toHaveLength(3);
+    expect(html.match(/<article/g)).toHaveLength(6);
     expect(html).toContain('href="/learning-software"');
-    for (const tool of edTechTools) {
-      expect(html).toContain(tool.title);
-      expect(html).toContain(tool.url);
-      expect(html).toContain(tool.logo);
+    expect(edTechTools.map(tool => tool.id)).toEqual(["typebridge", "starnetquest", "amoxcalli"]);
+    for (const resource of learningSoftwareDirectory) {
+      expect(html).toContain(resource.title[language]);
+      expect(html).toContain(resource.url);
+      expect(html).toContain(resource.description[language]);
+      if (resource.logo) expect(html).toContain(resource.logo);
     }
+    expect(html).toContain(isSpanish ? "cubren únicamente Typebridge, StarNet Quest y Amoxcalli" : "cover only Typebridge, StarNet Quest and Amoxcalli");
+    expect(html).toContain(isSpanish ? "código escolar incluye únicamente Typebridge, StarNet Quest y Amoxcalli" : "School-code access covers only Typebridge, StarNet Quest and Amoxcalli");
     for (const anchor of [...html.matchAll(/<a[^>]*href="https:[^>]*>/g)].map(match => match[0])) {
       expect(anchor).toContain('target="_blank"');
       expect(anchor).toContain('rel="noopener noreferrer"');

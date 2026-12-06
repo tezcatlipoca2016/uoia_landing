@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { edTechTools } from "@/lib/edTechTools";
+import { learningSoftwareDirectory } from "@/lib/learningSoftwareDirectory";
 import {
   softwareScreenshots,
   type SoftwareScreenshotId,
@@ -32,7 +32,7 @@ export default function SoftwareScreenshotPreview({
   )
     ? softwareScreenshots[toolId as SoftwareScreenshotId]
     : undefined;
-  const tool = edTechTools.find(entry => entry.id === toolId);
+  const tool = learningSoftwareDirectory.find(entry => entry.id === toolId);
   if (!screenshot?.url || !tool) return null;
 
   const language = isSpanish ? "es" : "en";

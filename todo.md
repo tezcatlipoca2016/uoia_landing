@@ -1081,3 +1081,12 @@
 - [x] Fixed a real defect found only in the live dialog: the floating "Ask UOIA" launcher sat above the full-screen preview and covered the "Open Typebridge" link. The launcher is now hidden whenever any dialog is open, verified as visible before, hidden during, and restored after Escape.
 - [x] Added a regression that fails if the launcher loses its hook or the dialog rule is removed.
 - [x] Re-ran the full suite: 109 files / 982 tests pass with one opt-in skipped; TypeScript, production build and diff hygiene pass.
+
+## Complete six-tool software screenshots — 2026-12-06
+- [x] Capture the missing Numera, UNI Forex and UNI1 Stars FC interfaces: an unanswered Math Quests scientific-notation question in Numera's local demo; UNI Forex's public Currency Pairs and Quoting lesson; UNI1 Stars FC's complete guest Training Camp target-selection exercise. No login bypass, personal records or answers submitted.
+- [x] Retain original PNGs outside the repository, convert all three to lossless WebP and upload to managed storage. Record source URLs, capture date and demo limitations in capture notes and the downloadable six-image package.
+- [x] Extend the screenshot manifest and fullscreen destination lookup to the canonical six-entry directory, with native English/Mexican Spanish alt text and captions. Preserve the dated December 3 StarNet Quest preview and sign-in notice.
+- [x] Show all six screenshot cards on the homepage, /ai-academy and /learning-software. Align the homepage cards with six-row subgrids; use existing logos/fallback icons. Keep license and school-code access explicitly limited to Typebridge, StarNet Quest and Amoxcalli; other resources manage access separately.
+- [x] Browser-verify all six loaded/uncropped images and fullscreen dialogs on all three routes at 1440/en, 390/es, 320/en and 768/es: exact new-tool links, safe new tabs, native captions, Escape, focus return, no chat overlap, original chat state restored and no horizontal overflow or page errors.
+- [x] Full validation passes: 109 test files / 983 tests, one opt-in skipped; TypeScript, production build and diff hygiene clean. No Stripe, admissions, email, account, DNS or domain changes; current Mérida/Denver scope and withdrawn Gap Year unchanged.
+- [ ] Publish this saved update and verify production serves all six previews; local preview verification does not imply publication.
