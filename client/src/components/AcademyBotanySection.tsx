@@ -1,0 +1,42 @@
+import { useState } from "react";
+import { ArrowRight, BookOpen, ExternalLink, Leaf, Microscope, Ruler } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { academyBotanyGuides } from "@shared/academyParentMaterials";
+
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700";
+
+export default function AcademyBotanySection({ isSpanish }: { isSpanish: boolean }) {
+  const language = isSpanish ? "es" : "en";
+  const [selected, setSelected] = useState<number | null>(null);
+  const guide = selected === null ? null : academyBotanyGuides[selected];
+  const activities = isSpanish ? [
+    { icon: Microscope, title: "Observar y preguntar", text: "¿Qué necesita una semilla? Compara una sola variable —como la luz— con orientación docente y registra lo que ocurre." },
+    { icon: Ruler, title: "Medir y razonar", text: "Cuenta hojas, mide la altura y anota fechas. Convierte las observaciones en una tabla o gráfica y explica tus conclusiones." },
+    { icon: BookOpen, title: "Comunicar en dos idiomas", text: "Crea una bitácora en inglés y español con dibujos, vocabulario de plantas y una explicación propia del proceso." },
+  ] : [
+    { icon: Microscope, title: "Observe and ask", text: "What does a seed need? Compare one variable—such as light—with teacher guidance and record what happens." },
+    { icon: Ruler, title: "Measure and reason", text: "Count leaves, measure height and record dates. Turn observations into a table or graph and explain your conclusions." },
+    { icon: BookOpen, title: "Communicate in two languages", text: "Create an English–Spanish field journal with drawings, plant vocabulary and your own explanation of the process." },
+  ];
+  return <section id="science-botany" aria-labelledby="science-botany-title" lang={language} className="scroll-mt-28 bg-[#eaf1df] py-16 text-emerald-950 sm:py-24">
+    <div className="container">
+      <div className="grid gap-8 lg:grid-cols-[.85fr_1.15fr] lg:items-end">
+        <div><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-emerald-800"><Leaf className="h-4 w-4" aria-hidden="true" />{isSpanish ? "S.T.E.A.M. · Ciencias vivas" : "S.T.E.A.M. · Living science"}</p><h2 id="science-botany-title" className="mt-4 text-4xl font-black leading-tight tracking-tight sm:text-5xl">{isSpanish ? "La ciencia también crece fuera de la pantalla." : "Science grows beyond the screen."}</h2></div>
+        <p className="max-w-2xl text-lg leading-8 text-emerald-950/80">{isSpanish ? "Del aprendizaje digital al jardín: botánica, suelo, biodiversidad y alimentos se convierten en preguntas que el alumnado puede explorar. Estas guías de la academia conectan garbanzo, milpa y chile con proyectos de observación." : "From digital learning to the garden: botany, soil, biodiversity and food become questions students can explore. These academy guides connect chickpeas, milpa and chiles with observation projects."}</p>
+      </div>
+      <div className="mt-10 grid gap-5 md:grid-cols-3">
+        {academyBotanyGuides.map((item, index) => <article key={item.id} data-botany-guide={item.id} className="flex flex-col overflow-hidden rounded-3xl border border-emerald-900/15 bg-white shadow-sm">
+          <button type="button" onClick={() => setSelected(index)} className={`block w-full bg-white p-3 ${focus}`} aria-label={isSpanish ? `Ampliar guía: ${item.title.es}` : `Enlarge guide: ${item.title.en}`}><img src={item.url} width="1600" height="1194" loading="lazy" alt={isSpanish ? `Guía ilustrada en español: ${item.title.es}, con cuatro pasos de cultivo` : `Spanish illustrated guide: ${item.title.en}, with four growing stages`} className="aspect-[800/597] w-full object-contain" /></button>
+          <div className="flex flex-1 flex-col p-5"><p className="text-xs font-bold uppercase tracking-wider text-emerald-700">{isSpanish ? "Guía original · Español" : "Original guide · Spanish"}</p><h3 className="mt-2 text-xl font-black leading-snug">{item.title[language]}</h3><div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-4"><button type="button" onClick={() => setSelected(index)} className={`min-h-11 rounded-lg text-sm font-bold text-emerald-800 underline underline-offset-4 ${focus}`}>{isSpanish ? "Ver guía completa" : "View complete guide"}</button><a href={item.url} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center gap-1 rounded-lg text-sm font-semibold text-emerald-800 ${focus}`}>{isSpanish ? "Abrir original" : "Open original"}<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /><span className="sr-only">{isSpanish ? " (pestaña nueva)" : " (new tab)"}</span></a></div></div>
+        </article>)}
+      </div>
+      <div className="mt-8 grid gap-5 md:grid-cols-3">{activities.map(({ icon: Icon, title, text }) => <article key={title} className="border-t border-emerald-900/20 pt-6"><Icon className="h-6 w-6 text-emerald-800" aria-hidden="true" /><h3 className="mt-4 text-xl font-black">{title}</h3><p className="mt-3 text-sm leading-7 text-emerald-950/80">{text}</p></article>)}</div>
+      <aside className="mt-8 rounded-2xl border border-emerald-900/15 bg-white/70 p-5 text-sm leading-7">
+        <p><strong>{isSpanish ? "Una precisión científica:" : "A science note:"}</strong> {isSpanish ? "El frijol puede fijar nitrógeno con bacterias de sus raíces; gran parte se libera al descomponerse raíces y residuos. No es un fertilizante instantáneo para el maíz vecino." : "Beans can fix nitrogen with bacteria in their roots; much becomes available as roots and residues break down. They are not an instant fertilizer for neighboring corn."} <a href="https://warren.cce.cornell.edu/gardening-landscape/warren-county-master-gardener-articles/creating-a-three-sisters-garden" target="_blank" rel="noopener noreferrer" className={`rounded underline underline-offset-4 ${focus}`}>{isSpanish ? "Referencia: Cornell Cooperative Extension" : "Reference: Cornell Cooperative Extension"}<span className="sr-only">{isSpanish ? " (pestaña nueva)" : " (new tab)"}</span></a></p>
+        <p className="mt-3 text-xs leading-6 text-emerald-950/75">{isSpanish ? "Ilustraciones educativas proporcionadas por la academia, no fotografías ni resultados experimentales. Los tiempos de cultivo son orientativos: se ajustan a la variedad, estación y condiciones locales. Actividades, herramientas y manejo de chile requieren supervisión; lávate las manos y evita tocarte los ojos. Confirma con el equipo cómo se adapta el proyecto a la edad y al programa en línea." : "Educational illustrations supplied by the academy, not photographs or experimental results. Growing times are a guide: adapt to the variety, season and local conditions. Activities, tools and chile handling require supervision; wash hands and avoid touching eyes. Ask the team how the project fits your child's age and online pathway."}</p>
+      </aside>
+      <a href="/contact" className={`mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 font-bold text-white hover:bg-emerald-900 ${focus}`}>{isSpanish ? "Pregunta por ciencias y botánica" : "Ask about science and botany"}<ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
+    </div>
+    <Dialog open={guide !== null} onOpenChange={open => { if (!open) setSelected(null); }}><DialogContent className="flex max-h-[94dvh] w-[96vw] max-w-6xl flex-col overflow-y-auto border-emerald-900/15 bg-white p-4 text-emerald-950 sm:p-6"><DialogTitle className="pr-8">{guide?.title[language]}</DialogTitle><DialogDescription className="text-emerald-900">{isSpanish ? "Guía ilustrada original en español. Imagen completa, sin recortes." : "Original Spanish illustrated guide. Complete image, without cropping."}</DialogDescription>{guide && <><img src={guide.url} width="1600" height="1194" alt={isSpanish ? `Guía completa: ${guide.title.es}` : `Complete guide: ${guide.title.en}`} className="h-auto max-h-[72dvh] w-full object-contain" /><a href={guide.url} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold underline ${focus}`}>{isSpanish ? "Abrir imagen original para ampliar o guardar" : "Open original image to zoom or save"}<ExternalLink className="h-4 w-4" aria-hidden="true" /></a></>}</DialogContent></Dialog>
+  </section>;
+}

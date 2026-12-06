@@ -1,5 +1,6 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { Router } from "wouter";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import ts from "typescript";
@@ -12,6 +13,8 @@ vi.mock("@/contexts/LanguageContext", () => ({ useLanguage: () => locale }));
 vi.mock("@/components/NavBar", () => ({ default: () => null }));
 vi.mock("@/components/Footer", () => ({ default: () => null }));
 vi.mock("@/components/ProgramStats", () => ({ default: () => null }));
+vi.mock("@/components/AcademyBotanySection", () => ({ default: ({ isSpanish }: { isSpanish: boolean }) => React.createElement("section", { "data-botany-language": isSpanish ? "es" : "en" }) }));
+vi.mock("@/components/AcademyParentResources", () => ({ default: ({ isSpanish }: { isSpanish: boolean }) => React.createElement("section", { "data-parent-resources-language": isSpanish ? "es" : "en" }) }));
 import AIAcademy from "../client/src/pages/AIAcademy";
 
 const source = readFileSync(resolve(process.cwd(), "client/src/pages/AIAcademy.tsx"), "utf8");
@@ -48,7 +51,7 @@ function catalog(name: string): CatalogCopy[] {
 
 function render(language: "en" | "es") {
   locale.language = language;
-  return renderToStaticMarkup(React.createElement(AIAcademy));
+  return renderToStaticMarkup(React.createElement(Router, { ssrPath: "/ai-academy" }, React.createElement(AIAcademy)));
 }
 
 function text(html: string) {
@@ -92,7 +95,9 @@ describe("AI Academy native page localization", () => {
       "Puntualidad diaria (toda la semana)", "Proyecto STEAM completado", "Actos de amabilidad",
       "Conducta que interrumpe la clase", "Faltas de respeto", "Hacer trampa en los trabajos",
       "Acoso escolar", "Uso indebido del teléfono", "Trabajo incompleto", "Contactar a Admisiones",
-      "nivel Lexile", "20 WPM a 60+ WPM", "50+ países", "agregar o quitar Estrellas desde casa",
+      "nivel Lexile", "20 WPM a 60+ WPM", "Compañeros internacionales", "agregar o quitar Estrellas desde casa",
+      "Agenda una visita en familia", "Guía para familias", "4 pausas de 5 min", "Rutas por edad3",
+      "no un tipo de cambio en vivo", "Confirmar mi ruta con Admisiones",
     ]) expect(rendered).toContain(label);
     expect(html).toContain('alt="Estudiantes de UOIA compitiendo en un torneo de ajedrez"');
     expect(html).toContain('alt="Estudiantes de UOIA trabajando en el jardín botánico escolar"');
@@ -105,9 +110,11 @@ describe("AI Academy native page localization", () => {
     const english = text(render("en"));
     const spanish = text(render("es"));
     const englishAgain = text(render("en"));
-    expect(english).toContain("OnlinePathway available");
+    expect(english).toContain("AI Academy.Focus to grow. Room to create.");
+    expect(english).toContain("Online Learning Pathway");
     expect(english).not.toContain("En línea");
-    expect(spanish).toContain("En líneaRuta disponible");
+    expect(spanish).toContain("Academia de IA.Enfoque para crecer. Espacio para crear.");
+    expect(spanish).toContain("Ruta de aprendizaje en línea");
     expect(spanish).toContain("Secundaria — optativas elegidas por el estudiante");
     expect(englishAgain).toBe(english);
     expect(source).toContain('const { language } = useLanguage()');
@@ -121,6 +128,7 @@ describe("AI Academy native page localization", () => {
     expect(linksAndImages(spanishHtml)).toEqual(linksAndImages(englishHtml));
     expect(linksAndImages(spanishHtml)).toEqual(expect.arrayContaining([
       "/apply", "#schedule", "/contact", "https://uni1starstimeback.click",
+      "#parent-resources", "/student-software", "/academy-data", "/parent-stories",
       "https://uni1starstimeback.click/login", "https://uniforex-gwqvmkys.manus.space/",
       "/manus-storage/uoia_chess_tournament_e0534a1c.jpg",
       "/manus-storage/uoia_botany_garden_def8d4d5.jpg",
@@ -135,9 +143,11 @@ describe("AI Academy native page localization", () => {
         "LIOTA Institute", "Polyglot Magic", "FAA Part 107", "Uni1 Stars Timeback",
         "Canva", "DaVinci Resolve", "ChatGPT", "Python", "JavaScript", "Scratch",
         "Unity", "Godot", "Tinkercad", "Fusion 360", "Arduino", "Solarpunk",
-        "+10 ⭐", "+25 ⭐", "+15 ⭐", "+30 ⭐", "+50 ⭐", "+20 ⭐",
-        "-15 ⭐", "-20 ⭐", "-25 ⭐", "-30 ⭐", "-10 ⭐", "-5 ⭐",
       ]) expect(rendered).toContain(fact);
+    }
+    for (const value of ["+10", "+25", "+15", "+30", "+50", "+20", "-15", "-20", "-25", "-30", "-10", "-5"]) {
+      expect(english).toContain(`${value} Stars`);
+      expect(spanish).toContain(`${value} Estrellas`);
     }
     expect(english).toContain("4 hours daily · US$199/month");
     expect(spanish).toContain("4 horas diarias · US$199/mes");
@@ -146,5 +156,33 @@ describe("AI Academy native page localization", () => {
     expect(english).toContain("Progress and assessment outcomes vary with starting level, attendance, practice, and course pathway.");
     expect(spanish).toContain("El progreso y los resultados de las evaluaciones varían según el nivel inicial, la asistencia, la práctica y la ruta del curso.");
     expect(source).not.toMatch(/Gap Year|Dallas/);
+  });
+
+  it.each(["en", "es"] as const)("renders all six canonical tools, not license purchasing, in %s", language => {
+    const html = render(language);
+    const rendered = text(html);
+    expect([...html.matchAll(/data-learning-tool="([^"]+)"/g)].map(match => match[1])).toHaveLength(6);
+    for (const brand of ["Typebridge", "StarNet Quest", "Amoxcalli", "Numera", "UNI Forex", "UNI1 Stars FC"]) expect(rendered).toContain(brand);
+    expect(html).not.toContain("data-license-plan");
+    expect(html).not.toContain('id="license-plans"');
+    expect(html).toContain(`data-botany-language="${language}"`);
+    expect(html).toContain(`data-parent-resources-language="${language}"`);
+    expect(html).toContain(`<main lang="${language}" translate="no" class="notranslate">`);
+  });
+
+  it.each(["en", "es"] as const)("shows complete authentic photos with separate captions and no decorative emoji in %s", language => {
+    const html = render(language);
+    const photos = [...html.matchAll(/<img\b[^>]*src="\/manus-storage\/uoia_[^>]*>/g)].map(match => match[0]);
+    expect(photos).toHaveLength(3);
+    for (const photo of photos) expect(photo).toContain("object-contain");
+    expect(html.match(/<figcaption/g)).toHaveLength(3);
+    expect(html).not.toMatch(/object-cover|group-hover:scale/);
+    expect(text(html)).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+
+  it("removes unsupported international reach and universal online elective claims in both languages", () => {
+    for (const rendered of [text(render("en")), text(render("es"))]) expect(rendered).not.toMatch(/50\+|Every elective, every Pomodoro block|Cada optativa y cada bloque Pomodoro/);
+    expect(text(render("en"))).toContain("Confirm your elective pathway and hands-on arrangements with Admissions");
+    expect(text(render("es"))).toContain("Confirma tu ruta de optativas y los acuerdos para actividades prácticas con Admisiones");
   });
 });
