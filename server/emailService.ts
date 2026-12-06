@@ -42,6 +42,7 @@ export async function sendEmail(opts: SendEmailOptions): Promise<SendEmailResult
       to: [toAddress],
       subject: opts.subject,
       html: opts.html,
+      replyTo: "admissions@universaloneacademy.com",
     };
     if (opts.cc && opts.cc.length > 0) payload.cc = opts.cc;
     if (opts.bcc && opts.bcc.length > 0) payload.bcc = opts.bcc;

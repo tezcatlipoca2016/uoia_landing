@@ -715,7 +715,8 @@ export async function authenticateEnrollmentStaff(
       .from(users)
       .where(eq(users.id, ctx.user.id))
       .limit(1)
-      .for("share");
+      // TiDB rejects LOCK IN SHARE MODE; use its supported current locking read.
+      .for("update");
     if (live?.role === "admin" && secureEqual(live.openId, owner))
       return { actor: `manus-admin:${live.id}` };
   }
@@ -743,7 +744,7 @@ export async function authenticateEnrollmentStaff(
             )
           )
           .limit(1)
-          .for("share");
+          .for("update");
         if (
           live &&
           (live.role === "admin" || live.role === "admissions") &&
@@ -786,7 +787,7 @@ export async function authenticateEnrollmentStaff(
             )
           )
           .limit(1)
-          .for("share");
+          .for("update");
         if (
           live?.role === "admin" &&
           secureEqual(

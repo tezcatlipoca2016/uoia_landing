@@ -1027,3 +1027,15 @@
 - [x] Provide user immediate Namecheap/Resend read-only checklist. A private website inbox backed by Resend receiving is feasible but is not implemented or enabled. User Host Records/Mail Settings screenshot/values pending; exact incoming MX must come from their Resend account. No domain transfer required.
 - [x] Separately verify four exact canonical published parent-story paths return matching original-poster crawler previews on universaloneacademy.com; previous testimonial sharing pages are live.
 - [ ] Publish the newly saved Denver update and verify that section separately on production. Saved preview is not a claim that Denver edits are already live.
+
+## School Inbox — December 6, 2026
+- [x] Add native English/Mexican Spanish School Inbox to existing /admin with direct /admin?tab=inbox access and admin/admissions-only navigation; preserve Parent Email composer, recipients, templates, attachments and bulk history.
+- [x] Read incoming admissions@ and Contact@ school email directly through authenticated Resend APIs, with exact case-insensitive recipient scope, pagination/current-page search, refresh, safe plain-text content and temporary scoped attachment downloads. Incoming retention follows Resend; no catchall exposure or indefinite local archive promised.
+- [x] Link existing active applicant records by sender address without creating applications from mail.
+- [x] Send reviewed replies from the addressed school mailbox with fixed server-derived recipient, safe thread headers, durable actor-bound idempotency, exact saved payload retries within23h, uncertainty handling and atomic once-only audit history. Existing parent sends keep Contact sender and now specify admissions Reply-To.
+- [x] Apply reviewed additive school_email_replies metadata/history table and index; enlarge email_logs.body capacity without losing existing records for full Unicode replies.
+- [x] Repair actual TiDB unsupported LOCK IN SHARE MODE in live staff checks using supported FOR UPDATE; preserve active/current role/email validation and revocation denial.
+- [x] Controlled real school-only email and attachment receipt verified; Buba/Elizabeth active admin inbox access verified through real backend services; school reply accepted/delivered/received and same-key replay returns one provider ID/one durable record. No parent emails, applications, uploads or payments submitted.
+- [x] Synthetic desktop/mobile390/320 and native Spanish UI checks, reviewed recipient dialog, safe rendering, attachment link and pending retry flows pass; unauthenticated actual inbox API denied403/private,no-store.
+- [ ] Publish saved inbox update and verify the exact production /admin?tab=inbox UI. No Gmail forwarding or DNS changes were made by this integration.
+- [x] Final full validation:105 test files/910 tests pass with one opt-in skipped; TypeScript, production build and git diff hygiene pass. Production publication remains separate from verified real provider mail delivery and local/backend integration tests.

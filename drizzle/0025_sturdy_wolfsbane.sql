@@ -1,0 +1,1 @@
+ALTER TABLE `email_logs` MODIFY COLUMN `body` mediumtext NOT NULL;

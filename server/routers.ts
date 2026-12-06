@@ -27,6 +27,7 @@ import { enrollmentRouter } from "./enrollmentRouter";
 import { requireEnrollmentStaff } from "./enrollmentService";
 import { edTechLicenseRouter } from "./edTechLicenseRouter";
 import { academyAccessRouter } from "./academyAccessRouter";
+import { schoolEmailRouter } from "./schoolEmailRouter";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -482,6 +483,7 @@ export const appRouter = router({
   enrollment: enrollmentRouter,
   edTechLicenses: edTechLicenseRouter,
   academyAccess: academyAccessRouter,
+  schoolEmail: schoolEmailRouter,
 
   becaPioneros: router({
     submit: publicProcedure.input(becaPionerosInput).mutation(async ({ input }) => {

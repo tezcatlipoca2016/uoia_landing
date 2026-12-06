@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, mediumtext, timestamp, varchar, decimal, boolean } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -390,7 +390,8 @@ export const emailLogs = mysqlTable("email_logs", {
   cc: text("cc"),
   bcc: text("bcc"),
   subject: varchar("subject", { length: 256 }).notNull(),
-  body: text("body").notNull(),
+  // Unicode school replies can exceed TEXT's byte capacity at the character limit.
+  body: mediumtext("body").notNull(),
   templateId: int("templateId"),
   templateName: varchar("templateName", { length: 128 }),
   // JSON metadata only: file names, MIME types, and sizes. File bytes remain in managed storage.
@@ -451,3 +452,6 @@ export type InsertTrackSelection = typeof trackSelections.$inferInsert;
 
 // Private full-enrollment upload workflow, separate from initial admissions inquiries.
 export { enrollmentPackets, enrollmentDocuments, enrollmentAccessChallenges } from "./enrollmentSchema";
+
+// Dedicated staff-authored school inbox reply history; incoming mail stays at Resend.
+export { schoolEmailReplies } from "./schoolEmailSchema";

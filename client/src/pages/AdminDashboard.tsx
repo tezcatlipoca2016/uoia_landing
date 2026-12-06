@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import BulkParentEmailPanel from "@/components/BulkParentEmailPanel";
 import EnrollmentReviewPanel from "@/components/EnrollmentReviewPanel";
+import SchoolInboxPanel from "@/components/SchoolInboxPanel";
 import { EmailAttachmentPicker, type EmailAttachment } from "@/components/EmailAttachmentPicker";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -55,7 +56,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
 };
 
-type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps" | "googleAdmins" | "emailTemplates" | "bulkEmail" | "trackSelections" | "visitRequests";
+type TabType = "pipeline" | "programs" | "scholarships" | "journals" | "staff" | "staffApps" | "googleAdmins" | "emailTemplates" | "bulkEmail" | "inbox" | "trackSelections" | "visitRequests";
 
 export default function AdminDashboard() {
   const { language, t } = useLanguage();
@@ -67,6 +68,7 @@ export default function AdminDashboard() {
   });
   const [activeTab, setActiveTab] = useState<TabType>(() => {
     const requestedTab = new URLSearchParams(window.location.search).get("tab");
+    if (requestedTab === "inbox") return "inbox";
     return requestedTab === "parent-email" ? "bulkEmail" : "pipeline";
   });
   const [journalStatusFilter, setJournalStatusFilter] = useState("");
@@ -170,7 +172,7 @@ export default function AdminDashboard() {
   return (
     <div className="admin-dashboard min-h-screen">
       {/* Header */}
-      <div className="bg-slate-800 border-b border-white/10 px-6 py-4 flex items-center justify-between">
+      <div className="bg-slate-800 border-b border-white/10 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-xl flex items-center justify-center font-black text-white">U</div>
           <div>
@@ -178,7 +180,7 @@ export default function AdminDashboard() {
             <div className="text-white/50 text-xs">{t("crm.engine")}</div>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {(currentRole === "admin" || currentRole === "admissions") && (
             <Button
               size="sm"
@@ -190,6 +192,12 @@ export default function AdminDashboard() {
             >
               <Mail className="w-3.5 h-3.5" /> Email parents
             </Button>
+          )}
+          {(currentRole === "admin" || currentRole === "admissions") && (
+            <Button size="sm" variant="outline" className="gap-1.5 border-teal-300 bg-white text-teal-700" onClick={() => {
+              setActiveTab("inbox");
+              window.history.replaceState({}, "", "/admin?tab=inbox");
+            }}><Mail className="w-3.5 h-3.5" />{language === "es" ? "Bandeja del colegio" : "School Inbox"}</Button>
           )}
           <Badge className={`border ${currentRole === "admin" ? "bg-teal-600/20 text-teal-300 border-teal-500/30" : currentRole === "admissions" ? "bg-purple-600/20 text-purple-300 border-purple-500/30" : "bg-blue-600/20 text-blue-300 border-blue-500/30"}`}>
             {currentRole === "admin" ? t("crm.role.admin") : currentRole === "admissions" ? t("crm.role.admissions") : t("crm.role.teacher")}
@@ -248,12 +256,12 @@ export default function AdminDashboard() {
       {/* Tabs */}
       <div className="px-6 mb-6">
         <div className="flex gap-2 bg-white/5 rounded-xl p-1 w-fit flex-wrap">
-          {(currentRole === "admin" ? ["pipeline", "programs", "scholarships", "journals", "staff", "staffApps", "googleAdmins", "emailTemplates", "bulkEmail", "trackSelections", "visitRequests"] : currentRole === "admissions" ? ["pipeline", "bulkEmail", "trackSelections", "visitRequests", "staffApps"] : ["journals"]).map(tab => (
+          {(currentRole === "admin" ? ["pipeline", "inbox", "bulkEmail", "programs", "scholarships", "journals", "staff", "staffApps", "googleAdmins", "emailTemplates", "trackSelections", "visitRequests"] : currentRole === "admissions" ? ["pipeline", "inbox", "bulkEmail", "trackSelections", "visitRequests", "staffApps"] : ["journals"]).map(tab => (
             <button
               key={tab}
               onClick={() => {
                 setActiveTab(tab as TabType);
-                window.history.replaceState({}, "", tab === "bulkEmail" ? "/admin?tab=parent-email" : "/admin");
+                window.history.replaceState({}, "", tab === "bulkEmail" ? "/admin?tab=parent-email" : tab === "inbox" ? "/admin?tab=inbox" : "/admin");
               }}
               className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all capitalize ${activeTab === tab ? "bg-teal-600 text-white" : "text-white/50 hover:text-white"}`}
             >
@@ -263,6 +271,7 @@ export default function AdminDashboard() {
                 : tab === "googleAdmins" ? `🔑 ${tabLabel(tab as TabType)}`
                 : tab === "emailTemplates" ? `✉️ ${tabLabel(tab as TabType)}`
                 : tab === "bulkEmail" ? "✉️ Parent email"
+                : tab === "inbox" ? (language === "es" ? "Bandeja del colegio" : "School Inbox")
                 : tab === "visitRequests" ? `🗓️ ${tabLabel(tab as TabType)}`
                 : tab === "trackSelections" ? `📋 ${tabLabel(tab as TabType)}`
                 : tabLabel(tab as TabType)}
@@ -761,6 +770,12 @@ export default function AdminDashboard() {
       )}
       {activeTab === "bulkEmail" && (currentRole === "admin" || currentRole === "admissions") && (
         <BulkParentEmailPanel />
+      )}
+      {activeTab === "inbox" && (currentRole === "admin" || currentRole === "admissions") && (
+        <SchoolInboxPanel
+          onCompose={() => { setActiveTab("bulkEmail"); window.history.replaceState({}, "", "/admin?tab=parent-email"); }}
+          onOpenApplicant={id => { setSelectedId(id); setActiveTab("pipeline"); window.history.replaceState({}, "", "/admin"); }}
+        />
       )}
       {activeTab === "trackSelections" && (currentRole === "admin" || currentRole === "admissions") && (
         <TrackSelectionsPanel />
