@@ -195,7 +195,7 @@ export default function ParentRecommendationsCarousel({
       className="public-home-section notranslate border-y border-[#ccd5c5] bg-[#f5f4ea] text-[#143d32]"
     >
       <div className="container">
-        <div className="grid gap-7 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start lg:gap-12">
+        <div className="facebook-recommendation-layout grid gap-7 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start lg:gap-12">
           <header>
             <p className="public-eyebrow">
               <Quote className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -209,7 +209,8 @@ export default function ParentRecommendationsCarousel({
               href="https://www.facebook.com/universaloneacademy/reviews"
               target="_blank"
               rel="noopener noreferrer"
-              className="public-text-link rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#143d32]"
+              data-facebook-source
+              className="facebook-recommendation-source public-text-link rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#143d32]"
             >
               {copy.source}
               <ExternalLink
@@ -233,7 +234,8 @@ export default function ParentRecommendationsCarousel({
             onTouchCancel={() => {
               touchStart.current = null;
             }}
-            className="min-w-0 touch-pan-y rounded-2xl border border-[#ccd5c5] bg-[#fffef9] p-5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#143d32] sm:p-8"
+            data-facebook-card
+            className="facebook-recommendation-card min-w-0 touch-pan-y rounded-2xl border border-[#ccd5c5] bg-[#fffef9] p-5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#143d32] sm:p-8"
           >
             <p id="family-recommendations-instructions" className="sr-only">
               {copy.instructions}

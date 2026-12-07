@@ -100,7 +100,10 @@ describe("Home native localization", () => {
       if (item.type === "main") return item;
       for (const child of React.Children.toArray(item.props.children)) { const found = findMain(child); if (found) return found; }
     };
-    findMain(Home())!.props.onClick({ target: { closest: () => ({ hash: "#learning-details" }) } });
+    let tree: React.ReactNode;
+    function CaptureHome() { tree = Home(); return tree; }
+    renderToStaticMarkup(React.createElement(CaptureHome));
+    findMain(tree)!.props.onClick({ target: { closest: () => ({ hash: "#learning-details" }) } });
     expect(target.open).toBe(true); expect(parent.open).toBe(true);
     vi.unstubAllGlobals(); vi.stubGlobal("React", React);
   });

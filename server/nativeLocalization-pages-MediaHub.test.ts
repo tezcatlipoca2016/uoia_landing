@@ -42,8 +42,8 @@ const mediaReferences = (html: string) => [...html.matchAll(/\b(?:href|src)="[^"
 
 const expectations = {
   videos: {
-    en: ["YouTube Channel", "Visit Channel", "Featured Playlists &amp; Videos", "STEAM Education in Action", "UOIA Student Shorts #1", "UOIA Student Shorts #2", "10+ Years of Video Content", "Subscribe to Our Channel", 'title="Universal One Academy YouTube Channel"', "Week 3 at Universal One"],
-    es: ["Canal de YouTube", "Visitar canal", "Listas de reproducción y videos destacados", "Educación STEAM en acción", "Videos cortos de estudiantes de UOIA #1", "Videos cortos de estudiantes de UOIA #2", "10+ años de contenido en video", "Suscríbete a nuestro canal", 'title="Canal de YouTube de Universal One Academy"', "Semana 3 en Universal One"],
+    en: ["Life at Universal One", "Official channel · latest uploads", "Search the video library", "Explore the library", "STEAM Education in Action", "Title as published", "Site title · existing feature", "Previously featured", "133 items in the library", "Updated 7 Dec 2026", "Original source titles are shown as published, without translation.", "Showing 1–12 of 133"],
+    es: ["La vida en Universal One", "Canal oficial · últimos videos", "Buscar en la videoteca", "Explora la videoteca", "STEAM Education in Action", "Título tal como se publicó", "Título del sitio · destacado anterior", "Destacado anterior", "133 videos en la videoteca", "Actualizada el 7 dic 2026", "Los títulos originales se muestran tal como se publicaron, sin traducción.", "Mostrando 1–12 de 133"],
   },
   social: {
     en: ["Social Media Feeds", "Watch on YouTube", "Follow on Instagram", "Follow on Facebook", "Follow on TikTok", "Subscribe for weekly content", "Daily campus life &amp; student stories", "Community updates &amp; events", "Short-form student highlights", "Campus community", "Learning in action", "Student moments", "Team spirit", "Campus life", "Community energy", "Instagram highlights", "TikTok highlights", "View more on Instagram", "View more on TikTok", "Visit the official profile for the complete, current feed.", "Follow Our Journey Everywhere", 'title="Universal One Academy Facebook Page"', 'title="Universal One Academy YouTube"', 'aria-label="Instagram visual highlights"', 'alt="UOIA students playing football together"'],
@@ -76,15 +76,15 @@ describe("MediaHub native EN/ES localization", () => {
   it("preserves official media URLs, handles, image sources and historical years", () => {
     const videos = render("es", "videos");
     for (const reference of [
-      "https://www.youtube.com/embed/Hm0nylW5JR8?rel=0&amp;modestbranding=1&amp;autoplay=0",
       "https://www.youtube.com/watch?v=Hm0nylW5JR8",
       "https://www.youtube.com/shorts/J-OJKkjQLsk",
       "https://www.youtube.com/shorts/tHz2b2gUvhA",
-      "https://img.youtube.com/vi/Hm0nylW5JR8/hqdefault.jpg",
-      "https://img.youtube.com/vi/J-OJKkjQLsk/hqdefault.jpg",
-      "https://img.youtube.com/vi/tHz2b2gUvhA/hqdefault.jpg",
+      "https://i.ytimg.com/vi/Hm0nylW5JR8/hqdefault.jpg",
+      "https://i.ytimg.com/vi/J-OJKkjQLsk/hqdefault.jpg",
+      "https://i.ytimg.com/vi/tHz2b2gUvhA/hqdefault.jpg",
       "@universalonemerida", "Universal One International Academy",
     ]) expect(videos).toContain(reference);
+    expect(videos).not.toContain("<iframe");
     const social = render("es", "social");
     for (const reference of [
       "https://www.instagram.com/uone.international.academy/",
@@ -112,7 +112,7 @@ describe("MediaHub native EN/ES localization", () => {
     expect(source).toContain('import { useLanguage } from "@/contexts/LanguageContext"');
     expect(source.match(/const \{ language \} = useLanguage\(\)/g)).toHaveLength(2);
     expect(source).toContain('const [activeTab, setActiveTab] = useState<"videos" | "social" | "timeline">("videos")');
-    for (const key of ["stat.label", "tab.id", "playlist.title", "platform.name", "item.year", "highlight.src"]) expect(source).toContain(`key={${key}}`);
+    for (const key of ["stat.label", "tab.id", "platform.name", "item.year", "highlight.src"]) expect(source).toContain(`key={${key}}`);
     expect(source).not.toMatch(/setLanguage|switchLanguage|localStorage|sessionStorage|window\.location|document\.|fetch\(|useEffect|key=\{(?:language|isSpanish)\}/);
     const file = ts.createSourceFile("MediaHub.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const staticText: string[] = [];
@@ -125,6 +125,6 @@ describe("MediaHub native EN/ES localization", () => {
     };
     visit(file);
     // Only account/brand text and the original decorative marker remain literal.
-    expect(staticText).toEqual(["@universalonemerida", "Universal One International Academy", "🌱"]);
+    expect(staticText).toEqual(["🌱"]);
   });
 });

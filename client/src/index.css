@@ -470,3 +470,33 @@ body:has([data-public-menu-open="true"]) [data-company-chat], body:has([role="di
   .public-home *, .public-site-nav *, .public-mobile-menu *, .public-site-footer *, .public-company-chat * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
   .public-home [style*="opacity"] { opacity: 1 !important; }
 }
+
+/* Progressive homepage motion: no initial hidden markup, no layout animation. */
+.public-home [data-home-reveal] { opacity: 1; transform: none; }
+.facebook-recommendation-card { position: relative; isolation: isolate; }
+.facebook-recommendation-card::after { content: ""; position: absolute; inset: -1px; z-index: -1; pointer-events: none; border-radius: inherit; box-shadow: 0 12px 30px -15px #143d3260, 0 0 0 1px #52833580; opacity: 0; }
+.facebook-recommendation-source { position: relative; isolation: isolate; }
+.facebook-recommendation-source::before { content: ""; position: absolute; inset: 2px -6px; z-index: -1; pointer-events: none; border-radius: 7px; background: #dfe9d3; opacity: 0; }
+.facebook-recommendation-layout:has(.facebook-recommendation-card:focus-visible, .facebook-recommendation-card:focus-within) .facebook-recommendation-card::after,
+.facebook-recommendation-layout:has(.facebook-recommendation-card:focus-visible, .facebook-recommendation-card:focus-within) .facebook-recommendation-source::before,
+.facebook-recommendation-source:focus-visible::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .facebook-recommendation-card:hover::after,
+  .facebook-recommendation-layout:has(.facebook-recommendation-card:hover) .facebook-recommendation-source::before,
+  .facebook-recommendation-source:hover::before { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .public-home [data-home-reveal] { transition: opacity 260ms cubic-bezier(.23, 1, .32, 1), transform 260ms cubic-bezier(.23, 1, .32, 1); }
+  .public-home [data-home-reveal="pending"] { opacity: 0; transform: translateY(12px); }
+  .public-home [data-home-reveal]:focus-within { opacity: 1; transform: none; transition: none; }
+  .facebook-recommendation-card::after, .facebook-recommendation-source::before { transition: opacity 180ms cubic-bezier(.23, 1, .32, 1); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .facebook-recommendation-card { transition: transform 180ms cubic-bezier(.23, 1, .32, 1); }
+  .facebook-recommendation-card:hover { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .public-home [data-home-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .facebook-recommendation-card { transform: none !important; transition: none !important; }
+  .facebook-recommendation-card::after, .facebook-recommendation-source::before { transition: none !important; }
+}

@@ -1,4 +1,5 @@
 import Footer from "@/components/Footer";
+import AcademyChannelGallery from "@/components/AcademyChannelGallery";
 import { useState } from "react";
 import NavBar from "@/components/NavBar";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -9,7 +10,6 @@ import {
   Facebook,
   Music2,
   ExternalLink,
-  Play,
   Globe,
   Users,
   Award,
@@ -245,7 +245,7 @@ export default function MediaHub() {
       {/* Tab Navigation */}
       <div className="sticky top-16 lg:top-20 z-40 bg-slate-950/95 backdrop-blur border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-1 py-3">
+          <div className="grid grid-cols-3 gap-1 py-3 sm:flex">
             {[
               { id: "videos", label: isSpanish ? "Videos de YouTube" : "YouTube Videos", icon: Youtube },
               { id: "social", label: isSpanish ? "Redes sociales" : "Social Feeds", icon: Share2 },
@@ -254,13 +254,13 @@ export default function MediaHub() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-xs sm:gap-2 sm:px-5 sm:text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ${
                   activeTab === tab.id
                     ? "bg-teal-500 text-white shadow-lg shadow-teal-500/25"
                     : "text-slate-400 hover:text-white hover:bg-white/10"
                 }`}
               >
-                <tab.icon className="w-4 h-4" />
+                <tab.icon className="hidden w-4 h-4 shrink-0 sm:block" aria-hidden="true" />
                 {tab.label}
               </button>
             ))}
@@ -273,99 +273,7 @@ export default function MediaHub() {
         {/* YouTube Videos Tab */}
         {activeTab === "videos" && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-            <div className="flex items-center justify-between mb-10">
-              <div>
-                <h2 className="text-3xl font-black text-white">{isSpanish ? "Canal de YouTube" : "YouTube Channel"}</h2>
-                <p className="text-slate-400 mt-1">{isSpanish ? "Explora nuestra videoteca completa sobre la vida en el campus, nuestros programas y los logros estudiantiles" : "Watch our full library of campus life, programs, and student achievements"}</p>
-              </div>
-              <a
-                href={SOCIAL_LINKS.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl font-semibold transition-all"
-              >
-                <Youtube className="w-5 h-5" />
-                {isSpanish ? "Visitar canal" : "Visit Channel"}
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
-
-            {/* YouTube Channel Embed */}
-            <div className="bg-white/5 border border-white/10 rounded-3xl overflow-hidden mb-10">
-              <div className="p-6 border-b border-white/10 flex items-center gap-3">
-                <div className="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center">
-                  <Youtube className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <div className="font-bold text-white">@universalonemerida</div>
-                  <div className="text-slate-400 text-sm">Universal One International Academy</div>
-                </div>
-              </div>
-              {/* Embedded YouTube Channel Search */}
-              <div className="aspect-video w-full">
-                <iframe
-                  src={`https://www.youtube.com/embed/Hm0nylW5JR8?rel=0&modestbranding=1&autoplay=0`}
-                  title={isSpanish ? "Canal de YouTube de Universal One Academy" : "Universal One Academy YouTube Channel"}
-                  className="w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-            </div>
-
-            {/* Featured Video Cards */}
-            <h3 className="text-2xl font-bold text-white mb-6">{isSpanish ? "Listas de reproducción y videos destacados" : "Featured Playlists & Videos"}</h3>
-            <div className="grid md:grid-cols-3 gap-6 mb-10">
-              {[
-                { title: "STEAM Education in Action", titleEs: "Educación STEAM en acción", desc: "Week 3 at Universal One — hands-on STEAM projects and student highlights", descEs: "Semana 3 en Universal One: proyectos prácticos STEAM y momentos destacados de nuestros estudiantes", videoId: "Hm0nylW5JR8", url: "https://www.youtube.com/watch?v=Hm0nylW5JR8" },
-                { title: "UOIA Student Shorts #1", titleEs: "Videos cortos de estudiantes de UOIA #1", desc: "A quick look at life at Universal One International Academy — students in action!", descEs: "Un vistazo a la vida en Universal One International Academy: ¡estudiantes en acción!", videoId: "J-OJKkjQLsk", url: "https://www.youtube.com/shorts/J-OJKkjQLsk" },
-                { title: "UOIA Student Shorts #2", titleEs: "Videos cortos de estudiantes de UOIA #2", desc: "More moments from our Global Citizens — STEAM, sports, and community at UOIA", descEs: "Más momentos de nuestros Global Citizens: STEAM, deportes y comunidad en UOIA", videoId: "tHz2b2gUvhA", url: "https://www.youtube.com/shorts/tHz2b2gUvhA" },
-              ].map((playlist) => (
-                <a
-                  key={playlist.title}
-                  href={playlist.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:border-red-500/40 hover:bg-white/10 transition-all"
-                >
-                  <div className="relative aspect-video bg-slate-800 overflow-hidden">
-                    <img
-                      src={`https://img.youtube.com/vi/${playlist.videoId}/hqdefault.jpg`}
-                      alt={isSpanish ? playlist.titleEs : playlist.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center shadow-xl">
-                        <Play className="w-7 h-7 text-white ml-1" />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="p-4">
-                    <h4 className="font-bold text-white group-hover:text-red-400 transition-colors">{isSpanish ? playlist.titleEs : playlist.title}</h4>
-                    <p className="text-slate-400 text-sm mt-1">{isSpanish ? playlist.descEs : playlist.desc}</p>
-                  </div>
-                </a>
-              ))}
-            </div>
-
-            {/* CTA */}
-            <div className="bg-gradient-to-r from-red-900/30 to-slate-900/50 border border-red-500/20 rounded-3xl p-8 text-center">
-              <Youtube className="w-12 h-12 text-red-500 mx-auto mb-4" />
-              <h3 className="text-2xl font-black text-white mb-2">{isSpanish ? "10+ años de contenido en video" : "10+ Years of Video Content"}</h3>
-              <p className="text-slate-300 mb-6 max-w-xl mx-auto">
-                {isSpanish ? "Nuestro canal de YouTube es un archivo vivo de una década de logros estudiantiles, vida en el campus y aventuras alrededor del mundo. Suscríbete para no perderte ningún momento." : "Our YouTube channel is a living archive of a decade of student achievements, campus life, and global adventures. Subscribe to never miss a moment."}
-              </p>
-              <a
-                href={SOCIAL_LINKS.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-lg shadow-red-600/25"
-              >
-                <Youtube className="w-5 h-5" />
-                {isSpanish ? "Suscríbete a nuestro canal" : "Subscribe to Our Channel"}
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
+            <AcademyChannelGallery />
           </motion.div>
         )}
 

@@ -1,8 +1,10 @@
 import { Globe } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import NavigationLanguageToggle from "./NavigationLanguageToggle";
 
-export default function LanguageSwitcher({ className = "" }: { className?: string }) {
+export default function LanguageSwitcher({ className = "", variant = "standalone" }: { className?: string; variant?: "standalone" | "navigation" }) {
   const { language, switchLanguage } = useLanguage();
+  if (variant === "navigation") return <NavigationLanguageToggle className={className} />;
   return (
     <div data-language-selector="native" role="group" aria-label={language === "es" ? "Idioma del sitio" : "Website language"} translate="no" className={`notranslate inline-flex shrink-0 items-center gap-1 rounded-xl border border-white/20 bg-white/5 p-1 ${className}`}>
       <Globe className="mx-1 h-3.5 w-3.5 shrink-0 text-white/70" aria-hidden="true" />

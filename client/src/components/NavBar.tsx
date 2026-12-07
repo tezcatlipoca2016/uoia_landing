@@ -171,7 +171,8 @@ export default function NavBar() {
       </nav>
       <div className="public-nav-actions">
         <div className="public-desktop-family">{desktopGroup(EXISTING_FAMILIES, true)}</div>
-        <LanguageSwitcher />
+        {/* Navigation uses the sliding pill; other language selectors retain their existing appearance. */}
+        <LanguageSwitcher variant="navigation" />
         <Link href="/apply" className="public-nav-admissions">{es ? "Conoce Admisiones" : "Explore admissions"}</Link>
         <Dialog.Root open={open} onOpenChange={changeMobileMenu}>
           <Dialog.Trigger asChild><button type="button" className="public-menu-toggle" aria-label={es ? "Abrir menú" : "Open menu"}><Menu aria-hidden="true" className="h-5 w-5" /><span className="sr-only">{es ? "Menú" : "Menu"}</span></button></Dialog.Trigger>
@@ -181,7 +182,7 @@ export default function NavBar() {
             <Dialog.Content className="public-mobile-menu" lang={language} translate="no">
               <div className="public-mobile-menu-header"><Dialog.Title>{es ? "Explora Universal One" : "Explore Universal One"}</Dialog.Title><Dialog.Close className="public-menu-close" aria-label={es ? "Cerrar menú" : "Close menu"}><X aria-hidden="true" className="h-5 w-5" /></Dialog.Close></div>
               <Dialog.Description className="sr-only">{es ? "Programas, campus, admisiones y recursos para familias actuales." : "Programs, campuses, admissions, and existing-family resources."}</Dialog.Description>
-              <LanguageSwitcher />
+              <LanguageSwitcher variant="navigation" />
               <nav aria-label={es ? "Navegación principal móvil" : "Mobile main navigation"}>
                 {NAV_LINKS.map(group => <div key={group.label} className="public-mobile-group">
                   <button type="button" aria-expanded={activeDropdown === group.label} aria-controls={`mobile-${group.label}`} onClick={() => setActiveDropdown(activeDropdown === group.label ? null : group.label)}>{navigationLabel(group, language)}<ChevronDown aria-hidden="true" className="h-4 w-4" /></button>

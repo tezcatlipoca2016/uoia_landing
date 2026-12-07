@@ -174,7 +174,12 @@ describe("homepage visible academic evidence", () => {
     expect(page.nodes.filter(node => node.attributes.role === "progressbar" && ancestors(node).includes(fullMonthly)))
       .toEqual([expect.objectContaining({ attributes: expect.objectContaining({ "aria-valuenow": "82.3" }) })]);
 
-    const tree = Home();
+    let tree: React.ReactNode;
+    function CaptureHome() {
+      tree = Home();
+      return tree;
+    }
+    renderToStaticMarkup(React.createElement(Router, { ssrPath: "/" }, React.createElement(CaptureHome)));
     const annualInstances = componentInstances(tree, ProgramStats);
     expect(annualInstances).toHaveLength(1);
     expect(annualInstances[0].props.compact).not.toBe(true);

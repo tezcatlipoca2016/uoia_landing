@@ -51,10 +51,10 @@ describe("professional native EN/ES language system", () => {
 
   it("removes the Google widget and all site-provided translation requests globally", () => {
     expect(existsSync(resolve(process.cwd(), "client/src/components/SiteTranslationBridge.tsx"))).toBe(false);
-    for (const path of ["client/src/App.tsx", "client/src/components/NavBar.tsx", "client/src/components/LanguageSwitcher.tsx", "client/src/contexts/LanguageContext.tsx", "client/src/lib/nativeStaticCopy.ts"]) {
+    for (const path of ["client/src/App.tsx", "client/src/components/NavBar.tsx", "client/src/components/LanguageSwitcher.tsx", "client/src/components/NavigationLanguageToggle.tsx", "client/src/contexts/LanguageContext.tsx", "client/src/lib/nativeStaticCopy.ts"]) {
       expect(source(path)).not.toMatch(/translate\.google|translate_a\/element|google\.translate|TranslateElement|location\.(?:reload|assign|replace)|key=\{language\}/);
     }
-    expect(source("client/src/components/NavBar.tsx")).toContain("<LanguageSwitcher />");
+    expect(source("client/src/components/NavBar.tsx").match(/<LanguageSwitcher variant="navigation" \/>/g)).toHaveLength(2);
   });
 
   it.each([

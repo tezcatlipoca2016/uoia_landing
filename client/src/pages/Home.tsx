@@ -6,6 +6,7 @@ import MicroAcademyPathways from "@/components/MicroAcademyPathways";
 import ParentRecommendationsCarousel from "@/components/ParentRecommendationsCarousel";
 import ParentStoriesFeature from "@/components/ParentStoriesFeature";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { scrollToHomepageAnchor, useHomepageMotion } from "@/hooks/useHomepageMotion";
 import NavBar from "@/components/NavBar";
 import ProgramStats from "@/components/ProgramStats";
 import SocialMediaHub from "@/components/SocialMediaHub";
@@ -152,6 +153,7 @@ const programsEnglish = [
 
 export default function Home() {
   const { language } = useLanguage();
+  const motionRoot = useHomepageMotion();
   const isSpanish = language === "es";
   const homeCopy = isSpanish ? {
     campusBadge: "Campus global",
@@ -277,7 +279,7 @@ export default function Home() {
     <MotionConfig reducedMotion="user"><div className="public-home w-full bg-white">
       <NavBar />
 
-      <main id="main-content" onClick={event => {
+      <main id="main-content" ref={motionRoot} onClick={event => {
         const anchor = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
         if (!anchor) return;
         const target = document.getElementById(anchor.hash.slice(1));
@@ -287,6 +289,7 @@ export default function Home() {
           if (parent instanceof HTMLDetailsElement) parent.open = true;
           parent = parent.parentElement;
         }
+        scrollToHomepageAnchor(event, anchor, target);
       }}>
       {/* Image-first editorial hero — original community media, native copy. */}
       <section className="homepage-editorial-hero" aria-labelledby="homepage-hero-title">
