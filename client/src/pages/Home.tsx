@@ -63,7 +63,7 @@ const dayScheduleEnglish = [
     desc: "Touch-typing mastery — from 20 WPM to 60+ WPM with accuracy drills",
   },
   {
-    time: "8:50 – 9:10",
+    time: "9:15 – 9:35",
     subject: "Writing & Expression",
     icon: PenTool,
     color: "from-teal-500 to-emerald-600",
@@ -214,9 +214,9 @@ export default function Home() {
     core: "Adaptive Core", coreText: "Responsive practice in math, reading, writing, typing, and languages.", steam: "STEAM Studio", steamText: "Afternoons shaped by coding, robotics, design, media, and more.", growth: "Guided Growth", growthText: "Educators support reflection, collaboration, and real-world projects.", explore: "Explore AI Academy", apply: "Apply for Admission", rhythm: "Your learning rhythm", points: ["Focused 20-minute learning blocks", "Feedback that adapts to student progress", "Creative STEAM electives and project time", "A balanced path for ages 5–18"], full: "See the full AI Academy experience",
   };
   const positioningCopy = isSpanish ? {
-    badgeLabels: ["Aprendizaje individual", "Idiomas todos los días", "Comunidad internacional"],
+    badgeLabels: ["Núcleo académico de 2 horas", "Idiomas todos los días", "Comunidad internacional"],
     heroLead: "La escuela debe avanzar", heroAccent: "al ritmo de tu hijo.", heroEnd: "No al ritmo de una multitud.",
-    heroBody: "Universal One reúne bloques académicos enfocados, orientación humana, idiomas diarios y exploración STEAM práctica. Es una alternativa diseñada para familias que buscan un camino internacional, personal y preparado para el futuro.",
+    heroBody: "Dos horas de práctica académica con apoyo de IA y acompañamiento docente. Más espacio durante el día para idiomas, proyectos STEAM, creatividad y movimiento. En Universal One, el aprendizaje parte del nivel de tu hijo y se conecta con una comunidad internacional.",
     tour: "Agenda una visita al campus", explore: "Explora la Academia de IA", aiLabel: "Academia de IA", aiCore: "Núcleo académico de tecnología educativa de 2 horas",
     differenceLabel: "La diferencia de Universal One", differenceTitle: "De menos tiempo sentado a más aprendizaje con propósito.", differenceBody: "En lugar de tratar a todos los estudiantes de la misma manera, partimos de la pregunta más importante: ¿qué necesita tu hijo para crecer hoy?",
     pillars: [
@@ -233,9 +233,9 @@ export default function Home() {
     meridaTitle: "Únete a nosotros en Mérida", meridaBody: "Vive una experiencia escolar internacional con aprendizaje académico, idiomas diarios, STEAM y comunidad en Yucatán.", meridaCta: "Conoce el campus de Mérida",
     onlineTitle: "Conecta mediante aprendizaje flexible", onlineBody: "Mantén a tu hijo conectado con una comunidad internacional y una experiencia de aprendizaje guiada, aun cuando tu familia no pueda mudarse ahora.", onlineCta: "Habla con Admisiones",
   } : {
-    badgeLabels: ["Individual learning", "Daily languages", "International community"],
+    badgeLabels: ["2-hour academic core", "Daily languages", "International community"],
     heroLead: "School should move", heroAccent: "at your child’s pace.", heroEnd: "Not at the pace of a crowd.",
-    heroBody: "Universal One brings together focused academic blocks, human guidance, daily languages, and hands-on STEAM exploration. It is a future-ready alternative for families seeking an international, personal path for their child.",
+    heroBody: "Two hours of AI-supported academic practice, guided by teachers. More room across the day for languages, STEAM projects, creativity, and movement. At Universal One, learning starts at your child’s level and connects them with an international community.",
     tour: "Schedule a campus tour", explore: "Explore AI Academy", aiLabel: "AI Academy", aiCore: "Focused 2-hour ed-tech academic core",
     differenceLabel: "The Universal One difference", differenceTitle: "Less time sitting. More time learning with purpose.", differenceBody: "Instead of treating every student the same, we begin with the question that matters most: what does your child need to grow today?",
     pillars: [
@@ -256,7 +256,7 @@ export default function Home() {
     { time: "8:00 – 8:20", subject: "Matemáticas", icon: Calculator, color: "from-blue-500 to-indigo-600", lightBg: "bg-blue-50 border-blue-200", desc: "Matemáticas adaptativas con IA: aritmética, álgebra, geometría y resolución de problemas" },
     { time: "8:25 – 8:45", subject: "Lectura y comprensión", icon: BookOpen, color: "from-purple-500 to-pink-600", lightBg: "bg-purple-50 border-purple-200", desc: "Lectura guiada con IA a tu nivel Lexile, con ejercicios de comprensión" },
     { time: "8:50 – 9:10", subject: "Mecanografía y teclado", icon: Keyboard, color: "from-orange-500 to-red-600", lightBg: "bg-orange-50 border-orange-200", desc: "Domina la mecanografía sin mirar el teclado: de 20 WPM a 60+ WPM, con ejercicios de precisión" },
-    { time: "8:50 – 9:10", subject: "Escritura y expresión", icon: PenTool, color: "from-teal-500 to-emerald-600", lightBg: "bg-teal-50 border-teal-200", desc: "Escritura creativa, ensayos y diarios, con retroalimentación de IA sobre estructura y estilo" },
+    { time: "9:15 – 9:35", subject: "Escritura y expresión", icon: PenTool, color: "from-teal-500 to-emerald-600", lightBg: "bg-teal-50 border-teal-200", desc: "Escritura creativa, ensayos y diarios, con retroalimentación de IA sobre estructura y estilo" },
     { time: "9:40 – 10:00", subject: "Idiomas (Políglota)", icon: Languages, color: "from-yellow-500 to-orange-600", lightBg: "bg-yellow-50 border-yellow-200", desc: "Español, inglés o un tercer idioma, con el currículo de LIOTA Institute" },
   ] : dayScheduleEnglish;
   const programs = isSpanish ? [
@@ -309,6 +309,7 @@ export default function Home() {
                 <a href="/apply">{isSpanish ? "Conoce Admisiones" : "Explore admissions"}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
                 <a href="#programs">{isSpanish ? "Conoce nuestros programas" : "Explore programs"}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
               </div>
+              <a href="#academic-highlights" className="public-text-link">{isSpanish ? "Cómo aprovechamos las 2 horas y qué muestran los datos" : "How we use two hours—and what the data shows"}<ArrowRight aria-hidden="true" className="ml-2 h-4 w-4 shrink-0" /></a>
               <div className="homepage-hero-facts">
                 {[
                   { number: isSpanish ? "IA" : "AI", label: isSpanish ? "Apoyo adaptativo" : "Adaptive support" },
@@ -326,7 +327,11 @@ export default function Home() {
         </div>
       </section>
 
-
+      {/* Core academic proof stays visible, rather than hidden behind an accordion. */}
+      <div id="academic-highlights" lang={language} translate="no" className="notranslate scroll-mt-24">
+        <ProgramStats />
+        <FirstWeekLearningProof isSpanish={isSpanish} compact />
+      </div>
       <section id="programs" className="public-home-section public-program-choice" aria-labelledby="program-choice-title">
         <div className="container">
           <p className="public-eyebrow">{isSpanish ? "Elige por dónde empezar" : "Choose where to begin"}</p>
@@ -385,9 +390,8 @@ export default function Home() {
       </div></section>
 
       <section className="public-home-section public-in-depth" aria-labelledby="home-depth-title"><div className="container"><p className="public-eyebrow">{isSpanish ? "Explora a tu ritmo" : "Explore at your own pace"}</p><h2 id="home-depth-title">{isSpanish ? "Más de Universal One" : "More of Universal One"}</h2><p>{isSpanish ? "Abre los temas que te interesen: conservamos aquí nuestros programas, evidencia, testimonios y galerías completos." : "Open the topics that interest you: our full programs, evidence, testimonials, and galleries are all here."}</p></div>
-      <details className="public-home-expander" id="academic-evidence"><summary>{isSpanish ? "Evidencia de aprendizaje y reportes académicos" : "Learning evidence and academic reports"}</summary><div>
-      {/* Academic evidence leads the homepage: verified annual volume, then the current monthly evidence board. */}
-      <ProgramStats />
+      <details className="public-home-expander" id="academic-evidence"><summary>{isSpanish ? "Informe completo de septiembre y contexto de los datos" : "Full September report and reporting context"}</summary><div>
+      {/* The full monthly board supplements the always-visible annual and September highlights above. */}
       <FirstWeekLearningProof isSpanish={isSpanish} />
 
       </div></details>

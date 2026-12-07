@@ -16,12 +16,20 @@ vi.mock("@/components/CommunitySlideshow", () => ({
   default: ({ isSpanish }: { isSpanish: boolean }) =>
     React.createElement("div", { "data-community-language": isSpanish ? "es" : "en" }),
 }));
-vi.mock("@/components/FirstWeekLearningProof", () => ({ default: () => null }));
+vi.mock("@/components/FirstWeekLearningProof", () => ({
+  default: ({ isSpanish, compact = false }: { isSpanish: boolean; compact?: boolean }) =>
+    React.createElement("section", {
+      "data-monthly-proof": compact ? "compact" : "full",
+      "data-monthly-language": isSpanish ? "es" : "en",
+    }),
+}));
 vi.mock("@/components/HomeMerchSlider", () => ({ default: () => null }));
 vi.mock("@/components/MicroAcademyPathways", () => ({ default: () => null }));
 vi.mock("@/components/ParentRecommendationsCarousel", () => ({ default: () => null }));
 vi.mock("@/components/ParentStoriesFeature", () => ({ default: () => null }));
-vi.mock("@/components/ProgramStats", () => ({ default: () => null }));
+vi.mock("@/components/ProgramStats", () => ({
+  default: () => React.createElement("section", { "data-annual-proof": "full" }),
+}));
 vi.mock("@/components/SocialMediaHub", () => ({ default: () => null }));
 vi.mock("@/components/StudyTravelFeature", () => ({ default: () => null }));
 vi.mock("@/components/UniversalOneOrigin", () => ({ default: () => null }));
@@ -54,10 +62,19 @@ const anchors = (html: string) => [...html.matchAll(/<a\b[^>]*>/g)].map(match =>
 });
 
 describe("Home native localization", () => {
-  it.each(["en", "es"] as const)("renders compact parent choices, admissions, proof and FAQ before closed detailed sections in %s", language => {
+  it.each(["en", "es"] as const)("renders visible academic highlights after the hero, then parent choices, admissions, proof and FAQ before closed detailed sections in %s", language => {
     const html = render(language);
-    const ordered = ['id="homepage-hero-title"', 'id="programs"', 'id="campuses"', 'id="admissions-steps"', 'id="featured-proof-title"', 'id="home-faq-title"', 'id="academic-evidence"'];
+    const ordered = ['id="homepage-hero-title"', 'id="academic-highlights"', 'id="programs"', 'id="campuses"', 'id="admissions-steps"', 'id="featured-proof-title"', 'id="home-faq-title"', 'id="academic-evidence"'];
+    for (const marker of ordered) expect(html).toContain(marker);
     for (let index = 1; index < ordered.length; index++) expect(html.indexOf(ordered[index])).toBeGreaterThan(html.indexOf(ordered[index - 1]));
+    expect(html.match(/data-annual-proof="full"/g)).toHaveLength(1);
+    expect(html.match(/data-monthly-proof="compact"/g)).toHaveLength(1);
+    expect(html.match(/data-monthly-proof="full"/g)).toHaveLength(1);
+    expect(html.indexOf('data-annual-proof="full"')).toBeGreaterThan(html.indexOf('id="academic-highlights"'));
+    expect(html.indexOf('data-monthly-proof="compact"')).toBeGreaterThan(html.indexOf('data-annual-proof="full"'));
+    expect(html.indexOf('data-monthly-proof="compact"')).toBeLessThan(html.indexOf('id="programs"'));
+    expect(html.indexOf('data-monthly-proof="full"')).toBeGreaterThan(html.indexOf('id="academic-evidence"'));
+    expect(html.match(new RegExp(`data-monthly-language="${language}"`, "g"))).toHaveLength(2);
     for (const id of ["academic-evidence", "learning-details", "community-stories", "campus-experiences", "our-approach"]) {
       const tag = html.match(new RegExp(`<details[^>]*id="${id}"[^>]*>`))?.[0];
       expect(tag).toBeTruthy(); expect(tag).not.toContain("open=");
@@ -126,13 +143,14 @@ describe("Home native localization", () => {
     for (const language of ["en", "es"] as const) {
       const html = render(language);
       for (const text of [
-        "8:00 – 8:20", "8:25 – 8:45", "8:50 – 9:10", "9:40 – 10:00",
+        "8:00 – 8:20", "8:25 – 8:45", "8:50 – 9:10", "9:15 – 9:35", "9:40 – 10:00",
         "10:00 AM – 1:00 PM", "20 WPM", "60+ WPM", "Lexile",
         "50+", "2026", "S.T.E.A.M.", "STEAM", "STEM", "Pomodoro",
         "LIOTA Institute", "Polyglot Magic", "Magic Languages Key",
         "FTI Football Bowl", "Liota Camps", "Solarpunk", "Conkal / Mérida",
       ]) expect(html).toContain(text);
-      expect(html.match(/8:50 – 9:10/g)).toHaveLength(2);
+      expect(html.match(/8:50 – 9:10/g)).toHaveLength(1);
+      expect(html.match(/9:15 – 9:35/g)).toHaveLength(1);
       expect(html).toContain(language === "es" ? "de 5 horas" : "5-hour");
       expect(html).toContain(language === "es" ? "12 meses" : "12 months");
       expect(html).toContain(language === "es" ? "10 años" : "10 years");

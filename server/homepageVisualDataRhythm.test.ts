@@ -10,6 +10,9 @@ const firstWeekProofSource = readFileSync(join(process.cwd(), "client/src/compon
 describe("homepage visual-and-data rhythm", () => {
   it("places verified annual academic evidence immediately after the homepage hero", () => {
     expect(homeSource.indexOf("<ProgramStats />")).toBeGreaterThan(-1);
+    expect(homeSource.indexOf("<ProgramStats />")).toBeGreaterThan(homeSource.indexOf('id="homepage-hero-title"'));
+    expect(homeSource.indexOf("<ProgramStats />")).toBeLessThan(homeSource.indexOf('<section id="programs"'));
+    expect(homeSource.match(/<ProgramStats \/>/g)).toHaveLength(1);
     expect(homeSource.indexOf("<ProgramStats />")).toBeLessThan(homeSource.indexOf("<StudyTravelFeature isSpanish={isSpanish} />"));
     expect(homeSource.indexOf("<ProgramStats />")).toBeLessThan(homeSource.indexOf("<VideoCarousel />"));
   });
@@ -33,8 +36,9 @@ describe("homepage visual-and-data rhythm", () => {
 
   it("places the de-identified September 2026 evidence board directly after annual results", () => {
     const programStats = homeSource.indexOf("<ProgramStats />");
-    const firstWeekProof = homeSource.indexOf("<FirstWeekLearningProof isSpanish={isSpanish} />");
+    const firstWeekProof = homeSource.indexOf("<FirstWeekLearningProof isSpanish={isSpanish} compact />");
     expect(firstWeekProof).toBeGreaterThan(programStats);
+    expect(firstWeekProof).toBeLessThan(homeSource.indexOf('<section id="programs"'));
     expect(firstWeekProof).toBeLessThan(homeSource.indexOf("<StudyTravelFeature isSpanish={isSpanish} />"));
     expect(firstWeekProofSource).toContain("SEPTEMBER 2026 · EVIDENCE BOARD");
     expect(firstWeekProofSource).toContain("SEPTIEMBRE 2026 · TABLERO DE EVIDENCIA");
@@ -49,7 +53,7 @@ describe("homepage visual-and-data rhythm", () => {
   });
 
   it("places the daily learning rhythm and program-pathway choices directly after academic evidence", () => {
-    const firstWeekProof = homeSource.indexOf("<FirstWeekLearningProof isSpanish={isSpanish} />");
+    const firstWeekProof = homeSource.indexOf("<FirstWeekLearningProof isSpanish={isSpanish} compact />");
     const dayInLife = homeSource.indexOf("DAY IN THE LIFE — Pomodoro schedule preview");
     const programCards = homeSource.indexOf("PROGRAM CARDS");
     const studyTravel = homeSource.indexOf("<StudyTravelFeature isSpanish={isSpanish} />");

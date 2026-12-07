@@ -3,6 +3,7 @@ import { Link } from "wouter";
 
 type FirstWeekLearningProofProps = {
   isSpanish: boolean;
+  compact?: boolean;
 };
 
 /**
@@ -10,7 +11,7 @@ type FirstWeekLearningProofProps = {
  * family-facing reporting model without publishing a student roster, grades,
  * or any identifiable learner-level data.
  */
-export default function FirstWeekLearningProof({ isSpanish }: FirstWeekLearningProofProps) {
+export default function FirstWeekLearningProof({ isSpanish, compact = false }: FirstWeekLearningProofProps) {
   const copy = isSpanish
     ? {
         eyebrow: "SEPTIEMBRE 2026 · TABLERO DE EVIDENCIA",
@@ -76,6 +77,56 @@ export default function FirstWeekLearningProof({ isSpanish }: FirstWeekLearningP
         dataCta: "View the September public report",
         source: "Public aggregate summary of the academy’s September 2026 academic reports. Metrics reflect platform work during the period, not individual grades.",
       };
+
+  if (compact) {
+    const highlights = isSpanish
+      ? {
+          eyebrow: "EVIDENCIA ACADÉMICA",
+          title: "Septiembre de 2026: el aprendizaje en cifras.",
+          period: "Solo septiembre de 2026; estos datos son independientes de los resultados anuales de 2025–2026.",
+          modelCta: "Conoce el modelo académico de dos horas",
+        }
+      : {
+          eyebrow: "ACADEMIC HIGHLIGHTS",
+          title: "September 2026: learning in numbers.",
+          period: "September 2026 only; separate from the 2025–2026 annual results.",
+          modelCta: "Explore the two-hour academic model",
+        };
+
+    return (
+      <section id="september-learning-highlights" aria-labelledby="september-learning-highlights-title" lang={isSpanish ? "es-MX" : "en"} className="bg-[#faf7ef] py-8 text-emerald-950 sm:py-10">
+        <div className="container">
+          <p className="text-xs font-black tracking-[0.14em] text-emerald-800">{highlights.eyebrow}</p>
+          <h2 id="september-learning-highlights-title" className="mt-2 text-2xl font-black leading-tight tracking-tight sm:text-3xl">{highlights.title}</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-emerald-900">{highlights.period}</p>
+
+          <div className="mt-5 grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-4">
+            {copy.metrics.map(({ value, label, icon: Icon }, index) => (
+              <article key={label} className="min-w-0 rounded-2xl border border-emerald-900/15 bg-white/80 p-4">
+                <Icon aria-hidden="true" className="h-5 w-5 text-emerald-700" />
+                <p className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{value}</p>
+                <h3 className="mt-1 text-sm font-semibold leading-snug text-emerald-900">{label}</h3>
+                {index === 2 && (
+                  <div className="mt-3">
+                    <div role="meter" aria-label={copy.accuracyAria} aria-describedby="september-learning-highlights-context" aria-valuemin={0} aria-valuemax={100} aria-valuenow={82.3} aria-valuetext="82.3%" className="h-2 overflow-hidden rounded-full bg-emerald-100">
+                      <div aria-hidden="true" className="h-full rounded-full bg-emerald-700" style={{ width: "82.3%" }} />
+                    </div>
+                    <div aria-hidden="true" className="mt-1 flex justify-between text-xs text-emerald-800"><span>0%</span><span>100%</span></div>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+
+          <p id="september-learning-highlights-context" className="mt-4 max-w-4xl text-sm leading-relaxed text-emerald-900">{copy.accuracyContext}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/academy-data" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-900 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">{copy.dataCta}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></Link>
+            <Link href="/ai-academy" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-900/25 px-4 py-2 text-sm font-bold text-emerald-900 transition-colors hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">{highlights.modelCta}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="monthly-learning-evidence" className="relative overflow-hidden bg-slate-950 py-20 text-white sm:py-28">
