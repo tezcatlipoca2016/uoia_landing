@@ -26,7 +26,10 @@ vi.mock("@/components/FirstWeekLearningProof", () => ({
 vi.mock("@/components/HomeMerchSlider", () => ({ default: () => null }));
 vi.mock("@/components/MicroAcademyPathways", () => ({ default: () => null }));
 vi.mock("@/components/ParentRecommendationsCarousel", () => ({ default: () => null }));
-vi.mock("@/components/ParentStoriesFeature", () => ({ default: () => null }));
+vi.mock("@/components/ParentStoriesFeature", () => ({
+  default: () => React.createElement("section", { id: "parent-stories" },
+    React.createElement("h2", { id: "featured-proof-title" }, "Family interviews")),
+}));
 vi.mock("@/components/ProgramStats", () => ({
   default: () => React.createElement("section", { "data-annual-proof": "full" }),
 }));
@@ -62,9 +65,9 @@ const anchors = (html: string) => [...html.matchAll(/<a\b[^>]*>/g)].map(match =>
 });
 
 describe("Home native localization", () => {
-  it.each(["en", "es"] as const)("renders visible academic highlights after the hero, then parent choices, admissions, proof and FAQ before closed detailed sections in %s", language => {
+  it.each(["en", "es"] as const)("renders academic highlights then visible family voices before programs, campuses, admissions and FAQ in %s", language => {
     const html = render(language);
-    const ordered = ['id="homepage-hero-title"', 'id="academic-highlights"', 'id="programs"', 'id="campuses"', 'id="admissions-steps"', 'id="featured-proof-title"', 'id="home-faq-title"', 'id="academic-evidence"'];
+    const ordered = ['id="homepage-hero-title"', 'id="academic-highlights"', 'id="family-voices"', 'id="parent-stories"', 'id="featured-proof-title"', 'id="programs"', 'id="campuses"', 'id="admissions-steps"', 'id="home-faq-title"', 'id="academic-evidence"'];
     for (const marker of ordered) expect(html).toContain(marker);
     for (let index = 1; index < ordered.length; index++) expect(html.indexOf(ordered[index])).toBeGreaterThan(html.indexOf(ordered[index - 1]));
     expect(html.match(/data-annual-proof="full"/g)).toHaveLength(1);
@@ -72,15 +75,17 @@ describe("Home native localization", () => {
     expect(html.match(/data-monthly-proof="full"/g)).toHaveLength(1);
     expect(html.indexOf('data-annual-proof="full"')).toBeGreaterThan(html.indexOf('id="academic-highlights"'));
     expect(html.indexOf('data-monthly-proof="compact"')).toBeGreaterThan(html.indexOf('data-annual-proof="full"'));
-    expect(html.indexOf('data-monthly-proof="compact"')).toBeLessThan(html.indexOf('id="programs"'));
+    expect(html.indexOf('data-monthly-proof="compact"')).toBeLessThan(html.indexOf('id="family-voices"'));
     expect(html.indexOf('data-monthly-proof="full"')).toBeGreaterThan(html.indexOf('id="academic-evidence"'));
     expect(html.match(new RegExp(`data-monthly-language="${language}"`, "g"))).toHaveLength(2);
     for (const id of ["academic-evidence", "learning-details", "community-stories", "campus-experiences", "our-approach"]) {
       const tag = html.match(new RegExp(`<details[^>]*id="${id}"[^>]*>`))?.[0];
       expect(tag).toBeTruthy(); expect(tag).not.toContain("open=");
     }
-    expect(html).toContain('href="/parent-stories/english-and-happiness"');
-    expect(html).toContain('href="/parent-stories"'); expect(html).toContain('href="/media"');
+    // Actual interview/poster/link coverage lives in homepageFamilyVoices.test.ts.
+    expect(html.match(/id="parent-stories"/g)).toHaveLength(1);
+    expect(html.match(/id="featured-proof-title"/g)).toHaveLength(1);
+    expect(html).toContain('href="/media"');
     expect(html).toContain(language === "es" ? "Una solicitud de visita no es una cita confirmada" : "A visit request is not a confirmed appointment");
   });
 

@@ -1,192 +1,352 @@
-import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, ExternalLink, Pause, Play, Quote } from "lucide-react";
+import { useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
+import { ChevronLeft, ChevronRight, ExternalLink, Quote } from "lucide-react";
 
 type ParentRecommendationsCarouselProps = {
   isSpanish: boolean;
 };
 
+// Saved source wording, attribution, roles, and reporting dates are preserved verbatim.
+// The counterpart-language translations are editorial translations, not new reviews.
 const recommendations = [
   {
     quote:
-      "Ser maestro en esta academia es de lo mejor. Los chicos siempre tienen energía para aprender nuevas habilidades; el área de tecnología es una cosa maravillosa que les encanta mucho.",
-    author: "Luis T.",
-    roleEn: "UOIA educator",
-    roleEs: "Educador de UOIA",
-    date: "May 2024",
-  },
-  {
-    quote:
       "Amazing experience for my son. The school feels more like a family than a school. Perfect environment for kids in a new country, or learning a second language.",
+    translation:
+      "Una experiencia increíble para mi hijo. La escuela se siente más como una familia que como una escuela. Un ambiente perfecto para niños que están en un país nuevo o aprendiendo un segundo idioma.",
+    originalLanguage: "en",
     author: "Lindseigh S.",
     roleEn: "UOIA parent",
     roleEs: "Mamá de UOIA",
     date: "February 2022",
-  },
-  {
-    quote:
-      "I love the community and the environment they are cultivating for young adults to become global citizens. Being a former student of the founder, I still use and apply the information I learned as a young person.",
-    author: "Jamar H.-M.",
-    roleEn: "Former student & community member",
-    roleEs: "Exalumno y miembro de la comunidad",
-    date: "February 2021",
-  },
-  {
-    quote:
-      "Incredible way of learning! The environment for the kids is great, the teachers are awesome, and kids just love their classes!",
-    author: "Alexa Q.",
-    roleEn: "UOIA family recommendation",
-    roleEs: "Recomendación de familia UOIA",
-    date: "November 2020",
+    dateEs: "febrero de 2022",
+    dateTime: "2022-02",
   },
   {
     quote:
       "Muy recomendable para todos los papás que buscamos que el aprendizaje sea práctico, divertido y de interés para los niños, y que aprendan el inglés de manera cotidiana.",
+    translation:
+      "Highly recommended for all of us parents who want learning to be practical, fun, and interesting for children, and for them to learn English in everyday life.",
+    originalLanguage: "es",
     author: "DamaMolikii D.",
     roleEn: "UOIA parent",
     roleEs: "Mamá de UOIA",
     date: "November 2020",
+    dateEs: "noviembre de 2020",
+    dateTime: "2020-11",
+  },
+  {
+    quote:
+      "Incredible way of learning! The environment for the kids is great, the teachers are awesome, and kids just love their classes!",
+    translation:
+      "¡Una forma increíble de aprender! El ambiente para los niños es excelente, los maestros son increíbles y ¡a los niños les encantan sus clases!",
+    originalLanguage: "en",
+    author: "Alexa Q.",
+    roleEn: "UOIA family recommendation",
+    roleEs: "Recomendación de familia UOIA",
+    date: "November 2020",
+    dateEs: "noviembre de 2020",
+    dateTime: "2020-11",
+  },
+  {
+    quote:
+      "Ser maestro en esta academia es de lo mejor. Los chicos siempre tienen energía para aprender nuevas habilidades; el área de tecnología es una cosa maravillosa que les encanta mucho.",
+    translation:
+      "Being a teacher at this academy is one of the best experiences. The kids always have energy to learn new skills; the technology area is a wonderful thing that they really love.",
+    originalLanguage: "es",
+    author: "Luis T.",
+    roleEn: "UOIA educator",
+    roleEs: "Educador de UOIA",
+    date: "May 2024",
+    dateEs: "mayo de 2024",
+    dateTime: "2024-05",
+  },
+  {
+    quote:
+      "I love the community and the environment they are cultivating for young adults to become global citizens. Being a former student of the founder, I still use and apply the information I learned as a young person.",
+    translation:
+      "Me encanta la comunidad y el ambiente que están cultivando para que los jóvenes se conviertan en ciudadanos del mundo. Como exalumno del fundador, sigo usando y aplicando lo que aprendí cuando era joven.",
+    originalLanguage: "en",
+    author: "Jamar H.-M.",
+    roleEn: "Former student & community member",
+    roleEs: "Exalumno y miembro de la comunidad",
+    date: "February 2021",
+    dateEs: "febrero de 2021",
+    dateTime: "2021-02",
   },
 ] as const;
 
-export default function ParentRecommendationsCarousel({ isSpanish }: ParentRecommendationsCarouselProps) {
+const controlClassName =
+  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[#ccd5c5] bg-white px-3 text-sm font-semibold text-[#143d32] hover:bg-[#edf0e4] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#143d32]";
+
+export default function ParentRecommendationsCarousel({
+  isSpanish,
+}: ParentRecommendationsCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const copy = isSpanish
     ? {
-        eyebrow: "Voces de familias y comunidad",
-        title: "Lo que comparten quienes conocen UOIA.",
-        body: "Recomendaciones públicas de familias, educadores y miembros de nuestra comunidad. Las mostramos con atribución mínima y enlazamos a la fuente original.",
+        eyebrow: "Recomendaciones seleccionadas de Facebook",
+        title: "Pertenecer, en sus propias palabras.",
+        body: "Una selección guardada de cinco recomendaciones públicas de familias, un educador y un exalumno. No es un feed de Facebook en tiempo real.",
         original: "Recomendación pública en Facebook",
-        source: "Leer las recomendaciones originales",
+        source: "Ver las recomendaciones en Facebook",
+        newTab: "se abre en una pestaña nueva",
         previous: "Ver recomendación anterior",
         next: "Ver siguiente recomendación",
-        pause: "Pausar carrusel de recomendaciones",
-        play: "Reanudar carrusel de recomendaciones",
+        previousShort: "Anterior",
+        nextShort: "Siguiente",
         item: "Recomendación",
+        of: "de",
+        select: "Ver recomendación",
+        navigation: "Elegir una recomendación",
+        instructions:
+          "Usa las flechas izquierda y derecha para cambiar de recomendación; Inicio y Fin para ir a la primera o la última. También puedes deslizar el dedo.",
+        translation: "Traducción al español · original en inglés",
+        originalLabel: "Original en español",
+        readOriginal: "Leer el original en inglés",
       }
     : {
-        eyebrow: "Family & community voices",
-        title: "What people who know UOIA share.",
-        body: "Public recommendations from families, educators, and community members. We use minimal attribution and link to the original source.",
+        eyebrow: "Selected Facebook recommendations",
+        title: "A sense of belonging, in their words.",
+        body: "A saved selection of five public recommendations from families, an educator, and a former student. Not a live Facebook feed.",
         original: "Public Facebook recommendation",
-        source: "Read the original recommendations",
+        source: "View the recommendations on Facebook",
+        newTab: "opens in a new tab",
         previous: "View previous recommendation",
         next: "View next recommendation",
-        pause: "Pause recommendation carousel",
-        play: "Resume recommendation carousel",
+        previousShort: "Previous",
+        nextShort: "Next",
         item: "Recommendation",
+        of: "of",
+        select: "View recommendation",
+        navigation: "Choose a recommendation",
+        instructions:
+          "Use Left and Right arrow keys to change recommendations; Home and End to go to the first or last. You can also swipe.",
+        translation: "English translation · original in Spanish",
+        originalLabel: "Original in English",
+        readOriginal: "Read the original Spanish wording",
       };
 
-  const move = useCallback((direction: number) => {
-    setActiveIndex((current) => (current + direction + recommendations.length) % recommendations.length);
-  }, []);
-
-  useEffect(() => {
-    if (isPaused) return;
-    const timer = window.setInterval(() => move(1), 7000);
-    return () => window.clearInterval(timer);
-  }, [isPaused, move]);
-
   const recommendation = recommendations[activeIndex];
+  const isTranslation =
+    recommendation.originalLanguage !== (isSpanish ? "es" : "en");
+  const slideLabel = `${copy.item} ${activeIndex + 1} ${copy.of} ${recommendations.length}: ${recommendation.author}`;
+  const move = (direction: number) => {
+    setActiveIndex(
+      current =>
+        (current + direction + recommendations.length) % recommendations.length
+    );
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return;
+    // Keep native links, disclosures, and any editable content independent of carousel keys.
+    if (
+      (event.target as HTMLElement).closest(
+        "a, details, input, textarea, select, [contenteditable='true']"
+      )
+    )
+      return;
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    if (event.key === "Home") setActiveIndex(0);
+    else if (event.key === "End") setActiveIndex(recommendations.length - 1);
+    else move(event.key === "ArrowLeft" ? -1 : 1);
+  };
+
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    touchStart.current = null;
+    if (
+      event.touches.length !== 1 ||
+      (event.target as HTMLElement).closest("a, button, details")
+    )
+      return;
+    touchStart.current = {
+      x: event.touches[0].clientX,
+      y: event.touches[0].clientY,
+    };
+  };
+
+  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || event.changedTouches.length !== 1) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    // A deliberate horizontal gesture only; ordinary page scrolling remains native.
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5)
+      move(dx < 0 ? 1 : -1);
+  };
 
   return (
-    <section id="family-recommendations" className="relative overflow-hidden bg-slate-950 py-20 text-white lg:py-28">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_20%,rgba(45,212,191,0.22),transparent_30%),radial-gradient(circle_at_88%_78%,rgba(168,85,247,0.2),transparent_30%)]" />
-      <div className="container relative z-10">
-        <div className="grid gap-10 lg:grid-cols-[0.38fr_0.62fr] lg:items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.45 }}
-          >
-            <div className="inline-flex items-center gap-2 rounded-full border border-teal-300/30 bg-teal-300/10 px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-teal-200">
-              <Quote className="h-4 w-4" /> {copy.eyebrow}
-            </div>
-            <h2 className="mt-5 max-w-lg text-3xl font-black leading-tight tracking-tight text-white sm:text-5xl">{copy.title}</h2>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-slate-300">{copy.body}</p>
+    <section
+      id="family-recommendations"
+      aria-labelledby="family-recommendations-title"
+      lang={isSpanish ? "es-MX" : "en"}
+      translate="no"
+      className="public-home-section notranslate border-y border-[#ccd5c5] bg-[#f5f4ea] text-[#143d32]"
+    >
+      <div className="container">
+        <div className="grid gap-7 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start lg:gap-12">
+          <header>
+            <p className="public-eyebrow">
+              <Quote className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {copy.eyebrow}
+            </p>
+            <h2 id="family-recommendations-title">{copy.title}</h2>
+            <p className="max-w-lg text-base leading-relaxed text-[#516158]">
+              {copy.body}
+            </p>
             <a
               href="https://www.facebook.com/universaloneacademy/reviews"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-7 inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-black text-white transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-teal-200 hover:bg-teal-300/15 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-teal-300 focus:ring-offset-2 focus:ring-offset-slate-950 motion-reduce:transform-none motion-reduce:transition-none"
+              className="public-text-link rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#143d32]"
             >
-              {copy.source} <ExternalLink className="h-4 w-4" />
+              {copy.source}
+              <ExternalLink
+                className="ml-2 h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span className="sr-only"> ({copy.newTab})</span>
             </a>
-          </motion.div>
+          </header>
 
-          <motion.div
-            className="rounded-[2rem] border border-white/15 bg-white/[0.08] p-5 shadow-2xl shadow-black/25 backdrop-blur-sm sm:p-8"
-            initial={{ opacity: 0, scale: 0.97 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.45, delay: 0.08 }}
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-            onFocusCapture={() => setIsPaused(true)}
-            onBlurCapture={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsPaused(false);
-            }}
+          <div
             role="region"
-            aria-roledescription="carousel"
-            aria-label={copy.eyebrow}
+            aria-roledescription={isSpanish ? "carrusel" : "carousel"}
+            aria-labelledby="family-recommendations-title"
+            aria-describedby="family-recommendations-instructions"
+            aria-keyshortcuts="ArrowLeft ArrowRight Home End"
+            tabIndex={0}
+            onKeyDown={handleKeyDown}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={() => {
+              touchStart.current = null;
+            }}
+            className="min-w-0 touch-pan-y rounded-2xl border border-[#ccd5c5] bg-[#fffef9] p-5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#143d32] sm:p-8"
           >
-            <div className="flex items-center justify-between gap-3">
-              <span className="rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-teal-100">
-                {copy.item} {activeIndex + 1} / {recommendations.length}
+            <p id="family-recommendations-instructions" className="sr-only">
+              {copy.instructions}
+            </p>
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#516158]"
+              aria-hidden="true"
+            >
+              <span>
+                {copy.item} {activeIndex + 1} {copy.of} {recommendations.length}
               </span>
-              <span className="text-xs font-semibold text-slate-400">{recommendation.date}</span>
+              <time dateTime={recommendation.dateTime}>
+                {isSpanish ? recommendation.dateEs : recommendation.date}
+              </time>
             </div>
 
-            <div className="relative mt-7 min-h-[255px] sm:min-h-[230px]">
-              <AnimatePresence mode="wait">
-                <motion.figure
-                  key={recommendation.author}
-                  initial={{ opacity: 0, x: 18 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -18 }}
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                  className="m-0"
+            <figure
+              id="family-recommendation-slide"
+              key={recommendation.author}
+              role="group"
+              aria-roledescription={isSpanish ? "diapositiva" : "slide"}
+              aria-label={slideLabel}
+              className="m-0 mt-6"
+            >
+              <p className="text-xs font-semibold text-[#416643]">
+                {isTranslation ? copy.translation : copy.originalLabel}
+              </p>
+              <blockquote className="mt-3 break-words font-serif text-2xl font-medium leading-relaxed text-[#143d32] sm:text-[1.75rem]">
+                “
+                {isTranslation
+                  ? recommendation.translation
+                  : recommendation.quote}
+                ”
+              </blockquote>
+              <figcaption className="mt-6 border-t border-[#ccd5c5] pt-4">
+                <p className="font-bold">{recommendation.author}</p>
+                <p className="mt-1 text-sm leading-relaxed text-[#516158]">
+                  {isSpanish ? recommendation.roleEs : recommendation.roleEn}
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-[#516158]">
+                  {copy.original} ·{" "}
+                  <time dateTime={recommendation.dateTime}>
+                    {isSpanish ? recommendation.dateEs : recommendation.date}
+                  </time>
+                </p>
+              </figcaption>
+              {isTranslation && (
+                <details className="mt-4 border-t border-[#ccd5c5] text-sm text-[#516158]">
+                  <summary className="min-h-11 cursor-pointer rounded-sm py-3 font-semibold text-[#143d32] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#143d32]">
+                    {copy.readOriginal}
+                  </summary>
+                  <blockquote
+                    lang={recommendation.originalLanguage}
+                    className="break-words pb-2 leading-relaxed"
+                  >
+                    “{recommendation.quote}”
+                  </blockquote>
+                </details>
+              )}
+            </figure>
+
+            <p
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              className="sr-only"
+            >
+              {slideLabel}
+            </p>
+            <div className="mt-6 border-t border-[#ccd5c5] pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => move(-1)}
+                  aria-label={copy.previous}
+                  aria-controls="family-recommendation-slide"
+                  className={controlClassName}
                 >
-                  <Quote className="h-10 w-10 text-teal-300/70" aria-hidden="true" />
-                  <blockquote className="mt-5 text-xl font-semibold leading-relaxed text-white sm:text-2xl">“{recommendation.quote}”</blockquote>
-                  <figcaption className="mt-7 border-t border-white/10 pt-5">
-                    <p className="font-black text-teal-200">{recommendation.author}</p>
-                    <p className="mt-1 text-sm text-slate-300">{isSpanish ? recommendation.roleEs : recommendation.roleEn}</p>
-                    <p className="mt-2 text-xs font-semibold uppercase tracking-[0.13em] text-slate-500">{copy.original}</p>
-                  </figcaption>
-                </motion.figure>
-              </AnimatePresence>
-            </div>
-
-            <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
-              <div className="flex items-center gap-2">
-                <button type="button" onClick={() => move(-1)} aria-label={copy.previous} className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/5 text-white transition-[transform,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/15 active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-300 motion-reduce:transform-none motion-reduce:transition-none">
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>{copy.previousShort}</span>
                 </button>
-                <button type="button" onClick={() => move(1)} aria-label={copy.next} className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/5 text-white transition-[transform,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/15 active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-300 motion-reduce:transform-none motion-reduce:transition-none">
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-                <button type="button" onClick={() => setIsPaused((paused) => !paused)} aria-label={isPaused ? copy.play : copy.pause} className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/5 text-white transition-[transform,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/15 active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-300 motion-reduce:transform-none motion-reduce:transition-none">
-                  {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                <button
+                  type="button"
+                  onClick={() => move(1)}
+                  aria-label={copy.next}
+                  aria-controls="family-recommendation-slide"
+                  className={controlClassName}
+                >
+                  <span>{copy.nextShort}</span>
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
-              <div className="flex items-center gap-2" aria-label={`${copy.item} navigation`}>
+              <div
+                className="mt-3 flex flex-wrap justify-center gap-1"
+                role="group"
+                aria-label={copy.navigation}
+              >
                 {recommendations.map((item, index) => (
                   <button
                     key={item.author}
                     type="button"
-                    aria-label={`${copy.item} ${index + 1}`}
+                    aria-label={`${copy.select} ${index + 1} ${copy.of} ${recommendations.length}: ${item.author}`}
                     aria-current={index === activeIndex ? "true" : undefined}
+                    aria-controls="family-recommendation-slide"
                     onClick={() => setActiveIndex(index)}
-                    className={`h-2.5 rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-300 focus:ring-offset-2 focus:ring-offset-slate-950 ${index === activeIndex ? "w-7 bg-teal-300" : "w-2.5 bg-white/30 hover:bg-white/60"}`}
-                  />
+                    className={`grid min-h-11 min-w-11 place-items-center rounded-full border text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#143d32] ${index === activeIndex ? "border-[#143d32] bg-[#143d32] text-white" : "border-[#ccd5c5] bg-white text-[#143d32] hover:bg-[#edf0e4]"}`}
+                  >
+                    <span aria-hidden="true">{index + 1}</span>
+                  </button>
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

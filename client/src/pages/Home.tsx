@@ -1,4 +1,3 @@
-import { PARENT_STORIES, storyPath } from "@shared/parentStories";
 import Footer from "@/components/Footer";
 import CommunitySlideshow from "@/components/CommunitySlideshow";
 import FirstWeekLearningProof from "@/components/FirstWeekLearningProof";
@@ -154,7 +153,6 @@ const programsEnglish = [
 export default function Home() {
   const { language } = useLanguage();
   const isSpanish = language === "es";
-  const featuredStory = PARENT_STORIES[0];
   const homeCopy = isSpanish ? {
     campusBadge: "Campus global",
     campusBadgeSub: "Conectando mentes",
@@ -332,6 +330,10 @@ export default function Home() {
         <ProgramStats />
         <FirstWeekLearningProof isSpanish={isSpanish} compact />
       </div>
+      <div id="family-voices" lang={language} translate="no" className="notranslate scroll-mt-24">
+        <ParentStoriesFeature homepage />
+        <ParentRecommendationsCarousel isSpanish={isSpanish} />
+      </div>
       <section id="programs" className="public-home-section public-program-choice" aria-labelledby="program-choice-title">
         <div className="container">
           <p className="public-eyebrow">{isSpanish ? "Elige por dónde empezar" : "Choose where to begin"}</p>
@@ -366,17 +368,6 @@ export default function Home() {
         </ol>
         <p className="public-visit-caveat">{isSpanish ? "Una solicitud de visita no es una cita confirmada. Admisiones confirmará la disponibilidad." : "A visit request is not a confirmed appointment. Admissions will confirm availability."}</p>
         <div className="public-journey-actions"><a className="public-nav-admissions" href="/apply">{isSpanish ? "Conoce Admisiones" : "Explore admissions"}</a><a href="/portal">{isSpanish ? "¿Ya enviaste tu solicitud? Consulta su estado" : "Already applied? Check application status"}</a></div>
-      </div></section>
-
-      <section className="public-home-section public-featured-proof" aria-labelledby="featured-proof-title"><div className="container">
-        <p className="public-eyebrow">{isSpanish ? "Una familia, en sus propias palabras" : "One family, in their own words"}</p>
-        <div className="public-featured-story"><a href={storyPath(featuredStory.slug)} aria-label={featuredStory.title[language]}><img src={featuredStory.poster} width={featuredStory.posterWidth} height={featuredStory.posterHeight} loading="lazy" decoding="async" alt={featuredStory.posterAlt[language]} /></a><div>
-          <h2 id="featured-proof-title">{featuredStory.title[language]}</h2><blockquote>{isSpanish ? featuredStory.quoteEs : featuredStory.quoteEn}</blockquote><p>{featuredStory.parent} · {featuredStory.role[language]}</p>
-          <p className="public-proof-note">{isSpanish ? "Entrevista original en español. Experiencia personal, no garantía de resultados." : "Original interview in Spanish. A personal experience, not a guarantee of results."}</p>
-          <a href={storyPath(featuredStory.slug)} className="public-text-link">{isSpanish ? "Ver la entrevista completa" : "Watch the full interview"}</a>
-          <a href="/parent-stories" className="public-text-link">{isSpanish ? "Ver las cuatro historias de familias" : "Explore all four parent stories"}</a>
-        </div></div>
-        <div className="public-proof-links"><a href="/academy-data">{isSpanish ? "Consulta los reportes académicos públicos" : "Explore the public academic reports"}</a><a href="#community-stories">{isSpanish ? "Todas las recomendaciones, entrevistas y videos" : "All recommendations, interviews, and videos"}</a></div>
       </div></section>
 
       <section className="public-home-section public-faq" aria-labelledby="home-faq-title"><div className="container">
@@ -598,10 +589,8 @@ export default function Home() {
       </section>
 
       </div></details>
-      <details className="public-home-expander" id="community-stories"><summary>{isSpanish ? "Todas las historias, recomendaciones y videos" : "All parent stories, recommendations, and videos"}</summary><div>
-      {/* Recorded family and community recommendations reinforce the program decision before supporting experiences. */}
-      <ParentStoriesFeature />
-      <ParentRecommendationsCarousel isSpanish={isSpanish} />
+      <details className="public-home-expander" id="community-stories"><summary>{isSpanish ? "Videos de estudiantes y comunidad" : "Student and community videos"}</summary><div>
+      {/* Recorded family and Facebook recommendations are visible above; supporting community videos stay here. */}
       <VideoCarousel />
       </div></details>
       <details className="public-home-expander" id="campus-experiences"><summary>{isSpanish ? "Campus, deporte, comunidad y experiencias internacionales" : "Campuses, sport, community, and international experiences"}</summary><div>

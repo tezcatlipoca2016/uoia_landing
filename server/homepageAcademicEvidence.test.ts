@@ -129,6 +129,7 @@ describe("homepage visible academic evidence", () => {
     const hero = ancestors(heroTitle).find(node => node.tag === "section")!;
     const highlights = page.byId("academic-highlights");
     const annual = page.byId("annual-academic-evidence");
+    const familyVoices = page.byId("family-voices");
     const fullMonthly = page.byId("monthly-learning-evidence");
     const evidence = page.byId("academic-evidence");
     const monthlySections = highlights.children.filter(node => node.tag === "section" && node !== annual);
@@ -141,7 +142,9 @@ describe("homepage visible academic evidence", () => {
     expect(hero.parent).toBe(main);
     expect(highlights.tag).toBe("div");
     expect(main.children.indexOf(highlights)).toBe(main.children.indexOf(hero) + 1);
-    expect(main.children.indexOf(page.byId("programs"))).toBe(main.children.indexOf(highlights) + 1);
+    expect(familyVoices.parent).toBe(main);
+    expect(main.children.indexOf(familyVoices)).toBe(main.children.indexOf(highlights) + 1);
+    expect(main.children.indexOf(page.byId("programs"))).toBe(main.children.indexOf(familyVoices) + 1);
     const heroNodes = page.nodes.filter(node => ancestors(node).includes(hero));
     expect(heroNodes.filter(node => node.attributes["data-community-language"] === language)).toHaveLength(1);
     for (const href of ["/apply", "#programs", "/media"]) {

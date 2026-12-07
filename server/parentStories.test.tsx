@@ -317,14 +317,16 @@ describe("parent question suggestions", () => {
 });
 
 describe("parent-story placement and source integration contracts", () => {
-  it("places the new stories after program cards, before the authentic Facebook carousel and travel content", () => {
+  it("places the homepage stories after academic highlights and before programs, the Facebook carousel and travel content", () => {
     const homePath = "client/src/pages/Home.tsx";
     const home = ast(homePath);
     const feature = jsxNodes(home, "ParentStoriesFeature");
     const carousel = jsxNodes(home, "ParentRecommendationsCarousel");
     expect(feature).toHaveLength(1);
     expect(carousel).toHaveLength(1);
-    expect(feature[0].getStart()).toBeGreaterThan(source(homePath).indexOf("PROGRAM CARDS"));
+    expect(feature[0].getStart()).toBeGreaterThan(source(homePath).indexOf('id="academic-highlights"'));
+    expect(feature[0].getStart()).toBeLessThan(source(homePath).indexOf('<section id="programs"'));
+    expect(feature[0].getText()).toContain("homepage");
     expect(feature[0].getStart()).toBeLessThan(carousel[0].getStart());
     expect(carousel[0].getStart()).toBeLessThan(jsxNodes(home, "StudyTravelFeature")[0].getStart());
     for (const tag of ["CommunitySlideshow", "SocialMediaHub", "VideoCarousel"]) expect(jsxNodes(home, tag)).toHaveLength(1);
