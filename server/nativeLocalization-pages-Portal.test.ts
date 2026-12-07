@@ -101,8 +101,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("Portal native localization", () => {
   it.each([
-    ["en", ["Family Admissions Portal", "Track Your", "Application", "Lead ID", "Parent Email Address", "Send access code", "Submit Application", "Track Status", "Scholarship Awards", "Apply Now", "Enter Above", "Learn More", "Visit Site"]],
-    ["es", ["Portal de admisiones para familias", "Da seguimiento a tu", "solicitud", "ID de solicitud", "Correo electrónico de madre, padre o tutor", "Enviar código de acceso", "Enviar solicitud", "Consultar estado", "Becas y reconocimientos", "Solicitar admisión", "Ingresa tus datos arriba", "Más información", "Visitar sitio"]],
+    ["en", ["Application status", "Track Your", "Application", "Lead ID", "Parent Email Address", "Send access code", "Submit Application", "Track Status", "Scholarship Awards", "Apply Now", "Enter Above", "Learn More", "Visit Site"]],
+    ["es", ["Estado de tu solicitud", "Da seguimiento a tu", "solicitud", "ID de solicitud", "Correo electrónico de madre, padre o tutor", "Enviar código de acceso", "Enviar solicitud", "Consultar estado", "Becas y reconocimientos", "Solicitar admisión", "Ingresa tus datos arriba", "Más información", "Visitar sitio"]],
   ] as const)("renders the initial interface in %s without a translation service", (language, labels) => {
     const html = renderPortal({ language });
     for (const label of labels) expect(html).toContain(label);
@@ -112,6 +112,13 @@ describe("Portal native localization", () => {
     expect(html).toContain('placeholder="your@email.com"');
     expect(html).toContain('value="family@example.com"');
     expect(html).toContain('value="ABC123XYZ456"');
+    for (const id of ["portal-lead", "portal-email"]) {
+      expect(html).toContain(`for="${id}"`);
+      expect(html).toContain(`id="${id}"`);
+      expect(html).toContain(`aria-describedby="${id}-help"`);
+    }
+    expect(html).toContain('href="/student-dashboard"');
+    expect(html).toContain(language === "es" ? "no se garantiza una beca" : "an award is not guaranteed");
     expect(html).toContain(language === "es" ? "Ej.: ABC123XYZ456" : "e.g. ABC123XYZ456");
     expect(state.lookup).toHaveBeenCalledWith(
       {},
@@ -122,10 +129,14 @@ describe("Portal native localization", () => {
   it.each(["en", "es"] as const)("localizes loading and lookup errors in %s", language => {
     expect(renderPortal({ language, searched: true, isLoading: true })).toContain(language === "es" ? "Cargando tu solicitud..." : "Loading your application...");
     const notFound = renderPortal({ language, searched: true });
-    expect(notFound).toContain(language === "es" ? "Verifica de nuevo tu acceso" : "Please verify access again");
+    expect(notFound).toContain(language === "es" ? "No hay una solicitud vinculada disponible" : "No linked application is available");
+    expect(notFound).toContain(language === "es" ? "Volver a verificar acceso" : "Verify access again");
     expect(notFound).toContain(language === "es" ? "contacta a admisiones" : "contact admissions");
     const failed = renderPortal({ language, searched: true, data: record, error: new Error("Private server details") });
-    expect(failed).toContain(language === "es" ? "Verifica de nuevo tu acceso" : "Please verify access again");
+    expect(failed).toContain(language === "es" ? "No pudimos cargar tu solicitud" : "We could not load your application");
+    expect(failed).toContain(language === "es" ? "Volver a verificar acceso" : "Verify access again");
+    expect(failed).not.toContain(record.studentLastName);
+    expect(failed).not.toContain(record.scholarshipName);
     expect(failed).not.toContain("Private server details");
   });
 
@@ -139,8 +150,8 @@ describe("Portal native localization", () => {
   });
 
   it.each([
-    ["en", ["Student portal navigation", "Student services", "Application status", "Weekly Journal", "Team Budget &amp; Strategic Shopping Worksheet", "six-athlete team card pool", "Open Worksheet", "Scholarship Award", "Award Name", "Award Percentage", "Scholarship Amount", "Your Investment", "Start Date", "Campus Placement", "Current", "What Happens Next", "Have questions?", "Contact Us"]],
-    ["es", ["Navegación del portal del estudiante", "Servicios estudiantiles", "Estado de la solicitud", "Diario semanal", "Hoja de trabajo: presupuesto del equipo y compras estratégicas", "equipo de seis deportistas", "Abrir hoja de trabajo", "Beca otorgada", "Nombre de la beca", "Porcentaje de la beca", "Monto de la beca", "Tu inversión", "Fecha de inicio", "Campus asignado", "Etapa actual", "Qué sigue", "¿Tienes preguntas?", "Contáctanos"]],
+    ["en", ["Resources for enrolled families", "Student services", "Application status", "Weekly Journal", "Team Budget &amp; Strategic Shopping Worksheet", "six-athlete team card pool", "Open Worksheet", "Scholarship Award", "Award Name", "Award Percentage", "Scholarship Amount", "Your Investment", "Start Date", "Campus Placement", "Current", "What Happens Next", "Have questions?", "Contact Us"]],
+    ["es", ["Recursos para familias inscritas", "Servicios estudiantiles", "Estado de la solicitud", "Diario semanal", "Hoja de trabajo: presupuesto del equipo y compras estratégicas", "equipo de seis deportistas", "Abrir hoja de trabajo", "Beca otorgada", "Nombre de la beca", "Porcentaje de la beca", "Monto de la beca", "Tu inversión", "Fecha de inicio", "Campus asignado", "Etapa actual", "Qué sigue", "¿Tienes preguntas?", "Contáctanos"]],
   ] as const)("localizes enrolled services in %s while preserving family records and links", (language, labels) => {
     const html = renderPortal({ language, searched: true, data: record });
     for (const label of labels) expect(html).toContain(label);
@@ -160,8 +171,8 @@ describe("Portal native localization", () => {
   });
 
   it.each([
-    ["prospective", "Inquiry Received", "Solicitud recibida", "Your application has been received by our admissions team.", "Nuestro equipo de admisiones ha recibido tu solicitud.", "24 hours", "24 horas"],
-    ["under_review", "Under Review", "En revisión", "Our admissions committee is reviewing your application.", "Nuestro comité de admisiones está revisando tu solicitud.", "48 hours", "48 horas"],
+    ["prospective", "Inquiry Received", "Solicitud recibida", "Your application has been received by our admissions team.", "Nuestro equipo de admisiones ha recibido tu solicitud.", "Response timing and available places vary.", "Los tiempos y lugares disponibles varían."],
+    ["under_review", "Under Review", "En revisión", "Our admissions committee is reviewing your application.", "Nuestro comité de admisiones está revisando tu solicitud.", "Admissions will contact you if additional information is needed.", "Admisiones te contactará si requiere información adicional."],
     ["interview_scheduled", "Interview", "Entrevista", "An interview has been scheduled with our admissions advisor.", "Se ha programado una entrevista con nuestro asesor de admisiones.", "Please check your email for interview details.", "Revisa tu correo electrónico para conocer los detalles de la entrevista."],
     ["scholarship_review", "Scholarship Review", "Evaluación de beca", "Your application is being reviewed for scholarship opportunities.", "Tu solicitud está en evaluación para determinar las oportunidades de beca.", "A decision will be communicated shortly.", "Te comunicaremos la decisión en breve."],
     ["accepted", "Accepted", "Admisión aprobada", "Congratulations! Your scholar has been accepted to Universal One.", "¡Felicidades! Tu estudiante ha sido aceptado en Universal One.", "official Acceptance Package, Scholarship Award Letter, and enrollment instructions.", "paquete oficial de aceptación, la carta de otorgamiento de beca y las instrucciones de inscripción."],
@@ -171,6 +182,7 @@ describe("Portal native localization", () => {
     const es = renderPortal({ language: "es", searched: true, data: { ...record, status } });
     for (const text of [enLabel, enDesc, enNext]) expect(en).toContain(text);
     for (const text of [esLabel, esDesc, esNext]) expect(es).toContain(text);
+    expect(en + es).not.toMatch(/(?:24|48) (?:hours|horas)/);
     expect(es).not.toContain(enDesc);
     expect(es).not.toContain(enNext);
     if (status !== "enrolled") {

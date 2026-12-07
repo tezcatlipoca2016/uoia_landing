@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getTableName, SQL } from "drizzle-orm";
 import { SignJWT } from "jose";
 import type { Express, Request, Response } from "express";
+import { TRPCError } from "@trpc/server";
+import { syntheticPdf } from "./uploadAssuranceFixtures";
 
 const mocks = vi.hoisted(() => ({
   getDb: vi.fn(),
@@ -10,9 +12,17 @@ const mocks = vi.hoisted(() => ({
   parser: vi.fn(),
   storagePut: vi.fn(),
   fetch: vi.fn(),
+  quota: vi.fn(),
+  release: vi.fn(),
+  scan: vi.fn(),
 }));
 vi.mock("./db", () => ({ getDb: mocks.getDb }));
 vi.mock("./storage", () => ({ storagePut: mocks.storagePut }));
+vi.mock("./uploadQuota", async importOriginal => ({
+  ...await importOriginal<typeof import("./uploadQuota")>(),
+  reserveUploadQuota: mocks.quota,
+}));
+vi.mock("./uploadMalwareGate", () => ({ enforceUploadMalwarePolicy: mocks.scan }));
 vi.mock("multer", () => {
   mocks.single.mockReturnValue(mocks.parser);
   mocks.multer.mockReturnValue({ single: mocks.single });
@@ -68,8 +78,8 @@ function syntheticFile(): Express.Multer.File {
     fieldname: "file",
     originalname: "Synthetic document.pdf",
     mimetype: "application/pdf",
-    buffer: Buffer.from("synthetic test document; not an uploaded user file"),
-    size: 50,
+    buffer: Buffer.from(syntheticPdf),
+    size: syntheticPdf.length,
   } as Express.Multer.File;
 }
 async function cookieFor(method: StaffLoginMethod, role: StaffRole = "admin") {
@@ -131,6 +141,8 @@ function expectPreParseDenial(
   expect(mocks.single).not.toHaveBeenCalled();
   expect(mocks.parser).not.toHaveBeenCalled();
   expect(mocks.storagePut).not.toHaveBeenCalled();
+  expect(mocks.quota).not.toHaveBeenCalled();
+  expect(mocks.scan).not.toHaveBeenCalled();
 }
 
 beforeEach(() => {
@@ -141,6 +153,14 @@ beforeEach(() => {
   });
   vi.stubGlobal("fetch", mocks.fetch);
   events = [];
+  mocks.quota.mockImplementation(async () => {
+    events.push("quota");
+    return mocks.release;
+  });
+  mocks.scan.mockImplementation(async () => {
+    events.push("scan");
+    return { status: "not_configured" };
+  });
   rows = Object.fromEntries(
     (["staff", "google"] as const).map(method => [
       tableFor(method),
@@ -266,7 +286,7 @@ describe("staff attachment authorization before multipart buffering", () => {
     );
 
     it.each(["admin", "admissions"] as const)(
-      `${method}: permits a fresh %s only after live reads before AND after parsing`,
+      `${method}: permits a fresh %s only after live reads before parsing, after parsing AND after scanning`,
       async role => {
         const req = request(await cookieFor(method, role));
         let bytes: Buffer | undefined;
@@ -281,12 +301,21 @@ describe("staff attachment authorization before multipart buffering", () => {
         const res = await run(req);
         expect(events).toEqual([
           `live-read:${tableFor(method)}`,
+          "quota",
           "parse",
+          `live-read:${tableFor(method)}`,
+          "scan",
           `live-read:${tableFor(method)}`,
           "store",
         ]);
-        expect(mocks.getDb).toHaveBeenCalledTimes(2);
-        expect(select).toHaveBeenCalledTimes(2);
+        expect(mocks.getDb).toHaveBeenCalledTimes(3);
+        expect(select).toHaveBeenCalledTimes(3);
+        expect(mocks.quota).toHaveBeenCalledWith(
+          req,
+          `staff:${method === "staff" ? "staff" : "google-admin"}:41`
+        );
+        expect(mocks.scan).toHaveBeenCalledWith(req.file!.buffer);
+        expect(mocks.release).toHaveBeenCalledOnce();
         expect(mocks.single).toHaveBeenCalledWith("file");
         expect(mocks.parser).toHaveBeenCalledOnce();
         expect(mocks.storagePut).toHaveBeenCalledWith(
@@ -303,7 +332,7 @@ describe("staff attachment authorization before multipart buffering", () => {
           key: expect.stringMatching(/^staff-email-attachments\//),
           fileName: "Synthetic document.pdf",
           mimeType: "application/pdf",
-          sizeBytes: 50,
+          sizeBytes: syntheticPdf.length,
         });
         expect(JSON.stringify(res.json.mock.calls)).not.toContain(
           "https://storage"
@@ -336,6 +365,7 @@ describe("staff attachment authorization before multipart buffering", () => {
         const res = await run(req);
         expect(events).toEqual([
           `live-read:${tableFor(method)}`,
+          "quota",
           "parse",
           `live-read:${tableFor(method)}`,
         ]);
@@ -344,8 +374,41 @@ describe("staff attachment authorization before multipart buffering", () => {
         expect(res.json).toHaveBeenCalledWith({
           error: "Please sign in again.",
         });
+        expect(mocks.scan).not.toHaveBeenCalled();
+        expect(mocks.release).toHaveBeenCalledOnce();
         expect(mocks.storagePut).not.toHaveBeenCalled();
         expect(req.file!.buffer).toEqual(Buffer.alloc(req.file!.buffer.length));
+      }
+    );
+
+    it.each(["deactivate", "delete", "revoke", "downgrade", "replace credential"])(
+      `${method}: denies a live-account change during scanning (%s) at the final pre-storage check`,
+      async change => {
+        const req = request(await cookieFor(method));
+        mocks.scan.mockImplementationOnce(async (bytes: Buffer) => {
+          events.push("scan");
+          expect(bytes).toEqual(syntheticPdf);
+          const account = accountFor(method);
+          if (change === "deactivate") account.isActive = false;
+          if (change === "delete") rows[tableFor(method)] = [];
+          if (change === "revoke") account.sessionVersion++;
+          if (change === "downgrade") account.role = "teacher";
+          if (change === "replace credential") {
+            if (method === "staff") account.passwordHash = "synthetic-replaced-hash";
+            else account.googleId = "synthetic-replaced-google-id";
+          }
+          return { status: "clean", scanner: "clamav-local" };
+        });
+        const res = await run(req);
+        expect(events).toEqual([
+          `live-read:${tableFor(method)}`, "quota", "parse",
+          `live-read:${tableFor(method)}`, "scan", `live-read:${tableFor(method)}`,
+        ]);
+        expect(select).toHaveBeenCalledTimes(3);
+        expect(res.status).toHaveBeenCalledWith(401);
+        expect(mocks.storagePut).not.toHaveBeenCalled();
+        expect(mocks.release).toHaveBeenCalledOnce();
+        expect(req.file!.buffer).toEqual(Buffer.alloc(syntheticPdf.length));
       }
     );
   }
@@ -355,6 +418,56 @@ describe("staff attachment authorization before multipart buffering", () => {
     mocks.getDb.mockResolvedValue(null);
     expectPreParseDenial(await run(req), 500);
   });
+
+  it.each(["TOO_MANY_REQUESTS", "INTERNAL_SERVER_ERROR"] as const)(
+    "rejects a failed quota reservation before parsing (%s)",
+    async code => {
+      mocks.quota.mockRejectedValueOnce(new TRPCError({ code }));
+      const res = await run(request(await cookieFor("staff")));
+      expect(res.status).toHaveBeenCalledWith(code === "TOO_MANY_REQUESTS" ? 429 : 500);
+      expect(mocks.parser).not.toHaveBeenCalled();
+      expect(mocks.scan).not.toHaveBeenCalled();
+      expect(mocks.storagePut).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([
+    Buffer.from("synthetic test document; not a PDF"),
+    Buffer.from("%PDF-1.7"),
+  ])("rejects spoofed or prefix-only PDF bytes before scanner/storage", async buffer => {
+    parseWith(req => {
+      req.file!.buffer = Buffer.from(buffer);
+      req.file!.size = buffer.length;
+    });
+    const req = request(await cookieFor("staff"));
+    const res = await run(req);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(mocks.scan).not.toHaveBeenCalled();
+    expect(mocks.storagePut).not.toHaveBeenCalled();
+    expect(mocks.release).toHaveBeenCalledOnce();
+    expect(req.file!.buffer).toEqual(Buffer.alloc(buffer.length));
+  });
+
+  it("uses inspected bytes rather than the parser's claimed file size", async () => {
+    parseWith(req => { req.file!.size = 1; });
+    const res = await run(request(await cookieFor("staff")));
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ sizeBytes: syntheticPdf.length }));
+    expect(mocks.storagePut).toHaveBeenCalledOnce();
+  });
+
+  it.each(["BAD_REQUEST", "INTERNAL_SERVER_ERROR"] as const)(
+    "does not store bytes when the configured scanner denies or fails (%s)",
+    async code => {
+      mocks.scan.mockRejectedValueOnce(new TRPCError({ code }));
+      const req = request(await cookieFor("staff"));
+      const res = await run(req);
+      expect(res.status).toHaveBeenCalledWith(code === "BAD_REQUEST" ? 400 : 500);
+      expect(select).toHaveBeenCalledTimes(2);
+      expect(mocks.storagePut).not.toHaveBeenCalled();
+      expect(mocks.release).toHaveBeenCalledOnce();
+      expect(req.file!.buffer).toEqual(Buffer.alloc(syntheticPdf.length));
+    }
+  );
 
   it("fails closed without storage and clears parsed bytes when the second live read fails", async () => {
     const req = request(await cookieFor("google", "admissions"));

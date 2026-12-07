@@ -10,16 +10,21 @@ import { lstat, mkdir, open, realpath, rmdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  assertStorageMigrationReadiness, readStorageManifest, type LegacyStorageManifest,
+} from "./legacy-storage-closure";
+import {
   decryptLegacyDocument, encryptLegacyDocument, inventoryLegacyDocuments,
   isLegacyEnvelope, legacyDocumentKey, overwriteLegacyObject, readLegacyObjectSnapshot,
   LegacyAliasUnavailableError,
   type LegacyInventory,
 } from "../server/legacyDocumentSecurity";
 
-export type MigrationOptions = { mode: "dry-run" | "verify" | "apply"; backupDir?: string; confirmed?: boolean; writeCondition?: "content-hash" };
+export type MigrationOptions = { mode: "dry-run" | "verify" | "apply"; backupDir?: string; confirmed?: boolean; writeCondition?: "content-hash"; readinessManifestPath?: string; readinessManifest?: LegacyStorageManifest };
 export type MigrationCounts = {
   applicationDocuments: number; staffDocuments: number; aliasReferences: number; uniqueKnownKeys: number;
   inspected: number; missingAliases: number; unavailableAliases: number; encrypted: number; plaintext: number; backups: number; overwritten: number; verified: number;
+  referenceVerification: "not-run" | "incomplete" | "verified";
+  incidentClosure: "open";
 };
 export function parseMigrationOptions(args: string[]): MigrationOptions {
   let mode: MigrationOptions["mode"] = "dry-run";
@@ -27,6 +32,7 @@ export function parseMigrationOptions(args: string[]): MigrationOptions {
   let backupDir: string | undefined;
   let confirmed = false;
   let contentHashGuard = false;
+  let readinessManifestPath: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (["--dry-run", "--verify", "--apply"].includes(arg)) {
@@ -42,13 +48,18 @@ export function parseMigrationOptions(args: string[]): MigrationOptions {
     } else if (arg === "--confirmed-immutable-keys-content-hash-guard") {
       if (contentHashGuard) throw new Error("Invalid migration options.");
       contentHashGuard = true;
+    } else if (arg === "--readiness-manifest") {
+      if (readinessManifestPath || !args[i + 1] || args[i + 1].startsWith("--")) throw new Error("Invalid migration options.");
+      readinessManifestPath = args[++i];
     } else throw new Error("Invalid migration options.");
   }
   if (mode === "apply" && (!confirmed || !backupDir)) throw new Error("Apply requires confirmation and private recovery directory.");
   if (mode !== "apply" && (confirmed || backupDir)) throw new Error("Invalid migration options.");
   if (contentHashGuard && mode !== "apply") throw new Error("Invalid migration options.");
   if (backupDir && !path.isAbsolute(backupDir)) throw new Error("Recovery directory must be absolute.");
-  return { mode, backupDir, confirmed, ...(contentHashGuard ? { writeCondition: "content-hash" as const } : {}) };
+  if (readinessManifestPath && (!path.isAbsolute(readinessManifestPath) || mode === "dry-run")) throw new Error("Invalid readiness manifest options.");
+  return { mode, backupDir, confirmed, ...(contentHashGuard ? { writeCondition: "content-hash" as const } : {}),
+    ...(readinessManifestPath ? { readinessManifestPath } : {}) };
 }
 function digest(bytes: Buffer) { return createHash("sha256").update(bytes).digest("hex"); }
 async function prepareDirectory(directory: string) {
@@ -94,17 +105,23 @@ export type MigrationIO = {
   read: typeof readLegacyObjectSnapshot;
   overwrite: typeof overwriteLegacyObject;
 };
+const productionIO: MigrationIO = { read: readLegacyObjectSnapshot, overwrite: overwriteLegacyObject };
 /** Injectable IO is used by offline tests only. Production entry point supplies the exact-key helpers. */
 export async function runLegacyMigration(
   inventory: LegacyInventory, options: MigrationOptions,
-  io: MigrationIO = { read: readLegacyObjectSnapshot, overwrite: overwriteLegacyObject },
+  io: MigrationIO = productionIO,
 ): Promise<MigrationCounts> {
   const counts: MigrationCounts = {
     applicationDocuments: inventory.applicationDocuments, staffDocuments: inventory.staffDocuments,
     aliasReferences: inventory.aliasReferences, uniqueKnownKeys: inventory.objects.length,
     inspected: 0, missingAliases: 0, unavailableAliases: 0, encrypted: 0, plaintext: 0, backups: 0, overwritten: 0, verified: 0,
+    referenceVerification: "not-run", incidentClosure: "open",
   };
   if (options.mode === "dry-run") return counts;
+  // Never reach real storage or recovery before operator/provider readiness is established.
+  // Custom IO exists for synthetic offline tests, not as an approved production adapter.
+  if (io.read === readLegacyObjectSnapshot || io.overwrite === overwriteLegacyObject || options.readinessManifest)
+    assertStorageMigrationReadiness(options.readinessManifest, inventory);
   legacyDocumentKey(); // Validate secret before document IO; existing enrollment key is never touched.
   if (options.mode === "apply" && (!options.confirmed || !options.backupDir)) throw new Error("Apply confirmation missing.");
   const recovery = options.mode === "apply" ? await prepareDirectory(options.backupDir!) : null;
@@ -148,8 +165,14 @@ export async function runLegacyMigration(
     }
     if (options.mode === "verify") {
       if (counts.plaintext) throw new Error("Unencrypted documents remain.");
+      // 403 is inaccessible; a delivery 404 is NOT provider-authoritative absence.
+      counts.referenceVerification = counts.missingAliases || counts.unavailableAliases ? "incomplete" : "verified";
       return counts;
     }
+    // A provider readiness assertion cannot turn a newly unavailable alias into safe evidence.
+    // Keep recovery, but do not begin real overwrites until this transport/inventory discrepancy is reviewed.
+    if (options.readinessManifest && (counts.missingAliases || counts.unavailableAliases))
+      throw new Error("Alias preflight unresolved; encrypted recovery retained and no overwrite started.");
     for (const object of staged) {
       const current = await io.read(object.key);
       if (!current) throw new Error("Object changed during migration.");
@@ -176,11 +199,17 @@ export async function runLegacyMigration(
         counts.verified++;
       } finally { plaintext.fill(0); }
     }
+    counts.referenceVerification = counts.missingAliases || counts.unavailableAliases ? "incomplete" : "verified";
     return counts;
   } finally { if (recovery) await recovery.release(); }
 }
 async function main() {
   const options = parseMigrationOptions(process.argv.slice(2));
+  if (options.mode !== "dry-run") {
+    if (!options.readinessManifestPath) throw new Error("Provider readiness manifest required before database or document access.");
+    options.readinessManifest = await readStorageManifest(options.readinessManifestPath);
+    assertStorageMigrationReadiness(options.readinessManifest);
+  }
   // Database connection is created only by an explicit CLI execution, never by tests/import.
   const [{ default: mysql }, { drizzle }, { applications, staffApplications }] = await Promise.all([
     import("mysql2/promise"), import("drizzle-orm/mysql2"), import("../drizzle/schema"),
@@ -195,7 +224,10 @@ async function main() {
     console.log(JSON.stringify({ mode: options.mode, phase: "inventory", applicationDocuments: inventory.applicationDocuments,
       staffDocuments: inventory.staffDocuments, aliasReferences: inventory.aliasReferences, uniqueKnownKeys: inventory.objects.length }));
     const counts = await runLegacyMigration(inventory, options);
-    console.log(JSON.stringify({ mode: options.mode, phase: "complete", ...counts }));
+    console.log(JSON.stringify({ mode: options.mode, phase: options.mode === "dry-run" ? "metadata-only" :
+      counts.referenceVerification === "incomplete" ? "incomplete" : "reference-scan-finished", ...counts }));
+    // Even a verified DB-reference scan never closes provider inventory, access controls, or the incident.
+    if (counts.referenceVerification === "incomplete") process.exitCode = 2;
   } finally { await pool.end(); }
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -8,7 +8,7 @@ const navSource = readFileSync(resolve(process.cwd(), "client/src/components/Nav
 
 describe("LIOTA × UOIA merchandise catalogue", () => {
   it("registers a public merchandise page and a navigation entry", () => {
-    expect(appSource).toContain('import Merch from "./pages/Merch"');
+    expect(appSource).toMatch(/const Merch = lazy\(\(\) => import\(["']\.\/pages\/Merch["']\)\)/);
     expect(appSource).toContain('<Route path={"/merch"} component={Merch} />');
     expect(navSource).toContain("LIOTA × UOIA Merch");
     expect(navSource).toContain('href: "/merch"');

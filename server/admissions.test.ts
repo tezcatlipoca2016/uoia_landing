@@ -65,6 +65,7 @@ function createPublicContext(): TrpcContext {
 describe("auth.logout", () => {
   it("clears session cookie and returns success", async () => {
     const ctx = createAdminContext();
+    ctx.req.headers = { origin: "https://school.test", host: "school.test" };
     const clearedCookies: string[] = [];
     ctx.res.clearCookie = (name: string) => { clearedCookies.push(name); };
     const caller = appRouter.createCaller(ctx);

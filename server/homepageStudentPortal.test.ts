@@ -1,30 +1,30 @@
-import { describe, expect, it } from "vitest";
-import fs from "node:fs";
-import path from "node:path";
-
-const homePagePath = path.resolve(process.cwd(), "client/src/pages/Home.tsx");
-const homePage = fs.readFileSync(homePagePath, "utf8");
-
-describe("homepage Student Portal banner", () => {
-  it("keeps a prominent Student Portal access path in the hero", () => {
-    expect(homePage).toContain("Already enrolled?");
-    expect(homePage).toContain("Student Portal");
-    expect(homePage).toContain("https://uni1starstimeback.click/login");
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Router } from "wouter";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Footer from "../client/src/components/Footer";
+const locale = vi.hoisted(() => ({ language: "en" }));
+vi.mock("@/contexts/LanguageContext", () => ({ useLanguage: () => locale }));
+vi.mock("@/components/NewsletterPopup", () => ({ default: () => null }));
+const home = readFileSync(resolve(process.cwd(), "client/src/pages/Home.tsx"), "utf8");
+beforeEach(() => vi.stubGlobal("React", React));
+afterEach(() => vi.unstubAllGlobals());
+describe("separate existing-family homepage utility", () => {
+  it.each(["en", "es"])("keeps course access and resources reachable in the %s footer, separate from application status", language => {
+    locale.language = language;
+    const html = renderToStaticMarkup(React.createElement(Router, { ssrPath: "/" }, React.createElement(Footer)));
+    expect(html).toContain('id="existing-families"');
+    expect(html).toContain(language === "es" ? "Familias actuales" : "Existing families");
+    expect(html).toContain('href="https://uni1starstimeback.click/login" target="_blank" rel="noopener noreferrer"');
+    expect(html).toContain('href="/student-dashboard"'); expect(html).toContain('href="/portal"');
+    expect(html).toContain(language === "es" ? "Cursos del estudiante" : "Student courses");
   });
-
-  it("places the AI Academy and Student Portal pathway cards below the hero slideshow", () => {
-    const slideshowIndex = homePage.indexOf("<CommunitySlideshow isSpanish={isSpanish} />");
-    const aiAcademyIndex = homePage.indexOf('href="/ai-academy"', slideshowIndex);
-    const studentPortalIndex = homePage.indexOf("https://uni1starstimeback.click/login", slideshowIndex);
-
-    expect(slideshowIndex).toBeGreaterThan(-1);
-    expect(aiAcademyIndex).toBeGreaterThan(slideshowIndex);
-    expect(studentPortalIndex).toBeGreaterThan(slideshowIndex);
-    expect(homePage).toContain('className="mt-8 grid gap-3 sm:grid-cols-2"');
-  });
-
-  it("keeps the Spanish Student Portal copy for Spanish-speaking families", () => {
-    expect(homePage).toContain("¿Ya eres parte?");
-    expect(homePage).toContain("Portal del Estudiante");
+  it("uses the hero for admissions/program choices and preserves a clear family-utility link", () => {
+    const hero = home.slice(home.indexOf('className="homepage-editorial-hero"'), home.indexOf('id="programs" className="public-home-section'));
+    expect(hero).toContain('href="/apply"'); expect(hero).toContain('href="#programs"');
+    expect(hero).not.toContain("uni1starstimeback.click");
+    expect(home).toContain('href: "#existing-families"'); expect(home).toContain("<Footer />");
   });
 });

@@ -1,3 +1,4 @@
+import { expectCentralOverlayWiring, expectNoOverlays } from "./frontendContractTestUtils";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
@@ -338,9 +339,12 @@ describe("parent-story placement and source integration contracts", () => {
       const routes = jsxNodes(ast("client/src/App.tsx"), "Route").map(node => node.getText());
       expect(routes.some(route => route.includes(`"${path}"`) && route.includes("component={ParentStories}"))).toBe(true);
     }
-    expect(app).toMatch(/!isParentStoryPage\s*&&/);
-    expect(app).toMatch(/location\s*===\s*"\/parent-stories"\s*\|\|\s*location\.startsWith\("\/parent-stories\/"\)/);
-    for (const path of ["client/src/components/NavBar.tsx", "client/src/components/Footer.tsx"]) expect(source(path)).toContain('href: "/parent-stories"');
+    expectCentralOverlayWiring();
+    for (const path of ["/parent-stories", ...PARENT_STORIES.map(story => storyPath(story.slug))]) expectNoOverlays(path);
+    expect(source("client/src/components/NavBar.tsx")).toContain('href: "/parent-stories"');
+    const footer = source("client/src/components/Footer.tsx");
+    expect(footer).toContain("NAV_LINKS");
+    expect(footer).toContain("{groupLinks(group)}");
     const item = { label: "Parent Stories", desc: "Real parent interviews about learning, English, and school life" };
     expect(navigationLabel(item, "en")).toBe("Parent Stories");
     expect(navigationLabel(item, "es")).toBe("Testimonios de familias");

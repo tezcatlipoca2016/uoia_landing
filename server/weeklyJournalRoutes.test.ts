@@ -31,7 +31,7 @@ describe("weekly journal routes", () => {
 
   it("offers enrolled families an intentional path into the student journal", () => {
     expect(portal).toContain('data.status === "enrolled"');
-    expect(portal).toContain('aria-label={isSpanish ? "Navegación del portal del estudiante" : "Student portal navigation"}');
+    expect(portal).toContain('aria-label={isSpanish ? "Recursos para familias inscritas" : "Resources for enrolled families"}');
     expect(portal).toContain('href="/student/journal"');
     expect(portal).toContain("Weekly Journal");
     expect(portal).toContain('href="#team-budget-worksheet"');

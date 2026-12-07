@@ -18,7 +18,10 @@ describe("Skateboard Academy website integration", () => {
     expect(home.indexOf('<SkateboardAcademyFeature')).toBeGreaterThan(home.indexOf('<ParentRecommendationsCarousel'));
     expect(home.indexOf('<SkateboardAcademyFeature')).toBeLessThan(home.indexOf('<WorldschoolCommunityFeature'));
     expect(source("client/src/pages/Athletics.tsx")).toContain('<SkateboardAcademyFeature isSpanish={language === "es"} />');
-    expect(source("client/src/components/Footer.tsx")).toContain('href: "/skateboard-academy"');
+    const footer = source("client/src/components/Footer.tsx");
+    expect(footer).toContain('NAV_LINKS');
+    expect(footer).toContain('{groupLinks(group)}');
+    expect(source("client/src/components/NavBar.tsx")).toContain('href: "/skateboard-academy"');
   });
   it("keeps selected real photos in managed storage and preserves every original video", () => {
     for (const key of ["hero", "miniRamp", "cones", "rail"] as const) expect(skateboardMedia[key]).toMatch(/^\/manus-storage\/.+\.webp$/);

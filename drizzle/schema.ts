@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, mediumtext, timestamp, varchar, decimal, boolean } from "drizzle-orm/mysql-core";
+import { bigint, index, int, mysqlEnum, mysqlTable, primaryKey, text, mediumtext, timestamp, varchar, decimal, boolean } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -457,3 +457,54 @@ export { enrollmentPackets, enrollmentDocuments, enrollmentAccessChallenges } fr
 
 // Dedicated staff-authored school inbox reply history; incoming mail stays at Resend.
 export { schoolEmailReplies } from "./schoolEmailSchema";
+
+// Purpose-separated keyed digests only: no email, IP, bearer token or OAuth code.
+export const identityThrottles = mysqlTable("identity_throttles", {
+  keyHash: varchar("keyHash", { length: 64 }).primaryKey(),
+  attempts: int("attempts").notNull().default(0),
+  windowEndsAtMs: bigint("windowEndsAtMs", { mode: "number" }).notNull(),
+  blockedUntilMs: bigint("blockedUntilMs", { mode: "number" }).notNull().default(0),
+}, table => [index("identity_throttle_expiry_idx").on(table.windowEndsAtMs)]);
+
+export const identitySessions = mysqlTable("identity_sessions", {
+  tokenHash: varchar("tokenHash", { length: 64 }).primaryKey(),
+  purpose: varchar("purpose", { length: 32 }).notNull(),
+  principalHash: varchar("principalHash", { length: 64 }).notNull(),
+  bindingHash: varchar("bindingHash", { length: 64 }).notNull(),
+  createdAtMs: bigint("createdAtMs", { mode: "number" }).notNull(),
+  expiresAtMs: bigint("expiresAtMs", { mode: "number" }).notNull(),
+  lastSeenAtMs: bigint("lastSeenAtMs", { mode: "number" }).notNull(),
+  revokedAtMs: bigint("revokedAtMs", { mode: "number" }),
+}, table => [index("identity_session_expiry_idx").on(table.expiresAtMs)]);
+
+export const identityOAuthStates = mysqlTable("identity_oauth_states", {
+  stateHash: varchar("stateHash", { length: 64 }).primaryKey(),
+  browserHash: varchar("browserHash", { length: 64 }).notNull(),
+  purpose: varchar("purpose", { length: 32 }).notNull(),
+  expiresAtMs: bigint("expiresAtMs", { mode: "number" }).notNull(),
+  consumedAtMs: bigint("consumedAtMs", { mode: "number" }),
+}, table => [index("identity_oauth_expiry_idx").on(table.expiresAtMs)]);
+
+// Shared canonical-email principal prevents password/Google fallback bypass.
+// Secrets are AES-GCM encrypted; offline recovery codes are keyed digests only.
+export const identityMfaCredentials = mysqlTable("identity_mfa_credentials", {
+  principalHash: varchar("principalHash", { length: 64 }).primaryKey(),
+  secretCiphertext: text("secretCiphertext"),
+  pendingCiphertext: text("pendingCiphertext"),
+  pendingExpiresAtMs: bigint("pendingExpiresAtMs", { mode: "number" }),
+  enabledAtMs: bigint("enabledAtMs", { mode: "number" }),
+  lastUsedStep: bigint("lastUsedStep", { mode: "number" }).notNull().default(-1),
+  recoveryHashes: text("recoveryHashes").notNull(),
+});
+
+// Durable attempted-upload budgets contain only keyed digests and counters.
+export const uploadRateBuckets = mysqlTable("upload_rate_buckets", {
+  bucketKey: varchar("bucket_key", { length: 64 }).notNull(),
+  windowStart: bigint("window_start", { mode: "number", unsigned: true }).notNull(),
+  attempts: int("attempts", { unsigned: true }).notNull().default(0),
+  reservedBytes: bigint("reserved_bytes", { mode: "number", unsigned: true }).notNull().default(0),
+  expiresAt: bigint("expires_at", { mode: "number", unsigned: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.bucketKey, table.windowStart] }),
+  index("upload_rate_buckets_expiry").on(table.expiresAt),
+]);

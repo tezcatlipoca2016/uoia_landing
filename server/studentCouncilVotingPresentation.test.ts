@@ -94,22 +94,17 @@ describe("Student Council voting presentation", () => {
     const studentLife = nav.slice(nav.indexOf('label: "Student Life"'), nav.indexOf('label: "Admissions"'));
     expect(studentLife).toMatch(/label: "Student Council Voting", labelEs: "Votación del Consejo Estudiantil", href: STUDENT_COUNCIL_VOTING_URL[^\n]+external: true/);
     expect(nav.match(/href: STUDENT_COUNCIL_VOTING_URL/g)).toHaveLength(1);
-    expect(nav.match(/NAV_LINKS\.map\(link =>/g)).toHaveLength(2);
-    expect(nav.match(/link\.children\.map\(child =>/g)).toHaveLength(2);
-    const desktop = nav.slice(nav.indexOf("{/* Desktop Nav */}"), nav.indexOf("{/* CTA + Mobile Toggle */}"));
-    const mobile = nav.slice(nav.indexOf("{/* Mobile Menu */}"));
-    for (const section of [desktop, mobile]) {
-      expect(section).toContain('href={child.href} target="_blank" rel="noopener noreferrer"');
-      expect(section).toMatch(/<span translate=\{[^\n]+child\.label === "Student Council Voting"[^\n]+className=\{[^\n]+child\.label === "Student Council Voting"[^\n]+notranslate/);
-      expect(section).toContain('navigationLabel(child, language)');
-      expect(section).toContain('navigationDescription(child, language)');
-    }
-    expect(desktop).toMatch(/<div translate=\{child\.label === "UNI Forex Course" \|\| child\.label === "Student Council Voting"[^\n]+notranslate/);
-    expect(mobile).toMatch(/child\.label === "Student Council Voting" && \([\s\S]*?<p translate="no" className="notranslate/);
+    // One typed native renderer is shared across both menus; no duplicated unsafe path.
+    expect(nav).toContain("<NavigationLinks group={group}");
+    expect(nav).toContain("<NavigationLinks group={EXISTING_FAMILIES}");
+    expect(nav).toContain('href={child.href} target="_blank" rel="noopener noreferrer"');
+    expect(nav).toContain('navigationLabel(child, language)');
+    expect(nav).toContain('navigationDescription(child, language)');
+    expect(nav).toContain('translate="no"');
     expect(dashboard).toContain('<StudentCouncilVotingCard isSpanish={isSpanish} />');
     expect(nav).toContain('href: "https://uniforex-gwqvmkys.manus.space/"');
     expect(studentLife).toContain('href: "https://uni1stars-e47huwxu.manus.space/"');
-    expect(nav.match(/href="https:\/\/uni1starstimeback\.click\/login"/g)).toHaveLength(2);
+    expect(nav).toContain('href: "https://uni1starstimeback.click/login"');
   });
 
   it("describes world educational games and three-tool licenses with protected native bilingual copy", () => {
@@ -124,6 +119,7 @@ describe("Student Council voting presentation", () => {
     expect(descriptions[1]).toMatch(/herramientas/i);
     expect(descriptions[1]).toMatch(/juegos educativos.*mundo/i);
     expect(descriptions[1]).toMatch(/licencias.*tres/i);
-    expect(nav).toMatch(/<div translate=\{child\.href === "\/student-dashboard" \|\| child\.href === "\/learning-software"[^\n]+notranslate[^\n]+navigationDescription\(child, language\)/);
+    expect(nav).toContain('navigationDescription(child, language)');
+    expect(nav).toContain('translate="no"');
   });
 });

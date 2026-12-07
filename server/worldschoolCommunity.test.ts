@@ -23,8 +23,9 @@ describe("Worldschool Yucatán eco-community integration", () => {
     const studentLife = nav.slice(nav.indexOf('label: "Student Life"'), nav.indexOf('label: "Admissions"'));
     expect(studentLife).toContain('label: "Worldschool Yucatán", href: "/worldschool"');
     expect(studentLife).toContain("Hub in development");
-    expect(nav.match(/link.children.map\(child/g)).toHaveLength(2);
-    expect(footer).toContain('label: "Worldschool Yucatán", href: "/worldschool"');
+    expect(nav).toContain("<NavigationLinks group={EXISTING_FAMILIES}");
+    expect(footer).toContain("{groupLinks(EXISTING_FAMILIES)}");
+    expect(footer).toContain("NAV_LINKS.map(group");
   });
 
   it("promotes the eco-community after core evidence and testimonials, before study travel", () => {

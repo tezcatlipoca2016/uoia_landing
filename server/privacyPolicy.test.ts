@@ -8,9 +8,9 @@ const policySource = readFileSync(resolve(process.cwd(), "client/src/pages/Priva
 
 describe("public privacy policy", () => {
   it("provides a public /privacy route and footer link", () => {
-    expect(appSource).toContain('import PrivacyPolicy from "./pages/PrivacyPolicy"');
+    expect(appSource).toMatch(/const PrivacyPolicy = lazy\(\(\) => import\(["']\.\/pages\/PrivacyPolicy["']\)\)/);
     expect(appSource).toContain('<Route path={"/privacy"} component={PrivacyPolicy} />');
-    expect(footerSource).toContain('<Link href="/privacy"');
+    expect(footerSource).toContain('<a href="/privacy"');
   });
 
   it("explains family data collection, Meta measurement, children, and requests in English and Spanish", () => {

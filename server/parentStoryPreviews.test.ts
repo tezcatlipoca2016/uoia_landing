@@ -1,8 +1,7 @@
+import { createMockRouteTransport } from "./frontendContractTestUtils";
 // The existing Vitest include pattern discovers .test.ts, not .test.tsx.
 // Import the permitted SSR suite here rather than broadening project test infrastructure.
 import "./parentStories.test";
-import express from "express";
-import { createServer, type Server } from "node:http";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -12,31 +11,15 @@ import { isParentStoryPreviewAgent, parentStoryPreviewHtml, registerParentStoryP
 const crawlers = ["facebookexternalhit/1.1", "Facebot", "WhatsApp/2.24", "Twitterbot/1.0", "LinkedInBot/1.0", "Slackbot-LinkExpanding 1.0", "Discordbot/2.0", "TelegramBot"];
 const browser = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
 const fallback = '<!doctype html><html><body><div id="root">interactive React fallback</div></body></html>';
-let server: Server;
-let base: string;
-
-beforeAll(async () => {
-  // Deliberately use only this middleware plus a stand-in SPA fallback. No
-  // application boot, database, auth, payment, storage, or external requests.
-  const app = express();
-  registerParentStoryPreviews(app);
-  app.use((_req, res) => res.type("html").send(fallback));
-  server = createServer(app);
-  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
-  const address = server.address();
-  if (!address || typeof address === "string") throw new Error("Missing test server port");
-  base = `http://127.0.0.1:${address.port}`;
-});
-afterAll(async () => {
-  if (server) await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
-});
+// Exercise the registered middleware against an in-memory transport, no sockets.
+const transport = createMockRouteTransport(registerParentStoryPreviews, fallback);
 
 const escape = (value: string) => value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]!));
 function metadata(html: string, key: string) {
   return Array.from(html.matchAll(/<meta\b[^>]*>/g), match => match[0]).find(tag => tag.includes(`property="${key}"`) || tag.includes(`name="${key}"`))?.match(/content="([^"]*)"/)?.[1];
 }
 async function request(path: string, agent = browser, headers: Record<string, string> = {}) {
-  const response = await fetch(base + path, { headers: { "user-agent": agent, ...headers }, redirect: "manual" });
+  const response = await transport(path, { headers: { "user-agent": agent, ...headers }, redirect: "manual" });
   return { response, html: await response.text() };
 }
 
@@ -168,7 +151,7 @@ describe("crawler-only recognized parent-story routes", () => {
   });
 
   it("does not intercept POST requests to parent-story routes", async () => {
-    const response = await fetch(`${base}/parent-stories/${stories.PARENT_STORIES[0].slug}`, { method: "POST", headers: { "user-agent": "WhatsApp/2.24" } });
+    const response = await transport(`/parent-stories/${stories.PARENT_STORIES[0].slug}`, { method: "POST", headers: { "user-agent": "WhatsApp/2.24" } });
     expect(await response.text()).toBe(fallback);
     expect(response.headers.get("vary")).toBeNull();
   });

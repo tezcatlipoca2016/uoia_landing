@@ -1,5 +1,8 @@
 import { useNativeStaticCopy } from "@/lib/nativeStaticCopy";
 import { useState } from "react";
+import { campusDate, validateVisitRequest, type JourneyIssue } from "@/lib/admissionsJourney";
+import { JourneyErrors, JourneyFieldError } from "@/lib/JourneyFeedback";
+import { consumeTourBookingPrefill } from "@shared/chatTour";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import { trpc } from "@/lib/trpc";
@@ -10,7 +13,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Calendar, Clock, MapPin, Users, CheckCircle, Loader2, ArrowRight } from "lucide-react";
-import { useSearch } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import ParentResourcesCard from "@/components/ParentResourcesCard";
 import VisitExperienceSlideshow from "@/components/VisitExperienceSlideshow";
@@ -30,49 +32,53 @@ const VISIT_TYPES = [
 
 export default function ScheduleVisit() {
   const nativeCopy = useNativeStaticCopy();
-  const search = useSearch();
-  const params = new URLSearchParams(search);
+  const [prefill] = useState(() => consumeTourBookingPrefill());
   const { language } = useLanguage();
   const isSpanish = language === "es";
 
   const [submitted, setSubmitted] = useState(false);
+  const [issues, setIssues] = useState<JourneyIssue[]>([]);
+  const [contactPreference, setContactPreference] = useState<"email" | "phone">("email");
+  const caveat = isSpanish ? "Esta es una solicitud, no una cita confirmada. Admisiones se pondrá en contacto contigo para confirmar la disponibilidad." : "This is a request, not a confirmed appointment. Admissions will contact you to confirm availability.";
+  const fieldError = (field: string) => <JourneyFieldError prefix="visit" field={field} issues={issues} language={language} />;
+  const fieldAccessibility = (field: string) => ({ id: `visit-${field}`, name: field, "aria-invalid": issues.some(issue => issue.field === field) || undefined, "aria-describedby": `${issues.some(issue => issue.field === field) ? `visit-${field}-error ` : ""}visit-form-help${field === "preferredDate" ? " visit-timezone visit-date-help" : ""}` });
   const [form, setForm] = useState({
-    parentName: params.get("name") || "",
-    email: params.get("email") || "",
+    parentName: "",
+    email: prefill?.email || "",
     phone: "",
-    studentName: params.get("student") || "",
+    studentName: "",
     studentAge: "",
-    preferredDate: params.get("date") || "",
-    preferredTime: params.get("time") || "10:00 AM",
+    preferredDate: prefill?.date || "",
+    preferredTime: TIME_SLOTS.includes(prefill?.time || "") ? prefill!.time! : "10:00 AM",
     visitType: "campus_tour",
     questions: "",
-    leadId: params.get("leadId") || "",
+    leadId: "",
   });
 
   const submitVisit = trpc.admissions.scheduleVisit.useMutation({
     onSuccess: () => {
       setSubmitted(true);
-      toast.success(nativeCopy("Visit scheduled! We'll confirm within 24 hours."));
+      toast.success(isSpanish ? "Solicitud de visita recibida; pendiente de confirmación." : "Visit request received; awaiting confirmation.");
     },
-    onError: (err: { message?: string }) => {
-      toast.error(err.message || nativeCopy("Could not schedule visit. Please try again."));
+    onError: () => {
+      toast.error(isSpanish ? "No pudimos enviar la solicitud. Inténtalo de nuevo o contacta a Admisiones." : "We could not send the request. Try again or contact Admissions.");
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.parentName || !form.email || !form.preferredDate) {
-      toast.error(nativeCopy("Please fill in your name, email, and preferred date."));
-      return;
-    }
-    submitVisit.mutate({ ...form, preferredLanguage: language });
+    const validation = validateVisitRequest(form);
+    if (contactPreference === "phone" && !form.phone.trim()) validation.push({ field: "parentPhone", kind: "required" });
+    setIssues(validation);
+    if (validation.length) return;
+    submitVisit.mutate({ ...form, parentName: form.parentName.trim(), email: form.email.trim(), questions: [form.questions.trim(), `Preferred contact: ${contactPreference}`].filter(Boolean).join("\n\n"), preferredLanguage: language });
   };
 
   const set = (field: string, value: string) => setForm(f => ({ ...f, [field]: value }));
 
   if (submitted) {
     return (
-      <div className="notranslate min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50" translate="no" data-translation-safe-form="visit">
+      <div className="notranslate min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50" translate="no" data-translation-safe-form="visit" lang={isSpanish ? "es-MX" : "en"}>
         <NavBar />
         <div className="flex items-center justify-center min-h-screen pt-20 px-4">
           <motion.div
@@ -85,19 +91,19 @@ export default function ScheduleVisit() {
             </div>
             <h1 className="text-4xl font-black text-gray-900 mb-4">{isSpanish ? "¡Visita solicitada!" : "Visit Requested! 🎉"}</h1>
             <p className="text-lg text-gray-600 mb-8">
-              {isSpanish ? "Confirmaremos tu visita al campus dentro de " : "We'll confirm your campus visit within "}<strong>{nativeCopy("24 hours")}</strong>{isSpanish ? " y enviaremos los detalles a " : " and send details to "}<strong>{form.email}</strong>.
+              {caveat} {isSpanish ? "Correo de contacto:" : "Contact email:"} <strong>{form.email}</strong>.
             </p>
 
             <div className="bg-white rounded-2xl p-6 shadow-lg border border-teal-100 mb-8 text-left">
-              <h3 className="font-bold text-gray-900 mb-4">{nativeCopy("Your Visit Details")}</h3>
+              <h3 className="font-bold text-gray-900 mb-4">{isSpanish ? "Tus preferencias solicitadas" : "Your requested preferences"}</h3>
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <Calendar className="w-4 h-4 text-teal-600" />
-                  <span className="text-sm text-gray-700"><strong>{nativeCopy("Date:")}</strong> {form.preferredDate}</span>
+                  <span className="text-sm text-gray-700"><strong>{isSpanish ? "Fecha preferida:" : "Preferred date:"}</strong> {form.preferredDate}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Clock className="w-4 h-4 text-teal-600" />
-                  <span className="text-sm text-gray-700"><strong>{nativeCopy("Time:")}</strong> {form.preferredTime}</span>
+                  <span className="text-sm text-gray-700"><strong>{isSpanish ? "Hora preferida:" : "Preferred time:"}</strong> {form.preferredTime} · America/Merida (UTC−06:00)</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <MapPin className="w-4 h-4 text-teal-600" />
@@ -112,7 +118,7 @@ export default function ScheduleVisit() {
 
             <div className="bg-teal-50 border border-teal-200 rounded-2xl p-5 mb-8 text-left">
               <p className="text-teal-800 text-sm font-bold mb-2">{nativeCopy("Ready to take the next step?")}</p>
-              <p className="text-teal-700 text-xs mb-4">{nativeCopy("After your visit, you can complete the application by paying the $99 Assessment Fee to officially register for 2026–2027.")}</p>
+              <p className="text-teal-700 text-xs mb-4">{isSpanish ? "Puedes solicitar admisión sin visitar el campus y sin realizar un pago en línea. La solicitud no garantiza admisión ni inscripción." : "You can apply without visiting campus or making an online payment. An application does not guarantee admission or enrollment."}</p>
               <a href="/apply">
                 <button className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2">
                   {nativeCopy(" Complete Your Application ")}<ArrowRight className="w-4 h-4" />
@@ -130,7 +136,7 @@ export default function ScheduleVisit() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-emerald-50">
       <NavBar />
-      <div className="notranslate pt-24 pb-20 px-4" translate="no" data-translation-safe-form="visit">
+      <div className="notranslate pt-24 pb-20 px-4" translate="no" data-translation-safe-form="visit" lang={isSpanish ? "es-MX" : "en"}>
         <div className="max-w-3xl mx-auto">
 
           {/* Header */}
@@ -143,7 +149,7 @@ export default function ScheduleVisit() {
               <Calendar className="w-4 h-4" /> {isSpanish ? "Visita al campus sin costo" : "Free Campus Visit"}
             </div>
             <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4">
-              {isSpanish ? <>{nativeCopy("Agenda una ")}<span className="text-teal-600">{nativeCopy("visita al campus")}</span></> : <>{nativeCopy("Schedule a ")}<span className="text-teal-600">{nativeCopy("Campus Visit")}</span></>}
+              {isSpanish ? "Solicitar una visita" : "Request a visit"}
             </h1>
             <p className="text-xl text-gray-600 max-w-xl mx-auto">
               {isSpanish ? "Ven a conocer Universal One en acción. Conoce a nuestros educadores, recorre el campus y permite que tu estudiante experimente un día en nuestra comunidad, sin compromiso." : "Come see Universal One in action. Meet our teachers, tour the campus, and let your child experience a day in our community — no commitment required."}
@@ -189,9 +195,16 @@ export default function ScheduleVisit() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
+            aria-describedby="visit-request-caveat visit-form-help"
+            noValidate
             onSubmit={handleSubmit}
-            className="bg-white rounded-3xl shadow-xl border border-teal-100 p-8 md:p-10"
+            className="bg-white rounded-3xl shadow-xl border border-teal-100 p-5 sm:p-8 md:p-10"
           >
+            <p id="visit-form-help" className="mb-5 text-sm leading-6 text-slate-700">{isSpanish ? "* Obligatorio. Los demás campos son opcionales. No incluyas documentos, información médica ni datos de identidad. Tus respuestas no se guardan al salir de esta página." : "* Required. Other fields are optional. Do not include documents, medical information, or identity details. Answers are not saved when you leave this page."}</p>
+            <p id="visit-request-caveat" className="mb-5 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm leading-6 text-teal-950">{caveat}</p>
+            <p id="visit-timezone" className="mb-5 text-sm font-semibold text-slate-800">{isSpanish ? "Campus para esta solicitud: Mérida. Horario local del campus: America/Merida (UTC−06:00), sin cambio estacional. Para Denver o una consulta, contacta a Admisiones; este formulario no reserva visitas en Denver." : "Campus for this request: Mérida. Campus-local time: America/Merida (UTC−06:00), no seasonal clock change. For Denver or a consultation, contact Admissions; this form does not book Denver visits."} <a href="mailto:admissions@universaloneacademy.com" className="inline-flex min-h-11 items-center text-teal-800 underline">{isSpanish ? "Contacta a Admisiones" : "Contact Admissions"}</a></p>
+            <p className="mb-5 text-sm text-slate-700">{isSpanish ? "La visita es opcional. " : "A visit is optional. "}<a href="/apply" className="inline-flex min-h-11 items-center text-teal-800 underline">{isSpanish ? "Solicitar admisión ahora" : "Apply now"}</a></p>
+            <JourneyErrors issues={issues} language={language} prefix="visit" />
             {/* Section 1: Your Info */}
             <div className="mb-8">
               <div className="flex items-center gap-3 mb-5">
@@ -200,52 +213,53 @@ export default function ScheduleVisit() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Parent / Guardian Name *")}</Label>
-                  <Input
+                  <Label htmlFor="visit-parentName" className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Parent / Guardian Name *")}</Label>
+                  <Input {...fieldAccessibility("parentName")} autoComplete="section-parent name" maxLength={200}
                     value={form.parentName}
                     onChange={e => set("parentName", e.target.value)}
                     placeholder={nativeCopy("Your full name")}
                     required
                     className="border-gray-200 focus:border-teal-400 focus:ring-teal-400"
-                  />
+                  />{fieldError("parentName")}
                 </div>
                 <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Email Address *")}</Label>
-                  <Input
+                  <Label htmlFor="visit-email" className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Email Address *")}</Label>
+                  <Input {...fieldAccessibility("email")} autoComplete="section-parent email" maxLength={320}
                     type="email"
                     value={form.email}
                     onChange={e => set("email", e.target.value)}
                     placeholder="your@email.com"
                     required
                     className="border-gray-200 focus:border-teal-400 focus:ring-teal-400"
-                  />
+                  />{fieldError("email")}
                 </div>
-                <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Phone / WhatsApp")}</Label>
-                  <Input
+                <fieldset className="md:col-span-2"><legend className="text-sm font-semibold text-slate-800">{isSpanish ? "Contacto preferido *" : "Preferred contact *"}</legend><div className="flex flex-wrap gap-4">{(["email", "phone"] as const).map(value => <label key={value} className="flex min-h-11 items-center gap-2 text-sm"><input type="radio" name="visit-contactPreference" value={value} checked={contactPreference === value} onChange={() => setContactPreference(value)} />{value === "email" ? (isSpanish ? "Correo electrónico" : "Email") : (isSpanish ? "Teléfono / WhatsApp" : "Phone / WhatsApp")}</label>)}</div></fieldset>
+                <div hidden={contactPreference !== "phone"}>
+                  <Label htmlFor="visit-parentPhone" className="text-sm font-semibold text-gray-700 mb-1 block">{isSpanish ? "Teléfono / WhatsApp *" : "Phone / WhatsApp *"}</Label>
+                  <Input {...fieldAccessibility("parentPhone")} autoComplete="section-parent tel" type="tel" required={contactPreference === "phone"} maxLength={50}
                     value={form.phone}
                     onChange={e => set("phone", e.target.value)}
                     placeholder="+52 999 000 0000"
                     className="border-gray-200 focus:border-teal-400 focus:ring-teal-400"
-                  />
+                  />{fieldError("parentPhone")}
                 </div>
                 <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Student's Name")}</Label>
-                  <Input
+                  <Label htmlFor="visit-studentName" className="text-sm font-semibold text-gray-700 mb-1 block">{isSpanish ? "Nombre del estudiante (opcional)" : "Student name (optional)"}</Label>
+                  <Input {...fieldAccessibility("studentName")} autoComplete="section-student name" maxLength={200}
                     value={form.studentName}
                     onChange={e => set("studentName", e.target.value)}
                     placeholder={nativeCopy("Child's full name")}
                     className="border-gray-200 focus:border-teal-400 focus:ring-teal-400"
-                  />
+                  />{fieldError("studentName")}
                 </div>
                 <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Student's Age")}</Label>
-                  <Input
+                  <Label htmlFor="visit-studentAge" className="text-sm font-semibold text-gray-700 mb-1 block">{isSpanish ? "Edad del estudiante (opcional)" : "Student age (optional)"}</Label>
+                  <Input {...fieldAccessibility("studentAge")} autoComplete="off" inputMode="numeric"
                     value={form.studentAge}
                     onChange={e => set("studentAge", e.target.value)}
                     placeholder={nativeCopy("e.g. 8")}
                     className="border-gray-200 focus:border-teal-400 focus:ring-teal-400"
-                  />
+                  />{fieldError("studentAge")}
                 </div>
               </div>
             </div>
@@ -259,76 +273,37 @@ export default function ScheduleVisit() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
                 <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Preferred Date *")}</Label>
-                  <Input
+                  <Label htmlFor="visit-preferredDate" className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Preferred Date *")}</Label>
+                  <Input {...fieldAccessibility("preferredDate")} autoComplete="off"
                     type="date"
                     value={form.preferredDate}
                     onChange={e => set("preferredDate", e.target.value)}
-                    min={new Date(Date.now() + 86400000).toISOString().split("T")[0]}
+                    min={campusDate()}
                     required
                     className="border-gray-200 focus:border-teal-400 focus:ring-teal-400"
-                  />
-                  <p className="text-xs text-gray-400 mt-1">{nativeCopy("Monday – Friday only. We'll confirm availability.")}</p>
+                  />{fieldError("preferredDate")}
+                  <p id="visit-date-help" className="text-xs text-gray-600 mt-1">{isSpanish ? "Elige de lunes a viernes en la fecha local de Mérida. Admisiones confirma la disponibilidad; no se muestran espacios reservables." : "Choose Monday–Friday using the Mérida local date. Admissions confirms availability; these are not reservable slots."}</p>
                 </div>
-                <div>
-                  <Label className="text-sm font-semibold text-gray-700 mb-1 block">{nativeCopy("Preferred Time")}</Label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {TIME_SLOTS.map(slot => (
-                      <button
-                        key={slot}
-                        type="button"
-                        onClick={() => set("preferredTime", slot)}
-                        className={`py-2 px-1 rounded-xl border-2 text-xs font-semibold transition-all ${
-                          form.preferredTime === slot
-                            ? "border-teal-500 bg-teal-50 text-teal-700"
-                            : "border-gray-200 text-gray-600 hover:border-teal-300"
-                        }`}
-                      >
-                        {slot}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <fieldset aria-describedby="visit-timezone visit-request-caveat"><legend className="text-sm font-semibold text-gray-700">{isSpanish ? "Hora preferida (hora de Mérida)" : "Preferred time (Mérida time)"}</legend><div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">{TIME_SLOTS.map(slot => <label key={slot} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 p-2 text-xs font-semibold ${form.preferredTime === slot ? "border-teal-600 bg-teal-50 text-teal-950" : "border-gray-200 text-gray-700"}`}><input type="radio" name="preferredTime" value={slot} checked={form.preferredTime === slot} onChange={() => set("preferredTime", slot)} />{slot}</label>)}</div></fieldset>
               </div>
 
-              <div>
-                <Label className="text-sm font-semibold text-gray-700 mb-3 block">{nativeCopy("Type of Visit")}</Label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {VISIT_TYPES.map(vt => (
-                    <button
-                      key={vt.id}
-                      type="button"
-                      onClick={() => set("visitType", vt.id)}
-                      className={`flex items-start gap-3 p-4 rounded-xl border-2 text-left transition-all ${
-                        form.visitType === vt.id
-                          ? "border-teal-500 bg-teal-50"
-                          : "border-gray-200 hover:border-teal-300"
-                      }`}
-                    >
-                      <span className="text-2xl flex-shrink-0">{vt.icon}</span>
-                      <div>
-                        <div className="font-bold text-sm text-gray-900">{nativeCopy(vt.label)}</div>
-                        <div className="text-xs text-gray-500 mt-0.5">{nativeCopy(vt.desc)}</div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <fieldset><legend className="text-sm font-semibold text-gray-700">{isSpanish ? "Tipo de visita solicitada" : "Requested visit type"}</legend><div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">{VISIT_TYPES.map(vt => <label key={vt.id} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border-2 p-4 ${form.visitType === vt.id ? "border-teal-600 bg-teal-50" : "border-gray-200"}`}><input type="radio" name="visitType" value={vt.id} checked={form.visitType === vt.id} onChange={() => set("visitType", vt.id)} className="mt-1" /><span><span className="block text-sm font-bold text-gray-900">{nativeCopy(vt.label)}</span><span className="mt-1 block text-xs text-gray-600">{nativeCopy(vt.desc)}</span></span></label>)}</div></fieldset>
             </div>
 
             {/* Section 3: Questions */}
             <div className="mb-8">
               <div className="flex items-center gap-3 mb-5">
                 <div className="w-8 h-8 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm font-black">3</div>
-                <h2 className="text-lg font-black text-gray-900">{nativeCopy("Anything You'd Like Us to Know?")}</h2>
+                <h2 className="text-lg font-black text-gray-900">{isSpanish ? "Preguntas para Admisiones (opcional)" : "Questions for Admissions (optional)"}</h2>
               </div>
-              <Textarea
+              <Label htmlFor="visit-questions" className="mb-2 block text-sm font-semibold text-slate-800">{isSpanish ? "Tus preguntas (opcional)" : "Your questions (optional)"}</Label>
+              <Textarea {...fieldAccessibility("questions")} autoComplete="off" maxLength={5000}
                 value={form.questions}
                 onChange={e => set("questions", e.target.value)}
-                placeholder={nativeCopy("Any questions, special needs, or topics you'd like to discuss during your visit...")}
+                placeholder={isSpanish ? "Preguntas o temas para conversar, sin datos médicos ni documentos" : "Questions or topics to discuss, without medical details or documents"}
                 rows={4}
                 className="border-gray-200 focus:border-teal-400 focus:ring-teal-400"
-              />
+              />{fieldError("questions")}
             </div>
 
             {/* Location Info */}
@@ -344,16 +319,16 @@ export default function ScheduleVisit() {
             <Button
               type="submit"
               disabled={submitVisit.isPending}
-              className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black py-4 text-lg rounded-xl shadow-lg"
+              className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black min-h-11 h-auto whitespace-normal px-4 py-4 text-lg rounded-xl shadow-lg"
             >
               {submitVisit.isPending ? (
-                <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> {nativeCopy(" Scheduling...")}</>
+                <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> {isSpanish ? " Enviando solicitud…" : " Sending request…"}</>
               ) : (
                 <><Calendar className="w-5 h-5 mr-2" /> {nativeCopy(" Request Campus Visit")}</>
               )}
             </Button>
             <p className="text-xs text-gray-400 text-center mt-3">
-              {nativeCopy(" Free · No commitment required · We'll confirm within 24 hours ")}</p>
+              {caveat}</p>
           </motion.form>
         </div>
       </div>

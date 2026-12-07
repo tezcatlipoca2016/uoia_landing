@@ -23,12 +23,14 @@ export type ActiveStaff = {
   email: string;
   loginMethod: StaffLoginMethod;
   actor: string;
+  authenticatedAtMs: number;
 };
 const ISSUER = "UOIA-staff-v1";
 const AUDIENCE = "UOIA-staff";
 export const STAFF_COOKIE = "staff_session";
 export const GOOGLE_STAFF_COOKIE = "staff_token";
-const lifetime = (method: StaffLoginMethod) => method === "staff" ? 7 * 24 * 3600 : 12 * 3600;
+// Privileged sessions require a fresh password/Google authentication at least every 12h.
+const lifetime = (_method: StaffLoginMethod) => 12 * 3600;
 const unauthorized = () => new TRPCError({ code: "UNAUTHORIZED", message: "Staff session is invalid or expired. Please sign in again." });
 
 // Staff tokens cannot be substituted for portal, enrollment, OAuth or other JWTs.
@@ -119,6 +121,7 @@ export async function requireActiveStaff(
       id: live.id, staffId: live.id, role: live.role as StaffRole,
       name: live.name ?? live.email, email: live.email, loginMethod: method,
       actor: `${method === "staff" ? "staff" : "google-admin"}:${live.id}`,
+      authenticatedAtMs: payload.iat * 1000,
     };
     if (allowedRoles && !allowedRoles.includes(identity.role)) {
       forbidden = true;

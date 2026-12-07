@@ -206,6 +206,12 @@ export default function AdminDashboard() {
           <span className="text-white/60 text-sm">{currentName}</span>
           <Button variant="outline" size="sm" onClick={() => window.location.href = "/"} className="border-white/20 text-white/70 hover:text-white bg-transparent">← {t("crm.site")}</Button>
           {isStaffSession && (
+            <a href="/admin/security" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-teal-300 bg-white px-3 py-2 text-sm font-semibold text-teal-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+              <ShieldCheck aria-hidden="true" className="h-4 w-4" />
+              {language === "es" ? "Seguridad de la cuenta" : "Account security"}
+            </a>
+          )}
+          {isStaffSession && (
             <Button variant="outline" size="sm" onClick={() => logoutStaffMutation.mutate()} className="border-red-500/30 text-red-400 hover:text-red-300 hover:border-red-400 bg-transparent gap-1.5">
               <LogOut className="w-3.5 h-3.5" /> {t("crm.signOut")}
             </Button>

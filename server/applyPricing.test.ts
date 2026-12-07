@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import ts from "typescript";
 
 const applyPageSource = readFileSync(
   resolve(process.cwd(), "client/src/pages/Apply.tsx"),
@@ -39,7 +40,19 @@ describe("Mérida tuition presentation", () => {
     expect(pathwayHeaderIndex).toBeLessThan(routeGridIndex);
     expect(applyPageSource).toContain('const selectMeridaPathway');
     expect(applyPageSource).toContain('onValueChange={(value) => { if (value) selectMeridaPathway(); }}');
-    expect(applyPageSource).toContain('filter(prog => prog.location !== "merida")');
+    // Evaluate the actual public-card predicate rather than pinning its spelling.
+    const ast = ts.createSourceFile("Apply.tsx", applyPageSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    let predicate: ts.ArrowFunction | undefined;
+    const visit = (node: ts.Node) => {
+      if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "filter" && node.expression.expression.getText(ast) === "programsList" && ts.isArrowFunction(node.arguments[0])) predicate = node.arguments[0];
+      ts.forEachChild(node, visit);
+    };
+    visit(ast);
+    expect(predicate).toBeDefined();
+    const filter = new Function(`return (${predicate!.getText(ast)})`)() as (program: { location: string; name: string }) => boolean;
+    for (const location of ["usa_residency", "online"]) expect(filter({ location, name: "Current program" })).toBe(true);
+    for (const location of ["merida", "austria", "japan", "bali", "unknown"]) expect(filter({ location, name: "Other program" })).toBe(false);
+    for (const name of ["Athletic Gap Year", "Gap-Year", "GapYear"]) expect(filter({ location: "usa_residency", name })).toBe(false);
   });
 
   it("makes the MX$15,000 day-student option the visible free-exploration entry point", () => {

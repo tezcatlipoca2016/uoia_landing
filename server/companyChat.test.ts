@@ -8,7 +8,7 @@ vi.mock("./_core/notification", () => ({ notifyOwner: vi.fn().mockResolvedValue(
 
 import { appRouter } from "./routers";
 import { COMPANY_CHAT_SYSTEM_PROMPT, COMPANY_CHAT_SUGGESTED_QUESTIONS } from "./companyKnowledge";
-import { buildTourBookingUrl, isValidTourEmail } from "../shared/chatTour";
+import { buildTourBookingUrl, consumeTourBookingPrefill, isValidTourEmail } from "../shared/chatTour";
 import { getChatLanguageInstruction } from "../shared/chatLanguage";
 
 function createPublicContext(): TrpcContext {
@@ -106,6 +106,10 @@ describe("companyChat.ask", () => {
   it("builds a tour booking handoff only for a valid email and preserves date and time", () => {
     expect(isValidTourEmail("family@example.com")).toBe(true);
     expect(isValidTourEmail("not-an-email")).toBe(false);
-    expect(buildTourBookingUrl({ email: "family@example.com", date: "2026-09-14", time: "10:30" })).toBe("/schedule-visit?email=family%40example.com&date=2026-09-14&time=10%3A30");
+    expect(buildTourBookingUrl({ email: "family@example.com", date: "2026-09-14", time: "10:30" })).toBe("/schedule-visit");
+    expect(consumeTourBookingPrefill()).toEqual({ email: "family@example.com", date: "2026-09-14", time: "10:30 AM" });
+    expect(consumeTourBookingPrefill()).toBeUndefined();
+    buildTourBookingUrl({ email: "not-an-email", date: "2026-09-14", time: "10:30" });
+    expect(consumeTourBookingPrefill()).toBeUndefined();
   });
 });

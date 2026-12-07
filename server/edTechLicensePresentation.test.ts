@@ -1,3 +1,4 @@
+import { expectCentralOverlayWiring, expectSensitiveRoute, expectNoOverlays } from "./frontendContractTestUtils";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
@@ -73,7 +74,9 @@ describe("educational-software licensing presentation", () => {
     const app = source("client/src/App.tsx");
     expect(app).toContain('<Route path={"/learning-software"} component={LearningSoftware} />');
     expect(app).toContain('<Route path={"/software-license-confirmation"} component={SoftwareLicenseConfirmation} />');
-    expect(app).toContain("&& !isSoftwarePage");
+    expectCentralOverlayWiring();
+    expectNoOverlays("/learning-software");
+    for (const path of ["/software-license-confirmation", "/student-software"]) expectSensitiveRoute(path);
     expect(source("client/src/pages/Contact.tsx")).toContain('licenseInquiry ? "edtech_license"');
     expect(source("server/routers.ts")).toContain("edTechLicenses: edTechLicenseRouter");
     const webhook = source("server/stripeWebhook.ts");

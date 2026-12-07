@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "scope": "uoia-historical-legacy-documents",
+  "generatedAt": "2026-12-07T07:34:17.066Z",
+  "databaseInventory": {
+    "requiredKeys": 7,
+    "aliasKeys": 7
+  },
+  "inventory": {
+    "requiredReferences": {
+      "discovered": 7,
+      "protected": 0,
+      "authoritativelyAbsent": 0,
+      "inaccessible": 0,
+      "privateUnverified": 0,
+      "publicCiphertext": 0,
+      "publicPlaintext": 0,
+      "unresolved": 7
+    },
+    "aliases": {
+      "discovered": 7,
+      "protected": 0,
+      "authoritativelyAbsent": 0,
+      "inaccessible": 0,
+      "privateUnverified": 0,
+      "publicCiphertext": 0,
+      "publicPlaintext": 0,
+      "unresolved": 7
+    },
+    "versions": {
+      "discovered": 0,
+      "protected": 0,
+      "authoritativelyAbsent": 0,
+      "inaccessible": 0,
+      "privateUnverified": 0,
+      "publicCiphertext": 0,
+      "publicPlaintext": 0,
+      "unresolved": 0
+    },
+    "orphans": {
+      "discovered": 0,
+      "protected": 0,
+      "authoritativelyAbsent": 0,
+      "inaccessible": 0,
+      "privateUnverified": 0,
+      "publicCiphertext": 0,
+      "publicPlaintext": 0,
+      "unresolved": 0
+    },
+    "alternateCapabilities": {
+      "discovered": 0,
+      "protected": 0,
+      "authoritativelyAbsent": 0,
+      "inaccessible": 0,
+      "privateUnverified": 0,
+      "publicCiphertext": 0,
+      "publicPlaintext": 0,
+      "unresolved": 0
+    }
+  },
+  "checks": {
+    "scopedContainment": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "evidencePreservation": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "encryptedRecoveryCustody": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "providerAuthoritativeInventory": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "logicalPhysicalVersionMapping": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "authoritativeOriginRead": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "originProtection": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "capabilityProtection": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "supportedWriteAndReadback": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "migrationAuthorization": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "migrationIntegrity": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "finalScopedInvalidation": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "boundedUnauthorizedDenial": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "authorizedRoleAndByteIntegrity": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "recoveryRetention": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "incidentFollowThrough": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    },
+    "ownerSignoff": {
+      "status": "open",
+      "evidenceRef": null,
+      "confirmedAt": null
+    }
+  }
+}

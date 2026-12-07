@@ -49,6 +49,6 @@ describe("UNI Forex financial-literacy course integration", () => {
     expect(programs).toContain('labelEs: "Curso UNI Forex"');
     expect(programs).toContain('href: "https://uniforex-gwqvmkys.manus.space/"');
     expect(programs).toContain("external: true");
-    expect(nav.match(/https:\/\/uni1starstimeback.click\/login/g)).toHaveLength(2);
+    expect(nav.match(/https:\/\/uni1starstimeback.click\/login/g)).toHaveLength(1);
   });
 });

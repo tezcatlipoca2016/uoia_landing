@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { NAV_LINKS } from "../client/src/components/NavBar";
+import { NAV_LINKS, EXISTING_FAMILIES } from "../client/src/components/NavBar";
 import EdTechToolsFeature from "../client/src/components/EdTechToolsFeature";
 import SoftwareScreenshotPreview from "../client/src/components/SoftwareScreenshotPreview";
 import { StudentDashboardContent } from "../client/src/pages/StudentDashboard";
@@ -133,7 +133,7 @@ describe("STEAM Arcade public educational-game presentation", () => {
   });
 
   it("adds the bilingual arcade entry under Student Life using the shared desktop/mobile external-link path", () => {
-    const studentLife = NAV_LINKS.find(link => link.label === "Student Life");
+    const studentLife = EXISTING_FAMILIES;
     const arcadeEntries = studentLife?.children?.filter(child => child.href === STEAM_ARCADE_URL);
     expect(arcadeEntries).toHaveLength(1);
     const entry = arcadeEntries![0];
@@ -144,15 +144,11 @@ describe("STEAM Arcade public educational-game presentation", () => {
     expect(navigationDescription(entry, "es")).toMatch(/juega.*aprende.*mundo/i);
     const nav = source("client/src/components/NavBar.tsx");
     expect(nav.match(/href:\s*STEAM_ARCADE_URL/g)).toHaveLength(1);
-    expect(nav.match(/NAV_LINKS\.map\(link =>/g)).toHaveLength(2);
-    expect(nav.match(/link\.children\.map\(child =>/g)).toHaveLength(2);
-    for (const section of [
-      nav.slice(nav.indexOf("{/* Desktop Nav */}"), nav.indexOf("{/* CTA + Mobile Toggle */}")),
-      nav.slice(nav.indexOf("{/* Mobile Menu */}")),
-    ]) {
-      expect(section).toContain('href={child.href} target="_blank" rel="noopener noreferrer"');
-      expect(section).toContain("navigationLabel(child, language)");
-    }
+    expect(nav).toContain("<NavigationLinks group={group}");
+    expect(nav).toContain("<NavigationLinks group={EXISTING_FAMILIES}");
+    expect(nav).toContain('href={child.href} target="_blank" rel="noopener noreferrer"');
+    expect(nav).toContain("navigationLabel(child, language)");
+    expect(nav).toContain('translate="no"');
   });
 
   it.each([false, true])("provides a managed real screenshot and native accessible preview on both public software surfaces (Spanish: %s)", isSpanish => {

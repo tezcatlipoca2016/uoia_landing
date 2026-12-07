@@ -1,3 +1,4 @@
+import { expectCentralOverlayWiring, expectSensitiveRoute, expectNoOverlays } from "./frontendContractTestUtils";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
@@ -90,8 +91,8 @@ describe("included academy software access", () => {
     expect(app).toContain(
       '<Route path={"/student-software"} component={StudentSoftware} />'
     );
-    expect(app).toContain('location.startsWith("/student-software")');
-    expect(app).toContain("!isPrivateRoute && <MetaPixel />");
+    expectCentralOverlayWiring();
+    expectSensitiveRoute("/student-software");
     for (const file of [
       "client/src/pages/StudentDashboard.tsx",
       "client/src/pages/LearningSoftware.tsx",

@@ -16,6 +16,7 @@ vi.mock("resend", () => ({
 }));
 import { buildHtmlEmail, fillPlaceholders, sendEmail } from "./emailService";
 import { createFamilyResourcesEmail } from "./admissionsFamilyResources";
+import { syntheticPdf } from "./uploadAssuranceFixtures";
 
 const readSource = (path: string) => readFileSync(resolve(import.meta.dirname, "..", path), "utf8");
 
@@ -109,9 +110,13 @@ describe("shared HTML boundary policy (no browser globals required)", () => {
     expect(output).not.toContain('<script');
     expect(output).toContain('text-align:right');
     expect(output).toContain('<strong>familias</strong>');
-    expect(output).toContain('href="https://universaloneacademy.com/apply"');
+    expect(output).toContain('<a>Apply</a>');
+    expect(output).not.toMatch(/\s(?:href|target|ping|download)\s*=/i);
     expect(sanitizeRichTextHtml(body, true)).not.toContain('<img');
+    expect(sanitizeRichTextHtml(body, true)).toContain('<a>Apply</a>');
     expect(sanitizeRichTextHtml(body)).toContain('src="https://example.org/pixel"');
+    expect(sanitizeRichTextHtml(body)).toContain('href="https://universaloneacademy.com/apply"');
+    expect(buildHtmlEmail(body, 'Enrollment')).toContain('href="https://universaloneacademy.com/apply"');
     expect(body).toContain('<script>'); // preview does not rewrite draft
   });
 });
@@ -171,7 +176,7 @@ describe("outbound sanitized email contract (mock provider only)", () => {
 
   it("enforces the final send boundary without changing recipients, CC/BCC, subject or attachment bytes", async () => {
     const originalHtml = '<html><head><style>@import "https://example.org/track";</style></head><body><p style="color:#123456;text-align:center">EN / Español</p><img src="https://example.org/photo.jpg" onerror="alert(1)"><a href="jav&#x61;script:alert(1)">bad</a><iframe srcdoc="x"></iframe><script>x</script></body></html>';
-    const bytes = Buffer.from('synthetic attachment bytes');
+    const bytes = Buffer.from(syntheticPdf);
     const options = { to: 'parent@example.org', toName: 'Ana', cc: ['cc@example.org'], bcc: ['bcc@example.org'], subject: 'Hello & gracias', html: originalHtml, attachments: [{ fileName: 'kit.pdf', content: bytes, mimeType: 'application/pdf' }] };
     await expect(sendEmail(options)).resolves.toEqual({ success: true, messageId: 'mock-message' });
     expect(provider.send).toHaveBeenCalledOnce();

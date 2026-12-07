@@ -1,4 +1,5 @@
 // In-memory adapter for enrollment*.backend.test.ts only. Never connects to a database.
+import { AsyncLocalStorage } from "node:async_hooks";
 import { getTableName, SQL } from "drizzle-orm";
 import {
   applications,
@@ -6,6 +7,7 @@ import {
   users,
   adminGoogleAccounts,
   activityLog,
+  identitySessions,
 } from "../drizzle/schema";
 import {
   enrollmentPackets,
@@ -21,6 +23,7 @@ const tables = [
   enrollmentPackets,
   enrollmentDocuments,
   enrollmentAccessChallenges,
+  identitySessions,
 ];
 export function enrollmentTestDb() {
   const data = Object.fromEntries(
@@ -28,6 +31,7 @@ export function enrollmentTestDb() {
   );
   const locks: string[] = [];
   const writes: string[] = [];
+  const transactionScope = new AsyncLocalStorage<boolean>();
   let queue = Promise.resolve();
   function evaluate(expr: any, row: any): any {
     if (!expr) return true;
@@ -81,7 +85,8 @@ export function enrollmentTestDb() {
         ordering = value;
         return query;
       },
-      for() {
+      for(mode: string) {
+        if (mode !== "update") throw new Error("Unsupported in-memory lock");
         lock = true;
         return query;
       },
@@ -125,25 +130,53 @@ export function enrollmentTestDb() {
       return {
         values(values: any) {
           const name = getTableName(table);
-          writes.push(`insert:${name}`);
-          const defaults =
-            name === "enrollment_packets"
-              ? {
-                  profile: null,
-                  schoolLevel: null,
-                  submittedAtMs: null,
-                  reviewedAtMs: null,
-                  reviewedBy: null,
-                  reviewNote: null,
-                  status: "draft",
-                  revision: 0,
-                }
-              : name === "enrollment_access_challenges"
-                ? { consumedAtMs: null, attempts: 0 }
-                : {};
-          for (const value of Array.isArray(values) ? values : [values])
-            data[name].push({ ...defaults, ...value });
-          return Promise.resolve([{ affectedRows: 1 }]);
+          let duplicate: { set: Record<string, unknown> } | undefined;
+          let execution: Promise<unknown> | undefined;
+          const run = () => {
+            if (!data[name]) throw new Error(`Unsupported in-memory table: ${name}`);
+            writes.push(`insert:${name}`);
+            const defaults =
+              name === "enrollment_packets"
+                ? {
+                    profile: null,
+                    schoolLevel: null,
+                    submittedAtMs: null,
+                    reviewedAtMs: null,
+                    reviewedBy: null,
+                    reviewNote: null,
+                    status: "draft",
+                    revision: 0,
+                  }
+                : name === "enrollment_access_challenges"
+                  ? { consumedAtMs: null, attempts: 0 }
+                  : {};
+            let affectedRows = 0;
+            for (const value of Array.isArray(values) ? values : [values]) {
+              const primary = name === "identity_sessions" ? "tokenHash" : "id";
+              const existing = value[primary] === undefined ? undefined :
+                data[name].find(row => row[primary] === value[primary]);
+              if (existing) {
+                if (!duplicate) throw new Error(`Duplicate in-memory primary key: ${name}`);
+                Object.assign(existing, duplicate.set);
+                affectedRows += 2;
+              } else {
+                data[name].push({ ...defaults, ...value });
+                affectedRows++;
+              }
+            }
+            return [{ affectedRows }];
+          };
+          const query: any = {
+            onDuplicateKeyUpdate(value: { set: Record<string, unknown> }) {
+              duplicate = value;
+              return query;
+            },
+            then(resolve: any, reject: any) {
+              execution ??= Promise.resolve().then(run);
+              return execution.then(resolve, reject);
+            },
+          };
+          return query;
         },
       };
     },
@@ -177,20 +210,27 @@ export function enrollmentTestDb() {
       };
     },
     async transaction(work: any) {
+      // OTP verification calls the shared session ledger while its application
+      // transaction is open. Keep both real callbacks/locks, without queuing a
+      // nested synthetic transaction behind its own unfinished parent.
+      const nested = transactionScope.getStore();
       const prior = queue;
       let release!: () => void;
-      queue = new Promise<void>(resolve => {
-        release = resolve;
-      });
-      await prior;
+      if (!nested) {
+        queue = new Promise<void>(resolve => {
+          release = resolve;
+        });
+        await prior;
+      }
       const backup = structuredClone(data);
       try {
-        return await work(db);
+        return await transactionScope.run(true, () => work(db));
       } catch (error) {
+        for (const name of Object.keys(data)) delete data[name];
         Object.assign(data, backup);
         throw error;
       } finally {
-        release();
+        if (!nested) release();
       }
     },
   };

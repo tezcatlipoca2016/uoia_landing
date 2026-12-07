@@ -12,8 +12,12 @@ describe("Track Selection Form entry points", () => {
   });
 
   it("offers track selection after an application is submitted", () => {
-    expect(applySource).toContain("Choose Your STEAM Learning Tracks");
-    expect(applySource).toContain("Select Your Tracks");
+    const successStart = applySource.indexOf("if (submitted)");
+    const success = applySource.slice(successStart, applySource.indexOf('data-translation-safe-form="admissions"'));
+    expect(successStart).toBeGreaterThan(-1);
+    expect(success).toContain("Share STEAM track preferences (optional)");
+    expect(success).toContain("Compartir preferencias de talleres STEAM (opcional)");
+    expect(success).toContain('href="/track-selection"');
     expect(applySource).toContain('href="/track-selection"');
   });
 });

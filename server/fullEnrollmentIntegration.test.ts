@@ -1,3 +1,4 @@
+import { expectCentralOverlayWiring, expectSensitiveRoute, expectNoOverlays } from "./frontendContractTestUtils";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -7,13 +8,14 @@ describe("full enrollment discovery and privacy integration", () => {
     expect(source("client/src/components/NavBar.tsx")).toContain('href: "/enrollment"');
     expect(source("client/src/components/NavBar.tsx")).toContain('labelEs: "Completar inscripción"');
     expect(source("client/src/components/EnrollmentRequirements.tsx")).toContain('<Link href="/enrollment"');
-    expect(source("client/src/pages/Apply.tsx")).toContain('/enrollment?leadId=${encodeURIComponent(leadId)}');
+    const apply = source("client/src/pages/Apply.tsx");
+    expect(apply).toContain('href="/enrollment"');
+    expect(apply).not.toMatch(/enrollment\?[^"`]*leadId/);
   });
   it("treats the file upload page as private for marketing integrations", () => {
     const app = source("client/src/App.tsx");
-    expect(app).toContain('location.startsWith("/enrollment")');
-    expect(app).toContain('!isPrivateRoute && <MetaPixel />');
-    expect(app).toContain('!isPrivateRoute && !isCampaignRoute');
+    expectCentralOverlayWiring();
+    expectSensitiveRoute("/enrollment");
   });
   it("discloses encrypted storage and the distinction between uploaded and verified documents", () => {
     const policy = source("client/src/pages/PrivacyPolicy.tsx");

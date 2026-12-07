@@ -294,7 +294,10 @@ describe("real-software screenshot previews", () => {
       resolve(__dirname, "../client/src/components/CompanyChat.tsx"),
       "utf8"
     );
-    expect(chat.match(/data-company-chat/g)).toHaveLength(2);
+    // One launcher/panel wrapper replaces the retired welcome/restore wrapper.
+    expect(chat).toContain("data-company-chat");
+    expect(chat).toContain("if (suppressed) return null");
+    expect(chat).toContain('overlay === "navigation" || dialogOpen');
     expect(css).toContain(
       'body:has([data-slot="dialog-content"]) [data-company-chat]'
     );

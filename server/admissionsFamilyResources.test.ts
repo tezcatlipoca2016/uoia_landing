@@ -33,8 +33,9 @@ describe("admissions family resources", () => {
     expect(helperSource).toContain('templateName: "New family resources"');
   });
 
-  it("places a campus visit first and provides onboarding plus downloads across admission surfaces", () => {
-    expect(navSource.indexOf('label: "Schedule a Visit"')).toBeLessThan(navSource.indexOf('label: "Start an Application"'));
+  it("keeps optional visit requests and onboarding downloads discoverable across admission surfaces", () => {
+    expect(navSource.indexOf('label: "Request a Visit"')).toBeGreaterThan(-1);
+    expect(navSource).toContain('href: "/schedule-visit"');
     expect(navSource).toContain('label: "New Family Guide"');
     expect(visitSource).toContain("VisitExperienceSlideshow");
     expect(visitSource).toContain("ParentResourcesCard");

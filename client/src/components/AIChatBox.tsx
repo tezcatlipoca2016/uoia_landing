@@ -3,7 +3,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { Loader2, Send, User, Sparkles } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { useState, useEffect, useRef, useId } from "react";
 import { Streamdown } from "streamdown";
 
 /**
@@ -125,6 +126,10 @@ export function AIChatBox({
   typingLabel = "Assistant is typing",
 }: AIChatBoxProps) {
   const [input, setInput] = useState("");
+  const { language } = useLanguage();
+  const composerId = useId();
+  const composerLabel = language === "es" ? "Mensaje para el asistente de Admisiones" : "Message to the Admissions assistant";
+  const sendLabel = language === "es" ? "Enviar mensaje" : "Send message";
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputAreaRef = useRef<HTMLFormElement>(null);
@@ -315,7 +320,12 @@ export function AIChatBox({
         onSubmit={handleSubmit}
         className="flex gap-2 p-4 border-t bg-background/50 items-end"
       >
+        <label htmlFor={composerId} className="sr-only">{composerLabel}</label>
         <Textarea
+          id={composerId}
+          name="admissions-chat-message"
+          aria-describedby={`${composerId}-help`}
+          autoComplete="off"
           ref={textareaRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -324,8 +334,10 @@ export function AIChatBox({
           className="flex-1 max-h-32 resize-none min-h-9"
           rows={1}
         />
+        <span id={`${composerId}-help`} className="sr-only">{language === "es" ? "Enter para enviar; Mayús + Enter para nueva línea. No incluyas documentos ni información sensible." : "Enter to send; Shift + Enter for a new line. Do not include documents or sensitive information."}</span>
         <Button
           type="submit"
+          aria-label={sendLabel}
           size="icon"
           disabled={!input.trim() || isLoading}
           className="shrink-0 h-[38px] w-[38px]"

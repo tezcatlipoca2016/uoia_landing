@@ -54,10 +54,39 @@ const anchors = (html: string) => [...html.matchAll(/<a\b[^>]*>/g)].map(match =>
 });
 
 describe("Home native localization", () => {
+  it.each(["en", "es"] as const)("renders compact parent choices, admissions, proof and FAQ before closed detailed sections in %s", language => {
+    const html = render(language);
+    const ordered = ['id="homepage-hero-title"', 'id="programs"', 'id="campuses"', 'id="admissions-steps"', 'id="featured-proof-title"', 'id="home-faq-title"', 'id="academic-evidence"'];
+    for (let index = 1; index < ordered.length; index++) expect(html.indexOf(ordered[index])).toBeGreaterThan(html.indexOf(ordered[index - 1]));
+    for (const id of ["academic-evidence", "learning-details", "community-stories", "campus-experiences", "our-approach"]) {
+      const tag = html.match(new RegExp(`<details[^>]*id="${id}"[^>]*>`))?.[0];
+      expect(tag).toBeTruthy(); expect(tag).not.toContain("open=");
+    }
+    expect(html).toContain('href="/parent-stories/english-and-happiness"');
+    expect(html).toContain('href="/parent-stories"'); expect(html).toContain('href="/media"');
+    expect(html).toContain(language === "es" ? "Una solicitud de visita no es una cita confirmada" : "A visit request is not a confirmed appointment");
+  });
+
+  it("opens retained details and containing details before following an in-page discovery link", () => {
+    class DetailsFixture { open = false; parentElement: DetailsFixture | null = null; }
+    const parent = new DetailsFixture(); const target = new DetailsFixture(); target.parentElement = parent;
+    vi.stubGlobal("HTMLDetailsElement", DetailsFixture);
+    vi.stubGlobal("document", { getElementById: vi.fn().mockReturnValue(target) });
+    const findMain = (node: React.ReactNode): React.ReactElement<Record<string, any>> | undefined => {
+      if (!React.isValidElement(node)) return;
+      const item = node as React.ReactElement<Record<string, any>>;
+      if (item.type === "main") return item;
+      for (const child of React.Children.toArray(item.props.children)) { const found = findMain(child); if (found) return found; }
+    };
+    findMain(Home())!.props.onClick({ target: { closest: () => ({ hash: "#learning-details" }) } });
+    expect(target.open).toBe(true); expect(parent.open).toBe(true);
+    vi.unstubAllGlobals(); vi.stubGlobal("React", React);
+  });
+
   it("renders English static labels without a translation dictionary or browser environment", () => {
     const html = render("en");
     for (const text of [
-      "School should move", "Already enrolled?", "Student Portal",
+      "School should move", "Explore admissions", "Explore programs",
       "A MICRO ACADEMY. A WORLD OF POSSIBILITY.", "Adaptive support", "Our Philosophy",
       "Where Nature Meets Technology", "Critical Thinking: Solving real-world problems.",
       "Read Our Mission", "Global Community", "See UOIA in Motion",
@@ -72,7 +101,7 @@ describe("Home native localization", () => {
   it("renders complete native Spanish labels, program cards, and accessible image descriptions", () => {
     const html = render("es");
     for (const text of [
-      "La escuela debe avanzar", "¿Ya eres parte?", "Portal del Estudiante",
+      "La escuela debe avanzar", "Conoce Admisiones", "Conoce nuestros programas",
       "UNA MICROACADEMIA. UN MUNDO DE POSIBILIDADES.", "Apoyo adaptativo", "Nuestra filosofía",
       "Donde la naturaleza se encuentra con la tecnología",
       "Pensamiento crítico: resolver problemas del mundo real.",
@@ -118,8 +147,8 @@ describe("Home native localization", () => {
     expect(anchors(spanish)).toEqual(anchors(english));
     for (const href of [
       "/apply", "/schedule-visit", "/ai-academy", "/polyglot", "/athletics",
-      "/skateboard-academy", "/contact", "/student-dashboard",
-      "https://uni1starstimeback.click/login", "https://liotacamps.com",
+      "/skateboard-academy", "/contact", "#existing-families",
+      "/portal", "https://liotacamps.com",
       "https://universaloneacademy.com/about",
       "https://www.facebook.com/universaloneacademy/reviews",
       "https://www.youtube.com/@universalonemerida",

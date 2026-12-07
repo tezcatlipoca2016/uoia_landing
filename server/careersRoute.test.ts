@@ -8,7 +8,7 @@ const careersSource = readFileSync(resolve(process.cwd(), "client/src/pages/Care
 
 describe("Careers page access", () => {
   it("registers the bilingual Lead Learning Guide page", () => {
-    expect(appSource).toContain('import Careers from "./pages/Careers"');
+    expect(appSource).toMatch(/const Careers = lazy\(\(\) => import\(["']\.\/pages\/Careers["']\)\)/);
     expect(appSource).toContain('<Route path={"/careers"} component={Careers} />');
     expect(careersSource).toContain("Lead Learning Guide");
     expect(careersSource).toContain("Guía Principal de Aprendizaje");

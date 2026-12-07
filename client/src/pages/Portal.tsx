@@ -132,7 +132,7 @@ export default function Portal() {
         {/* Hero */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
           <div className="inline-flex items-center gap-2 bg-teal-500/20 text-teal-300 border border-teal-500/30 rounded-full px-4 py-2 text-sm font-semibold mb-6">
-            <Globe className="w-4 h-4" /> {isSpanish ? "Portal de admisiones para familias" : "Family Admissions Portal"}
+            <Globe className="w-4 h-4" /> {isSpanish ? "Estado de tu solicitud" : "Application status"}
           </div>
           <h1 className="text-4xl lg:text-5xl font-black text-white mb-4">
             {isSpanish ? "Da seguimiento a tu " : "Track Your "}<span className="bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">{isSpanish ? "solicitud" : "Application"}</span>
@@ -140,6 +140,8 @@ export default function Portal() {
           <p className="text-white/60 text-lg max-w-xl mx-auto">
             {isSpanish ? "Protegemos la información de tu familia. Ingresa tu ID de solicitud y el correo registrado; después confirma el código que recibirás por correo." : "Your family's information is private. Enter your Lead ID and registered email, then confirm the code sent to your inbox."}
           </p>
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-white/75">{isSpanish ? "Este portal sirve para dar seguimiento a Admisiones; no es el panel de cursos del estudiante. Las familias actuales pueden abrir el panel de cursos por separado." : "This portal tracks Admissions; it is not the student's course dashboard. Existing families can open the course dashboard separately."}</p>
+          <a href="/student-dashboard" className="mt-3 inline-flex min-h-11 items-center text-sm font-bold text-teal-200 underline">{isSpanish ? "Familias actuales: panel de cursos del estudiante" : "Existing families: student course dashboard"}</a>
         </motion.div>
 
         {/* Verified family access — never an email-only or ID-only record lookup. */}
@@ -152,6 +154,9 @@ export default function Portal() {
                   <Label htmlFor="portal-lead" className="text-white/70 text-sm mb-2 block">{isSpanish ? "ID de solicitud" : "Lead ID"}</Label>
                   <Input
                     id="portal-lead"
+                    name="leadId"
+                    autoComplete="off"
+                    aria-describedby="portal-lead-help"
                     required
                     value={leadId}
                     onChange={e => setLeadId(e.target.value.toUpperCase())}
@@ -159,12 +164,14 @@ export default function Portal() {
                     className="bg-white/10 border-white/20 text-white placeholder:text-white/30 font-mono tracking-wider"
                     maxLength={32}
                   />
-                  <p className="text-white/50 text-xs mt-1">{isSpanish ? "Lo encontrarás en tu correo de confirmación" : "Provided in your confirmation email"}</p>
+                  <p id="portal-lead-help" className="text-white/50 text-xs mt-1">{isSpanish ? "Lo encontrarás en tu correo de confirmación" : "Provided in your confirmation email"}</p>
                 </div>
                 <div>
                   <Label htmlFor="portal-email" className="text-white/70 text-sm mb-2 block">{isSpanish ? "Correo electrónico de madre, padre o tutor" : "Parent Email Address"}</Label>
                   <Input
                     id="portal-email"
+                    name="email"
+                    aria-describedby="portal-email-help"
                     type="email"
                     required
                     maxLength={320}
@@ -174,13 +181,13 @@ export default function Portal() {
                     placeholder="your@email.com"
                     className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
                   />
-                  <p className="text-white/50 text-xs mt-1">{isSpanish ? "Usa el correo registrado en tu solicitud" : "Use the email registered on your application"}</p>
+                  <p id="portal-email-help" className="text-white/50 text-xs mt-1">{isSpanish ? "Usa el correo registrado en tu solicitud" : "Use the email registered on your application"}</p>
                 </div>
               </div>
               </> : <div className="space-y-3">
                 <p role="status" className="text-sm text-teal-100">{isSpanish ? "Si los datos coinciden con una solicitud activa, recibirás un código de 6 dígitos. Revisa tu bandeja de entrada y correo no deseado. El código caduca en 10 minutos; espera al menos un minuto antes de solicitar otro." : "If those details match an active application, a 6-digit code will arrive in your inbox. Check spam too. The code expires in 10 minutes; wait at least one minute before requesting another."}</p>
                 <Label htmlFor="portal-code" className="text-white/80">{isSpanish ? "Código de verificación" : "Verification code"}</Label>
-                <Input id="portal-code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" required maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ""))} className="bg-white/10 border-white/20 text-white tracking-[0.35em]" aria-describedby="portal-code-help" />
+                <Input id="portal-code" name="code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" required maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ""))} className="bg-white/10 border-white/20 text-white tracking-[0.35em]" aria-describedby="portal-code-help" />
                 <p id="portal-code-help" className="text-xs text-white/60">{isSpanish ? "No compartas este código. Nunca te pediremos tu contraseña por correo." : "Do not share this code. We will never ask for your password by email."}</p>
               </div>}
               <Button
@@ -211,19 +218,21 @@ export default function Portal() {
               <Card className="bg-red-500/10 border-red-500/20">
                 <CardContent className="p-8 text-center">
                   <div className="text-5xl mb-4">🔍</div>
-                  <h3 className="text-white font-bold text-xl mb-2">{isSpanish ? "Verifica de nuevo tu acceso" : "Please verify access again"}</h3>
+                  <h3 className="text-white font-bold text-xl mb-2">{error ? (isSpanish ? "No pudimos cargar tu solicitud" : "We could not load your application") : (isSpanish ? "No hay una solicitud vinculada disponible" : "No linked application is available")}</h3>
                   <p className="text-white/60">
                     {isSpanish ? "La sesión pudo haber caducado o cambiado. Cierra esta sesión y solicita un nuevo código. Si necesitas ayuda, " : "Your session may have expired or changed. Close it and request a new code. For help, "}
                     <a href="mailto:admissions@universaloneacademy.com" className="text-teal-400 underline">{isSpanish ? "contacta a admisiones" : "contact admissions"}</a>.
                   </p>
+                  <Button type="button" onClick={() => { setVerified(false); setChallengeId(null); setCode(""); void clearPrivateCache(); }} className="mt-4 min-h-11 bg-teal-700 text-white hover:bg-teal-800">{isSpanish ? "Volver a verificar acceso" : "Verify access again"}</Button>
                 </CardContent>
               </Card>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-6">
                 {data.status === "enrolled" && (
-                  <aside className="h-fit bg-white/5 border border-white/10 rounded-2xl p-4 lg:sticky lg:top-6" aria-label={isSpanish ? "Navegación del portal del estudiante" : "Student portal navigation"}>
+                  <aside className="h-fit bg-white/5 border border-white/10 rounded-2xl p-4 lg:sticky lg:top-6" aria-label={isSpanish ? "Recursos para familias inscritas" : "Resources for enrolled families"}>
                     <div className="text-white font-bold text-sm mb-3">{isSpanish ? "Servicios estudiantiles" : "Student services"}</div>
                     <nav className="space-y-2">
+                      <a href="/student-dashboard" className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-teal-200 hover:bg-white/5">{isSpanish ? "Panel de cursos del estudiante" : "Student course dashboard"}</a>
                       <a href="#application-status" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/60 hover:bg-white/5 hover:text-white transition-colors">
                         <Search className="w-4 h-4 text-teal-300" /> {isSpanish ? "Estado de la solicitud" : "Application status"}
                       </a>
@@ -278,7 +287,7 @@ export default function Portal() {
                     {/* Progress Steps */}
                     <div className="space-y-3 mb-6">
                       {STATUS_STEPS.filter(s => !["declined", "withdrawn"].includes(s.key)).map((step, idx) => {
-                        const isCompleted = idx < currentStepIndex;
+                        const isCompleted = false; // The current API state does not prove every earlier optional stage occurred.
                         const isCurrent = idx === currentStepIndex;
                         const isPending = idx > currentStepIndex;
                         return (
@@ -348,6 +357,7 @@ export default function Portal() {
                       </div>
                     )}
 
+                    <a href="/enrollment" className="mb-4 inline-flex min-h-11 items-center rounded-lg border border-teal-300/30 px-4 py-2 text-sm font-semibold text-teal-200">{isSpanish ? "Continuar mi expediente protegido (verificación de correo)" : "Continue my protected enrollment file (email verification)"}</a>
                     {/* Next Steps */}
                     <div className="bg-white/5 rounded-xl p-4">
                       <div className="flex items-center gap-2 mb-2">
@@ -355,8 +365,8 @@ export default function Portal() {
                         <span className="text-white/70 text-sm font-semibold">{isSpanish ? "Qué sigue" : "What Happens Next"}</span>
                       </div>
                       <p className="text-white/50 text-sm">
-                        {data.status === "prospective" && (isSpanish ? "Nuestro asesor de admisiones se comunicará contigo dentro de 24 horas para programar tu entrevista." : "Our Admissions Advisor will contact you within 24 hours to schedule your interview.")}
-                        {data.status === "under_review" && (isSpanish ? "Tu solicitud está en revisión. Recibirás noticias nuestras dentro de 48 horas." : "Your application is being reviewed. You will hear from us within 48 hours.")}
+                        {data.status === "prospective" && (isSpanish ? "Admisiones revisará tu solicitud y te contactará sobre los siguientes pasos. Los tiempos y lugares disponibles varían." : "Admissions will review your application and contact you about next steps. Response timing and available places vary.")}
+                        {data.status === "under_review" && (isSpanish ? "Tu solicitud está en revisión. Admisiones te contactará si requiere información adicional." : "Your application is being reviewed. Admissions will contact you if additional information is needed.")}
                         {data.status === "interview_scheduled" && (isSpanish ? "Revisa tu correo electrónico para conocer los detalles de la entrevista. Prepárate para conversar sobre las metas e intereses de tu estudiante." : "Please check your email for interview details. Prepare to discuss your scholar's goals and interests.")}
                         {data.status === "scholarship_review" && (isSpanish ? "Nuestro comité de becas está revisando tu solicitud. Te comunicaremos la decisión en breve." : "Our scholarship committee is reviewing your application. A decision will be communicated shortly.")}
                         {data.status === "accepted" && (isSpanish ? "¡Felicidades! Revisa tu correo electrónico para consultar tu paquete oficial de aceptación, la carta de otorgamiento de beca y las instrucciones de inscripción." : "Congratulations! Please check your email for your official Acceptance Package, Scholarship Award Letter, and enrollment instructions.")}
@@ -413,7 +423,7 @@ export default function Portal() {
               {[
                 { key: "submit", icon: "📬", title: isSpanish ? "Enviar solicitud" : "Submit Application", desc: isSpanish ? "Completa el formulario de interés del estudiante para iniciar tu proceso de admisiones." : "Complete the Student Interest Form to begin your admissions journey.", link: "/apply", cta: isSpanish ? "Solicitar admisión" : "Apply Now", external: false },
                 { key: "track", icon: "🔍", title: isSpanish ? "Consultar estado" : "Track Status", desc: isSpanish ? "Confirma el código enviado al correo registrado para consultar tu solicitud de forma privada." : "Confirm the code sent to your registered email to privately view your application.", link: "#", cta: isSpanish ? "Ingresa tus datos arriba" : "Enter Above", external: false },
-                { key: "scholarships", icon: "🏆", title: isSpanish ? "Becas y reconocimientos" : "Scholarship Awards", desc: isSpanish ? "Cada estudiante aceptado recibe un reconocimiento de beca con nombre propio." : "Every accepted student receives a named scholarship recognition award.", link: "/apply", cta: isSpanish ? "Más información" : "Learn More", external: false },
+                { key: "scholarships", icon: "🏆", title: isSpanish ? "Becas y reconocimientos" : "Scholarship Awards", desc: isSpanish ? "Las becas requieren revisión individual; no se garantiza una beca." : "Scholarships require individual review; an award is not guaranteed.", link: "/apply", cta: isSpanish ? "Más información" : "Learn More", external: false },
               ].map(card => (
                 <div key={card.key} className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center">
                   <div className="text-4xl mb-3">{card.icon}</div>

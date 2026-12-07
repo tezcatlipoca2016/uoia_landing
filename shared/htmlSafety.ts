@@ -82,7 +82,11 @@ function options(blockRemoteImages = false, document = false): sanitizeHtml.IOpt
     // can be reinterpreted by the browser's HTML parser (including SVG/MathML).
     nonTextTags: ["script", "style", "textarea", "option", "noscript", "iframe", "object", "embed", "svg", "math", "template"],
     transformTags: {
-      a: (_tag, attributes) => {
+      a: (_tag, attributes): sanitizeHtml.Tag => {
+        // An empty iframe sandbox blocks top-level navigation, NOT navigation of
+        // the frame itself. CSP default-src does not govern ordinary links.
+        // Previews are inert; only outbound email retains navigable links.
+        if (blockRemoteImages) return { tagName: "a", attribs: { title: attributes.title ?? "" } };
         const { target, rel: _rel, ...safeAttributes } = attributes;
         return { tagName: "a", attribs: {
           ...safeAttributes,

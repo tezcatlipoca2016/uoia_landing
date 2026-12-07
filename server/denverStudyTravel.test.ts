@@ -1,3 +1,4 @@
+import { containingDetails, jsxElements, parseTsx } from "./frontendContractTestUtils";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createHash } from "node:crypto";
@@ -159,14 +160,23 @@ describe("Denver study-travel homepage feature", () => {
     expect(featureSource).not.toMatch(/useAuth|protectedProcedure|checkout|stripe|academyAccess/i);
   });
 
-  it("preserves the existing Home placement after worldschool and before video", () => {
+  it("preserves worldschool then Denver in the named closed campus-details section, with original videos discoverable separately", () => {
     const placement = '<StudyTravelFeature isSpanish={isSpanish} />';
     expect(homeSource).toContain('import StudyTravelFeature from "@/components/StudyTravelFeature"');
     expect(homeSource.split(placement)).toHaveLength(2);
     const index = homeSource.indexOf(placement);
     expect(homeSource.indexOf('<WorldschoolCommunityFeature isSpanish={isSpanish} />')).toBeGreaterThan(-1);
     expect(index).toBeGreaterThan(homeSource.indexOf('<WorldschoolCommunityFeature isSpanish={isSpanish} />'));
-    expect(homeSource.indexOf('<VideoCarousel />')).toBeGreaterThan(index);
+    const ast = parseTsx("client/src/pages/Home.tsx");
+    const denver = jsxElements(ast, "StudyTravelFeature")[0];
+    const campus = containingDetails(denver, ast);
+    expect(campus).toBeDefined();
+    expect(campus!.openingElement.getText(ast)).toContain('id="campus-experiences"');
+    expect(campus!.openingElement.attributes.properties.some(attribute => attribute.name?.getText(ast) === "open")).toBe(false);
+    expect(jsxElements(ast, "WorldschoolCommunityFeature")[0].getStart()).toBeLessThan(denver.getStart());
+    const videos = jsxElements(ast, "VideoCarousel");
+    expect(videos).toHaveLength(1);
+    expect(containingDetails(videos[0], ast)?.openingElement.getText(ast)).toContain('id="community-stories"');
   });
 
   it("preserves the original archived USA gallery byte-for-byte and its Gap Year consumer", () => {

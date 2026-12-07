@@ -70,8 +70,8 @@ describe("Beca Pioneros campaign media", () => {
   it("provides a campaign-only WhatsApp inquiry action with a prefilled parent message", () => {
     expect(pageSource).toContain("https://wa.me/529901014135?");
     expect(pageSource).toContain("Beca%20Pioneros%20en%20IA%202026");
-    expect(pageSource).toContain('"Contact"');
-    expect(pageSource).toContain('channel: "WhatsApp"');
+    expect(pageSource).not.toContain("window.fbq");
+    expect(pageSource).not.toContain("onClick={trackWhatsAppInquiry}");
     expect(pageSource).toContain("¿Preguntas? Escríbenos");
     expect(pageSource).toContain("bottom-20 right-4");
   });

@@ -97,7 +97,38 @@ describe("verified family portal privacy", () => {
   });
   it("masks raw database exceptions instead of returning query or family details", async () => {
     const ctx = await familyContext();
-    mocks.getDb.mockRejectedValue(new Error("SQL parentEmail=private@example.test password=secret"));
+    // Let the real ledger validate first, then fail the application lookup as
+    // this original test intended; ledger outages have their own denial test.
+    mocks.getDb.mockResolvedValueOnce(store.db).mockRejectedValue(new Error("SQL parentEmail=private@example.test password=secret"));
     await expect(appRouter.createCaller(ctx).portal.lookup({})).rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR", message: "Family file is unavailable." });
+  });
+  it("fails closed with a generic authentication denial when ledger storage is unavailable", async () => {
+    const ctx = await familyContext();
+    mocks.getDb.mockRejectedValue(new Error("SQL session contains private@example.test"));
+    await expect(appRouter.createCaller(ctx).portal.lookup({})).rejects.toMatchObject({ code: "UNAUTHORIZED", message: "Please verify enrollment access again." });
+    await expect(appRouter.createCaller(ctx).payment.listByLead({ leadId: "PRIVATE-1" })).rejects.toMatchObject({ code: "UNAUTHORIZED", message: "Please verify enrollment access again." });
+  });
+  it("revokes copied family cookies for both portal and payment consumers, while allowing a freshly verified session", async () => {
+    const ctx = await familyContext();
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.portal.lookup({})).resolves.toMatchObject({ leadId: "PRIVATE-1" });
+    await expect(caller.enrollment.logout()).resolves.toEqual({ success: true });
+    expect(ctx.res.clearCookie).toHaveBeenCalledWith("enrollment_session", expect.objectContaining({ httpOnly: true, secure: true, sameSite: "strict", path: "/api" }));
+    await expect(caller.portal.lookup({})).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(caller.payment.listByLead({ leadId: "PRIVATE-1" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    expect(store.data.identity_sessions).toHaveLength(1);
+    expect(store.data.identity_sessions[0].revokedAtMs).toEqual(expect.any(Number));
+    await expect(appRouter.createCaller(await familyContext()).portal.lookup({})).resolves.toMatchObject({ leadId: "PRIVATE-1" });
+  });
+  it("does not clear cookies or claim family logout when durable revocation fails", async () => {
+    const ctx = await familyContext();
+    mocks.getDb.mockRejectedValue(new Error("SQL private family revocation details"));
+    await expect(appRouter.createCaller(ctx).enrollment.logout()).rejects.toMatchObject({
+      code: "INTERNAL_SERVER_ERROR", message: "Authentication is temporarily unavailable. Please try again.",
+    });
+    expect(ctx.res.clearCookie).not.toHaveBeenCalled();
+    expect(store.data.identity_sessions[0].revokedAtMs).toBeNull();
+    mocks.getDb.mockResolvedValue(store.db);
+    await expect(appRouter.createCaller(ctx).portal.lookup({})).resolves.toMatchObject({ leadId: "PRIVATE-1" });
   });
 });

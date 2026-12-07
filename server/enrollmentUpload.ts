@@ -6,6 +6,9 @@ import { COOKIE_NAME } from "../shared/const";
 import { ENROLLMENT_MAX_FILE_BYTES } from "../shared/fullEnrollment";
 import { sdk } from "./_core/sdk";
 import type { TrpcContext } from "./_core/context";
+import { clearUploadBuffers, guardMultipartStream, reserveUploadQuota } from "./uploadQuota";
+import { identifyUploadContent } from "./uploadContentAssurance";
+import { enforceUploadMalwarePolicy } from "./uploadMalwareGate";
 import {
   assertEnrollmentUploadAllowed,
   downloadEnrollmentDocument,
@@ -25,7 +28,9 @@ const upload = multer({
     fileSize: ENROLLMENT_MAX_FILE_BYTES,
     files: 1,
     fields: 1,
-    parts: 2,
+    // Busboy emits partsLimit when the count REACHES this value, including
+    // the final boundary. Separate file/field caps still reject extra input.
+    parts: 3,
     fieldSize: 80,
     fieldNameSize: 60,
     headerPairs: 100,
@@ -72,16 +77,22 @@ async function downloadContext(
 export function registerEnrollmentUpload(app: Express) {
   app.post("/api/enrollment/upload", async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
+    let release = () => {};
     try {
       requireEnrollmentOrigin(req);
       const family = await requireEnrollmentFamily(req);
       // Authenticate and authorize before allocating any multer memory buffer.
       await assertEnrollmentUploadAllowed(family);
-      const length = Number(req.headers["content-length"] ?? 0);
-      if (length > ENROLLMENT_MAX_FILE_BYTES + 64 * 1024)
-        throw enrollmentError("BAD_REQUEST", "Document size is not allowed.");
+      release = await reserveUploadQuota(req, `enrollment:${family.applicationId}`);
+      let rejected = false;
+      const cleanupStream = guardMultipartStream(req, error => {
+        rejected = true; release(); clearUploadBuffers(req); failure(res, error);
+      });
       upload.single("file")(req, res, async err => {
+        if (rejected) { clearUploadBuffers(req); return; }
+        cleanupStream();
         if (err) {
+          clearUploadBuffers(req); release();
           failure(
             res,
             enrollmentError(
@@ -113,6 +124,8 @@ export function registerEnrollmentUpload(app: Express) {
               "UNAUTHORIZED",
               "Please verify enrollment access again."
             );
+          identifyUploadContent(req.file.buffer, req.file.originalname, req.file.mimetype, "enrollment");
+          await enforceUploadMalwarePolicy(req.file.buffer);
           const packet = await uploadEnrollmentDocument(
             liveFamily,
             req.body.requirementId,
@@ -124,10 +137,11 @@ export function registerEnrollmentUpload(app: Express) {
         } catch (error) {
           failure(res, error);
         } finally {
-          req.file?.buffer.fill(0);
+          clearUploadBuffers(req); release();
         }
       });
     } catch (error) {
+      release();
       failure(res, error);
     }
   });

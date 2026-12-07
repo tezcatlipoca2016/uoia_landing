@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NAV_LINKS } from "../client/src/components/NavBar";
+import { NAV_LINKS, EXISTING_FAMILIES } from "../client/src/components/NavBar";
 import LanguageSwitcher from "../client/src/components/LanguageSwitcher";
 import { navigationLabel, navigationDescription, navigationSpanishLabels, navigationSpanishDescriptions } from "../client/src/lib/navigationLocalization";
 import { localizeStaticCopy, nativeSpanishCopy } from "../client/src/lib/nativeStaticCopy";
@@ -31,7 +31,7 @@ describe("professional native EN/ES language system", () => {
   });
 
   it("covers every current navigation label and description in native Spanish", () => {
-    const items = NAV_LINKS.flatMap(item => [item, ...("children" in item ? item.children ?? [] : [])]);
+    const items = [...NAV_LINKS, EXISTING_FAMILIES].flatMap(item => [item, ...("children" in item ? item.children ?? [] : [])]);
     for (const item of items) {
       expect(navigationLabel(item, "en")).toBe(item.label);
       const expectedLabel = ("labelEs" in item ? item.labelEs : undefined) ?? navigationSpanishLabels[item.label];
@@ -46,6 +46,7 @@ describe("professional native EN/ES language system", () => {
       }
     }
     expect(navigationSpanishLabels.Athletics).not.toBe("Atletismo");
+    expect(source("client/src/components/CompanyChat.tsx")).not.toContain("uoia-guide-esl-welcome-dismissed");
   });
 
   it("removes the Google widget and all site-provided translation requests globally", () => {
@@ -98,7 +99,11 @@ describe("static form copy is not a private-content translator", () => {
     const apply = source("client/src/pages/Apply.tsx");
     expect(apply).toContain("nativeCopy(prog.name)");
     expect(apply).toContain('nativeCopy(prog.description ?? "")');
-    expect(apply.match(/nativeCopy\(selectedProgram.name\)/g)).toHaveLength(2);
+    // All public name displays remain localized; the number of review surfaces may grow.
+    expect(apply).toMatch(/nativeCopy\(selectedProgram\??\.name/);
+    expect(apply).not.toMatch(/>\s*\{selectedProgram\??\.name\}/);
+    expect(apply).toContain("setSelectedProgramId(prog.id)");
+    expect(apply).toContain("selectedProgramId === prog.id");
     expect(apply).not.toMatch(/nativeCopy\((?:prog.id|selectedProgram.id|form\.)/);
   });
 
@@ -124,7 +129,9 @@ describe("static form copy is not a private-content translator", () => {
     expect(apply).toContain('value={form.parentEmail}');
     expect(apply).not.toContain('value={nativeCopy(form.');
     const visit = source("client/src/pages/ScheduleVisit.tsx");
-    expect(visit).toContain('submitVisit.mutate({ ...form, preferredLanguage: language })');
+    expect(visit).toMatch(/submitVisit\.mutate\(\{\s*\.\.\.form,[\s\S]*?preferredLanguage:\s*language\s*\}\)/);
+    expect(visit.indexOf("validateVisitRequest(form)")).toBeLessThan(visit.indexOf("submitVisit.mutate("));
+    expect(visit).not.toMatch(/nativeCopy\(form\./);
     expect(visit).toContain('value={form.email}');
     expect(visit).toContain('nativeCopy(vt.label)');
     const careers = source("client/src/pages/Careers.tsx");
@@ -157,7 +164,7 @@ describe("blocked optional storage does not interrupt native language pages", ()
     vi.stubGlobal("window", { localStorage: { getItem: (key: string) => cache.get(key) ?? null, setItem: (key: string, value: string) => cache.set(key, value) } });
     expect(writeOptionalStorage("preference", "es")).toBe(true);
     expect(readOptionalStorage("preference")).toBe("es");
-    for (const path of ["client/src/_core/hooks/useAuth.ts", "client/src/components/NewsletterPopup.tsx", "client/src/components/CompanyChat.tsx"]) {
+    for (const path of ["client/src/_core/hooks/useAuth.ts", "client/src/components/NewsletterPopup.tsx"]) {
       expect(source(path)).toContain("writeOptionalStorage(");
       expect(source(path)).not.toContain("localStorage.setItem(");
     }

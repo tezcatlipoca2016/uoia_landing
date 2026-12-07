@@ -143,7 +143,6 @@ function ScholarshipForm({ compact = false }: { compact?: boolean }) {
   const [copiedReferralLink, setCopiedReferralLink] = useState(false);
   const submitLead = trpc.becaPioneros.submit.useMutation({
     onSuccess: ({ leadId }) => {
-      window.fbq?.("trackSingle", BECA_2026_META_PIXEL_ID, "Lead", { content_name: "Beca Pioneros en IA", status: "completed" });
       setSubmittedLeadId(leadId ?? null);
       setSubmitted(true);
       setForm({ ...initialForm, referralName: campaignContext.referralName });
@@ -463,19 +462,11 @@ function ParentGuideFeature() {
 function BecaWhatsAppButton() {
   const whatsappUrl = "https://wa.me/529901014135?text=Hola%2C%20quiero%20hacer%20una%20pregunta%20sobre%20la%20Beca%20Pioneros%20en%20IA%202026.";
 
-  const trackWhatsAppInquiry = () => {
-    window.fbq?.("trackSingle", BECA_2026_META_PIXEL_ID, "Contact", {
-      content_name: "Beca Pioneros en IA",
-      channel: "WhatsApp",
-    });
-  };
-
   return (
     <a
       href={whatsappUrl}
       target="_blank"
       rel="noreferrer"
-      onClick={trackWhatsAppInquiry}
       aria-label="Hablar por WhatsApp con Admisiones sobre la Beca Pioneros en IA"
       className="fixed bottom-20 right-4 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-[#25D366] px-4 text-sm font-black text-white shadow-[0_16px_45px_rgba(37,211,102,.34)] transition-transform hover:bg-[#20bd5b] active:scale-[.97] sm:bottom-6 sm:right-6 sm:px-5"
     >

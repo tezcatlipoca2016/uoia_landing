@@ -24,6 +24,7 @@ import {
   type EnrollmentPacketSummary,
   type EnrollmentProfile,
 } from "@shared/fullEnrollment";
+import { enrollmentChecklist } from "@/lib/admissionsJourney";
 import { enrollmentLevels } from "@shared/enrollmentRequirements";
 
 const copy = {
@@ -689,6 +690,13 @@ export function EnrollmentWorkspace({
             </p>
           </div>
         )}
+      </section>
+      <section aria-labelledby={`${id}-journey-title`} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 id={`${id}-journey-title`} className="text-xl font-bold text-slate-950">{isSpanish ? "Del expediente a la inscripción verificada" : "From application file to verified enrollment"}</h2>
+        <p className="mt-2 text-sm leading-6 text-slate-600">{isSpanish ? "Este expediente solo confirma los estados documentales que se muestran. Una carga, un recibo o un clic no confirma admisión, acuerdos financieros ni inscripción." : "This file confirms only the document states shown. An upload, receipt, or click does not confirm admission, financial arrangements, or enrollment."}</p>
+        <dl className="mt-4 space-y-3">{enrollmentChecklist(packet.status, isSpanish).map(row => <div key={row.label} className="rounded-xl bg-slate-50 p-3"><dt className="font-semibold text-slate-900">{row.label}</dt><dd className="mt-1 text-sm leading-6 text-slate-700">{row.state}</dd></div>)}</dl>
+        <p className="mt-4 text-sm leading-6 text-slate-600">{isSpanish ? "¿Familia actual o documentos anteriores pendientes de conciliación? Continúa con tu solicitud existente. Consulta a Admisiones antes de volver a solicitar admisión o reemplazar documentos." : "Returning family or older documents awaiting reconciliation? Continue with your existing application. Ask Admissions before reapplying or replacing documents."}</p>
+        <a href="/portal" className={linkClass}>{isSpanish ? "Consultar estado de solicitud" : "Check application status"}</a>
       </section>
       {error && <Notice error>{error}</Notice>}
       <section

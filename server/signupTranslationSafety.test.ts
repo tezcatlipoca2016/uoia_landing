@@ -1,3 +1,4 @@
+import { expectCentralOverlayWiring, expectSensitiveRoute, expectNoOverlays } from "./frontendContractTestUtils";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,8 +13,8 @@ const domGuardSource = readFileSync(resolve(root, "client/src/components/Transla
 describe("signup translation safety", () => {
   it("does not mount the Google translation bridge on public enrollment or visit forms", () => {
     expect(appSource).not.toContain("SiteTranslationBridge");
-    expect(appSource).toContain('const isSignupRoute = location.startsWith("/apply") || location.startsWith("/admissions") || location.startsWith("/schedule-visit")');
-    expect(appSource).toContain('!isPrivateRoute && !isCampaignRoute && !isSignupRoute');
+    expectCentralOverlayWiring();
+    for (const path of ["/apply", "/admissions", "/schedule-visit"]) expectSensitiveRoute(path);
   });
 
   it("marks the admission form as a native, non-translatable React surface", () => {

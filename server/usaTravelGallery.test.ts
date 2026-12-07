@@ -1,3 +1,4 @@
+import { containingDetails, jsxElements, parseTsx } from "./frontendContractTestUtils";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -29,9 +30,13 @@ describe("curated U.S. study-travel imagery", () => {
     expect(gapYearSource).toContain("bg-slate-950 object-contain object-center");
   });
 
-  it("keeps the Denver study-abroad feature in its existing homepage position", () => {
+  it("keeps the Denver study-abroad feature discoverable in the named campus-details section", () => {
     expect(homeSource).toContain('import StudyTravelFeature from "@/components/StudyTravelFeature"');
-    expect(homeSource.indexOf("<StudyTravelFeature isSpanish={isSpanish} />")).toBeLessThan(homeSource.indexOf("<VideoCarousel />"));
+    const ast = parseTsx("client/src/pages/Home.tsx");
+    const denver = jsxElements(ast, "StudyTravelFeature");
+    expect(denver).toHaveLength(1);
+    expect(containingDetails(denver[0], ast)?.openingElement.getText(ast)).toContain('id="campus-experiences"');
+    expect(jsxElements(ast, "VideoCarousel")).toHaveLength(1);
     expect(studyTravelSource).toContain("DENVER, COLORADO · STUDY ABROAD");
     expect(studyTravelSource).toContain('href="/contact"');
     expect(studyTravelSource).not.toContain('href="/gap-year"');

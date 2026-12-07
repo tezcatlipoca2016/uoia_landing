@@ -1,12 +1,13 @@
-import { AXIOS_TIMEOUT_MS, COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
+import { AXIOS_TIMEOUT_MS, COOKIE_NAME } from "@shared/const";
 import { ForbiddenError } from "@shared/_core/errors";
 import axios, { type AxiosInstance } from "axios";
-import { parse as parseCookieHeader } from "cookie";
 import type { Request } from "express";
 import { SignJWT, jwtVerify } from "jose";
+import { randomUUID } from "node:crypto";
 import type { User } from "../../drizzle/schema";
 import * as db from "../db";
 import { ENV } from "./env";
+import { identityEvent, LEGACY_OWNER_ACCEPT_UNTIL_MS, OWNER_IDLE_MS, OWNER_SESSION_MS, revokeIdentitySession, uniqueIdentityCookie, useIdentitySession } from "../identitySecurity";
 import type {
   ExchangeTokenRequest,
   ExchangeTokenResponse,
@@ -30,11 +31,8 @@ const GET_USER_INFO_WITH_JWT_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserI
 
 class OAuthService {
   constructor(private client: ReturnType<typeof axios.create>) {
-    console.log("[OAuth] Initialized with baseURL:", ENV.oAuthServerUrl);
     if (!ENV.oAuthServerUrl) {
-      console.error(
-        "[OAuth] ERROR: OAUTH_SERVER_URL is not configured! Set OAUTH_SERVER_URL environment variable."
-      );
+      identityEvent("owner_oauth", "unavailable");
     }
   }
 
@@ -145,17 +143,9 @@ class SDKServer {
     } as GetUserInfoResponse;
   }
 
-  private parseCookies(cookieHeader: string | undefined) {
-    if (!cookieHeader) {
-      return new Map<string, string>();
-    }
-
-    const parsed = parseCookieHeader(cookieHeader);
-    return new Map(Object.entries(parsed));
-  }
-
   private getSessionSecret() {
     const secret = ENV.cookieSecret;
+    if (!secret || !ENV.appId) throw ForbiddenError("Authentication unavailable");
     return new TextEncoder().encode(secret);
   }
 
@@ -183,27 +173,33 @@ class SDKServer {
     options: { expiresInMs?: number } = {}
   ): Promise<string> {
     const issuedAt = Date.now();
-    const expiresInMs = options.expiresInMs ?? ONE_YEAR_MS;
+    if (!payload.openId || payload.appId !== ENV.appId) throw ForbiddenError("Invalid application binding");
+    const purpose = payload.openId === ENV.ownerOpenId ? "owner" : "manus-user";
+    const requested = options.expiresInMs ?? OWNER_SESSION_MS;
+    if (!Number.isFinite(requested) || requested <= 0) throw ForbiddenError("Invalid session lifetime");
+    const expiresInMs = Math.min(requested, OWNER_SESSION_MS);
     const expirationSeconds = Math.floor((issuedAt + expiresInMs) / 1000);
     const secretKey = this.getSessionSecret();
 
-    return new SignJWT({
+    const token = await new SignJWT({
       openId: payload.openId,
       appId: payload.appId,
       name: payload.name,
+      purpose,
     })
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+      .setIssuer("UOIA-manus-session-v2").setAudience(ENV.appId).setSubject(payload.openId)
+      .setJti(randomUUID()).setIssuedAt()
       .setExpirationTime(expirationSeconds)
       .sign(secretKey);
+    await useIdentitySession({ token, purpose, principal: payload.openId, binding: `${ENV.appId}:${purpose}`, expiresAtMs: expirationSeconds * 1000, idleMs: OWNER_IDLE_MS, allowAdoption: true });
+    return token;
   }
 
   async verifySession(
     cookieValue: string | undefined | null
   ): Promise<{ openId: string; appId: string; name: string } | null> {
-    if (!cookieValue) {
-      console.warn("[Auth] Missing session cookie");
-      return null;
-    }
+    if (!cookieValue || cookieValue.length > 4096) return null;
 
     try {
       const secretKey = this.getSessionSecret();
@@ -211,25 +207,34 @@ class SDKServer {
         algorithms: ["HS256"],
       });
       const { openId, appId, name } = payload as Record<string, unknown>;
-
-      if (
-        !isNonEmptyString(openId) ||
-        !isNonEmptyString(appId) ||
-        !isNonEmptyString(name)
-      ) {
-        console.warn("[Auth] Session payload missing required fields");
-        return null;
+      const now = Date.now();
+      if (!isNonEmptyString(openId) || appId !== ENV.appId || !ENV.appId || typeof name !== "string" || typeof payload.exp !== "number") return null;
+      const purpose = openId === ENV.ownerOpenId ? "owner" : "manus-user";
+      const modern = payload.iss === "UOIA-manus-session-v2";
+      if (modern) {
+        if (payload.aud !== ENV.appId || payload.sub !== openId || payload.purpose !== purpose || typeof payload.jti !== "string" || !payload.jti || typeof payload.iat !== "number" || payload.iat * 1000 > now || payload.exp <= payload.iat || (payload.exp - payload.iat) * 1000 > OWNER_SESSION_MS) return null;
+      } else {
+        // One bounded compatibility window for the already legitimate designated owner.
+        // No other app, non-owner, purpose-bearing or foreign-issuer legacy token is adopted.
+        if (purpose !== "owner" || !ENV.ownerOpenId || now >= LEGACY_OWNER_ACCEPT_UNTIL_MS || payload.iss !== undefined || payload.aud !== undefined || payload.purpose !== undefined || payload.iat !== undefined) return null;
       }
-
-      return {
-        openId,
-        appId,
-        name,
-      };
-    } catch (error) {
-      console.warn("[Auth] Session verification failed", String(error));
+      const expiresAtMs = modern ? payload.exp * 1000 : Math.min(payload.exp * 1000, now + OWNER_SESSION_MS, LEGACY_OWNER_ACCEPT_UNTIL_MS);
+      if (!await useIdentitySession({ token: cookieValue, purpose, principal: openId, binding: `${ENV.appId}:${purpose}`, expiresAtMs, idleMs: OWNER_IDLE_MS, allowAdoption: !modern })) return null;
+      return { openId, appId: ENV.appId, name };
+    } catch {
       return null;
     }
+  }
+
+  async revokeRequestSession(req: Request) {
+    const token = uniqueIdentityCookie(req, COOKIE_NAME);
+    if (!token) return;
+    // Verify the signature independently of active-session state, so logout is idempotent.
+    let payload;
+    try { ({ payload } = await jwtVerify(token, this.getSessionSecret(), { algorithms: ["HS256"] })); } catch { return; }
+    if (typeof payload.openId !== "string" || payload.appId !== ENV.appId || typeof payload.exp !== "number") return;
+    const purpose = payload.openId === ENV.ownerOpenId ? "owner" : "manus-user";
+    await revokeIdentitySession({ token, purpose, principal: payload.openId, binding: `${ENV.appId}:${purpose}`, expiresAtMs: payload.exp * 1000, idleMs: OWNER_IDLE_MS });
   }
 
   async getUserInfoWithJwt(
@@ -258,8 +263,7 @@ class SDKServer {
 
   async authenticateRequest(req: Request): Promise<User> {
     // Regular authentication flow
-    const cookies = this.parseCookies(req.headers.cookie);
-    const sessionCookie = cookies.get(COOKIE_NAME);
+    const sessionCookie = uniqueIdentityCookie(req, COOKIE_NAME);
     const session = await this.verifySession(sessionCookie);
 
     if (!session) {
@@ -274,6 +278,7 @@ class SDKServer {
     if (!user) {
       try {
         const userInfo = await this.getUserInfoWithJwt(sessionCookie ?? "");
+        if (userInfo.openId !== sessionUserId) throw ForbiddenError("Invalid identity binding");
         await db.upsertUser({
           openId: userInfo.openId,
           name: userInfo.name || null,
@@ -282,8 +287,8 @@ class SDKServer {
           lastSignedIn: signedInAt,
         });
         user = await db.getUserByOpenId(userInfo.openId);
-      } catch (error) {
-        console.error("[Auth] Failed to sync user from OAuth:", error);
+      } catch {
+        identityEvent("owner_sync", "unavailable");
         throw ForbiddenError("Failed to sync user info");
       }
     }

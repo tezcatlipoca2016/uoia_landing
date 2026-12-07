@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Request, Response } from "express";
 import { SignJWT } from "jose";
 import { randomUUID } from "node:crypto";
+import { enrollmentTestDb } from "./enrollmentTestDb";
+const mocks = vi.hoisted(() => ({ getDb: vi.fn() }));
+vi.mock("./db", () => ({ getDb: mocks.getDb }));
 import {
   clearEnrollmentCookie,
   decryptEnrollmentFile,
@@ -14,20 +17,26 @@ import {
   readBoundedEnrollmentResponse,
   readEnrollmentSession,
   requireEnrollmentOrigin,
+  revokeEnrollmentSession,
   secureEqual,
   setEnrollmentCookie,
   signEnrollmentSession,
   validateEnrollmentFile,
 } from "./enrollmentSecurity";
 import { ENROLLMENT_MAX_FILE_BYTES } from "../shared/fullEnrollment";
+import { syntheticJpeg, syntheticPdf, syntheticPng } from "./uploadAssuranceFixtures";
 const req = (headers: Record<string, string> = {}, protocol = "https") =>
   ({ headers, protocol, socket: { remoteAddress: randomUUID() } }) as Request;
 const pdf = Buffer.from(
   "%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n"
 );
+let store: ReturnType<typeof enrollmentTestDb>;
 beforeEach(() => {
+  vi.clearAllMocks();
   process.env.JWT_SECRET =
     "mock-enrollment-secret-not-a-real-production-secret";
+  store = enrollmentTestDb();
+  mocks.getDb.mockResolvedValue(store.db);
 });
 
 describe("enrollment cryptographic boundary", () => {
@@ -119,6 +128,49 @@ describe("enrollment scoped session and origin", () => {
     setEnrollmentCookie(req({}, "http"), res, token);
     expect(calls[2][2]).toMatchObject({ secure: false });
   });
+  it("persists only digests and never resurrects a logged-out copied token through adoption", async () => {
+    const token = await signEnrollmentSession(17, "Parent@Example.test");
+    const request = req({ cookie: `enrollment_session=${token}` });
+    expect(store.data.identity_sessions).toHaveLength(1);
+    const originalExpiry = store.data.identity_sessions[0].expiresAtMs;
+    expect(JSON.stringify(store.data.identity_sessions)).not.toMatch(/Parent@|parent@|eyJ/);
+    expect(await readEnrollmentSession(request)).toMatchObject({ applicationId: 17 });
+    await revokeEnrollmentSession(request);
+    await revokeEnrollmentSession(request);
+    await Promise.all(Array.from({ length: 3 }, async () => {
+      expect(await readEnrollmentSession(request)).toBeNull();
+    }));
+    expect(store.data.identity_sessions).toHaveLength(1);
+    expect(store.data.identity_sessions[0].revokedAtMs).toEqual(expect.any(Number));
+    expect(store.data.identity_sessions[0].expiresAtMs).toBe(originalExpiry);
+    expect(store.locks).toContain("identity_sessions");
+    const fresh = await signEnrollmentSession(17, "parent@example.test");
+    expect(fresh).not.toBe(token);
+    expect(await readEnrollmentSession(req({ cookie: `enrollment_session=${fresh}` }))).not.toBeNull();
+  });
+  it("adopts a valid legacy family token without extending its original expiration", async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const token = await new SignJWT({ applicationId: 17, email: "parent@example.test" })
+      .setProtectedHeader({ alg: "HS256" }).setIssuer("UOIA").setAudience("enrollment")
+      .setIssuedAt(now - 300).setExpirationTime(now + 600).sign(enrollmentKey("session"));
+    const request = req({ cookie: `enrollment_session=${token}` });
+    expect(await readEnrollmentSession(request)).toMatchObject({ expiresAtMs: (now + 600) * 1000 });
+    expect(store.data.identity_sessions[0].expiresAtMs).toBe((now + 600) * 1000);
+    await revokeEnrollmentSession(request);
+    expect(await readEnrollmentSession(request)).toBeNull();
+  });
+  it("denies expired or idle ledger rows and fails closed on unavailable ledger storage", async () => {
+    const token = await signEnrollmentSession(17, "parent@example.test");
+    const request = req({ cookie: `enrollment_session=${token}` });
+    const row = store.data.identity_sessions[0];
+    row.lastSeenAtMs = Date.now() - 30 * 60 * 1000;
+    expect(await readEnrollmentSession(request)).toBeNull();
+    row.lastSeenAtMs = Date.now();
+    row.expiresAtMs = Date.now() - 1;
+    expect(await readEnrollmentSession(request)).toBeNull();
+    mocks.getDb.mockRejectedValue(new Error("SQL contains private identity details"));
+    expect(await readEnrollmentSession(request)).toBeNull();
+  });
   it("returns null for missing, duplicate, expired, forged, wrong-audience or overlong sessions", async () => {
     expect(await readEnrollmentSession(req())).toBeNull();
     expect(
@@ -204,19 +256,23 @@ describe("enrollment scoped session and origin", () => {
 describe("enrollment formats and encrypted object size", () => {
   it("accepts a PDF and sanitizes path, control and HTML filename characters", () => {
     expect(
-      validateEnrollmentFile(pdf, "../../<family>\r\n.pdf", "application/pdf")
+      validateEnrollmentFile(syntheticPdf, "../../<family>\r\n.pdf", "application/pdf")
     ).toMatchObject({
       fileName: "family.pdf",
       mimeType: "application/pdf",
-      sizeBytes: pdf.length,
+      sizeBytes: syntheticPdf.length,
     });
     expect(
       validateEnrollmentFile(
-        Buffer.from([255, 216, 255, 224, 0, 0, 255, 217]),
+        syntheticJpeg,
         "scan.JPEG",
         "image/jpeg"
-      ).fileName
-    ).toBe("scan.jpeg");
+      )
+    ).toMatchObject({ fileName: "scan.jpeg", mimeType: "image/jpeg", sizeBytes: syntheticJpeg.length });
+    const png = syntheticPng();
+    expect(validateEnrollmentFile(png, "scan.PNG", "image/png")).toMatchObject({
+      fileName: "scan.png", mimeType: "image/png", sizeBytes: png.length,
+    });
   });
   it("rejects empty, oversized, spoofed, active and truncated files", () => {
     for (const [bytes, name, mime] of [
@@ -232,6 +288,10 @@ describe("enrollment formats and encrypted object size", () => {
       ],
       [Buffer.from("%PDF-1.7"), "a.pdf", "application/pdf"],
       [Buffer.from([255, 216, 255, 224]), "a.jpg", "image/jpeg"],
+      [Buffer.from([255, 216, 255, 224, 0, 0, 255, 217]), "a.jpeg", "image/jpeg"],
+      [syntheticJpeg, "a.pdf", "application/pdf"],
+      [syntheticPng(), "a.jpg", "image/jpeg"],
+      [syntheticPdf, "a.pdf", "text/html"],
     ] as const)
       expect(() => validateEnrollmentFile(bytes, name, mime)).toThrow();
   });

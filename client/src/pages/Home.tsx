@@ -1,4 +1,4 @@
-import { useAuth } from "@/_core/hooks/useAuth";
+import { PARENT_STORIES, storyPath } from "@shared/parentStories";
 import Footer from "@/components/Footer";
 import CommunitySlideshow from "@/components/CommunitySlideshow";
 import FirstWeekLearningProof from "@/components/FirstWeekLearningProof";
@@ -25,7 +25,7 @@ import {
   ExternalLink, Calculator, BookOpen, PenTool, Keyboard, Languages,
   Cpu, Music, ChevronRight, Star, Award,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 30 },
@@ -154,7 +154,7 @@ const programsEnglish = [
 export default function Home() {
   const { language } = useLanguage();
   const isSpanish = language === "es";
-  const { user } = useAuth();
+  const featuredStory = PARENT_STORIES[0];
   const homeCopy = isSpanish ? {
     campusBadge: "Campus global",
     campusBadgeSub: "Conectando mentes",
@@ -276,9 +276,20 @@ export default function Home() {
   };
 
   return (
-    <div className="w-full overflow-hidden bg-white">
+    <MotionConfig reducedMotion="user"><div className="public-home w-full bg-white">
       <NavBar />
 
+      <main id="main-content" onClick={event => {
+        const anchor = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+        if (!anchor) return;
+        const target = document.getElementById(anchor.hash.slice(1));
+        if (target instanceof HTMLDetailsElement) target.open = true;
+        let parent = target?.parentElement;
+        while (parent) {
+          if (parent instanceof HTMLDetailsElement) parent.open = true;
+          parent = parent.parentElement;
+        }
+      }}>
       {/* Image-first editorial hero — original community media, native copy. */}
       <section className="homepage-editorial-hero" aria-labelledby="homepage-hero-title">
         <div className="container relative z-10">
@@ -295,8 +306,8 @@ export default function Home() {
               </h1>
               <p className="homepage-hero-body">{positioningCopy.heroBody}</p>
               <div className="homepage-hero-cta">
-                <a href="/schedule-visit">{positioningCopy.tour}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
-                <a href="/ai-academy">{positioningCopy.explore}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
+                <a href="/apply">{isSpanish ? "Conoce Admisiones" : "Explore admissions"}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
+                <a href="#programs">{isSpanish ? "Conoce nuestros programas" : "Explore programs"}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
               </div>
               <div className="homepage-hero-facts">
                 {[
@@ -309,49 +320,78 @@ export default function Home() {
             </div>
             <div className="homepage-hero-media">
               <CommunitySlideshow isSpanish={isSpanish} />
-              <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                <motion.a
-                  href="/ai-academy"
-                  className="group flex min-w-0 items-center gap-3 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 via-white to-cyan-50 px-4 py-3 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-cyan-600 text-sm font-black text-white">{isSpanish ? "IA" : "AI"}</span>
-                  <span className="min-w-0 text-left">
-                    <span className="block text-[10px] font-black uppercase tracking-[0.14em] text-teal-700">{positioningCopy.aiLabel}</span>
-                    <span className="block text-sm font-bold leading-tight text-slate-800">{positioningCopy.aiCore}</span>
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-teal-700 transition-transform group-hover:translate-x-1" />
-                </motion.a>
-                <motion.a
-                  href="https://uni1starstimeback.click/login"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex min-w-0 items-center gap-3 rounded-2xl border border-amber-300/70 bg-gradient-to-r from-amber-50 via-yellow-50 to-white px-4 py-3 shadow-sm transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-400 text-base shadow-sm">★</span>
-                  <span className="min-w-0 text-left">
-                    <span className="block text-[10px] font-black uppercase tracking-[0.14em] text-amber-800">{isSpanish ? "¿Ya eres parte?" : "Already enrolled?"}</span>
-                    <span className="block text-sm font-bold leading-tight text-slate-800">{isSpanish ? "Portal del Estudiante" : "Student Portal"}</span>
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-amber-800 transition-transform group-hover:translate-x-1" />
-                </motion.a>
-              </div>
-              <a href="/student-dashboard" lang={isSpanish ? "es" : "en"} translate="no" className="notranslate mt-3 flex min-h-11 items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-bold text-emerald-900 shadow-sm hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[.98]">
-                <span>{isSpanish ? "Panel del estudiante · Todos tus recursos" : "Student dashboard · All your resources"}</span>
-                <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
-              </a>
+              <a href="/media" className="public-gallery-link">{isSpanish ? "Explora la galería completa y los videos" : "Explore the full photo and video gallery"}<ArrowRight aria-hidden="true" className="h-4 w-4" /></a>
             </div>
           </div>
         </div>
       </section>
 
+
+      <section id="programs" className="public-home-section public-program-choice" aria-labelledby="program-choice-title">
+        <div className="container">
+          <p className="public-eyebrow">{isSpanish ? "Elige por dónde empezar" : "Choose where to begin"}</p>
+          <h2 id="program-choice-title">{isSpanish ? "Aprendizaje que parte de tu hijo." : "Learning that starts with your child."}</h2>
+          <p>{isSpanish ? "Conoce las rutas principales y confirma con Admisiones cuál se adapta a los intereses y necesidades de tu familia." : "Explore the main pathways, then talk with Admissions about what fits your family’s interests and needs."}</p>
+          <div className="public-choice-grid">{[
+            { title: isSpanish ? "Academia de IA" : "AI Academy", body: isSpanish ? "Práctica académica adaptativa, acompañamiento humano y proyectos STEAM de 5 a 18 años." : "Adaptive academic practice, human guidance, and STEAM projects for ages 5–18.", href: "/ai-academy" },
+            { title: isSpanish ? "Idiomas y LIOTA" : "Languages & LIOTA", body: isSpanish ? "Explora el aprendizaje de idiomas y nuestra colaboración con LIOTA." : "Explore language learning and our LIOTA partnership.", href: "/polyglot" },
+            { title: isSpanish ? "Deporte y creatividad" : "Sport & creativity", body: isSpanish ? "Conoce las opciones deportivas y las optativas STEAM que complementan el aprendizaje." : "Discover athletics and STEAM electives that complement academic learning.", href: "/athletics" },
+          ].map(item => <a key={item.href} href={item.href} className="public-choice-card"><h3>{item.title}</h3><p>{item.body}</p><span>{isSpanish ? "Conoce la ruta" : "Explore the pathway"}<ArrowRight aria-hidden="true" className="h-4 w-4" /></span></a>)}</div>
+          <a href="#learning-details" className="public-text-link">{isSpanish ? "Ver todos los programas, el horario y las herramientas" : "See all programs, the daily rhythm, and learning tools"}</a>
+        </div>
+      </section>
+
+      <section id="campuses" className="public-home-section public-campus-choice" aria-labelledby="campus-choice-title"><div className="container">
+        <p className="public-eyebrow">{isSpanish ? "Nuestros campus" : "Our campuses"}</p>
+        <h2 id="campus-choice-title">{isSpanish ? "Mérida o Denver. Un siguiente paso con orientación." : "Mérida or Denver. A guided next step."}</h2>
+        <div className="public-campus-grid">
+          <article id="campus-merida" className="public-campus-card"><h3>Mérida</h3><p>Conkal, Yucatán, {isSpanish ? "México" : "Mexico"}</p><p>{isSpanish ? "Conoce el aprendizaje, los idiomas y la vida de nuestra comunidad en Yucatán." : "Explore learning, languages, and community life in Yucatán."}</p><a href="/schedule-visit">{isSpanish ? "Solicita una visita a Mérida" : "Request a Mérida visit"}<ArrowRight aria-hidden="true" className="h-4 w-4" /></a></article>
+          <article id="campus-denver" className="public-campus-card"><h3>Denver</h3><p>Colorado, {isSpanish ? "EE. UU." : "USA"}</p><p>{isSpanish ? "Consulta con Admisiones las opciones, los requisitos y la disponibilidad en Denver." : "Ask Admissions about Denver options, requirements, and availability."}</p><a href="/contact">{isSpanish ? "Pregunta por Denver" : "Ask about Denver"}<ArrowRight aria-hidden="true" className="h-4 w-4" /></a></article>
+        </div>
+        <a href="#campus-experiences" className="public-text-link">{isSpanish ? "Conoce más sobre campus, comunidad y experiencias" : "More campus, community, and travel experiences"}</a>
+      </div></section>
+
+      <section id="admissions-steps" className="public-home-section" aria-labelledby="admissions-steps-title"><div className="container">
+        <p className="public-eyebrow">{isSpanish ? "Admisiones, paso a paso" : "Admissions, step by step"}</p>
+        <h2 id="admissions-steps-title">{isSpanish ? "Empieza con preguntas, no con un compromiso." : "Start with questions, not a commitment."}</h2>
+        <ol className="public-admissions-steps">
+          <li><span>1</span><div><h3>{isSpanish ? "Explora y elige" : "Explore and choose"}</h3><p>{isSpanish ? "Revisa programas y campus. Si necesitas orientación, habla con Admisiones." : "Review programs and campuses. Ask Admissions if you need help choosing."}</p></div></li>
+          <li><span>2</span><div><h3>{isSpanish ? "Conversa o solicita admisión" : "Talk or apply"}</h3><p>{isSpanish ? "Una visita o consulta es opcional. También puedes iniciar tu solicitud directamente." : "A visit or consultation is optional. You can also start your application directly."}</p><a href="/schedule-visit">{isSpanish ? "Solicitar una visita" : "Request a visit"}</a></div></li>
+          <li><span>3</span><div><h3>{isSpanish ? "Revisión y próximos pasos" : "Review and next steps"}</h3><p>{isSpanish ? "Admisiones revisa tu solicitud y te orienta sobre los requisitos y la verificación de la inscripción." : "Admissions reviews your application and guides you through requirements and verified enrollment."}</p></div></li>
+        </ol>
+        <p className="public-visit-caveat">{isSpanish ? "Una solicitud de visita no es una cita confirmada. Admisiones confirmará la disponibilidad." : "A visit request is not a confirmed appointment. Admissions will confirm availability."}</p>
+        <div className="public-journey-actions"><a className="public-nav-admissions" href="/apply">{isSpanish ? "Conoce Admisiones" : "Explore admissions"}</a><a href="/portal">{isSpanish ? "¿Ya enviaste tu solicitud? Consulta su estado" : "Already applied? Check application status"}</a></div>
+      </div></section>
+
+      <section className="public-home-section public-featured-proof" aria-labelledby="featured-proof-title"><div className="container">
+        <p className="public-eyebrow">{isSpanish ? "Una familia, en sus propias palabras" : "One family, in their own words"}</p>
+        <div className="public-featured-story"><a href={storyPath(featuredStory.slug)} aria-label={featuredStory.title[language]}><img src={featuredStory.poster} width={featuredStory.posterWidth} height={featuredStory.posterHeight} loading="lazy" decoding="async" alt={featuredStory.posterAlt[language]} /></a><div>
+          <h2 id="featured-proof-title">{featuredStory.title[language]}</h2><blockquote>{isSpanish ? featuredStory.quoteEs : featuredStory.quoteEn}</blockquote><p>{featuredStory.parent} · {featuredStory.role[language]}</p>
+          <p className="public-proof-note">{isSpanish ? "Entrevista original en español. Experiencia personal, no garantía de resultados." : "Original interview in Spanish. A personal experience, not a guarantee of results."}</p>
+          <a href={storyPath(featuredStory.slug)} className="public-text-link">{isSpanish ? "Ver la entrevista completa" : "Watch the full interview"}</a>
+          <a href="/parent-stories" className="public-text-link">{isSpanish ? "Ver las cuatro historias de familias" : "Explore all four parent stories"}</a>
+        </div></div>
+        <div className="public-proof-links"><a href="/academy-data">{isSpanish ? "Consulta los reportes académicos públicos" : "Explore the public academic reports"}</a><a href="#community-stories">{isSpanish ? "Todas las recomendaciones, entrevistas y videos" : "All recommendations, interviews, and videos"}</a></div>
+      </div></section>
+
+      <section className="public-home-section public-faq" aria-labelledby="home-faq-title"><div className="container">
+        <p className="public-eyebrow">{isSpanish ? "Para tu familia" : "For your family"}</p><h2 id="home-faq-title">{isSpanish ? "Preguntas frecuentes" : "Frequently asked questions"}</h2>
+        {[
+          { q: isSpanish ? "¿Necesito visitar el campus antes de solicitar admisión?" : "Do we need to visit before applying?", a: isSpanish ? "No. La visita o consulta es opcional. Puedes explorar las opciones e iniciar tu solicitud directamente." : "No. A visit or consultation is optional. You can explore the options and start your application directly.", href: "/apply", action: isSpanish ? "Conoce Admisiones" : "Explore admissions" },
+          { q: isSpanish ? "¿Dónde puedo consultar colegiaturas y becas?" : "Where can I explore tuition and scholarships?", a: isSpanish ? "Consulta las opciones por campus y programa en Admisiones. Los importes se muestran solo cuando eliges verlos; confirma los requisitos y las cuotas aplicables con la academia." : "Explore campus and program options in Admissions. Amounts appear only when you choose to view them; confirm requirements and applicable fees with the academy.", href: "/apply#tuition", action: isSpanish ? "Ver opciones de colegiatura y cuotas" : "View tuition and fee options" },
+          { q: isSpanish ? "¿Cómo consulto el estado de mi solicitud?" : "How do I check my application?", a: isSpanish ? "El portal de solicitudes da seguimiento a Admisiones. Es distinto del panel de cursos para estudiantes inscritos." : "The application portal tracks admissions. It is separate from the course dashboard for enrolled students.", href: "/portal", action: isSpanish ? "Consultar mi solicitud" : "Check application status" },
+          { q: isSpanish ? "¿Ya somos parte de la comunidad?" : "Already part of the community?", a: isSpanish ? "En Familias actuales encontrarás cursos, recursos, votación estudiantil y acceso con código escolar a Typebridge, StarNet Quest y Amoxcalli." : "Existing families can find courses, resources, student voting, and school-code access to Typebridge, StarNet Quest, and Amoxcalli.", href: "#existing-families", action: isSpanish ? "Ir a Familias actuales" : "Go to Existing families" },
+        ].map(item => <details key={item.href}><summary>{item.q}</summary><div><p>{item.a}</p><a href={item.href}>{item.action}</a></div></details>)}
+      </div></section>
+
+      <section className="public-home-section public-in-depth" aria-labelledby="home-depth-title"><div className="container"><p className="public-eyebrow">{isSpanish ? "Explora a tu ritmo" : "Explore at your own pace"}</p><h2 id="home-depth-title">{isSpanish ? "Más de Universal One" : "More of Universal One"}</h2><p>{isSpanish ? "Abre los temas que te interesen: conservamos aquí nuestros programas, evidencia, testimonios y galerías completos." : "Open the topics that interest you: our full programs, evidence, testimonials, and galleries are all here."}</p></div>
+      <details className="public-home-expander" id="academic-evidence"><summary>{isSpanish ? "Evidencia de aprendizaje y reportes académicos" : "Learning evidence and academic reports"}</summary><div>
       {/* Academic evidence leads the homepage: verified annual volume, then the current monthly evidence board. */}
       <ProgramStats />
       <FirstWeekLearningProof isSpanish={isSpanish} />
 
+      </div></details>
+      <details className="public-home-expander" id="learning-details"><summary>{isSpanish ? "Todos los programas, horarios y herramientas" : "All programs, schedules, and learning tools"}</summary><div>
       {/* ═══════════════════════════════════════════════════════════════════════
           DAY IN THE LIFE — Pomodoro schedule preview
       ═══════════════════════════════════════════════════════════════════════ */}
@@ -450,7 +490,7 @@ export default function Home() {
       {/* ═══════════════════════════════════════════════════════════════════════
           PROGRAM CARDS
       ═══════════════════════════════════════════════════════════════════════ */}
-      <section id="programs" className="relative scroll-mt-24 py-24 lg:py-36 bg-gradient-to-b from-teal-50 to-white overflow-hidden">
+      <section id="all-programs" className="relative scroll-mt-24 py-24 lg:py-36 bg-gradient-to-b from-teal-50 to-white overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-purple-100 to-transparent rounded-full opacity-60 blur-3xl -mr-48 -mt-48" />
 
         <div className="container relative z-10">
@@ -553,9 +593,14 @@ export default function Home() {
         </div>
       </section>
 
+      </div></details>
+      <details className="public-home-expander" id="community-stories"><summary>{isSpanish ? "Todas las historias, recomendaciones y videos" : "All parent stories, recommendations, and videos"}</summary><div>
       {/* Recorded family and community recommendations reinforce the program decision before supporting experiences. */}
       <ParentStoriesFeature />
       <ParentRecommendationsCarousel isSpanish={isSpanish} />
+      <VideoCarousel />
+      </div></details>
+      <details className="public-home-expander" id="campus-experiences"><summary>{isSpanish ? "Campus, deporte, comunidad y experiencias internacionales" : "Campuses, sport, community, and international experiences"}</summary><div>
 
       {/* Public weekend skating follows the core program decision and community recommendations. */}
       <SkateboardAcademyFeature isSpanish={isSpanish} />
@@ -569,8 +614,8 @@ export default function Home() {
       {/* ═══════════════════════════════════════════════════════════════════════
           VIDEO CAROUSEL — student & director testimonials
       ═══════════════════════════════════════════════════════════════════════ */}
-      <VideoCarousel />
-
+      </div></details>
+      <details className="public-home-expander" id="our-approach"><summary>{isSpanish ? "Nuestro enfoque, historia y vida en la academia" : "Our approach, story, and academy life"}</summary><div>
       {/* Future-ready family positioning */}
       <section id="family-pathways" className="relative overflow-hidden bg-slate-950 py-24 lg:py-32">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(20,184,166,0.22),transparent_30%),radial-gradient(circle_at_88%_75%,rgba(168,85,247,0.18),transparent_28%)]" />
@@ -690,6 +735,7 @@ export default function Home() {
                 <img
                   src="/manus-storage/uoia_playground_nature_b2a3c2ae.webp"
                   alt={homeCopy.gardenAlt}
+                  loading="lazy" decoding="async"
                   className="w-full h-auto"
                 />
               </div>
@@ -762,6 +808,7 @@ export default function Home() {
             <img
               src="/manus-storage/uoia_mural_art_7cebb486.jpg"
               alt={homeCopy.muralAlt}
+              loading="lazy" decoding="async"
               className="w-full h-auto"
             />
           </motion.div>
@@ -843,6 +890,9 @@ export default function Home() {
         </div>
       </section>
 
+      </div></details>
+      </section>
+      <details className="public-home-expander public-home-final-details"><summary>{isSpanish ? "Información para comenzar tu camino" : "Information for beginning your journey"}</summary><div>
       {/* ═══════════════════════════════════════════════════════════════════════
           FINAL CTA
       ═══════════════════════════════════════════════════════════════════════ */}
@@ -887,7 +937,7 @@ export default function Home() {
                 size="lg"
                 className="bg-white/20 text-white hover:bg-white/30 border-2 border-white/40 font-bold text-base px-10"
               >
-                <a href="/apply">
+                <a href="/contact">
                   {homeCopy.ctaContact}
                 </a>
               </Button>
@@ -896,7 +946,9 @@ export default function Home() {
         </motion.div>
       </section>
 
+      </div></details>
+      </main>
       <Footer />
-    </div>
+    </div></MotionConfig>
   );
 }

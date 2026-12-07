@@ -12,6 +12,7 @@ import {
   enrollmentError,
   requireEnrollmentOrigin,
   setEnrollmentCookie,
+  revokeEnrollmentSession,
 } from "./enrollmentSecurity";
 import {
   getEnrollmentMine,
@@ -83,7 +84,8 @@ export const enrollmentRouter = router({
         submitEnrollmentPacket(await requireEnrollmentFamily(ctx.req))
       )
     ),
-  logout: mutation.mutation(({ ctx }) => {
+  logout: mutation.mutation(async ({ ctx }) => {
+    await safe(() => revokeEnrollmentSession(ctx.req));
     clearEnrollmentCookie(ctx.req, ctx.res);
     return { success: true } as const;
   }),

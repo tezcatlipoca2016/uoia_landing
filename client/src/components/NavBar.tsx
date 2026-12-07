@@ -1,16 +1,23 @@
-import { useState, useEffect } from "react";
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar, ShoppingBag, HeartHandshake, BarChart3, Leaf, LayoutDashboard, Vote, Gamepad2 } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar, ShoppingBag, HeartHandshake, BarChart3, Leaf, LayoutDashboard, Vote, Gamepad2, MapPin, type LucideIcon } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { STUDENT_COUNCIL_VOTING_URL } from "@/lib/studentCouncilVoting";
 import { STEAM_ARCADE_URL } from "@/lib/educationalArcade";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { navigationLabel, navigationDescription } from "@/lib/navigationLocalization";
+import { claimPublicOverlay, releasePublicOverlay } from "@/lib/publicUiOverlays";
 
-export const NAV_LINKS = [
+export type NavigationItem = {
+  label: string; labelEs?: string; href: string; icon: LucideIcon;
+  desc?: string; descEs?: string; external?: boolean; featured?: boolean;
+};
+export type NavigationGroup = {
+  label: string; labelEs?: string; href: string; children: readonly NavigationItem[];
+};
+
+const ORIGINAL_LINKS: readonly NavigationGroup[] = [
   {
     label: "Programs",
     href: "#",
@@ -41,7 +48,7 @@ export const NAV_LINKS = [
     label: "Admissions",
     href: "/apply",
     children: [
-      { label: "Schedule a Visit", href: "/schedule-visit", icon: Calendar, desc: "Book a campus tour with Admissions", featured: true },
+      { label: "Request a Visit", labelEs: "Solicitar una visita", href: "/schedule-visit", icon: Calendar, desc: "Request a tour; Admissions confirms availability", descEs: "Solicita un recorrido; Admisiones confirma la disponibilidad", featured: true },
       { label: "New Family Guide", href: "/new-family", icon: HeartHandshake, desc: "Downloads, tour guidance, and next steps" },
       { label: "Parent Stories", href: "/parent-stories", icon: Users, desc: "Real parent interviews about learning, English, and school life" },
       { label: "Start an Application", href: "/apply", icon: GraduationCap, desc: "Begin your family’s UOIA application" },
@@ -52,7 +59,7 @@ export const NAV_LINKS = [
     ],
   },
   {
-    label: "About",
+    label: "About", labelEs: "Nosotros",
     href: "#",
     children: [
       { label: "Our Academy", href: "/about", icon: Users, desc: "Our mission, team, campuses, and story" },
@@ -64,313 +71,130 @@ export const NAV_LINKS = [
       { label: "Coach Training", href: "/international-coach-training", icon: GraduationCap, desc: "Professional ESL and STEAM development" },
     ],
   },
-  { label: "Contact", href: "/contact" },
 ];
 
+export const EXISTING_FAMILIES: NavigationGroup = {
+  label: "Existing families", labelEs: "Familias actuales", href: "/student-dashboard",
+  children: [
+    { label: "Student courses", labelEs: "Cursos del estudiante", href: "https://uni1starstimeback.click/login", icon: LayoutDashboard, desc: "Course dashboard for enrolled students, not application status", descEs: "Cursos para estudiantes inscritos; no es el estado de tu solicitud", external: true },
+    ...ORIGINAL_LINKS[1].children,
+    { label: "Choose STEAM Tracks", href: "/track-selection", icon: ClipboardCheck, desc: "Select preferred afternoon learning tracks" },
+    { label: "School-code access", labelEs: "Acceso con código escolar", href: "/student-software", icon: BookOpen, desc: "Typebridge · StarNet Quest · Amoxcalli", descEs: "Typebridge · StarNet Quest · Amoxcalli" },
+  ],
+};
+
+export const NAV_LINKS: readonly NavigationGroup[] = [
+  { ...ORIGINAL_LINKS[0], children: [...ORIGINAL_LINKS[0].children, ...ORIGINAL_LINKS[1].children.filter(item => ["/athletics", "/worldschool", "https://liotacamps.com"].includes(item.href))] },
+  { label: "Campuses", labelEs: "Campus", href: "/#campuses", children: [
+    { label: "Mérida", labelEs: "Mérida", href: "/#campus-merida", icon: MapPin, desc: "Conkal, Yucatán, Mexico", descEs: "Conkal, Yucatán, México" },
+    { label: "Denver", labelEs: "Denver", href: "/#campus-denver", icon: MapPin, desc: "Colorado, USA", descEs: "Colorado, EE. UU." },
+  ] },
+  { ...ORIGINAL_LINKS[2], children: ORIGINAL_LINKS[2].children.filter(item => item.href !== "/track-selection") },
+  { ...ORIGINAL_LINKS[3], children: [...ORIGINAL_LINKS[3].children,
+    { label: "Contact", href: "/contact", icon: HeartHandshake },
+  ] },
+];
+
+export function NavigationLinks({ group, onNavigate }: { group: NavigationGroup; onNavigate: () => void }) {
+  const { language } = useLanguage();
+  return <ul className="public-nav-links">
+    {group.children.map(child => <li key={`${child.label}-${child.href}`}>
+      {child.external ? <a href={child.href} target="_blank" rel="noopener noreferrer" onClick={onNavigate}>
+        <child.icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+        <span><span className="block font-semibold">{navigationLabel(child, language)}<span className="sr-only">{language === "es" ? " (abre en otra pestaña)" : " (opens in a new tab)"}</span></span><span className="public-nav-description">{navigationDescription(child, language)}</span></span>
+      </a> : child.href.includes("#") ? <a href={child.href} onClick={onNavigate}>
+        <child.icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+        <span><span className="block font-semibold">{navigationLabel(child, language)}</span><span className="public-nav-description">{navigationDescription(child, language)}</span></span>
+      </a> : <Link href={child.href} onClick={onNavigate}>
+        <child.icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+        <span><span className="block font-semibold">{navigationLabel(child, language)}</span><span className="public-nav-description">{navigationDescription(child, language)}</span></span>
+      </Link>}
+    </li>)}
+  </ul>;
+}
+
 export default function NavBar() {
-  const { user } = useAuth();
-  const isAdminOrStaff = user?.role === "admin";
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const { language } = useLanguage();
   const [location] = useLocation();
-  const { language, t } = useLanguage();
-
+  const [open, setOpen] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const desktopTrigger = useRef<HTMLButtonElement | null>(null);
+  const closeMenus = () => { setOpen(false); setActiveDropdown(null); releasePublicOverlay("navigation"); };
+  const changeMobileMenu = (next: boolean) => {
+    setOpen(next); setActiveDropdown(null);
+    if (next) claimPublicOverlay("navigation", () => { setOpen(false); setActiveDropdown(null); });
+    else releasePublicOverlay("navigation");
+  };
+  const toggleDropdown = (label: string, button: HTMLButtonElement) => {
+    const next = activeDropdown === label ? null : label;
+    setActiveDropdown(next);
+    desktopTrigger.current = button;
+    if (next) claimPublicOverlay("navigation", () => { setOpen(false); setActiveDropdown(null); });
+    else releasePublicOverlay("navigation");
+  };
+  useEffect(() => { closeMenus(); }, [location]);
+  useEffect(() => () => releasePublicOverlay("navigation"), []);
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handler);
-    return () => window.removeEventListener("scroll", handler);
+    const media = window.matchMedia("(min-width: 1280px)");
+    const reset = () => closeMenus();
+    media.addEventListener("change", reset);
+    return () => media.removeEventListener("change", reset);
   }, []);
-
   useEffect(() => {
-    setOpen(false);
-    setActiveDropdown(null);
-  }, [location]);
+    if (!activeDropdown || open) return;
+    const outside = (event: PointerEvent) => { if (!headerRef.current?.contains(event.target as Node)) closeMenus(); };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") { closeMenus(); desktopTrigger.current?.focus(); } };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
+  }, [activeDropdown, open]);
+  const es = language === "es";
+  const desktopGroup = (group: NavigationGroup, utility = false) => <div key={group.label} className={`public-nav-group ${utility ? "public-nav-family-group" : ""}`} onBlur={event => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null) && activeDropdown === group.label) closeMenus();
+  }}>
+    <button type="button" aria-expanded={activeDropdown === group.label} aria-controls={`desktop-${group.label.replaceAll(" ", "-")}`} onClick={event => toggleDropdown(group.label, event.currentTarget)}>
+      {navigationLabel(group, language)}<ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
+    </button>
+    {activeDropdown === group.label && <div className="public-nav-dropdown" id={`desktop-${group.label.replaceAll(" ", "-")}`}><NavigationLinks group={group} onNavigate={closeMenus} /></div>}
+  </div>;
 
-  return (
-    <header
-      lang={language}
-      translate="no"
-      className={`notranslate fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-slate-900/98 backdrop-blur-xl shadow-2xl border-b border-white/10" : "bg-slate-900/80 backdrop-blur-md border-b border-white/5"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 lg:h-20">
-          {/* Logo */}
-          <Link href="/">
-            <div className="flex items-center gap-3 cursor-pointer group">
-              <img
-                src="/manus-storage/uoia_logo_full_e7bcd73a.webp"
-                alt={language === "es" ? "Logotipo de Universal One International Academy" : "Universal One International Academy Logo"}
-                className="w-10 h-10 rounded-xl object-contain shadow-lg group-hover:shadow-teal-500/30 transition-all"
-              />
-              <div className="hidden sm:block">
-                <div className="text-white font-black text-sm leading-tight">Universal One</div>
-                <div className="text-teal-400 text-xs font-semibold tracking-wider">{language === "es" ? "ACADEMIA INTERNACIONAL" : "INTERNATIONAL ACADEMY"}</div>
-              </div>
-            </div>
-          </Link>
-
-          {/* Desktop Nav */}
-          <nav aria-label={language === "es" ? "Navegación principal" : "Main navigation"} className="hidden xl:flex items-center gap-1">
-            {NAV_LINKS.map(link => (
-              <div
-                key={link.label}
-                className="relative"
-                onMouseEnter={() => link.children && setActiveDropdown(link.label)}
-                onMouseLeave={() => setActiveDropdown(null)}
-                onFocus={() => link.children && setActiveDropdown(link.label)}
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActiveDropdown(null);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") setActiveDropdown(null);
-                }}
-              >
-                {link.children ? (
-                  <button
-                    type="button"
-                    aria-expanded={activeDropdown === link.label}
-                    onClick={() => setActiveDropdown(link.label)}
-                    className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-                      location.startsWith(link.href) && link.href !== "#"
-                        ? "text-teal-400 bg-teal-500/10"
-                        : "text-white/80 hover:text-white hover:bg-white/10"
-                    }`}
-                  >
-                    {navigationLabel(link, language)}
-                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${activeDropdown === link.label ? "rotate-180" : ""}`} />
-                  </button>
-                ) : (
-                  <Link href={link.href}>
-                    <span
-                      className={`flex items-center px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-                        location === link.href
-                          ? "text-teal-400 bg-teal-500/10"
-                          : "text-white/80 hover:text-white hover:bg-white/10"
-                      }`}
-                    >
-                      {navigationLabel(link, language)}
-                    </span>
-                  </Link>
-                )}
-
-                {/* Dropdown */}
-                <AnimatePresence>
-                  {link.children && activeDropdown === link.label && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute top-full left-0 mt-2 w-72 bg-slate-800/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
-                    >
-                      {link.children.map(child => (
-                        (child as any).external ? (
-                          <a key={child.label} href={child.href} target="_blank" rel="noopener noreferrer">
-                            <div className={`flex items-start gap-3 px-4 py-3 hover:bg-white/5 transition-colors cursor-pointer group ${
-                              (child as any).featured ? "border-t border-amber-500/20 bg-amber-500/5" : ""
-                            }`}>
-                              <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${
-                                (child as any).featured
-                                  ? "bg-amber-500/20 group-hover:bg-amber-500/30"
-                                  : "bg-teal-500/20 group-hover:bg-teal-500/30"
-                              }`}>
-                                <child.icon className={`w-4 h-4 ${ (child as any).featured ? "text-amber-400" : "text-teal-400" }`} />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span translate={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "no" : undefined} className={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{navigationLabel(child, language)}</span>
-                                  {(child as any).featured && (
-                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide leading-none">
-                                      {language === "es" ? "Destacado" : "Featured"}
-                                    </span>
-                                  )}
-                                </div>
-                                <div translate={child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "no" : undefined} className={`text-white/40 text-xs mt-0.5 ${child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "notranslate" : ""}`}>{navigationDescription(child, language)}</div>
-                              </div>
-                            </div>
-                          </a>
-                        ) : (
-                          <Link key={child.label} href={child.href}>
-                            <div className="flex items-start gap-3 px-4 py-3 hover:bg-white/5 transition-colors cursor-pointer group">
-                              <div className="w-8 h-8 bg-teal-500/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-teal-500/30 transition-colors">
-                                <child.icon className="w-4 h-4 text-teal-400" />
-                              </div>
-                              <div>
-                                <div translate={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate text-white text-sm font-semibold" : "text-white text-sm font-semibold"}>{navigationLabel(child, language)}</div>
-                                <div translate={child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={`text-white/40 text-xs mt-0.5 ${child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate" : ""}`}>{navigationDescription(child, language)}</div>
-                              </div>
-                            </div>
-                          </Link>
-                        )
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            ))}
-          </nav>
-
-          {/* CTA + Mobile Toggle */}
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher />
-            {isAdminOrStaff && (
-              <Link href="/cms">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="hidden sm:flex border-white/20 text-white/80 hover:text-white hover:bg-white/10 gap-1.5"
-                >
-                  <Settings className="w-3.5 h-3.5" />
-                  CMS
-                </Button>
-              </Link>
-            )}
-            <a
-              href="https://uni1starstimeback.click/login"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:flex"
-            >
-              <Button
-                size="sm"
-                variant="outline"
-                className="border-yellow-400/60 text-yellow-300 hover:text-yellow-200 hover:bg-yellow-500/10 gap-1.5 font-bold"
-              >
-                <Star className="w-3.5 h-3.5" />
-                {language === "es" ? "Portal del estudiante" : "Student Portal"}
-              </Button>
-            </a>
-            <Link href="/apply">
-              <Button
-                size="sm"
-                className="hidden sm:flex bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold shadow-lg hover:shadow-teal-500/30 transition-all"
-              >
-                {t("nav.enroll")}
-              </Button>
-            </Link>
-            <button
-              className="xl:hidden w-10 h-10 flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-all"
-              onClick={() => setOpen(!open)}
-              aria-label={language === "es" ? "Abrir o cerrar menú" : "Toggle menu"}
-              aria-expanded={open}
-            >
-              {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
+  return <header ref={headerRef} lang={language} translate="no" className="notranslate public-site-nav" data-public-menu-open={open || activeDropdown !== null ? "true" : "false"}>
+    <div className="public-nav-bar">
+      <Link href="/" className="public-nav-brand" aria-label={es ? "Universal One · Inicio" : "Universal One · Home"}>
+        <img src="/manus-storage/uoia_logo_full_e7bcd73a.webp" width="40" height="40" alt="" />
+        <span><strong>Universal One</strong><small>{es ? "ACADEMIA INTERNACIONAL" : "INTERNATIONAL ACADEMY"}</small></span>
+      </Link>
+      {/* Desktop Nav */}
+      <nav aria-label={es ? "Navegación principal" : "Main navigation"} className="public-desktop-nav">
+        {NAV_LINKS.map(group => desktopGroup(group))}
+      </nav>
+      <div className="public-nav-actions">
+        <div className="public-desktop-family">{desktopGroup(EXISTING_FAMILIES, true)}</div>
+        <LanguageSwitcher />
+        <Link href="/apply" className="public-nav-admissions">{es ? "Conoce Admisiones" : "Explore admissions"}</Link>
+        <Dialog.Root open={open} onOpenChange={changeMobileMenu}>
+          <Dialog.Trigger asChild><button type="button" className="public-menu-toggle" aria-label={es ? "Abrir menú" : "Open menu"}><Menu aria-hidden="true" className="h-5 w-5" /><span className="sr-only">{es ? "Menú" : "Menu"}</span></button></Dialog.Trigger>
+          {/* Mobile Menu: Radix owns focus containment, Escape and focus restoration. */}
+          <Dialog.Portal>
+            <Dialog.Overlay className="public-menu-backdrop" />
+            <Dialog.Content className="public-mobile-menu" lang={language} translate="no">
+              <div className="public-mobile-menu-header"><Dialog.Title>{es ? "Explora Universal One" : "Explore Universal One"}</Dialog.Title><Dialog.Close className="public-menu-close" aria-label={es ? "Cerrar menú" : "Close menu"}><X aria-hidden="true" className="h-5 w-5" /></Dialog.Close></div>
+              <Dialog.Description className="sr-only">{es ? "Programas, campus, admisiones y recursos para familias actuales." : "Programs, campuses, admissions, and existing-family resources."}</Dialog.Description>
+              <LanguageSwitcher />
+              <nav aria-label={es ? "Navegación principal móvil" : "Mobile main navigation"}>
+                {NAV_LINKS.map(group => <div key={group.label} className="public-mobile-group">
+                  <button type="button" aria-expanded={activeDropdown === group.label} aria-controls={`mobile-${group.label}`} onClick={() => setActiveDropdown(activeDropdown === group.label ? null : group.label)}>{navigationLabel(group, language)}<ChevronDown aria-hidden="true" className="h-4 w-4" /></button>
+                  {activeDropdown === group.label && <div id={`mobile-${group.label}`}><NavigationLinks group={group} onNavigate={closeMenus} /></div>}
+                </div>)}
+              </nav>
+              <section className="public-mobile-families" aria-labelledby="mobile-family-heading"><h2 id="mobile-family-heading">{navigationLabel(EXISTING_FAMILIES, language)}</h2><NavigationLinks group={EXISTING_FAMILIES} onNavigate={closeMenus} /></section>
+              <Link href="/apply" onClick={closeMenus} className="public-nav-admissions">{es ? "Conoce Admisiones" : "Explore admissions"}</Link>
+              <Link href="/portal" onClick={closeMenus} className="public-status-link">{es ? "¿Ya enviaste tu solicitud? Consulta su estado" : "Already applied? Check application status"}</Link>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
       </div>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="xl:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto bg-slate-900/98 backdrop-blur-xl border-t border-white/10"
-          >
-            <div className="px-4 py-4 space-y-1">
-              {NAV_LINKS.map(link => (
-                <div key={link.label}>
-                  {link.children ? (
-                    <>
-                      <button
-                        type="button"
-                        aria-expanded={activeDropdown === link.label}
-                        className="w-full flex items-center justify-between px-4 py-3 text-white/80 hover:text-white hover:bg-white/5 rounded-xl text-sm font-semibold transition-all"
-                        onClick={() => setActiveDropdown(activeDropdown === link.label ? null : link.label)}
-                      >
-                        {navigationLabel(link, language)}
-                        <ChevronDown className={`w-4 h-4 transition-transform ${activeDropdown === link.label ? "rotate-180" : ""}`} />
-                      </button>
-                      <AnimatePresence>
-                        {activeDropdown === link.label && (
-                          <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="ml-4 space-y-1 overflow-hidden"
-                          >
-                            {link.children.map(child => (
-                              (child as any).external ? (
-                                <a key={child.label} href={child.href} target="_blank" rel="noopener noreferrer">
-                                  <div className={`flex items-center gap-3 px-4 py-2.5 hover:text-white rounded-xl text-sm transition-all cursor-pointer ${
-                                    (child as any).featured
-                                      ? "text-amber-300 hover:bg-amber-500/10"
-                                      : "text-white/60 hover:bg-white/5"
-                                  }`}>
-                                    <child.icon className={`w-4 h-4 flex-shrink-0 ${ (child as any).featured ? "text-amber-400" : "text-teal-400" }`} />
-                                    <div>
-                                      <span translate={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "no" : undefined} className={child.label === "UNI1 Stars FC" || child.label === "UNI Forex Course" || child.label === "Student Council Voting" ? "notranslate" : undefined}>{navigationLabel(child, language)}</span>
-                                      {child.label === "Student Council Voting" && (
-                                        <p translate="no" className="notranslate mt-1 text-xs leading-5 text-white/40">{navigationDescription(child, language)}</p>
-                                      )}
-                                    </div>
-                                    {(child as any).featured && (
-                                      <span className="ml-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide leading-none">
-                                        {language === "es" ? "Destacado" : "Featured"}
-                                      </span>
-                                    )}
-                                  </div>
-                                </a>
-                              ) : (
-                                <Link key={child.label} href={child.href}>
-                                  <div className="flex items-center gap-3 px-4 py-2.5 text-white/60 hover:text-white hover:bg-white/5 rounded-xl text-sm transition-all cursor-pointer">
-                                    <child.icon className="w-4 h-4 text-teal-400 flex-shrink-0" />
-                                    <span translate={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "no" : undefined} className={child.href === "/worldschool" || child.href === "/student-dashboard" || child.href === "/learning-software" ? "notranslate" : undefined}>{navigationLabel(child, language)}</span>
-                                  </div>
-                                </Link>
-                              )
-                            ))}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </>
-                  ) : (
-                    <Link href={link.href}>
-                      <div className={`px-4 py-3 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
-                        location === link.href ? "text-teal-400 bg-teal-500/10" : "text-white/80 hover:text-white hover:bg-white/5"
-                      }`}>
-                        {navigationLabel(link, language)}
-                      </div>
-                    </Link>
-                  )}
-                </div>
-              ))}
-              <div className="pt-3 border-t border-white/10 space-y-2">
-                <LanguageSwitcher className="w-full justify-center" />
-                {isAdminOrStaff && (
-                  <Link href="/cms">
-                    <Button variant="outline" className="w-full border-white/20 text-white/80 hover:text-white hover:bg-white/10 gap-2">
-                      <Settings className="w-4 h-4" />
-                      {language === "es" ? "Panel de administración" : "CMS Dashboard"}
-                    </Button>
-                  </Link>
-                )}
-                <a
-                  href="https://uni1starstimeback.click/login"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block"
-                >
-                  <Button variant="outline" className="w-full border-yellow-400/60 text-yellow-300 hover:text-yellow-200 hover:bg-yellow-500/10 gap-2 font-bold">
-                    <Star className="w-4 h-4" />
-                    {language === "es" ? "Portal del estudiante" : "Student Portal"}
-                  </Button>
-                </a>
-                <Link href="/apply">
-                  <Button className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold">
-                    {t("nav.enroll")}
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
-  );
+    </div>
+  </header>;
 }

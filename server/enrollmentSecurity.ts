@@ -11,6 +11,8 @@ import type { Request, Response } from "express";
 import { SignJWT, jwtVerify } from "jose";
 import { TRPCError } from "@trpc/server";
 import { ENROLLMENT_MAX_FILE_BYTES } from "../shared/fullEnrollment";
+import { identifyUploadContent } from "./uploadContentAssurance";
+import { revokeIdentitySession, useIdentitySession } from "./identitySecurity";
 
 export const ENROLLMENT_COOKIE = "enrollment_session";
 export const ENROLLMENT_SESSION_SECONDS = 3600;
@@ -112,13 +114,16 @@ export async function signEnrollmentSession(
   applicationId: number,
   email: string
 ) {
-  return new SignJWT({ applicationId, email: normalizeEnrollmentEmail(email) })
+  const token = await new SignJWT({ applicationId, email: normalizeEnrollmentEmail(email) })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setAudience("enrollment")
     .setIssuer("UOIA")
+    .setJti(randomBytes(24).toString("base64url"))
     .setIssuedAt()
     .setExpirationTime(`${ENROLLMENT_SESSION_SECONDS}s`)
     .sign(enrollmentKey("session"));
+  await useIdentitySession({ token, purpose: "family", principal: String(applicationId), binding: normalizeEnrollmentEmail(email), expiresAtMs: Math.floor(Date.now() / 1000) * 1000 + ENROLLMENT_SESSION_SECONDS * 1000, idleMs: 30 * 60 * 1000, allowAdoption: true });
+  return token;
 }
 export async function readEnrollmentSession(
   req: Request
@@ -148,6 +153,8 @@ export async function readEnrollmentSession(
       payload.exp - payload.iat > ENROLLMENT_SESSION_SECONDS
     )
       return null;
+    // Existing valid one-hour family cookies are adopted without extending expiry.
+    if (!await useIdentitySession({ token, purpose: "family", principal: String(payload.applicationId), binding: normalizeEnrollmentEmail(payload.email), expiresAtMs: payload.exp * 1000, idleMs: 30 * 60 * 1000, allowAdoption: true })) return null;
     return {
       applicationId: payload.applicationId as number,
       email: normalizeEnrollmentEmail(payload.email),
@@ -156,6 +163,14 @@ export async function readEnrollmentSession(
   } catch {
     return null;
   }
+}
+export async function revokeEnrollmentSession(req: Request) {
+  const token = enrollmentCookie(req);
+  if (!token) return;
+  let payload;
+  try { ({ payload } = await jwtVerify(token, enrollmentKey("session"), { algorithms: ["HS256"], audience: "enrollment", issuer: "UOIA" })); } catch { return; }
+  if (!Number.isSafeInteger(payload.applicationId) || typeof payload.email !== "string" || typeof payload.exp !== "number") return;
+  await revokeIdentitySession({ token, purpose: "family", principal: String(payload.applicationId), binding: normalizeEnrollmentEmail(payload.email), expiresAtMs: payload.exp * 1000, idleMs: 30 * 60 * 1000 });
 }
 export function setEnrollmentCookie(
   req: Request,
@@ -244,90 +259,17 @@ export function decryptEnrollmentFile(
   }
 }
 
-const extensions: Record<string, readonly string[]> = {
-  "application/pdf": [".pdf"],
-  "image/jpeg": [".jpg", ".jpeg"],
-  "image/png": [".png"],
-};
 export function validateEnrollmentFile(
   bytes: Buffer,
   originalName: string,
   mimeType: string
 ) {
-  if (!bytes.length || bytes.length > ENROLLMENT_MAX_FILE_BYTES)
-    throw enrollmentError("BAD_REQUEST", "Document size is not allowed.");
-  const leaf = originalName.normalize("NFKC").split(/[\\/]/).pop() ?? "";
-  const ext = leaf.match(/\.[a-zA-Z0-9]+$/)?.[0].toLowerCase() ?? "";
-  if (!extensions[mimeType]?.includes(ext))
-    throw enrollmentError(
-      "BAD_REQUEST",
-      "Use a PDF, JPEG, or PNG document with a matching file extension."
-    );
-  let valid = false;
-  if (mimeType === "application/pdf") {
-    const text = bytes.toString("latin1");
-    const decodedNames = text.replace(/#[0-9a-f]{2}/gi, value =>
-      String.fromCharCode(parseInt(value.slice(1), 16))
-    );
-    valid =
-      /^(?:%PDF-1\.[0-9]|%PDF-2\.0)/.test(text) &&
-      /%%EOF\s*$/.test(text.slice(-1024)) &&
-      !/\/(?:JavaScript|JS|Launch|EmbeddedFile|RichMedia|OpenAction|AA)\b/i.test(
-        decodedNames
-      );
-  } else if (mimeType === "image/jpeg") {
-    valid =
-      bytes.length >= 4 &&
-      bytes[0] === 0xff &&
-      bytes[1] === 0xd8 &&
-      bytes[2] === 0xff &&
-      bytes.subarray(-2).equals(Buffer.from([0xff, 0xd9]));
-  } else if (mimeType === "image/png") {
-    valid =
-      bytes.length >= 45 &&
-      bytes
-        .subarray(0, 8)
-        .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) &&
-      bytes.readUInt32BE(8) === 13 &&
-      bytes.subarray(12, 16).toString("ascii") === "IHDR" &&
-      bytes.readUInt32BE(16) > 0 &&
-      bytes.readUInt32BE(20) > 0;
-    let offset = 8,
-      ended = false,
-      imageData = false;
-    while (valid && offset + 12 <= bytes.length) {
-      const size = bytes.readUInt32BE(offset);
-      const type = bytes.subarray(offset + 4, offset + 8).toString("ascii");
-      if (size > bytes.length - offset - 12 || !/^[A-Za-z]{4}$/.test(type)) {
-        valid = false;
-        break;
-      }
-      if (type === "IDAT" && size > 0) imageData = true;
-      offset += size + 12;
-      if (type === "IEND") {
-        ended = size === 0 && offset === bytes.length;
-        break;
-      }
-    }
-    valid = valid && ended && imageData;
-  }
-  if (!valid)
-    throw enrollmentError(
-      "BAD_REQUEST",
-      "Document format could not be validated."
-    );
-  const base =
-    leaf
-      .slice(0, -ext.length)
-      .replace(/[^a-zA-Z0-9 _-]/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 120) || "enrollment-document";
+  const validated = identifyUploadContent(bytes, originalName, mimeType, "enrollment");
   return {
-    fileName: `${base}${ext}`,
-    mimeType,
-    sizeBytes: bytes.length,
-    contentHash: enrollmentHash(bytes),
+    fileName: validated.fileName,
+    mimeType: validated.mimeType,
+    sizeBytes: validated.sizeBytes,
+    contentHash: validated.contentHash,
   };
 }
 

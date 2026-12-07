@@ -324,6 +324,8 @@ describe("enrollment authoritative manifest and states", () => {
     });
     expect(store.data.enrollment_packets).toHaveLength(1);
     expect(store.locks).toEqual([
+      "identity_sessions", // issuance
+      "identity_sessions", // request validation
       "applications",
       "enrollment_packets",
       "enrollment_packets",
@@ -679,11 +681,14 @@ describe("enrollment staff and downloads", () => {
         })
     ).rejects.toThrow("Same-origin");
     expect(mocks.getDb).not.toHaveBeenCalled();
-    mocks.getDb.mockRejectedValue(
+    const authenticatedContext = context(await familyRequest());
+    // Validate the durable session, then inject the application query failure.
+    // Minting a token after making DB unavailable would fail before the route.
+    mocks.getDb.mockResolvedValueOnce(store.db).mockRejectedValue(
       new Error("DB contains SECRET family details")
     );
     await expect(
-      enrollmentRouter.createCaller(context(await familyRequest())).getMine()
+      enrollmentRouter.createCaller(authenticatedContext).getMine()
     ).rejects.toThrow("Enrollment request could not be completed.");
   });
 });

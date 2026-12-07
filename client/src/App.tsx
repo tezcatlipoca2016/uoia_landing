@@ -1,62 +1,72 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/NotFound";
+import { lazy, Suspense } from "react";
+import { useLanguage } from "./contexts/LanguageContext";
+import { resolveRoute } from "@shared/routePolicy";
+import RouteMetadata from "./components/RouteMetadata";
+const NotFound = lazy(() => import("@/pages/NotFound"));
 import { Route, Switch } from "wouter";
 import { useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Home from "./pages/Home";
-import Athletics from "./pages/Athletics";
-import Apply from "./pages/Apply";
-import AdminDashboard from "./pages/AdminDashboard";
-import Portal from "./pages/Portal";
-import Contact from "./pages/Contact";
-import About from "./pages/About";
-import MediaHub from "./pages/MediaHub";
-import PaymentSuccess from "./pages/PaymentSuccess";
-import PaymentCancel from "./pages/PaymentCancel";
+const Home = lazy(() => import("./pages/Home"));
+const Athletics = lazy(() => import("./pages/Athletics"));
+const Apply = lazy(() => import("./pages/Apply"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const Portal = lazy(() => import("./pages/Portal"));
+const Contact = lazy(() => import("./pages/Contact"));
+const About = lazy(() => import("./pages/About"));
+const MediaHub = lazy(() => import("./pages/MediaHub"));
+const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
+const PaymentCancel = lazy(() => import("./pages/PaymentCancel"));
 // Public Blog
-import Blog from "./pages/Blog";
-import BlogPost from "./pages/BlogPost";
-import AIAcademy from "./pages/AIAcademy";
-import SteamCurriculum from "./pages/SteamCurriculum";
-import Polyglot from "./pages/Polyglot";
-import GapYearUnavailable from "./pages/GapYearUnavailable";
-import CoachTraining from "./pages/CoachTraining";
-import ScheduleVisit from "./pages/ScheduleVisit";
-import StudentJournal from "./pages/StudentJournal";
-import JournalEntry from "./pages/JournalEntry";
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
+const AIAcademy = lazy(() => import("./pages/AIAcademy"));
+const SteamCurriculum = lazy(() => import("./pages/SteamCurriculum"));
+const Polyglot = lazy(() => import("./pages/Polyglot"));
+const GapYearUnavailable = lazy(() => import("./pages/GapYearUnavailable"));
+const CoachTraining = lazy(() => import("./pages/CoachTraining"));
+const ScheduleVisit = lazy(() => import("./pages/ScheduleVisit"));
+const StudentJournal = lazy(() => import("./pages/StudentJournal"));
+const JournalEntry = lazy(() => import("./pages/JournalEntry"));
 // CMS Pages
-import CMSDashboard from "./pages/cms/CMSDashboard";
-import CMSBlogList from "./pages/cms/CMSBlogList";
-import CMSBlogEditor from "./pages/cms/CMSBlogEditor";
-import CMSPageContent from "./pages/cms/CMSPageContent";
-import CMSStaff from "./pages/cms/CMSStaff";
-import CMSMediaLibrary from "./pages/cms/CMSMediaLibrary";
-import CMSSiteSettings from "./pages/cms/CMSSiteSettings";
-import NewsletterPopup from "./components/NewsletterPopup";
-import CompanyChat from "./components/CompanyChat";
+const CMSDashboard = lazy(() => import("./pages/cms/CMSDashboard"));
+const CMSBlogList = lazy(() => import("./pages/cms/CMSBlogList"));
+const CMSBlogEditor = lazy(() => import("./pages/cms/CMSBlogEditor"));
+const CMSPageContent = lazy(() => import("./pages/cms/CMSPageContent"));
+const CMSStaff = lazy(() => import("./pages/cms/CMSStaff"));
+const CMSMediaLibrary = lazy(() => import("./pages/cms/CMSMediaLibrary"));
+const CMSSiteSettings = lazy(() => import("./pages/cms/CMSSiteSettings"));
+const NewsletterPopup = lazy(() => import("./components/NewsletterPopup"));
+const CompanyChat = lazy(() => import("./components/CompanyChat"));
 import TranslationDomGuard from "./components/TranslationDomGuard";
-import MetaPixel, { BECA_2026_META_PIXEL_ID } from "./components/MetaPixel";
-import AdminLogin from "./pages/AdminLogin";
-import AdminSetup from "./pages/AdminSetup";
-import TrackSelection from "./pages/TrackSelection";
-import EnglishPlacement from "./pages/EnglishPlacement";
-import Careers from "./pages/Careers";
-import Merch from "./pages/Merch";
-import StaffGuard from "./components/StaffGuard";
-import BecaPionerosIA from "./pages/BecaPionerosIA";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import NewFamily from "./pages/NewFamily";
-import AcademyData from "./pages/AcademyData";
-import Worldschool from "./pages/Worldschool";
-import StudentDashboard from "./pages/StudentDashboard";
-import Enrollment from "./pages/Enrollment";
-import SkateboardAcademy from "./pages/SkateboardAcademy";
-import LearningSoftware from "./pages/LearningSoftware";
-import SoftwareLicenseConfirmation from "./pages/SoftwareLicenseConfirmation";
-import StudentSoftware from "./pages/StudentSoftware";
-import ParentStories from "./pages/ParentStories";
+import MetaPixel from "./components/MetaPixel";
+const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+const AdminSecurity = lazy(() => import("./pages/AdminSecurity"));
+const AdminSetup = lazy(() => import("./pages/AdminSetup"));
+const TrackSelection = lazy(() => import("./pages/TrackSelection"));
+const EnglishPlacement = lazy(() => import("./pages/EnglishPlacement"));
+const Careers = lazy(() => import("./pages/Careers"));
+const Merch = lazy(() => import("./pages/Merch"));
+const StaffGuard = lazy(() => import("./components/StaffGuard"));
+const BecaPionerosIA = lazy(() => import("./pages/BecaPionerosIA"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const NewFamily = lazy(() => import("./pages/NewFamily"));
+const AcademyData = lazy(() => import("./pages/AcademyData"));
+const Worldschool = lazy(() => import("./pages/Worldschool"));
+const StudentDashboard = lazy(() => import("./pages/StudentDashboard"));
+const Enrollment = lazy(() => import("./pages/Enrollment"));
+const SkateboardAcademy = lazy(() => import("./pages/SkateboardAcademy"));
+const LearningSoftware = lazy(() => import("./pages/LearningSoftware"));
+const SoftwareLicenseConfirmation = lazy(() => import("./pages/SoftwareLicenseConfirmation"));
+const StudentSoftware = lazy(() => import("./pages/StudentSoftware"));
+const ParentStories = lazy(() => import("./pages/ParentStories"));
+
+function RouteLoading() {
+  const { language } = useLanguage();
+  return <main className="min-h-[50vh] grid place-items-center" aria-busy="true"><p role="status">{language === "es" ? "Cargando…" : "Loading…"}</p></main>;
+}
 
 function Router() {
   return (
@@ -82,6 +92,9 @@ function Router() {
       <Route path={"/student-software"} component={StudentSoftware} />
       <Route path={"/admin/login"} component={AdminLogin} />
       <Route path={"/admin/setup"} component={AdminSetup} />
+      <Route path={"/admin/security"}>
+        {() => <StaffGuard><AdminSecurity /></StaffGuard>}
+      </Route>
       <Route path={"/admin"}>
         {() => (
           <StaffGuard>
@@ -159,26 +172,19 @@ function Router() {
 
 function App() {
   const [location] = useLocation();
-  const isUnavailableRoute = /^\/gap-year(?:-program)?\/?$/i.test(location);
-  const isPrivateRoute = location.startsWith("/admin") || location.startsWith("/cms") || location.startsWith("/enrollment") || location.startsWith("/student-software") || isUnavailableRoute;
-  const isCampaignRoute = location.startsWith("/beca2026") || location.startsWith("/beca-pioneros-ia");
-  // Language changes use native React copy on every route. Keep marketing
-  // overlays out of admissions and student workspaces as before.
-  const isSignupRoute = location.startsWith("/apply") || location.startsWith("/admissions") || location.startsWith("/schedule-visit");
-  const isStudentDashboard = location === "/student-dashboard" || location === "/student/dashboard";
-  const isSoftwarePage = location === "/learning-software" || location === "/software-license-confirmation";
-  const isParentStoryPage = location === "/parent-stories" || location.startsWith("/parent-stories/");
+  const policy = resolveRoute(location);
+  const showOverlays = policy?.status === 200 && policy.route.overlays;
 
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
           <TooltipProvider>
             <TranslationDomGuard />
+            <RouteMetadata />
             <Toaster />
-            {!isPrivateRoute && <MetaPixel />}
-            {!isPrivateRoute && isCampaignRoute && <MetaPixel pixelId={BECA_2026_META_PIXEL_ID} />}
-            {!isPrivateRoute && !isCampaignRoute && !isSignupRoute && !isStudentDashboard && !isSoftwarePage && !isParentStoryPage && <><NewsletterPopup /><CompanyChat /></>}
-            <Router />
+            <MetaPixel />
+            {showOverlays && <Suspense fallback={null}><NewsletterPopup /><CompanyChat /></Suspense>}
+            <Suspense fallback={<RouteLoading />}><Router /></Suspense>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

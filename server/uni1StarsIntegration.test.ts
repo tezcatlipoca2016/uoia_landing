@@ -29,8 +29,9 @@ describe("UNI1 Stars student-athlete integration", () => {
     expect(studentLife).toContain(`label: "UNI1 Stars FC", href: "${destination}"`);
     expect(studentLife.indexOf('label: "UNI1 Stars FC"')).toBeGreaterThan(studentLife.indexOf('label: "Athletics"'));
     expect(studentLife).toContain("external: true");
-    expect(nav.match(/https:\/\/uni1starstimeback.click\/login/g)).toHaveLength(2);
-    expect(nav.match(/link.children.map\(child/g)).toHaveLength(2);
+    expect(nav.match(/https:\/\/uni1starstimeback.click\/login/g)).toHaveLength(1);
+    expect(nav).toContain("<NavigationLinks group={EXISTING_FAMILIES}");
+    expect(nav).toContain("<NavigationLinks group={group}");
   });
 
   it.each([false, true])("renders the athlete feature in native bilingual copy (Spanish: %s)", isSpanish => {

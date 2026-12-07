@@ -2,7 +2,8 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AIChatBoxProps, Message } from "../client/src/components/AIChatBox";
+import { AIChatBox, type AIChatBoxProps, type Message } from "../client/src/components/AIChatBox";
+import { consumeTourBookingPrefill } from "../shared/chatTour";
 
 // Controlled component state exposes normally client-only widget views to SSR.
 // Effects remain real, so rendering never reads or writes browser storage.
@@ -20,6 +21,7 @@ vi.mock("react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react")>();
   return {
     ...actual,
+    lazy: () => (props: AIChatBoxProps) => actual.createElement(AIChatBox, props),
     useState: (initial: unknown) => {
       const index = runtime.cursor++;
       const value = index < runtime.states.length ? runtime.states[index] : initial;
@@ -61,8 +63,8 @@ const render = () => {
   runtime.buttons = [];
   return renderToStaticMarkup(React.createElement(CompanyChat));
 };
-const setView = ({ open = false, messages = [] as Message[], welcome = false, hidden = false } = {}) => {
-  runtime.states = [open, messages, "family@example.com", "2026-12-14", "10:30", welcome, hidden];
+const setView = ({ open = false, messages = [] as Message[] } = {}) => {
+  runtime.states = [open, messages, "family@example.com", "2026-12-14", "10:30", false];
 };
 beforeAll(() => vi.stubGlobal("React", React));
 afterAll(() => vi.unstubAllGlobals());
@@ -76,25 +78,26 @@ beforeEach(() => {
 });
 
 describe("CompanyChat native EN/ES localization", () => {
-  it.each(["en", "es"] as const)("renders launcher and restore controls in %s", (language) => {
+  it.each(["en", "es"] as const)("renders one compact user-opened launcher in %s", (language) => {
     runtime.language = language;
     const html = render();
     expect(html).toContain(language === "es" ? "Pregunta a UOIA" : "Ask UOIA");
     expect(html).toContain(language === "es" ? "Abrir chat de Guía UOIA" : "Open UOIA Guide chat");
-    setView({ hidden: true });
-    expect(render()).toContain(language === "es" ? "Mostrar Guía UOIA" : "Show UOIA Guide");
+    expect(html).toContain('aria-expanded="false"');
+    expect(html.match(/<button/g)).toHaveLength(1);
+    expect(html).not.toContain('role="region"');
+    expect(runtime.mutate).not.toHaveBeenCalled();
   });
 
-  it.each(["en", "es"] as const)("renders program announcement and original facts in %s", (language) => {
+  it.each(["en", "es"] as const)("does not open an unsolicited program announcement in %s", (language) => {
     runtime.language = language;
-    setView({ welcome: true });
     const html = render();
-    for (const label of language === "es"
-      ? ["Nuevo: Programa Internacional de ESL y STEAM", "cinco meses", "entrenadores en Mérida", "EE. UU.", "sujeta a elegibilidad", "Conoce el programa", "Solicitar admisión", "Cerrar anuncio del programa"]
-      : ["New: ESL &amp; STEAM International Program", "five months", "coach training in Mérida", "eligibility-gated U.S. residency", "Ask about the program", "Apply Now", "Dismiss program announcement"]) {
-      expect(html).toContain(label);
-    }
-    expect(html).toContain('href="/apply"');
+    expect(html).not.toMatch(/New: ESL|Nuevo: Programa|five months|cinco meses/);
+    expect(runtime.chatProps).toBeUndefined();
+    expect(runtime.mutate).not.toHaveBeenCalled();
+    // Program discovery remains a voluntary localized quick reply, not a lost destination.
+    setView({ open: true }); render();
+    expect(runtime.chatProps?.suggestedPrompts).toContain(language === "es" ? "Cuéntame sobre el Programa Internacional de ESL y STEAM." : "Tell me about the ESL & STEAM International Program.");
   });
 
   it.each(["en", "es"] as const)("renders native empty-state prompts and typing text in %s", (language) => {
@@ -160,14 +163,34 @@ describe("CompanyChat native EN/ES localization", () => {
     ] });
   });
 
-  it("keeps native context, original data flow, existing storage keys, and booking links", () => {
+  it("integrates the visit CTA with same-document navigation and single-use prefill, never a PII URL or reload", () => {
+    const pushState = vi.fn();
+    const assign = vi.fn();
+    vi.stubGlobal("window", { history: { pushState }, location: { assign }, get localStorage() { throw new Error("No persisted family data"); }, get sessionStorage() { throw new Error("No persisted family data"); } });
+    try {
+      setView({ open: true, messages: [{ role: "user", content: "I would like a campus visit" }] });
+      const html = render();
+      expect(html).not.toContain("?email=");
+      const continueButton = runtime.buttons.find(button => !button["aria-label"] && button.onClick);
+      expect(continueButton).toBeDefined();
+      continueButton!.onClick!();
+      expect(pushState).toHaveBeenCalledTimes(1);
+      expect(pushState).toHaveBeenCalledWith(null, "", "/schedule-visit");
+      expect(assign).not.toHaveBeenCalled();
+      expect(consumeTourBookingPrefill()).toEqual({ email: "family@example.com", date: "2026-12-14", time: "10:30 AM" });
+      expect(consumeTourBookingPrefill()).toBeUndefined();
+      expect(runtime.mutate).not.toHaveBeenCalled();
+    } finally { vi.unstubAllGlobals(); vi.stubGlobal("React", React); consumeTourBookingPrefill(); }
+  });
+
+  it("keeps native context, bounded data flow and same-document PII-free booking without welcome storage", () => {
     expect(source).toContain('from "@/contexts/LanguageContext"');
     expect(source).toContain('const isSpanish = language === "es"');
     expect(source).toContain("const copy = isSpanish ? CHAT_COPY.es : CHAT_COPY.en");
     expect(source).toContain("content: answer");
     expect(source).toContain("messages: nextMessages.slice(-8).map");
-    expect(source).toContain("window.location.href = buildTourBookingUrl({ email: normalizedEmail, date: tourDate, time: tourTime })");
-    expect(source).toContain("uoia-guide-esl-welcome-dismissed-${chatLanguage}");
+    expect(source).toContain("navigateToTourBooking({ email: normalizedEmail, date: tourDate, time: tourTime })");
+    expect(source).not.toMatch(/window\.location|uoia-guide-esl-welcome-dismissed|localStorage|sessionStorage/);
     expect(source).toContain("[Contact UOIA](/contact)");
     expect(source).toContain("[Contacta a UOIA](/contact)");
     expect(source).not.toMatch(/setMessages\(\[\]\)|\[chatLanguage, setChatLanguage\]|key=\{(?:language|chatLanguage)\}|location\.reload|translate\.google|createElement\(["']script|fetch\(/);

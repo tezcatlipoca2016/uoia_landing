@@ -29,6 +29,10 @@ import { academyAccessRouter } from "./academyAccessRouter";
 import { schoolEmailRouter } from "./schoolEmailRouter";
 import { requireActiveStaff, requireStaffMutationOrigin, issueStaffSession, STAFF_COOKIE, GOOGLE_STAFF_COOKIE } from "./staffSessionSecurity";
 import { getFamilyPortalStatus, getFamilyPaymentHistory } from "./familyPortalService";
+import { clearPasswordAccountThrottle, DUMMY_PASSWORD_HASH, identityEvent, identityUnavailable, loginFailure, passwordTimingFloor, reservePasswordAttempt } from "./identitySecurity";
+import { sdk } from "./_core/sdk";
+import { enforceMfa } from "./identityMfa";
+import { identityMfaRouter } from "./identityMfaRouter";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -336,23 +340,41 @@ async function seedDemoAdmissions() {
 
 // ─── Staff Auth Router ──────────────────────────────────────────────────────
 const staffAuthRouter = router({
+  security: identityMfaRouter,
   login: publicProcedure
-    .input(z.object({ email: z.string().email(), password: z.string().min(1) }))
+    .input(z.object({ email: z.string().trim().email().max(320), password: z.string().min(1).max(1024), mfaCode: z.string().max(64).optional() }))
     .mutation(async ({ input, ctx }) => {
       requireStaffMutationOrigin(ctx.req);
-      const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-      const [staff] = await db.select().from(staffAccounts)
-        .where(and(eq(staffAccounts.email, input.email.toLowerCase()), eq(staffAccounts.isActive, true)))
-        .limit(1);
-      if (!staff) throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid email or password" });
-      const valid = await bcrypt.compare(input.password, staff.passwordHash);
-      if (!valid) throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid email or password" });
-      await db.update(staffAccounts).set({ lastLoginAt: new Date() }).where(eq(staffAccounts.id, staff.id));
-      const token = await issueStaffSession(staff, "staff");
-      const cookieOpts = getSessionCookieOptions(ctx.req);
-      ctx.res.setHeader("Set-Cookie", `${STAFF_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${7 * 24 * 3600}${cookieOpts.secure ? "; Secure" : ""}`);
-      return { success: true, name: staff.name, role: staff.role };
+      ctx.res.setHeader("Cache-Control", "private, no-store");
+      const startedAt = Date.now();
+      try {
+        const attempt = await reservePasswordAttempt(input.email, ctx.req);
+        const db = await getDb();
+        if (!db) throw identityUnavailable();
+        const [staff] = await db.select().from(staffAccounts)
+          .where(and(eq(staffAccounts.email, input.email.toLowerCase()), eq(staffAccounts.isActive, true)))
+          .limit(1);
+        // Always perform real bcrypt work, even for unknown, inactive or blocked accounts.
+        const valid = await bcrypt.compare(input.password, attempt.allowed && staff ? staff.passwordHash : DUMMY_PASSWORD_HASH);
+        if (!attempt.allowed || !staff || !valid) {
+          identityEvent("password_login", "denied");
+          throw loginFailure();
+        }
+        await enforceMfa(staff.email, input.mfaCode);
+        await clearPasswordAccountThrottle(attempt.accountKey);
+        await db.update(staffAccounts).set({ lastLoginAt: new Date() }).where(eq(staffAccounts.id, staff.id));
+        const token = await issueStaffSession(staff, "staff");
+        const cookieOpts = getSessionCookieOptions(ctx.req);
+        ctx.res.setHeader("Set-Cookie", `${STAFF_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${12 * 3600}${cookieOpts.secure ? "; Secure" : ""}`);
+        identityEvent("password_login", "success", staff.id);
+        return { success: true, name: staff.name, role: staff.role };
+      } catch (error) {
+        if (error instanceof TRPCError && error.code === "UNAUTHORIZED") throw error;
+        identityEvent("password_login", "unavailable");
+        throw identityUnavailable();
+      } finally {
+        await passwordTimingFloor(startedAt);
+      }
     }),
 
   logout: publicProcedure.mutation(async ({ ctx }) => {
@@ -580,7 +602,9 @@ export const appRouter = router({
 
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
-    logout: publicProcedure.mutation(({ ctx }) => {
+    logout: publicProcedure.mutation(async ({ ctx }) => {
+      requireStaffMutationOrigin(ctx.req);
+      await sdk.revokeRequestSession(ctx.req);
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
       return { success: true } as const;
