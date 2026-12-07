@@ -16,6 +16,13 @@ export const ENROLLMENT_COOKIE = "enrollment_session";
 export const ENROLLMENT_SESSION_SECONDS = 3600;
 export const ENROLLMENT_CHALLENGE_MS = 10 * 60 * 1000;
 const MAGIC = Buffer.from("UE01");
+const ENROLLMENT_PUBLISHED_ORIGINS = new Set([
+  "https://universaloneacademy.com",
+  "https://www.universaloneacademy.com",
+  "https://uoia-academy-kyh38nq6.manus.space",
+]);
+const secureEnrollmentRequest = (req: Request) =>
+  req.protocol === "https" || ENROLLMENT_PUBLISHED_ORIGINS.has(req.headers.origin ?? "");
 
 export function enrollmentError(
   code:
@@ -82,6 +89,9 @@ export function requireEnrollmentOrigin(req: Request) {
     const origin = req.headers.origin;
     const host = req.headers.host;
     if (!origin || !host) throw new Error();
+    // The published ingress may rewrite upstream Host/protocol. Only these
+    // exact HTTPS origins bypass that comparison; never trust raw XFH/XFP.
+    if (ENROLLMENT_PUBLISHED_ORIGINS.has(origin)) return;
     const url = new URL(origin);
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     if (
@@ -154,7 +164,7 @@ export function setEnrollmentCookie(
 ) {
   res.cookie(ENROLLMENT_COOKIE, token, {
     httpOnly: true,
-    secure: req.protocol === "https",
+    secure: secureEnrollmentRequest(req),
     sameSite: "strict",
     path: "/api",
     maxAge: ENROLLMENT_SESSION_SECONDS * 1000,
@@ -163,7 +173,7 @@ export function setEnrollmentCookie(
 export function clearEnrollmentCookie(req: Request, res: Response) {
   res.clearCookie(ENROLLMENT_COOKIE, {
     httpOnly: true,
-    secure: req.protocol === "https",
+    secure: secureEnrollmentRequest(req),
     sameSite: "strict",
     path: "/api",
   });

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SignJWT } from "jose";
+import { issueStaffSession } from "./staffSessionSecurity";
 import { randomUUID } from "node:crypto";
 import type { Request } from "express";
 import type { TrpcContext } from "./_core/context";
@@ -106,20 +106,12 @@ async function staffContext(
   role: "admin" | "teacher" | "admissions" = "admissions",
   active = true
 ) {
-  store.data.staff_accounts.push({
-    id: 22,
-    role,
-    email: "staff@example.test",
-    isActive: active,
-  });
-  const token = await new SignJWT({
-    staffId: 22,
-    role,
-    email: "staff@example.test",
-  })
-    .setProtectedHeader({ alg: "HS256" })
-    .setExpirationTime("7d")
-    .sign(new TextEncoder().encode(`${process.env.JWT_SECRET}_staff`));
+  const account = {
+    id: 22, name: "Synthetic Enrollment Staff", role, email: "staff@example.test",
+    passwordHash: "synthetic-hash", isActive: active, sessionVersion: 0,
+  };
+  store.data.staff_accounts.push(account);
+  const token = await issueStaffSession({ ...account, isActive: true } as any, "staff");
   return context(request(`staff_session=${token}`));
 }
 beforeEach(() => {

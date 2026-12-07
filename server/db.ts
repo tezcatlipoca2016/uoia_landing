@@ -1,7 +1,7 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle, type MySql2Database } from "drizzle-orm/mysql2";
 import mysql, { type Pool } from "mysql2/promise";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, staffAccounts, adminGoogleAccounts } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: MySql2Database | null = null;
@@ -94,4 +94,29 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+/** Security changes and logout atomically revoke all previously issued account sessions. */
+export async function updateStaffAccountSecurity(
+  id: number,
+  changes: Partial<Pick<typeof staffAccounts.$inferInsert, "passwordHash" | "role" | "isActive">>,
+  executor?: Pick<MySql2Database, "update">,
+) {
+  const db = executor ?? await getDb();
+  if (!db) throw new Error("Staff account storage unavailable");
+  await db.update(staffAccounts).set({
+    ...changes,
+    sessionVersion: sql`${staffAccounts.sessionVersion} + 1`,
+  }).where(eq(staffAccounts.id, id));
+}
+
+export async function updateGoogleStaffSecurity(
+  id: number,
+  changes: Partial<Pick<typeof adminGoogleAccounts.$inferInsert, "role" | "isActive">>,
+  executor?: Pick<MySql2Database, "update">,
+) {
+  const db = executor ?? await getDb();
+  if (!db) throw new Error("Google staff account storage unavailable");
+  await db.update(adminGoogleAccounts).set({
+    ...changes,
+    sessionVersion: sql`${adminGoogleAccounts.sessionVersion} + 1`,
+  }).where(eq(adminGoogleAccounts.id, id));
+}

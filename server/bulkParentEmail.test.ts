@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SignJWT } from "jose";
+import { issueStaffSession } from "./staffSessionSecurity";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { TrpcContext } from "./_core/context";
@@ -21,14 +21,15 @@ process.env.JWT_SECRET ||= "bulk-email-test-secret";
 process.env.RESEND_API_KEY ||= "bulk-email-test-key";
 
 async function createStaffContext(role: "admin" | "admissions" | "teacher"): Promise<TrpcContext> {
-  const secret = new TextEncoder().encode(`${process.env.JWT_SECRET}_staff`);
-  const token = await new SignJWT({ role, name: "Enrollment Team", email: "staff@universaloneacademy.com" })
-    .setProtectedHeader({ alg: "HS256" })
-    .setExpirationTime("1h")
-    .sign(secret);
+  const account = { id: 17, role, name: "Enrollment Team", email: "staff@universaloneacademy.com", passwordHash: "synthetic-hash", isActive: true, sessionVersion: 0 };
+  const token = await issueStaffSession(account as any, "staff");
+  const business = await getDb();
+  const authQuery: any = { from: () => authQuery, where: () => authQuery, limit: () => Promise.resolve([account]) };
+  const businessSelect = business?.select?.bind(business);
+  vi.mocked(getDb).mockResolvedValue({ ...business, select: vi.fn().mockImplementationOnce(() => authQuery).mockImplementation((...args: any[]) => businessSelect?.(...args)) } as never);
   return {
     user: null,
-    req: { headers: { cookie: `staff_session=${token}` } } as TrpcContext["req"],
+    req: { protocol: "https", headers: { cookie: `staff_session=${token}`, host: "school.test", origin: "https://school.test" } } as TrpcContext["req"],
     res: {} as TrpcContext["res"],
   };
 }

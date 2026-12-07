@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { escapeHtml, fillTemplatePlaceholders, sanitizeEmailBody, sanitizeEmailDocument } from "../shared/htmlSafety";
 
 const FROM_ADDRESS = "Universal One Academy <Contact@universaloneacademy.com>";
 
@@ -41,7 +42,9 @@ export async function sendEmail(opts: SendEmailOptions): Promise<SendEmailResult
       from: FROM_ADDRESS,
       to: [toAddress],
       subject: opts.subject,
-      html: opts.html,
+      // Defense in depth for callers which do not use buildHtmlEmail. Do not
+      // mutate opts/source templates or the history's original draft content.
+      html: sanitizeEmailDocument(opts.html),
       replyTo: "admissions@universaloneacademy.com",
     };
     if (opts.cc && opts.cc.length > 0) payload.cc = opts.cc;
@@ -63,72 +66,46 @@ export async function sendEmail(opts: SendEmailOptions): Promise<SendEmailResult
 }
 
 /**
- * Wrap rich-text HTML body in a branded UOIA email template.
- * The body may already contain HTML tags (from TipTap) or plain text.
+ * Wrap sanitized rich text (or escaped plain text) in the branded email.
+ * Inline branding survives the same allowlist used at the final send boundary;
+ * no stored stylesheet is trusted, and safe editor colors/alignment survive.
  */
 export function buildHtmlEmail(body: string, subject: string): string {
-  // If body is plain text (no HTML tags), convert newlines to <br>
-  const isHtml = /<[a-z][\s\S]*>/i.test(body);
-  const contentHtml = isHtml ? body : body.replace(/\n/g, "<br>");
+  const contentHtml = sanitizeEmailBody(body);
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(subject)}</title>
-  <style>
-    body { margin: 0; padding: 0; background: #f4f6f9; font-family: 'Segoe UI', Arial, sans-serif; }
-    .wrapper { max-width: 620px; margin: 32px auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
-    .header { background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); padding: 28px 32px; text-align: center; }
-    .header img { height: 48px; margin-bottom: 8px; }
-    .header h1 { color: #ffffff; font-size: 18px; font-weight: 700; margin: 0; letter-spacing: 0.5px; }
-    .header p { color: rgba(255,255,255,0.8); font-size: 12px; margin: 4px 0 0; }
-    .body { padding: 32px; color: #1e293b; font-size: 15px; line-height: 1.7; }
-    .body p { margin: 0 0 16px; }
-    .body ul, .body ol { padding-left: 20px; margin: 0 0 16px; }
-    .body a { color: #0d9488; text-decoration: underline; }
-    .body strong { font-weight: 700; }
-    .body em { font-style: italic; }
-    .footer { background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 32px; text-align: center; }
-    .footer p { color: #94a3b8; font-size: 12px; margin: 0 0 4px; }
-    .footer a { color: #0d9488; text-decoration: none; }
-  </style>
 </head>
-<body>
-  <div class="wrapper">
-    <div class="header">
-      <h1>Universal One International Academy</h1>
-      <p>Empowering Knowledge Seekers through S.T.E.A.M. Innovation</p>
+<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:'Segoe UI',Arial,sans-serif">
+  <div style="max-width:620px;margin:32px auto;background-color:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.08)">
+    <div style="background:linear-gradient(135deg, #0d9488 0%, #0f766e 100%);padding:28px 32px;text-align:center">
+      <h1 style="color:#ffffff;font-size:18px;font-weight:700;margin:0;letter-spacing:0.5px">Universal One International Academy</h1>
+      <p style="color:rgba(255,255,255,0.8);font-size:12px;margin:4px 0 0">Empowering Knowledge Seekers through S.T.E.A.M. Innovation</p>
     </div>
-    <div class="body">
+    <div style="padding:32px;color:#1e293b;font-size:15px;line-height:1.7">
       ${contentHtml}
     </div>
-    <div class="footer">
-      <p>Universal One International Academy · Calle 18 101, 97345 Conkal, Yucatán, México</p>
-      <p>📞 990 101 4135 · <a href="mailto:Contact@universaloneacademy.com">Contact@universaloneacademy.com</a></p>
-      <p><a href="https://universaloneacademy.com">universaloneacademy.com</a></p>
+    <div style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:20px 32px;text-align:center">
+      <p style="color:#94a3b8;font-size:12px;margin:0 0 4px">Universal One International Academy · Calle 18 101, 97345 Conkal, Yucatán, México</p>
+      <p style="color:#94a3b8;font-size:12px;margin:0 0 4px">📞 990 101 4135 · <a style="color:#0d9488;text-decoration:none" href="mailto:Contact@universaloneacademy.com">Contact@universaloneacademy.com</a></p>
+      <p style="color:#94a3b8;font-size:12px;margin:0 0 4px"><a style="color:#0d9488;text-decoration:none" href="https://universaloneacademy.com">universaloneacademy.com</a></p>
     </div>
   </div>
 </body>
 </html>`;
 }
 
-function escapeHtml(str: string): string {
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-/**
- * Replace {name}, {email}, {leadId}, {position}, {appId} placeholders in a string.
- */
+/** HTML body by default; pass "text" explicitly for unescaped subject strings. */
 export function fillPlaceholders(
   text: string,
-  vars: { name?: string; email?: string; leadId?: string; position?: string; appId?: string }
+  vars: { name?: string; email?: string; leadId?: string; position?: string; appId?: string },
+  context: "html" | "text" = "html",
 ): string {
-  return text
-    .replace(/\{name\}/g, vars.name ?? "")
-    .replace(/\{email\}/g, vars.email ?? "")
-    .replace(/\{leadId\}/g, vars.leadId ?? "")
-    .replace(/\{position\}/g, vars.position ?? "")
-    .replace(/\{appId\}/g, vars.appId ?? "");
+  return fillTemplatePlaceholders(text, {
+    name: vars.name, email: vars.email, leadId: vars.leadId,
+    position: vars.position, appId: vars.appId,
+  }, context);
 }

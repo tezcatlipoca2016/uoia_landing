@@ -23,8 +23,10 @@ describe("staff parent-email attachments", () => {
     const uploadSource = read("server/staffEmailAttachmentUpload.ts");
     expect(uploadSource).toContain("MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024");
     expect(uploadSource).toContain("limits: { fileSize: MAX_ATTACHMENT_BYTES, files: MAX_ATTACHMENT_COUNT }");
-    expect(uploadSource).toContain("jwtVerify(token, getStaffSecret())");
-    expect(uploadSource).toContain('payload.role !== "admin" && payload.role !== "admissions"');
+    expect(uploadSource).toContain('requireActiveStaff(req, ["admin", "admissions"])');
+    expect(uploadSource).toContain("requireStaffMutationOrigin(req)");
+    expect(uploadSource.indexOf("await requireActiveStaff")).toBeLessThan(uploadSource.indexOf('upload.single("file")'));
+    expect(uploadSource).not.toContain("jwtVerify");
     expect(uploadSource).toContain("staff-email-attachments/");
   });
 

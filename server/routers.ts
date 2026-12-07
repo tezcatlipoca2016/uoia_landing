@@ -4,12 +4,11 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { cmsRouter } from "./cmsRouter";
 import { z } from "zod";
-import { getDb } from "./db";
+import { getDb, updateStaffAccountSecurity, updateGoogleStaffSecurity } from "./db";
 import { applications, programs, scholarships, activityLog, newsletterSubscribers, visitRequests, journals, journalReviews, staffAccounts, staffApplications, adminGoogleAccounts, emailTemplates, emailLogs, parentContacts, trackSelections } from "../drizzle/schema";
 import { sendEmail, buildHtmlEmail, type EmailAttachment } from "./emailService";
 import { eq, desc, and, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
-import { SignJWT, jwtVerify } from "jose";
 import { nanoid } from "nanoid";
 import { notifyOwner } from "./_core/notification";
 import { TRPCError } from "@trpc/server";
@@ -28,6 +27,8 @@ import { requireEnrollmentStaff } from "./enrollmentService";
 import { edTechLicenseRouter } from "./edTechLicenseRouter";
 import { academyAccessRouter } from "./academyAccessRouter";
 import { schoolEmailRouter } from "./schoolEmailRouter";
+import { requireActiveStaff, requireStaffMutationOrigin, issueStaffSession, STAFF_COOKIE, GOOGLE_STAFF_COOKIE } from "./staffSessionSecurity";
+import { getFamilyPortalStatus, getFamilyPaymentHistory } from "./familyPortalService";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -79,12 +80,11 @@ export const admissionsSubmitInput = z.object({
   yearsEnrolled: z.number().int().min(1).max(25).optional(),
   nextYearTuition: z.string().trim().max(32).optional(),
   returningStudents: z.string().max(50_000).optional(),
-  returningDocumentKeys: z.string().max(50_000).optional(),
+  returningDocumentKeys: z.never().optional(),
   scholarshipAttendanceViolation: z.boolean().optional(),
   attendanceViolationDetails: z.string().trim().max(50_000).optional(),
   preferredLanguage: z.enum(["en", "es"]).optional(),
 }).superRefine((input, ctx) => {
-  if (input.isReturning) return;
   if (!input.studentLastName) {
     ctx.addIssue({ code: "custom", path: ["studentLastName"], message: "Student last name is required." });
   }
@@ -232,71 +232,46 @@ function fillBulkEmailPlaceholders(
     .replace(/\{email\}/g, values.email);
 }
 
-/**
- * The staff dashboard uses its own HttpOnly staff_session cookie rather than
- * Manus OAuth. Resolve either an owner-level Manus admin or an active UOIA
- * staff admin into the same trusted admin identity before a protected CRM
- * procedure runs. The database lookup makes deactivation take effect
- * immediately instead of trusting a previously issued seven-day staff token.
- */
-const adminProcedure = publicProcedure.use(async ({ ctx, next }) => {
-  if (ctx.user?.role === "admin") {
+/** Current staff roles are resolved server-side for every request. */
+const activeStaffProcedure = publicProcedure.use(async ({ ctx, next, type }) => {
+  if (type === "mutation") requireStaffMutationOrigin(ctx.req);
+  const staff = await requireActiveStaff(ctx.req);
+  ctx.res.setHeader?.("Cache-Control", "private, no-store");
+  return next({ ctx: { ...ctx, staff } });
+});
+const staffAdminProcedure = activeStaffProcedure.use(({ ctx, next }) => {
+  if (ctx.staff.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+  return next();
+});
+const staffAdmissionsProcedure = activeStaffProcedure.use(({ ctx, next }) => {
+  if (ctx.staff.role !== "admin" && ctx.staff.role !== "admissions") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Admissions or administrator access is required." });
+  }
+  return next();
+});
+
+// Maintain the current owner OAuth path as well as local and Google staff admins.
+const adminProcedure = publicProcedure.use(async ({ ctx, next, type }) => {
+  if (type === "mutation") requireStaffMutationOrigin(ctx.req);
+  if (ctx.user?.role === "admin" && ctx.user.openId === process.env.OWNER_OPEN_ID) {
+    await requireEnrollmentStaff(ctx); // re-read the current owner account, not a cached role
     return next({ ctx: { ...ctx, user: ctx.user } });
   }
-
-  const cookieHeader = ctx.req.headers.cookie || "";
-  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-  if (!match) throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
-
-  let payload: Awaited<ReturnType<typeof jwtVerify>>["payload"];
-  try {
-    ({ payload } = await jwtVerify(match[1], getStaffSecret()));
-  } catch {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
-  }
-
-  if (payload.role !== "admin" || typeof payload.staffId !== "number" || typeof payload.email !== "string") {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
-  }
-
-  const db = await getDb();
-  if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-  // Use the same active-email query as the established staffAuth.login flow,
-  // then cross-check the signed staff ID below. This avoids a legacy adapter
-  // failure on the staff_accounts ID lookup without trusting token claims.
-  const [staff] = await db.select().from(staffAccounts)
-    .where(and(
-      eq(staffAccounts.email, payload.email.toLowerCase()),
-      eq(staffAccounts.isActive, true),
-    ))
-    .limit(1);
-
-  if (!staff || staff.id !== payload.staffId || staff.role !== "admin") {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
-  }
-
+  const staff = await requireActiveStaff(ctx.req, ["admin"]);
   return next({
     ctx: {
       ...ctx,
       user: {
-        id: staff.id,
-        openId: `staff-${staff.id}`,
-        name: staff.name,
-        email: staff.email,
-        loginMethod: "staff",
-        role: "admin",
-        createdAt: staff.createdAt,
-        updatedAt: staff.updatedAt,
-        lastSignedIn: staff.lastLoginAt || staff.createdAt,
+        id: staff.id, openId: `${staff.loginMethod}-${staff.id}`,
+        name: staff.name, email: staff.email, loginMethod: staff.loginMethod,
+        role: "admin" as const, createdAt: new Date(0), updatedAt: new Date(0), lastSignedIn: new Date(),
       },
     },
   });
 });
 
-// Admissions can read the pipeline and open private document review, but
-// destructive/account/pricing/status mutations remain administrator-only.
 const admissionsReadProcedure = publicProcedure.use(async ({ ctx, next }) => {
-  if (ctx.user?.role !== "admin") await requireEnrollmentStaff(ctx);
+  await requireEnrollmentStaff(ctx);
   ctx.res.setHeader?.("Cache-Control", "no-store");
   return next();
 });
@@ -360,19 +335,11 @@ async function seedDemoAdmissions() {
 }
 
 // ─── Staff Auth Router ──────────────────────────────────────────────────────
-const STAFF_COOKIE = "staff_session";
-const STAFF_JWT_ALG = "HS256";
-
-function getStaffSecret() {
-  const s = process.env.JWT_SECRET;
-  if (!s) throw new Error("JWT_SECRET not set");
-  return new TextEncoder().encode(s + "_staff");
-}
-
 const staffAuthRouter = router({
   login: publicProcedure
     .input(z.object({ email: z.string().email(), password: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
+      requireStaffMutationOrigin(ctx.req);
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       const [staff] = await db.select().from(staffAccounts)
@@ -382,52 +349,54 @@ const staffAuthRouter = router({
       const valid = await bcrypt.compare(input.password, staff.passwordHash);
       if (!valid) throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid email or password" });
       await db.update(staffAccounts).set({ lastLoginAt: new Date() }).where(eq(staffAccounts.id, staff.id));
-      const token = await new SignJWT({ staffId: staff.id, role: staff.role, name: staff.name, email: staff.email })
-        .setProtectedHeader({ alg: STAFF_JWT_ALG })
-        .setExpirationTime("7d")
-        .sign(getStaffSecret());
+      const token = await issueStaffSession(staff, "staff");
       const cookieOpts = getSessionCookieOptions(ctx.req);
       ctx.res.setHeader("Set-Cookie", `${STAFF_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${7 * 24 * 3600}${cookieOpts.secure ? "; Secure" : ""}`);
       return { success: true, name: staff.name, role: staff.role };
     }),
 
   logout: publicProcedure.mutation(async ({ ctx }) => {
-    ctx.res.setHeader("Set-Cookie", `${STAFF_COOKIE}=; Path=/; HttpOnly; Max-Age=0`);
+    requireStaffMutationOrigin(ctx.req);
+    for (const name of [STAFF_COOKIE, GOOGLE_STAFF_COOKIE]) {
+      try {
+        const identity = await requireActiveStaff({ ...ctx.req, headers: {
+          ...ctx.req.headers,
+          cookie: (ctx.req.headers.cookie ?? "").split(";").map(value => value.trim()).filter(value => value.startsWith(`${name}=`)).join("; "),
+        } });
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        if (identity.loginMethod === "staff") await updateStaffAccountSecurity(identity.id, {}, db);
+        else await updateGoogleStaffSecurity(identity.id, {}, db);
+      } catch (error) {
+        if (!(error instanceof TRPCError) || error.code !== "UNAUTHORIZED") throw error;
+      }
+    }
+    ctx.res.setHeader("Set-Cookie", [STAFF_COOKIE, GOOGLE_STAFF_COOKIE].map(name =>
+      `${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${getSessionCookieOptions(ctx.req).secure ? "; Secure" : ""}`));
     return { success: true };
   }),
 
   me: publicProcedure.query(async ({ ctx }) => {
-    const cookieHeader = ctx.req.headers.cookie || "";
-    const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-    if (!match) return null;
+    ctx.res.setHeader?.("Cache-Control", "private, no-store");
     try {
-      const { payload } = await jwtVerify(match[1], getStaffSecret());
-      return { staffId: payload.staffId as number, role: payload.role as string, name: payload.name as string, email: payload.email as string };
-    } catch {
-      return null;
+      const staff = await requireActiveStaff(ctx.req);
+      return { staffId: staff.id, role: staff.role, name: staff.name, email: staff.email };
+    } catch (error) {
+      if (error instanceof TRPCError && (error.code === "UNAUTHORIZED" || error.code === "FORBIDDEN")) return null;
+      throw error;
     }
   }),
 
-  list: publicProcedure.query(async ({ ctx }) => {
-    const cookieHeader = ctx.req.headers.cookie || "";
-    const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-    if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-    const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-    if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+  list: staffAdminProcedure.query(async ({ ctx }) => {
     const db = await getDb();
     if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
     const staff = await db.select({ id: staffAccounts.id, name: staffAccounts.name, email: staffAccounts.email, role: staffAccounts.role, isActive: staffAccounts.isActive, lastLoginAt: staffAccounts.lastLoginAt, createdAt: staffAccounts.createdAt }).from(staffAccounts).orderBy(desc(staffAccounts.createdAt));
     return staff;
   }),
 
-  create: publicProcedure
+  create: staffAdminProcedure
     .input(z.object({ name: z.string().min(1), email: z.string().email(), password: z.string().min(8), role: z.enum(["admin", "teacher", "admissions"]) }))
     .mutation(async ({ input, ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-      if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       const hash = await bcrypt.hash(input.password, 12);
@@ -435,38 +404,39 @@ const staffAuthRouter = router({
       return { success: true };
     }),
 
-  toggleActive: publicProcedure
+  toggleActive: staffAdminProcedure
     .input(z.object({ id: z.number(), isActive: z.boolean() }))
     .mutation(async ({ input, ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-      if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-      await db.update(staffAccounts).set({ isActive: input.isActive }).where(eq(staffAccounts.id, input.id));
+      await updateStaffAccountSecurity(input.id, { isActive: input.isActive }, db);
       return { success: true };
     }),
 
-  resetPassword: publicProcedure
+  updateRole: staffAdminProcedure
+    .input(z.object({ id: z.number().int().positive(), role: z.enum(["admin", "teacher", "admissions"]) }))
+    .mutation(async ({ input }) => {
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      await updateStaffAccountSecurity(input.id, { role: input.role }, db);
+      return { success: true };
+    }),
+
+  resetPassword: staffAdminProcedure
     .input(z.object({ id: z.number(), newPassword: z.string().min(8) }))
     .mutation(async ({ input, ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-      if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       const hash = await bcrypt.hash(input.newPassword, 12);
-      await db.update(staffAccounts).set({ passwordHash: hash }).where(eq(staffAccounts.id, input.id));
+      await updateStaffAccountSecurity(input.id, { passwordHash: hash }, db);
       return { success: true };
     }),
 
   seedAdmin: publicProcedure
     .input(z.object({ name: z.string(), email: z.string().email(), password: z.string().min(8) }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
+      if (process.env.NODE_ENV === "production") throw new TRPCError({ code: "FORBIDDEN", message: "Production staff bootstrap is disabled." });
+      requireStaffMutationOrigin(ctx.req);
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       const existing = await db.select({ id: staffAccounts.id }).from(staffAccounts).limit(1);
@@ -655,50 +625,17 @@ export const appRouter = router({
   portal: router({
     lookup: publicProcedure
       .input(z.object({
-        leadId: z.string().optional(),
-        email: z.string().optional(),
-      }).refine(d => (d.leadId && d.leadId.trim().length > 0) || (d.email && d.email.trim().length > 0), {
-        message: "Provide at least a Lead ID or email address",
-      }))
-      .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-
-        let results: typeof applications.$inferSelect[] = [];
-
-        // Search by Lead ID first (most specific)
-        if (input.leadId && input.leadId.trim().length > 0) {
-          results = await db.select().from(applications)
-            .where(eq(applications.leadId, input.leadId.trim().toUpperCase()))
-            .limit(1);
+        leadId: z.string().trim().min(1).max(32).optional(),
+        email: z.string().trim().email().max(320).optional(),
+      }).strict())
+      .query(async ({ input, ctx }) => {
+        ctx.res.setHeader("Cache-Control", "private, no-store");
+        try {
+          return await getFamilyPortalStatus(ctx.req, input);
+        } catch (error) {
+          if (error instanceof TRPCError) throw error;
+          throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Family file is unavailable." });
         }
-
-        // If not found by leadId, try email
-        if (results.length === 0 && input.email && input.email.trim().length > 0) {
-          results = await db.select().from(applications)
-            .where(eq(applications.parentEmail, input.email.trim().toLowerCase()))
-            .orderBy(applications.createdAt)
-            .limit(1);
-        }
-
-        const app = results[0];
-        if (!app) throw new TRPCError({ code: "NOT_FOUND", message: "Application not found" });
-
-        return {
-          leadId: app.leadId,
-          studentId: app.studentId,
-          studentFirstName: app.studentFirstName,
-          studentLastName: app.studentLastName,
-          status: app.status,
-          scholarshipName: app.scholarshipName,
-          scholarshipPercent: app.scholarshipPercent,
-          scholarshipAmount: app.scholarshipAmount,
-          familyInvestment: app.familyInvestment,
-          startDate: app.startDate,
-          residentialPlacement: app.residentialPlacement,
-          acceptedAt: app.acceptedAt,
-          enrolledAt: app.enrolledAt,
-        };
       }),
   }),
 
@@ -840,11 +777,15 @@ export const appRouter = router({
       }),
 
     listByLead: publicProcedure
-      .input(z.object({ leadId: z.string().min(1) }))
-      .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return [];
-        return db.select().from(payments).where(eq(payments.leadId, input.leadId));
+      .input(z.object({ leadId: z.string().trim().min(1).max(32) }).strict())
+      .query(async ({ input, ctx }) => {
+        ctx.res.setHeader("Cache-Control", "private, no-store");
+        try {
+          return await getFamilyPaymentHistory(ctx.req, input.leadId);
+        } catch (error) {
+          if (error instanceof TRPCError) throw error;
+          throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Payment history is unavailable." });
+        }
       }),
 
     adminList: adminProcedure.query(async () => {
@@ -916,27 +857,14 @@ export const appRouter = router({
         const db = await getDb();
         if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         const leadId = nanoid(12).toUpperCase();
-        let parentName = input.parentName;
-        let studentLastName = input.studentLastName;
-
-        // Returning families can confirm their re-enrollment with the email and first
-        // name already on file. The lookup stays server-side and returns no existing
-        // record to the browser; it only fills the required fields for the new record.
-        if (input.isReturning && (!parentName || !studentLastName)) {
-          const existingRecord = await db
-            .select({ parentName: applications.parentName, studentLastName: applications.studentLastName })
-            .from(applications)
-            .where(and(eq(applications.parentEmail, input.parentEmail), eq(applications.studentFirstName, input.studentFirstName)))
-            .orderBy(desc(applications.createdAt))
-            .limit(1);
-          parentName ??= existingRecord[0]?.parentName;
-          studentLastName ??= existingRecord[0]?.studentLastName;
-        }
-
+        // Public inquiries use only the names the sender supplied. Never recover
+        // private family names from an unverified email/first-name combination.
+        const parentName = input.parentName;
+        const studentLastName = input.studentLastName;
         if (!parentName || !studentLastName) {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message: "We could not match this returning family. Please provide the parent or guardian name and the student's last name.",
+            message: "Please provide the parent or guardian name and the student's last name.",
           });
         }
         const { preferredLanguage = "en", ...applicationInput } = { ...input, parentName, studentLastName };
@@ -947,7 +875,7 @@ export const appRouter = router({
             status: "prospective",
             // Persist new returning-student enhancement fields explicitly
             returningStudents: input.returningStudents ?? null,
-            returningDocumentKeys: input.returningDocumentKeys ?? null,
+            returningDocumentKeys: null, // New documents belong only to the verified enrollment workflow.
             scholarshipAttendanceViolation: input.scholarshipAttendanceViolation ?? null,
             attendanceViolationDetails: input.attendanceViolationDetails ?? null,
           });
@@ -999,7 +927,7 @@ export const appRouter = router({
         } catch (error) {
           console.error(`[Admissions] Inquiry ${leadId} was saved, but resource email failed:`, error);
         }
-        return { leadId, success: true, parentName: applicationInput.parentName, studentLastName: applicationInput.studentLastName };
+        return { leadId, success: true };
       }),
 
     list: admissionsReadProcedure
@@ -1496,8 +1424,8 @@ export const appRouter = router({
         email: z.string().email(),
         phone: z.string().optional(),
         positionInterest: z.string().min(2),
-        cvKey: z.string().optional(),
-        cvUrl: z.string().optional(),
+        cvKey: z.never().optional(),
+        cvUrl: z.never().optional(),
         coverLetter: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
@@ -1510,14 +1438,14 @@ export const appRouter = router({
           email: input.email,
           phone: input.phone || null,
           positionInterest: input.positionInterest,
-          cvKey: input.cvKey || null,
-          cvUrl: input.cvUrl || null,
+          cvKey: null,
+          cvUrl: null,
           coverLetter: input.coverLetter || null,
           status: "new",
         });
         await notifyOwner({
           title: `New Staff Application — ${input.positionInterest}`,
-          content: `${input.fullName} (${input.email}) applied for: ${input.positionInterest}.${input.phone ? ` Phone: ${input.phone}.` : ""} Application ID: ${appId}.${input.coverLetter ? ` Cover letter submitted.` : ""} ${input.cvUrl ? `CV uploaded.` : "No CV uploaded."}`,
+          content: `${input.fullName} (${input.email}) applied for: ${input.positionInterest}.${input.phone ? ` Phone: ${input.phone}.` : ""} Application ID: ${appId}.${input.coverLetter ? ` Cover letter submitted.` : ""} No CV uploaded.`,
         });
         return { success: true, appId };
       }),
@@ -1553,24 +1481,16 @@ export const appRouter = router({
 
   // Google Admin Accounts (whitelist management for Gmail login)
   googleAdmins: router({
-    list: publicProcedure.query(async ({ ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-      if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+    list: staffAdminProcedure.query(async ({ ctx }) => {
+      const payload = ctx.staff;
       const db = await getDb();
       if (!db) return [];
       return db.select().from(adminGoogleAccounts).orderBy(adminGoogleAccounts.createdAt);
     }),
-    add: publicProcedure
+    add: staffAdminProcedure
       .input(z.object({ email: z.string().email(), name: z.string().optional(), role: z.enum(["admin", "teacher"]).default("teacher") }))
       .mutation(async ({ input, ctx }) => {
-        const cookieHeader = ctx.req.headers.cookie || "";
-        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-        const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-        if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        const payload = ctx.staff;
         const db = await getDb();
         if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         const existing = await db.select().from(adminGoogleAccounts).where(eq(adminGoogleAccounts.email, input.email.toLowerCase())).limit(1);
@@ -1578,40 +1498,28 @@ export const appRouter = router({
         await db.insert(adminGoogleAccounts).values({ email: input.email.toLowerCase(), name: input.name ?? null, role: input.role, isActive: true, addedBy: payload.email as string ?? "admin" });
         return { success: true };
       }),
-    toggleActive: publicProcedure
+    toggleActive: staffAdminProcedure
       .input(z.object({ id: z.number(), isActive: z.boolean() }))
       .mutation(async ({ input, ctx }) => {
-        const cookieHeader = ctx.req.headers.cookie || "";
-        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-        const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-        if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        const payload = ctx.staff;
         const db = await getDb();
         if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-        await db.update(adminGoogleAccounts).set({ isActive: input.isActive }).where(eq(adminGoogleAccounts.id, input.id));
+        await updateGoogleStaffSecurity(input.id, { isActive: input.isActive }, db);
         return { success: true };
       }),
-    updateRole: publicProcedure
+    updateRole: staffAdminProcedure
       .input(z.object({ id: z.number(), role: z.enum(["admin", "teacher"]) }))
       .mutation(async ({ input, ctx }) => {
-        const cookieHeader = ctx.req.headers.cookie || "";
-        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-        const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-        if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        const payload = ctx.staff;
         const db = await getDb();
         if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-        await db.update(adminGoogleAccounts).set({ role: input.role }).where(eq(adminGoogleAccounts.id, input.id));
+        await updateGoogleStaffSecurity(input.id, { role: input.role }, db);
         return { success: true };
       }),
-    remove: publicProcedure
+    remove: staffAdminProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input, ctx }) => {
-        const cookieHeader = ctx.req.headers.cookie || "";
-        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-        const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-        if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+        const payload = ctx.staff;
         const db = await getDb();
         if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         await db.delete(adminGoogleAccounts).where(eq(adminGoogleAccounts.id, input.id));
@@ -1621,22 +1529,15 @@ export const appRouter = router({
   // ─── Email Templates (CRUD, staff-auth required) ───────────────────────────
   emailTemplates: router({
     list: router({
-      all: publicProcedure.query(async ({ ctx }) => {
-        const cookieHeader = ctx.req.headers.cookie || "";
-        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-        await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      all: staffAdmissionsProcedure.query(async ({ ctx }) => {
+        const payload = ctx.staff;
         const db = await getDb();
         if (!db) return [];
         return db.select().from(emailTemplates).orderBy(desc(emailTemplates.createdAt));
       }),
     }),
-    ensureEnrollmentTemplates: publicProcedure.mutation(async ({ ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-      if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN" });
+    ensureEnrollmentTemplates: staffAdmissionsProcedure.mutation(async ({ ctx }) => {
+      const payload = ctx.staff;
 
       const enrollmentTemplates = [
         {
@@ -1664,45 +1565,35 @@ export const appRouter = router({
       if (templatesToCreate.length > 0) await db.insert(emailTemplates).values(templatesToCreate);
       return { created: templatesToCreate.map(template => template.name) };
     }),
-    create: publicProcedure.input(z.object({
+    create: staffAdmissionsProcedure.input(z.object({
       name: z.string().min(1),
       subject: z.string().min(1),
       body: z.string().min(1),
       category: z.enum(["admissions", "staff", "general"]).default("general"),
     })).mutation(async ({ input, ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      const payload = ctx.staff;
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       const createdBy = (payload.name as string) ?? (payload.email as string) ?? "admin";
       await db.insert(emailTemplates).values({ ...input, createdBy });
       return { success: true };
     }),
-    update: publicProcedure.input(z.object({
+    update: staffAdmissionsProcedure.input(z.object({
       id: z.number(),
       name: z.string().min(1),
       subject: z.string().min(1),
       body: z.string().min(1),
       category: z.enum(["admissions", "staff", "general"]),
     })).mutation(async ({ input, ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      const payload = ctx.staff;
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       const { id, ...rest } = input;
       await db.update(emailTemplates).set({ ...rest, updatedAt: new Date() }).where(eq(emailTemplates.id, id));
       return { success: true };
     }),
-    delete: publicProcedure.input(z.object({ id: z.number() })).mutation(async ({ input, ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-      if (payload.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+    delete: staffAdminProcedure.input(z.object({ id: z.number() })).mutation(async ({ input, ctx }) => {
+      const payload = ctx.staff;
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       await db.delete(emailTemplates).where(eq(emailTemplates.id, input.id));
@@ -1712,21 +1603,13 @@ export const appRouter = router({
 
   // ─── Email Send + Logs (staff-auth required) ─────────────────────────────────
   email: router({
-    deliveryStatus: publicProcedure.query(async ({ ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-      if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN" });
+    deliveryStatus: staffAdmissionsProcedure.query(async ({ ctx }) => {
+      const payload = ctx.staff;
       return { configured: Boolean(process.env.RESEND_API_KEY) };
     }),
 
-    importParentContacts: publicProcedure.input(parentContactImportInput).mutation(async ({ input, ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-      if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN", message: "Admissions or administrator access is required." });
+    importParentContacts: staffAdmissionsProcedure.input(parentContactImportInput).mutation(async ({ input, ctx }) => {
+      const payload = ctx.staff;
 
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
@@ -1768,12 +1651,8 @@ export const appRouter = router({
       return { stored: uniqueContacts.length };
     }),
 
-    bulkRecipients: publicProcedure.query(async ({ ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-      if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN" });
+    bulkRecipients: staffAdmissionsProcedure.query(async ({ ctx }) => {
+      const payload = ctx.staff;
 
       const db = await getDb();
       if (!db) return [];
@@ -1827,14 +1706,10 @@ export const appRouter = router({
       return Array.from(grouped.values());
     }),
 
-    bulkHistory: publicProcedure
+    bulkHistory: staffAdmissionsProcedure
       .input(z.object({ limit: z.number().int().min(1).max(200).default(100) }).optional())
       .query(async ({ input, ctx }) => {
-        const cookieHeader = ctx.req.headers.cookie || "";
-        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-        const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-        if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN" });
+        const payload = ctx.staff;
 
         const db = await getDb();
         if (!db) return [];
@@ -1860,12 +1735,8 @@ export const appRouter = router({
           }));
       }),
 
-    bulkSend: publicProcedure.input(bulkParentEmailInput).mutation(async ({ input, ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-      if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN", message: "Admissions or administrator access is required." });
+    bulkSend: staffAdmissionsProcedure.input(bulkParentEmailInput).mutation(async ({ input, ctx }) => {
+      const payload = ctx.staff;
       if (!process.env.RESEND_API_KEY) {
         throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Email delivery is not configured. Add RESEND_API_KEY in Settings → Secrets before sending." });
       }
@@ -1979,7 +1850,7 @@ export const appRouter = router({
       return { success: failures.length === 0, sent, failed: failures.length, total: recipients.length, failures };
     }),
 
-    send: publicProcedure.input(z.object({
+    send: staffAdmissionsProcedure.input(z.object({
       toEmail: z.string().email(),
       toName: z.string().optional(),
       cc: z.array(z.string().email()).optional(),
@@ -1992,10 +1863,7 @@ export const appRouter = router({
       applicationId: z.number().optional(),
       staffAppId: z.number().optional(),
     })).mutation(async ({ input, ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      const payload = ctx.staff;
       const sentBy = (payload.name as string) ?? (payload.email as string) ?? "admin";
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
@@ -2034,14 +1902,11 @@ export const appRouter = router({
       return { success: true, messageId: result.messageId };
     }),
 
-    logs: publicProcedure.input(z.object({
+    logs: staffAdmissionsProcedure.input(z.object({
       applicationId: z.number().optional(),
       staffAppId: z.number().optional(),
     })).query(async ({ input, ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+      const payload = ctx.staff;
       const db = await getDb();
       if (!db) return [];
       const conditions = [];
@@ -2053,24 +1918,16 @@ export const appRouter = router({
   }),
 
   visitRequests: router({
-    list: publicProcedure.query(async ({ ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-      if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN" });
+    list: staffAdmissionsProcedure.query(async ({ ctx }) => {
+      const payload = ctx.staff;
       const db = await getDb();
       if (!db) return [];
       return db.select().from(visitRequests).orderBy(desc(visitRequests.createdAt));
     }),
-    updateStatus: publicProcedure
+    updateStatus: staffAdmissionsProcedure
       .input(z.object({ id: z.number(), status: z.string(), notes: z.string().optional() }))
       .mutation(async ({ input, ctx }) => {
-        const cookieHeader = ctx.req.headers.cookie || "";
-        const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-        if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-        const { payload } = await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
-        if (payload.role !== "admin" && payload.role !== "admissions") throw new TRPCError({ code: "FORBIDDEN" });
+        const payload = ctx.staff;
         const db = await getDb();
         if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         const updateData: Record<string, unknown> = { status: input.status };
@@ -2120,11 +1977,7 @@ export const appRouter = router({
       return { success: true };
     }),
 
-    list: publicProcedure.query(async ({ ctx }) => {
-      const cookieHeader = ctx.req.headers.cookie || "";
-      const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-      if (!match) throw new TRPCError({ code: "UNAUTHORIZED" });
-      await jwtVerify(match[1], getStaffSecret()).catch(() => { throw new TRPCError({ code: "UNAUTHORIZED" }); });
+    list: staffAdmissionsProcedure.query(async ({ ctx }) => {
       const db = await getDb();
       if (!db) return [];
       return db.select().from(trackSelections).orderBy(desc(trackSelections.submittedAt));

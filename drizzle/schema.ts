@@ -344,6 +344,7 @@ export const adminGoogleAccounts = mysqlTable("admin_google_accounts", {
   googleId: varchar("googleId", { length: 128 }).unique(), // populated on first login
   role: mysqlEnum("googleAdminRole", ["admin", "teacher"]).default("teacher").notNull(),
   isActive: boolean("isActive").default(true).notNull(),
+  sessionVersion: int("sessionVersion").default(0).notNull(),
   addedBy: varchar("addedBy", { length: 200 }),
   lastLoginAt: timestamp("lastLoginAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -360,6 +361,7 @@ export const staffAccounts = mysqlTable("staff_accounts", {
   passwordHash: varchar("passwordHash", { length: 256 }).notNull(),
   role: mysqlEnum("staffRole", ["admin", "teacher", "admissions"]).default("teacher").notNull(),
   isActive: boolean("isActive").default(true).notNull(),
+  sessionVersion: int("sessionVersion").default(0).notNull(),
   lastLoginAt: timestamp("lastLoginAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

@@ -93,11 +93,10 @@ describe("scholarships.list", () => {
 });
 
 describe("admissions.list - admin access", () => {
-  it("returns empty array when db is unavailable", async () => {
+  it("fails closed when the current owner account cannot be verified", async () => {
     const ctx = createAdminContext();
     const caller = appRouter.createCaller(ctx);
-    const result = await caller.admissions.list({});
-    expect(Array.isArray(result)).toBe(true);
+    await expect(caller.admissions.list({})).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });
 
@@ -110,15 +109,20 @@ describe("admissions.list - non-admin access", () => {
 });
 
 describe("admissions.stats - admin access", () => {
-  it("returns stats object when db is unavailable", async () => {
+  it("requires a live verified owner record before returning totals", async () => {
     const ctx = createAdminContext();
     const caller = appRouter.createCaller(ctx);
-    const result = await caller.admissions.stats();
-    expect(result).toHaveProperty("total");
-    expect(result).toHaveProperty("byStatus");
-    expect(result).toHaveProperty("recentCount");
-    expect(result).toHaveProperty("totalRevenue");
-    expect(result.total).toBe(0);
+    await expect(caller.admissions.stats()).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+  it("loads totals after a current owner lookup, never just a cached admin role", async () => {
+    const ctx = createAdminContext();
+    vi.stubEnv("OWNER_OPEN_ID", ctx.user!.openId);
+    const owner = { ...ctx.user! };
+    const query: any = { from: () => query, where: () => query, limit: () => query, for: vi.fn().mockResolvedValue([owner]) };
+    vi.mocked(getDb).mockResolvedValueOnce({ select: () => query } as never).mockResolvedValueOnce(null);
+    await expect(appRouter.createCaller(ctx).admissions.stats()).resolves.toMatchObject({ total: 0 });
+    expect(query.for).toHaveBeenCalledWith("update");
+    vi.unstubAllEnvs();
   });
 });
 
@@ -160,7 +164,7 @@ describe("admissions.submit - public", () => {
     }
   });
 
-  it("allows a returning family to submit email and student first name for a secure record match", () => {
+  it("requires explicit names from returning families rather than an unverified private-record match", () => {
     const result = admissionsSubmitInput.safeParse({
       studentFirstName: "Maria",
       parentEmail: "carlos@example.com",
@@ -168,7 +172,7 @@ describe("admissions.submit - public", () => {
       programId: 1,
     });
 
-    expect(result.success).toBe(true);
+    expect(result.success).toBe(false);
   });
 
   it("requires a parent and student last name for a new enrollment", () => {
@@ -202,14 +206,11 @@ describe("admissions.submit - public", () => {
     expect(values).toHaveBeenCalledOnce();
   });
 
-  it("fills required names from the existing record for a returning family", async () => {
+  it("uses only supplied returning-family names and returns no names or existing private record", async () => {
     const values = vi.fn().mockResolvedValue(undefined);
-    const limit = vi.fn().mockResolvedValue([{ parentName: "Carlos Garcia", studentLastName: "Garcia" }]);
-    const orderBy = vi.fn().mockReturnValue({ limit });
-    const where = vi.fn().mockReturnValue({ orderBy });
-    const from = vi.fn().mockReturnValue({ where });
+    const select = vi.fn();
     vi.mocked(getDb).mockResolvedValue({
-      select: vi.fn().mockReturnValue({ from }),
+      select,
       insert: vi.fn().mockReturnValue({ values }),
     } as never);
     vi.mocked(notifyOwner).mockResolvedValueOnce(true);
@@ -217,17 +218,18 @@ describe("admissions.submit - public", () => {
     const caller = appRouter.createCaller(createPublicContext());
     const result = await caller.admissions.submit({
       studentFirstName: "Maria",
+      studentLastName: "Supplied surname",
+      parentName: "Supplied guardian",
       parentEmail: "carlos@example.com",
       programId: 1,
       isReturning: true,
     });
 
-    expect(result.success).toBe(true);
-    expect(result.parentName).toBe("Carlos Garcia");
-    expect(result.studentLastName).toBe("Garcia");
+    expect(result).toEqual({ success: true, leadId: expect.any(String) });
+    expect(select).not.toHaveBeenCalled();
     expect(values).toHaveBeenCalledWith(expect.objectContaining({
-      parentName: "Carlos Garcia",
-      studentLastName: "Garcia",
+      parentName: "Supplied guardian",
+      studentLastName: "Supplied surname",
     }));
   });
 });

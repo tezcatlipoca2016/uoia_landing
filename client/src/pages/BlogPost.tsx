@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Calendar, User, Tag, ArrowLeft, BookOpen, Share2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { sanitizeRichTextHtml } from "@shared/htmlSafety";
 
 const CATEGORY_COLORS: Record<string, string> = {
   news: "bg-blue-100 text-blue-700 border-blue-200",
@@ -165,7 +166,7 @@ export default function BlogPost() {
 
           <div
             className="prose prose-slate max-w-none prose-headings:font-black prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-a:text-teal-600 prose-a:no-underline hover:prose-a:underline prose-blockquote:border-teal-400 prose-blockquote:text-slate-600 prose-img:rounded-xl prose-img:shadow-md prose-code:bg-slate-100 prose-code:px-1.5 prose-code:rounded prose-code:text-sm"
-            dangerouslySetInnerHTML={{ __html: post.content ?? "" }}
+            dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(post.content ?? "") }}
           />
         </motion.article>
 

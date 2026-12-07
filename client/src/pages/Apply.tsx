@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, Loader2, RefreshCw, TrendingUp, ChevronDown, ChevronUp, Plus, Trash2, Upload, Info, AlertTriangle, X, Briefcase, GraduationCap, FileText, User } from "lucide-react";
+import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, Loader2, RefreshCw, TrendingUp, ChevronDown, ChevronUp, Plus, Trash2, Info, AlertTriangle, X, Briefcase, GraduationCap, FileText, User } from "lucide-react";
 import { useState as useLocalState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import ParentResourcesCard from "@/components/ParentResourcesCard";
@@ -232,9 +232,6 @@ export default function Apply() {
   // Multi-student family
   type ReturningStudent = { id: string; name: string; previousTuition: string; currency: string };
   const [returningStudents, setReturningStudents] = useState<ReturningStudent[]>([]);
-  // Document uploads
-  const [uploadedDocs, setUploadedDocs] = useState<Array<{ key: string; url: string; label: string; fileName: string }>>([]);
-  const [docUploading, setDocUploading] = useState(false);
   // Scholarship attendance compliance
   const [scholarshipAttendanceViolation, setScholarshipAttendanceViolation] = useState<boolean | null>(null);
   const [attendanceViolationDetails, setAttendanceViolationDetails] = useState("");
@@ -248,10 +245,6 @@ export default function Apply() {
   const [staffForm, setStaffForm] = useState({
     fullName: "", email: "", phone: "", positionInterest: "", coverLetter: "",
   });
-  const [staffCvKey, setStaffCvKey] = useState("");
-  const [staffCvUrl, setStaffCvUrl] = useState("");
-  const [staffCvFileName, setStaffCvFileName] = useState("");
-  const [staffCvUploading, setStaffCvUploading] = useState(false);
   const [staffSubmitted, setStaffSubmitted] = useState(false);
   const [staffAppId, setStaffAppId] = useState("");
 
@@ -264,30 +257,6 @@ export default function Apply() {
     onError: () => toast.error(nativeCopy("Something went wrong. Please try again.")),
   });
 
-  const handleStaffCvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 16 * 1024 * 1024) { toast.error(nativeCopy("File must be under 16 MB.")); return; }
-    setStaffCvUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("label", "CV");
-      const res = await fetch("/api/upload-returning-doc", { method: "POST", body: formData, credentials: "include" });
-      if (!res.ok) throw new Error("Upload failed");
-      const data = await res.json() as { key: string; url: string; label: string };
-      setStaffCvKey(data.key);
-      setStaffCvUrl(data.url);
-      setStaffCvFileName(file.name);
-      toast.success(`${file.name} uploaded successfully.`);
-    } catch {
-      toast.error(nativeCopy("Upload failed. Please try again."));
-    } finally {
-      setStaffCvUploading(false);
-      e.target.value = "";
-    }
-  };
-
   const handleStaffSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!staffForm.fullName || !staffForm.email || !staffForm.positionInterest) {
@@ -299,8 +268,6 @@ export default function Apply() {
       email: staffForm.email,
       phone: staffForm.phone || undefined,
       positionInterest: staffForm.positionInterest,
-      cvKey: staffCvKey || undefined,
-      cvUrl: staffCvUrl || undefined,
       coverLetter: staffForm.coverLetter || undefined,
     });
   };
@@ -312,29 +279,6 @@ export default function Apply() {
   const year2Tuition = nextYearTuition * (1 + INCREASE_RATE);
   const year3Tuition = year2Tuition * (1 + INCREASE_RATE);
   const currencySymbol: Record<string, string> = { MXN: "MX$", USD: "$", EUR: "€", GBP: "£" };
-
-  // Document upload handler
-  const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 16 * 1024 * 1024) { toast.error(nativeCopy("File must be under 16 MB.")); return; }
-    setDocUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("label", file.name.includes("passport") || file.name.includes("Passport") ? "Passport" : "Medical Record");
-      const res = await fetch("/api/upload-returning-doc", { method: "POST", body: formData, credentials: "include" });
-      if (!res.ok) throw new Error("Upload failed");
-      const data = await res.json() as { key: string; url: string; label: string };
-      setUploadedDocs(prev => [...prev, { ...data, fileName: file.name }]);
-      toast.success(`${file.name} uploaded successfully.`);
-    } catch {
-      toast.error(nativeCopy("Upload failed. Please try again."));
-    } finally {
-      setDocUploading(false);
-      e.target.value = "";
-    }
-  };
 
   // Multi-student helpers
   const addReturningStudent = () => {
@@ -380,18 +324,14 @@ export default function Apply() {
   const submitMutation = trpc.admissions.submit.useMutation({
     onSuccess: (data) => {
       setLeadId(data.leadId);
-      setForm(current => ({ ...current, parentName: data.parentName, studentLastName: data.studentLastName }));
       setSubmitted(true);
       toast.success(nativeCopy("Application submitted! You will hear from us within 24 hours."));
     },
     onError: (error) => {
       console.error("[Admissions] Enrollment form submission failed:", error);
       const isValidationError = error.data?.code === "BAD_REQUEST";
-      const isReturningMatchError = error.message.includes("could not match this returning family");
       toast.error(isValidationError
-        ? (isReturningMatchError
-          ? (language === "es" ? "No encontramos el registro. Agrega el nombre del padre o tutor y el apellido del estudiante." : "We could not find the record. Please add the parent or guardian name and the student's last name.")
-          : (language === "es" ? "Revisa el correo y los campos obligatorios antes de enviar." : "Please check the email address and required fields, then try again."))
+        ? (language === "es" ? "Revisa el correo y los campos obligatorios antes de enviar." : "Please check the email address and required fields, then try again.")
         : (language === "es" ? "No pudimos guardar la solicitud en este momento. Inténtalo de nuevo o contacta a Admisiones." : "We could not save the application right now. Please try again or contact Admissions."),
       );
     },
@@ -414,21 +354,10 @@ export default function Apply() {
     const parentName = form.parentName.trim();
     const parentEmail = form.parentEmail.trim();
     const studentAge = form.studentAge.trim();
-    // Returning families only need parent email + student first name to re-enroll
-    if (isReturning) {
-      if (!parentEmail) {
-        toast.error(nativeCopy("Please provide your parent / guardian email so we can match your record."));
-        return;
-      }
-      if (!studentFirstName) {
-        toast.error(nativeCopy("Please provide your student's first name to confirm the re-enrollment."));
-        return;
-      }
-    } else {
-      if (!studentFirstName || !studentLastName || !parentName || !parentEmail) {
-        toast.error(language === "es" ? "Completa el nombre del estudiante, el nombre del padre o tutor y el correo electrónico." : "Please complete the student's name, parent or guardian name, and email address.");
-        return;
-      }
+    // Names are supplied by the family; never recover private names from a public form.
+    if (!studentFirstName || !studentLastName || !parentName || !parentEmail) {
+      toast.error(language === "es" ? "Completa el nombre y apellido del estudiante, el nombre del padre o tutor y el correo electrónico." : "Please complete the student's first and last name, parent or guardian name, and email address.");
+      return;
     }
     if (studentAge && (!Number.isInteger(Number(studentAge)) || Number(studentAge) < 3 || Number(studentAge) > 25)) {
       toast.error(language === "es" ? "Ingresa una edad válida entre 3 y 25 años." : "Please enter a whole-number age between 3 and 25.");
@@ -441,8 +370,8 @@ export default function Apply() {
     submitMutation.mutate({
       ...form,
       studentFirstName,
-      studentLastName: studentLastName || undefined,
-      parentName: parentName || undefined,
+      studentLastName,
+      parentName,
       parentEmail,
       parentPhone: form.parentPhone.trim() || undefined,
       country: form.country.trim() || undefined,
@@ -474,9 +403,6 @@ export default function Apply() {
             nextTuition: s.previousTuition ? (parseFloat(s.previousTuition) * 1.06).toFixed(2) : "",
             currency: s.currency,
           })))
-        : undefined,
-      returningDocumentKeys: isReturning && uploadedDocs.length > 0
-        ? JSON.stringify(uploadedDocs.map(d => ({ key: d.key, url: d.url, label: d.label })))
         : undefined,
       scholarshipAttendanceViolation: isReturning && scholarshipAttendanceViolation !== null ? scholarshipAttendanceViolation : undefined,
       attendanceViolationDetails: isReturning && scholarshipAttendanceViolation ? attendanceViolationDetails : undefined,
@@ -966,7 +892,7 @@ export default function Apply() {
                     </div>
                     <p className="text-white/50 text-sm mb-8">{nativeCopy("Our team will review your application and be in touch within 5–7 business days.")}</p>
                     <Button
-                      onClick={() => { setStaffSubmitted(false); setStaffForm({ fullName: "", email: "", phone: "", positionInterest: "", coverLetter: "" }); setStaffCvKey(""); setStaffCvUrl(""); setStaffCvFileName(""); }}
+                      onClick={() => { setStaffSubmitted(false); setStaffForm({ fullName: "", email: "", phone: "", positionInterest: "", coverLetter: "" }); }}
                       variant="outline"
                       className="border-purple-400 text-purple-300 hover:bg-purple-500/10"
                     >
@@ -1032,30 +958,11 @@ export default function Apply() {
                         </SelectContent>
                       </Select>
                     </div>
-                    {/* CV Upload */}
-                    <div>
-                      <Label className="text-white/80 text-sm font-semibold mb-2 flex items-center gap-1">
-                        <FileText className="w-4 h-4" /> {nativeCopy(" CV / Resume (PDF, optional) ")}</Label>
-                      {staffCvFileName ? (
-                        <div className="flex items-center gap-3 bg-purple-500/10 border border-purple-500/30 rounded-xl p-3">
-                          <FileText className="w-5 h-5 text-purple-400 flex-shrink-0" />
-                          <span className="text-white/80 text-sm truncate flex-1">{staffCvFileName}</span>
-                          <button type="button" onClick={() => { setStaffCvKey(""); setStaffCvUrl(""); setStaffCvFileName(""); }} className="text-white/40 hover:text-red-400 transition-colors">
-                            <X className="w-4 h-4" />
-                          </button>
-                        </div>
-                      ) : (
-                        <label className={`flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-xl p-6 cursor-pointer transition-all ${
-                          staffCvUploading ? "border-purple-400/50 bg-purple-500/5" : "border-white/20 hover:border-purple-400/50 hover:bg-purple-500/5"
-                        }`}>
-                          {staffCvUploading ? (
-                            <><Loader2 className="w-6 h-6 text-purple-400 animate-spin" /><span className="text-white/50 text-sm">{nativeCopy("Uploading...")}</span></>
-                          ) : (
-                            <><Upload className="w-6 h-6 text-white/30" /><span className="text-white/50 text-sm">{nativeCopy("Click to upload CV (PDF, max 16 MB)")}</span></>
-                          )}
-                          <input type="file" accept=".pdf" onChange={handleStaffCvUpload} className="hidden" disabled={staffCvUploading} />
-                        </label>
-                      )}
+                    {/* Unauthenticated CV uploads are retired; preserve the public job application. */}
+                    <div className="rounded-xl border border-purple-400/20 bg-purple-500/5 p-4 text-sm text-white/70">
+                      {language === "es"
+                        ? "Puedes enviar tu solicitud sin adjuntar un CV. Nuestro equipo te indicará cómo compartirlo de forma segura si lo necesita. No incluyas documentos de identidad ni información médica en el mensaje."
+                        : "You can submit your application without a CV. Our team will explain how to share it securely if needed. Do not include identity documents or medical information in your message."}
                     </div>
                     {/* Cover Letter */}
                     <div>
@@ -1131,7 +1038,7 @@ export default function Apply() {
                         <div className={`font-bold text-sm ${ isReturning ? "text-emerald-300" : "text-white/80" }`}>
                           {nativeCopy(" Returning Family Re-Enrollment ")}</div>
                         <div className="text-white/40 text-xs mt-0.5">
-                          {nativeCopy(" Already enrolled? Skip what we have on file and confirm your next year tuition. ")}</div>
+                          {language === "es" ? "¿Ya están inscritos? Completa los nombres de tu familia y revisa la colegiatura del próximo año." : "Already enrolled? Enter your family names and review next year’s tuition."}</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1149,7 +1056,7 @@ export default function Apply() {
                           <div>
                             <div className="text-emerald-300 font-bold text-sm mb-1">{nativeCopy("Welcome back!")}</div>
                             <p className="text-white/60 text-xs leading-relaxed">
-                              {nativeCopy(" As a returning family, your student's academic records, parent contact details, and program history are already on file. Start with the parent or guardian email and the student's first name. If we need more detail to match the record, we will ask for the parent name and student last name. ")}</p>
+                              {language === "es" ? "Escribe el nombre y apellido del estudiante, el nombre del padre o tutor y el correo electrónico. Admisiones revisará los datos de reinscripción de forma segura; este formulario no muestra datos privados de solicitudes anteriores." : "Enter the student’s first and last name, parent or guardian name, and email address. Admissions will securely review re-enrollment details; this form does not display private information from previous applications."}</p>
                           </div>
                         </div>
                       </div>
@@ -1354,42 +1261,16 @@ export default function Apply() {
                         </div>
                       </div>
 
-                      {/* Document Upload */}
-                      <div>
-                        <Label className="text-emerald-300 text-sm font-bold mb-1 block">{nativeCopy("Upload Documents ")}<span className="text-white/40 font-normal">{nativeCopy("(optional)")}</span></Label>
-                        <p className="text-white/40 text-xs mb-3">{nativeCopy("Upload any updated medical records, expired passports, or other documents that need to be refreshed in your file. Accepted: PDF, JPG, PNG (max 16 MB each).")}</p>
-                        <label className={`flex items-center justify-center gap-3 w-full border-2 border-dashed rounded-xl p-4 cursor-pointer transition-all ${
-                          docUploading ? "border-emerald-500/50 bg-emerald-500/10" : "border-white/20 hover:border-emerald-500/40 hover:bg-emerald-500/5"
-                        }`}>
-                          <input
-                            type="file"
-                            accept=".pdf,.jpg,.jpeg,.png"
-                            className="hidden"
-                            onChange={handleDocUpload}
-                            disabled={docUploading}
-                          />
-                          {docUploading ? (
-                            <><Loader2 className="w-5 h-5 text-emerald-400 animate-spin" /><span className="text-emerald-300 text-sm">{nativeCopy("Uploading...")}</span></>
-                          ) : (
-                            <><Upload className="w-5 h-5 text-white/40" /><span className="text-white/50 text-sm">{nativeCopy("Click to upload a document")}</span></>
-                          )}
-                        </label>
-                        {uploadedDocs.length > 0 && (
-                          <div className="mt-3 space-y-2">
-                            {uploadedDocs.map((doc, i) => (
-                              <div key={i} className="flex items-center justify-between bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-2">
-                                <div className="flex items-center gap-2">
-                                  <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                                  <span className="text-white/80 text-xs truncate max-w-[200px]">{doc.fileName}</span>
-                                  <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 text-[10px] px-1.5">{doc.label}</Badge>
-                                </div>
-                                <button type="button" onClick={() => setUploadedDocs(prev => prev.filter((_, j) => j !== i))} className="text-white/30 hover:text-red-400 transition-colors ml-2">
-                                  <X className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        )}
+                      {/* Documents are accepted only by the existing verified enrollment workflow. */}
+                      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+                        <p className="text-emerald-100 text-sm mb-3">
+                          {language === "es"
+                            ? "Envía esta solicitud sin adjuntar documentos. Para cargar pasaportes, expedientes médicos y otros documentos, abre el proceso protegido de inscripción y verifica tu correo electrónico."
+                            : "Submit this application without attachments. To upload passports, medical records, and other documents, open the protected enrollment workflow and verify your email address."}
+                        </p>
+                        <a href="/enrollment" className="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-600">
+                          {language === "es" ? "Abrir inscripción protegida" : "Open protected enrollment"}
+                        </a>
                       </div>
 
                       {/* Scholarship Attendance Compliance */}
@@ -1473,7 +1354,7 @@ export default function Apply() {
                         onChange={e => setForm(f => ({ ...f, studentLastName: e.target.value }))}
                         placeholder={nativeCopy("Student's last name")}
                         className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                        required={!isReturning}
+                        required
                       />
                     </div>
                     <div>
@@ -1521,7 +1402,7 @@ export default function Apply() {
                         onChange={e => setForm(f => ({ ...f, parentName: e.target.value }))}
                         placeholder={nativeCopy("Parent or guardian full name")}
                         className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                        required={!isReturning}
+                        required
                       />
                     </div>
                     <div>

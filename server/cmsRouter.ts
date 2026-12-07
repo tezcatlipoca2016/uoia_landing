@@ -1,42 +1,31 @@
 import { eq, desc, and } from "drizzle-orm";
 import { z } from "zod";
-import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, router } from "./_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { getDb } from "./db";
 import { blogPosts, mediaAssets, pageContent, staff, siteSettings } from "../drizzle/schema";
 import { nanoid } from "nanoid";
 import { storagePut } from "./storage";
-import { jwtVerify } from "jose";
+import { requireActiveStaff, requireStaffMutationOrigin } from "./staffSessionSecurity";
+import { sanitizeRichTextHtml } from "../shared/htmlSafety";
 
-const STAFF_COOKIE = "staff_session";
-const STAFF_JWT_ALG = "HS256";
-
-function getStaffSecret() {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) throw new Error("JWT_SECRET not set");
-  return new TextEncoder().encode(`${secret}_staff`);
+/** CMS media assets are an admin-only current staff responsibility. */
+export async function verifyMediaLibraryStaffSession(req: Parameters<typeof requireActiveStaff>[0]) {
+  return requireActiveStaff(req, ["admin"]);
 }
 
-/** CMS media assets are an admin-only staff responsibility. */
-export async function verifyMediaLibraryStaffSession(req: { headers: { cookie?: string } }) {
-  const cookieHeader = req.headers.cookie || "";
-  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${STAFF_COOKIE}=([^;]+)`));
-  if (!match) throw new TRPCError({ code: "UNAUTHORIZED", message: "Staff login required" });
-
-  const { payload } = await jwtVerify(match[1], getStaffSecret(), { algorithms: [STAFF_JWT_ALG] }).catch(() => {
-    throw new TRPCError({ code: "UNAUTHORIZED", message: "Staff session is invalid or expired" });
-  });
-
-  if (payload.role !== "admin") {
-    throw new TRPCError({ code: "FORBIDDEN", message: "CMS media library access requires an admin staff account" });
-  }
-
-  return {
-    staffId: Number(payload.staffId),
-    role: String(payload.role),
-    name: String(payload.name ?? "CMS staff"),
-  };
-}
+// The CMS UI uses staff cookies, not Manus ctx.user. Resolve a live identity and
+// apply the same role/revocation checks to reads and mutations alike.
+const cmsStaffProcedure = publicProcedure.use(async ({ ctx, next, type }) => {
+  if (type === "mutation") requireStaffMutationOrigin(ctx.req);
+  const identity = await requireActiveStaff(ctx.req, ["admin", "admissions"]);
+  ctx.res.setHeader?.("Cache-Control", "private, no-store");
+  return next({ ctx: { ...ctx, user: {
+    id: identity.id, openId: `${identity.loginMethod}-${identity.id}`,
+    name: identity.name, email: identity.email, loginMethod: identity.loginMethod,
+    role: identity.role, createdAt: new Date(0), updatedAt: new Date(0), lastSignedIn: new Date(),
+  } } });
+});
 
 // Helper: admin or content role check
 const requireAdminOrContent = (role: string) => {
@@ -53,7 +42,7 @@ const requireAdmin = (role: string) => {
 
 // ── Blog Router ──────────────────────────────────────────────────────────────
 const blogRouter = router({
-  list: protectedProcedure
+  list: cmsStaffProcedure
     .input(z.object({ status: z.enum(["draft", "published", "archived", "all"]).optional() }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -68,7 +57,7 @@ const blogRouter = router({
       return rows;
     }),
 
-  getBySlug: protectedProcedure
+  getBySlug: cmsStaffProcedure
     .input(z.object({ slug: z.string() }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -78,7 +67,7 @@ const blogRouter = router({
       return post;
     }),
 
-  getById: protectedProcedure
+  getById: cmsStaffProcedure
     .input(z.object({ id: z.number() }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -88,7 +77,7 @@ const blogRouter = router({
       return post;
     }),
 
-  create: protectedProcedure
+  create: cmsStaffProcedure
     .input(z.object({
       title: z.string().min(1),
       excerpt: z.string().optional(),
@@ -114,7 +103,7 @@ const blogRouter = router({
         slug,
         title: input.title,
         excerpt: input.excerpt ?? null,
-        content: input.content,
+        content: sanitizeRichTextHtml(input.content),
         coverImage: input.coverImage ?? null,
         category: input.category ?? "news",
         tags: input.tags ?? null,
@@ -132,7 +121,7 @@ const blogRouter = router({
       return created;
     }),
 
-  update: protectedProcedure
+  update: cmsStaffProcedure
     .input(z.object({
       id: z.number(),
       title: z.string().min(1).optional(),
@@ -151,7 +140,7 @@ const blogRouter = router({
       const updateData: Record<string, unknown> = {};
       if (input.title !== undefined) updateData.title = input.title;
       if (input.excerpt !== undefined) updateData.excerpt = input.excerpt;
-      if (input.content !== undefined) updateData.content = input.content;
+      if (input.content !== undefined) updateData.content = sanitizeRichTextHtml(input.content);
       if (input.coverImage !== undefined) updateData.coverImage = input.coverImage;
       if (input.category !== undefined) updateData.category = input.category;
       if (input.tags !== undefined) updateData.tags = input.tags;
@@ -165,7 +154,7 @@ const blogRouter = router({
       return updated;
     }),
 
-  delete: protectedProcedure
+  delete: cmsStaffProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input, ctx }) => {
       requireAdmin(ctx.user?.role ?? "");
@@ -178,7 +167,7 @@ const blogRouter = router({
 
 // ── Page Content Router ───────────────────────────────────────────────────────
 const pageContentRouter = router({
-  getPage: protectedProcedure
+  getPage: cmsStaffProcedure
     .input(z.object({ page: z.string() }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -186,7 +175,7 @@ const pageContentRouter = router({
       return db.select().from(pageContent).where(eq(pageContent.page, input.page));
     }),
 
-  upsert: protectedProcedure
+  upsert: cmsStaffProcedure
     .input(z.object({
       page: z.string(),
       section: z.string(),
@@ -230,14 +219,14 @@ const pageContentRouter = router({
 
 // ── Staff Router ──────────────────────────────────────────────────────────────
 const staffRouter = router({
-  list: protectedProcedure.query(async ({ ctx }) => {
+  list: cmsStaffProcedure.query(async ({ ctx }) => {
     requireAdmin(ctx.user?.role ?? "");
     const db = await getDb();
     if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
     return db.select().from(staff).orderBy(desc(staff.createdAt));
   }),
 
-  create: protectedProcedure
+  create: cmsStaffProcedure
     .input(z.object({
       name: z.string().min(1),
       email: z.string().email(),
@@ -263,7 +252,7 @@ const staffRouter = router({
       return { success: true };
     }),
 
-  update: protectedProcedure
+  update: cmsStaffProcedure
     .input(z.object({
       id: z.number(),
       name: z.string().optional(),
@@ -290,7 +279,7 @@ const staffRouter = router({
       return { success: true };
     }),
 
-  delete: protectedProcedure
+  delete: cmsStaffProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input, ctx }) => {
       requireAdmin(ctx.user?.role ?? "");
@@ -303,14 +292,14 @@ const staffRouter = router({
 
 // ── Site Settings Router ──────────────────────────────────────────────────────
 const siteSettingsRouter = router({
-  list: protectedProcedure.query(async ({ ctx }) => {
+  list: cmsStaffProcedure.query(async ({ ctx }) => {
     requireAdmin(ctx.user?.role ?? "");
     const db = await getDb();
     if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
     return db.select().from(siteSettings).orderBy(siteSettings.group);
   }),
 
-  upsert: protectedProcedure
+  upsert: cmsStaffProcedure
     .input(z.object({
       key: z.string(),
       value: z.string(),
@@ -345,7 +334,7 @@ const siteSettingsRouter = router({
       return { success: true };
     }),
 
-  upsertMany: protectedProcedure
+  upsertMany: cmsStaffProcedure
     .input(z.array(z.object({
       key: z.string(),
       value: z.string(),
@@ -429,6 +418,7 @@ const mediaRouter = router({
       caption: z.string().max(5000).optional(),
     }))
     .mutation(async ({ input, ctx }) => {
+      requireStaffMutationOrigin(ctx.req);
       const staffSession = await verifyMediaLibraryStaffSession(ctx.req);
       if (!input.mimeType.startsWith("image/")) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Only image files are supported" });
@@ -460,6 +450,7 @@ const mediaRouter = router({
   remove: publicProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input, ctx }) => {
+      requireStaffMutationOrigin(ctx.req);
       await verifyMediaLibraryStaffSession(ctx.req);
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });

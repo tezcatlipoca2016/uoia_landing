@@ -29,6 +29,7 @@ import {
 import { getLoginUrl } from "@/const";
 import { useLanguage } from "@/contexts/LanguageContext";
 import "./AdminDashboard.css";
+import { buildSafePreviewDocument, fillTemplatePlaceholders, sanitizeRichTextHtml } from "@shared/htmlSafety";
 
 const STATUS_COLORS: Record<string, string> = {
   prospective: "bg-blue-100 text-blue-700",
@@ -498,7 +499,7 @@ export default function AdminDashboard() {
                               <div className="text-white/40 text-xs uppercase tracking-wider mb-2">Uploaded Documents</div>
                               <div className="space-y-2">
                                 {docs.map((doc, i) => (
-                                  <a key={i} href={doc.url} target="_blank" rel="noopener noreferrer"
+                                  <a key={i} href={`/api/legacy-documents/applications/${detail.application.id}/${i}`} target="_blank" rel="noopener noreferrer"
                                     className="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-2 text-sm transition-colors">
                                     <span className="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded">{doc.label}</span>
                                     <span className="text-white/70 truncate flex-1">{doc.key.split("/").pop()}</span>
@@ -1673,11 +1674,11 @@ function StaffApplicationsPanel() {
               </div>
 
               {/* CV */}
-              {selected.cvUrl && (
+              {(selected.cvKey || selected.cvUrl) && (
                 <div className="bg-purple-500/10 border border-purple-500/20 rounded-xl p-4">
                   <div className="text-white/60 text-xs mb-2 font-semibold uppercase tracking-wide">{t("crm.staffApps.resume")}</div>
                   <a
-                    href={selected.cvUrl}
+                    href={`/api/legacy-documents/staff-applications/${selected.id}/cv`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 text-purple-300 hover:text-purple-200 text-sm font-medium"
@@ -1924,53 +1925,13 @@ function GoogleAdminsPanel() {
 // ─── Shared helper: fill {name} {email} {leadId} {position} {appId} ──────────
 function fillPlaceholders(
   text: string,
-  vars: { name?: string; email?: string; leadId?: string; position?: string; appId?: string }
+  vars: { name?: string; email?: string; leadId?: string; position?: string; appId?: string },
+  context: "html" | "text" = "text",
 ): string {
-  return text
-    .replace(/\{name\}/g, vars.name ?? "")
-    .replace(/\{email\}/g, vars.email ?? "")
-    .replace(/\{leadId\}/g, vars.leadId ?? "")
-    .replace(/\{position\}/g, vars.position ?? "")
-    .replace(/\{appId\}/g, vars.appId ?? "");
-}
-
-// ─── Branded HTML email builder (mirrors server/emailService.ts) ──────────────
-function buildPreviewHtml(body: string, subject: string): string {
-  const isHtml = /<[a-z][\s\S]*>/i.test(body);
-  const contentHtml = isHtml ? body : body.replace(/\n/g, "<br>");
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <title>${subject.replace(/</g, "&lt;")}</title>
-  <style>
-    body{margin:0;padding:0;background:#f4f6f9;font-family:'Segoe UI',Arial,sans-serif;}
-    .wrapper{max-width:620px;margin:32px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08);}
-    .header{background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);padding:28px 32px;text-align:center;}
-    .header h1{color:#fff;font-size:18px;font-weight:700;margin:0;letter-spacing:.5px;}
-    .header p{color:rgba(255,255,255,.8);font-size:12px;margin:4px 0 0;}
-    .body{padding:32px;color:#1e293b;font-size:15px;line-height:1.7;}
-    .body p{margin:0 0 16px;} .body ul,.body ol{padding-left:20px;margin:0 0 16px;}
-    .body a{color:#0d9488;text-decoration:underline;} .body strong{font-weight:700;} .body em{font-style:italic;}
-    .footer{background:#f8fafc;border-top:1px solid #e2e8f0;padding:20px 32px;text-align:center;}
-    .footer p{color:#94a3b8;font-size:12px;margin:0 0 4px;} .footer a{color:#0d9488;text-decoration:none;}
-  </style>
-</head>
-<body>
-  <div class="wrapper">
-    <div class="header">
-      <h1>Universal One International Academy</h1>
-      <p>Empowering Knowledge Seekers through S.T.E.A.M. Innovation</p>
-    </div>
-    <div class="body">${contentHtml}</div>
-    <div class="footer">
-      <p>Universal One International Academy · Calle 18 101, 97345 Conkal, Yucatán, México</p>
-      <p>📞 990 101 4135 · <a href="mailto:Contact@universaloneacademy.com">Contact@universaloneacademy.com</a></p>
-      <p><a href="https://universaloneacademy.com">universaloneacademy.com</a></p>
-    </div>
-  </div>
-</body>
-</html>`;
+  return fillTemplatePlaceholders(text, {
+    name: vars.name, email: vars.email, leadId: vars.leadId,
+    position: vars.position, appId: vars.appId,
+  }, context);
 }
 
 // ─── Email Preview Modal ──────────────────────────────────────────────────────
@@ -1986,7 +1947,7 @@ interface EmailPreviewModalProps {
 }
 function EmailPreviewModal({ subject, body, toEmail, toName, cc, bcc, attachments = [], onClose }: EmailPreviewModalProps) {
   const { t } = useLanguage();
-  const html = buildPreviewHtml(body, subject);
+  const html = buildSafePreviewDocument(body, subject);
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-slate-800 border border-white/20 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl">
@@ -2014,7 +1975,8 @@ function EmailPreviewModal({ subject, body, toEmail, toName, cc, bcc, attachment
             srcDoc={html}
             title="Email Preview"
             className="w-full h-full min-h-[500px] border-0"
-            sandbox="allow-same-origin"
+            sandbox=""
+            referrerPolicy="no-referrer"
           />
         </div>
       </div>
@@ -2067,12 +2029,13 @@ function ReplyEmailPanel({ toEmail, toName, applicationId, staffAppId, placehold
     if (id === "none") { return; }
     const tpl = templates?.find(t => String(t.id) === id);
     if (!tpl) return;
-    setSubject(fillPlaceholders(tpl.subject, placeholders ?? {}));
-    setBody(fillPlaceholders(tpl.body, placeholders ?? {}));
+    // Keep reusable source intact; expand once at the preview/send boundary.
+    setSubject(tpl.subject);
+    setBody(tpl.body);
   }, [templates, placeholders]);
 
   const previewSubject = fillPlaceholders(subject, placeholders ?? {});
-  const previewBody = fillPlaceholders(body, placeholders ?? {});
+  const previewBody = fillPlaceholders(body, placeholders ?? {}, "html");
 
   const handleSend = () => {
     if (!subject.trim() || !body.trim()) { toast.error(t("crm.email.required")); return; }
@@ -2438,7 +2401,7 @@ function EmailTemplatesPanel() {
                     <div className="text-white/60 text-xs mb-2">{t("crm.templates.subjectMeta")}: {template.subject}</div>
                     <div
                       className="text-white/40 text-xs line-clamp-2 prose prose-invert prose-xs max-w-none"
-                      dangerouslySetInnerHTML={{ __html: template.body }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(template.body, true) }}
                     />
                     <div className="text-white/20 text-xs mt-2">{t("crm.templates.createdMeta")} {new Date(template.createdAt).toLocaleDateString(language === "es" ? "es-MX" : "en-US")}{template.createdBy ? ` ${t("crm.templates.by")} ${template.createdBy}` : ""}</div>
                   </div>

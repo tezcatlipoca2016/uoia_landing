@@ -1,4 +1,4 @@
-import { SignJWT } from "jose";
+import { issueStaffSession } from "./staffSessionSecurity";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrpcContext } from "./_core/context";
 
@@ -18,33 +18,25 @@ const STAFF_ADMIN = {
   name: "Liz",
   email: "elizabeth.l.morfin@gmail.com",
   role: "admin" as const,
+  isActive: true, passwordHash: "synthetic-hash", sessionVersion: 0,
   createdAt: new Date("2026-10-01T00:00:00.000Z"),
   updatedAt: new Date("2026-11-01T16:26:44.000Z"),
   lastLoginAt: new Date("2026-10-19T20:10:11.000Z"),
 };
 
 async function createStaffContext(role: "admin" | "admissions" | "teacher"): Promise<TrpcContext> {
-  const secret = new TextEncoder().encode(`${process.env.JWT_SECRET}_staff`);
-  const token = await new SignJWT({
-    staffId: STAFF_ADMIN.id,
-    role,
-    name: STAFF_ADMIN.name,
-    email: STAFF_ADMIN.email,
-  })
-    .setProtectedHeader({ alg: "HS256" })
-    .setExpirationTime("5m")
-    .sign(secret);
+  const token = await issueStaffSession({ ...STAFF_ADMIN, role }, "staff");
 
   return {
     user: null,
-    req: { headers: { cookie: `staff_session=${token}` } } as TrpcContext["req"],
+    req: { protocol: "https", headers: { cookie: `staff_session=${token}`, host: "school.test", origin: "https://school.test" } } as TrpcContext["req"],
     res: {} as TrpcContext["res"],
   };
 }
 
 function mockActiveStaffAdminAndApplications(role: "admin" | "admissions" = "admin") {
   const staffFor = vi.fn().mockResolvedValue([{ ...STAFF_ADMIN, role }]);
-  const staffLimit = vi.fn().mockReturnValue({ for: staffFor });
+  const staffLimit = vi.fn().mockImplementation(() => { const result: any = staffFor("update"); result.for = staffFor; return result; });
   const staffWhere = vi.fn().mockReturnValue({ limit: staffLimit });
   const staffFrom = vi.fn().mockReturnValue({ where: staffWhere });
   const applicationsFrom = vi.fn().mockResolvedValue([
@@ -81,6 +73,7 @@ describe("staff administrator CRM data access", () => {
     mockActiveStaffAdminAndApplications("admissions");
     const caller = appRouter.createCaller(await createStaffContext("admissions"));
     await expect(caller.admissions.stats()).resolves.toMatchObject({ total: 2 });
+    mockActiveStaffAdminAndApplications("admissions");
     await expect(caller.admissions.delete({ id: 1 })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
@@ -93,6 +86,7 @@ describe("staff administrator CRM data access", () => {
   });
 
   it("rejects a teacher staff token before any CRM records are returned", async () => {
+    mockActiveStaffAdminAndApplications("teacher" as any);
     const caller = appRouter.createCaller(await createStaffContext("teacher"));
 
     await expect(caller.admissions.stats()).rejects.toMatchObject({ code: "FORBIDDEN" });

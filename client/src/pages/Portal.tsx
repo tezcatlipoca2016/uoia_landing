@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { getQueryKey } from "@trpc/react-query";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { trpc } from "@/lib/trpc";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -8,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Search, Award, CheckCircle, Clock, ArrowRight, Globe, Trophy, ExternalLink, BookOpen, FileText } from "lucide-react";
+import { Search, Award, CheckCircle, Clock, ArrowRight, Globe, Trophy, ExternalLink, BookOpen, FileText, LockKeyhole, LogOut } from "lucide-react";
 
 // Localize presentation only; these keys remain the admissions API status values.
 const STATUS_STEPS = [
@@ -31,26 +33,82 @@ export default function Portal() {
   const isSpanish = language === "es";
   const [leadId, setLeadId] = useState("");
   const [email, setEmail] = useState("");
-  const [searched, setSearched] = useState(false);
-  const [lookupKey, setLookupKey] = useState<{ leadId?: string; email?: string } | null>(null);
+  const [challengeId, setChallengeId] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [verified, setVerified] = useState(false);
+  const [notice, setNotice] = useState<"access" | "verify" | "logout" | null>(null);
+  const queryClient = useQueryClient();
 
-  const { data, isLoading, error } = trpc.portal.lookup.useQuery(
-    { leadId: lookupKey?.leadId || undefined, email: lookupKey?.email || undefined },
-    { enabled: !!lookupKey }
+  const { data: lookupData, isLoading, error } = trpc.portal.lookup.useQuery(
+    {},
+    { enabled: verified, retry: false, staleTime: 0, gcTime: 0 }
   );
+  const requestAccess = trpc.enrollment.requestAccess.useMutation();
+  const verifyAccess = trpc.enrollment.verifyAccess.useMutation();
+  const logout = trpc.enrollment.logout.useMutation();
 
-  const canSearch = leadId.trim().length > 0 || email.trim().length > 0;
+  // No family identifiers in query URLs or browser storage. Clear cached private
+  // views on logout, expiry and navigation away, including the enrollment view.
+  const clearPrivateCache = async () => {
+    for (const queryKey of [getQueryKey(trpc.portal), getQueryKey(trpc.payment.listByLead), getQueryKey(trpc.enrollment.getMine)]) {
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.removeQueries({ queryKey });
+    }
+  };
+  useEffect(() => () => {
+    queryClient.removeQueries({ queryKey: getQueryKey(trpc.portal) });
+  }, [queryClient]);
+  useEffect(() => {
+    if (!verified) return;
+    const expiry = setTimeout(() => {
+      setVerified(false);
+      setChallengeId(null);
+      setCode("");
+      void clearPrivateCache();
+    }, 60 * 60 * 1000);
+    return () => clearTimeout(expiry);
+  }, [verified, queryClient]);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleRequest = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSearch) return;
-    setLookupKey({
-      leadId: leadId.trim() ? leadId.trim().toUpperCase() : undefined,
-      email: email.trim() ? email.trim().toLowerCase() : undefined,
-    });
-    setSearched(true);
+    setNotice(null);
+    try {
+      const result = await requestAccess.mutateAsync({ leadId: leadId.trim().toUpperCase(), email: email.trim().toLowerCase(), language });
+      setChallengeId(result.challengeId);
+      setCode("");
+    } catch {
+      setNotice("access");
+    }
+  };
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!challengeId) return;
+    setNotice(null);
+    try {
+      await verifyAccess.mutateAsync({ challengeId, code });
+      await clearPrivateCache();
+      setCode("");
+      setVerified(true);
+    } catch {
+      setNotice("verify");
+    }
+  };
+  const handleLogout = async () => {
+    setVerified(false);
+    setChallengeId(null);
+    setCode("");
+    setLeadId("");
+    setEmail("");
+    setNotice(null);
+    await clearPrivateCache();
+    try {
+      await logout.mutateAsync();
+    } catch {
+      setNotice("logout");
+    }
   };
 
+  const data = verified && !error ? lookupData : undefined;
   const currentStepIndex = data ? STATUS_ORDER.indexOf(data.status) : -1;
   const currentStatus = data ? STATUS_STEPS.find(s => s.key === data.status) : undefined;
 
@@ -80,64 +138,83 @@ export default function Portal() {
             {isSpanish ? "Da seguimiento a tu " : "Track Your "}<span className="bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">{isSpanish ? "solicitud" : "Application"}</span>
           </h1>
           <p className="text-white/60 text-lg max-w-xl mx-auto">
-            {isSpanish ? "Ingresa tu ID de solicitud " : "Enter your Lead ID "}<strong className="text-white/80">{isSpanish ? "o" : "or"}</strong>{isSpanish ? " tu correo electrónico; cualquiera de los dos es suficiente para encontrar tu solicitud." : " your email address — either one is enough to find your application."}
+            {isSpanish ? "Protegemos la información de tu familia. Ingresa tu ID de solicitud y el correo registrado; después confirma el código que recibirás por correo." : "Your family's information is private. Enter your Lead ID and registered email, then confirm the code sent to your inbox."}
           </p>
         </motion.div>
 
-        {/* Search Form */}
+        {/* Verified family access — never an email-only or ID-only record lookup. */}
         <Card className="bg-white/5 border-white/10 mb-8">
           <CardContent className="p-6">
-            <form onSubmit={handleSearch} className="space-y-4">
+            {!verified ? <form onSubmit={challengeId ? handleVerify : handleRequest} className="space-y-4">
+              {!challengeId ? <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-white/70 text-sm mb-2 block">{isSpanish ? "ID de solicitud" : "Lead ID"} <span className="text-white/40 font-normal">{isSpanish ? "(opcional)" : "(optional)"}</span></Label>
+                  <Label htmlFor="portal-lead" className="text-white/70 text-sm mb-2 block">{isSpanish ? "ID de solicitud" : "Lead ID"}</Label>
                   <Input
+                    id="portal-lead"
+                    required
                     value={leadId}
                     onChange={e => setLeadId(e.target.value.toUpperCase())}
                     placeholder={isSpanish ? "Ej.: ABC123XYZ456" : "e.g. ABC123XYZ456"}
                     className="bg-white/10 border-white/20 text-white placeholder:text-white/30 font-mono tracking-wider"
-                    maxLength={20}
+                    maxLength={32}
                   />
-                  <p className="text-white/30 text-xs mt-1">{isSpanish ? "Lo encontrarás en tu correo de confirmación" : "Provided in your confirmation email"}</p>
+                  <p className="text-white/50 text-xs mt-1">{isSpanish ? "Lo encontrarás en tu correo de confirmación" : "Provided in your confirmation email"}</p>
                 </div>
                 <div>
-                  <Label className="text-white/70 text-sm mb-2 block">{isSpanish ? "Correo electrónico de madre, padre o tutor" : "Parent Email Address"} <span className="text-white/40 font-normal">{isSpanish ? "(opcional)" : "(optional)"}</span></Label>
+                  <Label htmlFor="portal-email" className="text-white/70 text-sm mb-2 block">{isSpanish ? "Correo electrónico de madre, padre o tutor" : "Parent Email Address"}</Label>
                   <Input
+                    id="portal-email"
                     type="email"
+                    required
+                    maxLength={320}
+                    autoComplete="email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     placeholder="your@email.com"
                     className="bg-white/10 border-white/20 text-white placeholder:text-white/30"
                   />
-                  <p className="text-white/30 text-xs mt-1">{isSpanish ? "Usa cualquiera de los dos campos; solo necesitas uno" : "Use either field — you only need one"}</p>
+                  <p className="text-white/50 text-xs mt-1">{isSpanish ? "Usa el correo registrado en tu solicitud" : "Use the email registered on your application"}</p>
                 </div>
               </div>
+              </> : <div className="space-y-3">
+                <p role="status" className="text-sm text-teal-100">{isSpanish ? "Si los datos coinciden con una solicitud activa, recibirás un código de 6 dígitos. Revisa tu bandeja de entrada y correo no deseado. El código caduca en 10 minutos; espera al menos un minuto antes de solicitar otro." : "If those details match an active application, a 6-digit code will arrive in your inbox. Check spam too. The code expires in 10 minutes; wait at least one minute before requesting another."}</p>
+                <Label htmlFor="portal-code" className="text-white/80">{isSpanish ? "Código de verificación" : "Verification code"}</Label>
+                <Input id="portal-code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" required maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ""))} className="bg-white/10 border-white/20 text-white tracking-[0.35em]" aria-describedby="portal-code-help" />
+                <p id="portal-code-help" className="text-xs text-white/60">{isSpanish ? "No compartas este código. Nunca te pediremos tu contraseña por correo." : "Do not share this code. We will never ask for your password by email."}</p>
+              </div>}
               <Button
                 type="submit"
-                disabled={isLoading || !canSearch}
+                disabled={requestAccess.isPending || verifyAccess.isPending || (challengeId ? code.length !== 6 : !leadId.trim() || !email.trim())}
                 className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold py-3"
               >
-                {isLoading ? (
-                  <span className="flex items-center gap-2"><span className="animate-spin">⏳</span> {isSpanish ? "Buscando..." : "Looking up..."}</span>
-                ) : (
-                  <span className="flex items-center gap-2"><Search className="w-4 h-4" /> {isSpanish ? "Consultar estado de la solicitud" : "Check Application Status"}</span>
-                )}
+                <LockKeyhole className="mr-2 h-4 w-4" />
+                {requestAccess.isPending || verifyAccess.isPending ? (isSpanish ? "Procesando..." : "Please wait...") : challengeId ? (isSpanish ? "Verificar y abrir mi solicitud" : "Verify & open my application") : (isSpanish ? "Enviar código de acceso" : "Send access code")}
               </Button>
-            </form>
+              {challengeId && <Button type="button" variant="ghost" className="w-full text-teal-200 hover:text-white" disabled={verifyAccess.isPending} onClick={() => { setChallengeId(null); setCode(""); setNotice(null); }}>{isSpanish ? "Corregir datos o solicitar otro código" : "Change details or request another code"}</Button>}
+            </form> : <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="flex items-center gap-2 text-sm text-teal-200"><LockKeyhole className="h-4 w-4" />{isSpanish ? "Sesión privada verificada. Ciérrala al terminar." : "Verified private session. Close it when you finish."}</p>
+              <Button onClick={() => void handleLogout()} disabled={logout.isPending} className="bg-teal-700 text-white hover:bg-teal-800"><LogOut className="mr-2 h-4 w-4" />{isSpanish ? "Cerrar sesión privada" : "Close private session"}</Button>
+            </div>}
+            {notice && <div role="alert" className="mt-4 text-sm text-amber-200">
+              {notice === "verify" ? (isSpanish ? "El código es incorrecto o ya caducó. Revisa el código o solicita otro." : "The code is incorrect or expired. Check it or request a new one.") : notice === "logout" ? (isSpanish ? "No pudimos confirmar el cierre de sesión. Inténtalo de nuevo antes de dejar un dispositivo compartido." : "Sign-out could not be confirmed. Try again before leaving a shared device.") : (isSpanish ? "No pudimos procesar la solicitud. Inténtalo más tarde o contacta a admisiones." : "We could not process the request. Try again later or contact admissions.")}
+              {notice === "logout" && <Button variant="link" className="text-teal-200" onClick={() => void handleLogout()}>{isSpanish ? "Reintentar cierre" : "Retry sign-out"}</Button>}
+            </div>}
           </CardContent>
         </Card>
 
         {/* Results */}
-        {searched && !isLoading && (
+        {verified && isLoading && <p role="status" className="text-center text-white/70">{isSpanish ? "Cargando tu solicitud..." : "Loading your application..."}</p>}
+        {verified && !isLoading && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             {error || !data ? (
               <Card className="bg-red-500/10 border-red-500/20">
                 <CardContent className="p-8 text-center">
                   <div className="text-5xl mb-4">🔍</div>
-                  <h3 className="text-white font-bold text-xl mb-2">{isSpanish ? "Solicitud no encontrada" : "Application Not Found"}</h3>
+                  <h3 className="text-white font-bold text-xl mb-2">{isSpanish ? "Verifica de nuevo tu acceso" : "Please verify access again"}</h3>
                   <p className="text-white/60">
-                    {isSpanish ? "No encontramos una solicitud que coincida con ese ID de solicitud y correo electrónico. Verifica tus datos o " : "We could not find an application matching that Lead ID and email. Please double-check your details or "}
-                    <a href="/apply" className="text-teal-400 underline">{isSpanish ? "envía una nueva solicitud" : "submit a new application"}</a>.
+                    {isSpanish ? "La sesión pudo haber caducado o cambiado. Cierra esta sesión y solicita un nuevo código. Si necesitas ayuda, " : "Your session may have expired or changed. Close it and request a new code. For help, "}
+                    <a href="mailto:admissions@universaloneacademy.com" className="text-teal-400 underline">{isSpanish ? "contacta a admisiones" : "contact admissions"}</a>.
                   </p>
                 </CardContent>
               </Card>
@@ -184,9 +261,9 @@ export default function Portal() {
                 {/* Status Card */}
                 <Card id="application-status" className="bg-white/5 border-white/10">
                   <CardHeader>
-                    <div className="flex items-start justify-between">
+                    <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
                       <div>
-                        <CardTitle className="text-white text-2xl">{data.studentFirstName} {data.studentLastName}</CardTitle>
+                        <CardTitle className="break-words text-white text-2xl">{data.studentFirstName} {data.studentLastName}</CardTitle>
                         <p className="text-white/50 text-sm mt-1">{isSpanish ? "ID de solicitud:" : "Lead ID:"} <span className="font-mono text-teal-400">{data.leadId}</span></p>
                         {data.studentId && (
                           <p className="text-white/50 text-sm">{isSpanish ? "ID del estudiante:" : "Student ID:"} <span className="font-mono text-amber-400">{data.studentId}</span></p>
@@ -215,7 +292,7 @@ export default function Portal() {
                           >
                             <span className="text-2xl flex-shrink-0">{step.icon}</span>
                             <div className="flex-1">
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <span className={`font-bold ${isCurrent ? "text-teal-300" : isCompleted ? "text-emerald-400" : "text-white/50"}`}>
                                   {isSpanish ? step.labelEs : step.label}
                                 </span>
@@ -238,7 +315,7 @@ export default function Portal() {
                           <Award className="w-6 h-6 text-amber-400" />
                           <h3 className="text-amber-300 font-black text-lg">{isSpanish ? "Beca otorgada" : "Scholarship Award"}</h3>
                         </div>
-                        <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                           <div>
                             <div className="text-white/40 text-xs uppercase tracking-wider mb-1">{isSpanish ? "Nombre de la beca" : "Award Name"}</div>
                             <div className="text-white font-bold">{data.scholarshipName}</div>
@@ -291,7 +368,7 @@ export default function Portal() {
 
                 {/* Residency Sports VIP CTA */}
                 <Card className="bg-gradient-to-r from-amber-900/40 to-orange-900/30 border-amber-500/30">
-                  <CardContent className="p-6 flex items-center justify-between gap-4">
+                  <CardContent className="p-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 bg-amber-500/20 rounded-xl flex items-center justify-center shrink-0">
                         <Trophy className="w-6 h-6 text-amber-400" />
@@ -311,7 +388,7 @@ export default function Portal() {
 
                 {/* Contact CTA */}
                 <Card className="bg-white/5 border-white/10">
-                  <CardContent className="p-6 flex items-center justify-between">
+                  <CardContent className="p-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                       <div className="text-white font-bold mb-1">{isSpanish ? "¿Tienes preguntas?" : "Have questions?"}</div>
                       <div className="text-white/50 text-sm">{isSpanish ? "Nuestro equipo de admisiones está aquí para ayudarte." : "Our Admissions team is here to help."}</div>
@@ -329,13 +406,13 @@ export default function Portal() {
           </motion.div>
         )}
 
-        {/* Not searched yet - info cards */}
-        {!searched && (
+        {/* Public information contains no family records. */}
+        {!verified && (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
               {[
                 { key: "submit", icon: "📬", title: isSpanish ? "Enviar solicitud" : "Submit Application", desc: isSpanish ? "Completa el formulario de interés del estudiante para iniciar tu proceso de admisiones." : "Complete the Student Interest Form to begin your admissions journey.", link: "/apply", cta: isSpanish ? "Solicitar admisión" : "Apply Now", external: false },
-                { key: "track", icon: "🔍", title: isSpanish ? "Consultar estado" : "Track Status", desc: isSpanish ? "Usa tu ID de solicitud y correo electrónico para consultar en qué etapa del proceso te encuentras." : "Use your Lead ID and email to check where you are in the process.", link: "#", cta: isSpanish ? "Ingresa tus datos arriba" : "Enter Above", external: false },
+                { key: "track", icon: "🔍", title: isSpanish ? "Consultar estado" : "Track Status", desc: isSpanish ? "Confirma el código enviado al correo registrado para consultar tu solicitud de forma privada." : "Confirm the code sent to your registered email to privately view your application.", link: "#", cta: isSpanish ? "Ingresa tus datos arriba" : "Enter Above", external: false },
                 { key: "scholarships", icon: "🏆", title: isSpanish ? "Becas y reconocimientos" : "Scholarship Awards", desc: isSpanish ? "Cada estudiante aceptado recibe un reconocimiento de beca con nombre propio." : "Every accepted student receives a named scholarship recognition award.", link: "/apply", cta: isSpanish ? "Más información" : "Learn More", external: false },
               ].map(card => (
                 <div key={card.key} className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center">
@@ -352,7 +429,7 @@ export default function Portal() {
             </div>
 
             {/* Residency Sports VIP Banner */}
-            <div className="mt-6 bg-gradient-to-r from-amber-900/40 to-orange-900/30 border border-amber-500/30 rounded-2xl p-6 flex items-center justify-between gap-4">
+            <div className="mt-6 bg-gradient-to-r from-amber-900/40 to-orange-900/30 border border-amber-500/30 rounded-2xl p-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-amber-500/20 rounded-xl flex items-center justify-center shrink-0">
                   <Trophy className="w-6 h-6 text-amber-400" />

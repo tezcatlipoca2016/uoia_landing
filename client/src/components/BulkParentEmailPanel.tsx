@@ -20,6 +20,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import { buildSafePreviewDocument, fillTemplatePlaceholders } from "@shared/htmlSafety";
 
 type ParsedRecipient = {
   source: "application" | "contact" | "paste";
@@ -109,11 +110,12 @@ function savedRecipientKey(recipient: { source: "application" | "contact"; appli
 
 function personalize(content: string, recipient?: ParsedRecipient) {
   if (!recipient) return content;
-  return content
-    .replace(/\{parentName\}/g, recipient.parentName || "Parent or Guardian")
-    .replace(/\{studentName\}/g, recipient.studentName || "your student")
-    .replace(/\{name\}/g, recipient.parentName || recipient.studentName || "Parent or Guardian")
-    .replace(/\{email\}/g, recipient.email);
+  return fillTemplatePlaceholders(content, {
+    parentName: recipient.parentName || "Parent or Guardian",
+    studentName: recipient.studentName || "your student",
+    name: recipient.parentName || "Parent or Guardian",
+    email: recipient.email,
+  }, "html");
 }
 
 export default function BulkParentEmailPanel() {
@@ -539,7 +541,7 @@ export default function BulkParentEmailPanel() {
             <div><div className="text-xs uppercase tracking-wider text-white/40">Subject</div><div className="mt-1 font-medium text-white">{subject}</div></div>
             <div><div className="text-xs uppercase tracking-wider text-white/40">Recipients</div><div className="mt-1 text-sm text-white/75">{recipients.slice(0, 6).map(recipient => recipient.email).join(", ")}{recipients.length > 6 ? ` and ${recipients.length - 6} more` : ""}</div></div>
             {attachments.length > 0 && <div><div className="text-xs uppercase tracking-wider text-white/40">Attachments</div><div className="mt-1 text-sm text-white/75">{attachments.map(attachment => attachment.fileName).join(", ")}</div></div>}
-            <div><div className="mb-2 text-xs uppercase tracking-wider text-white/40">Message preview</div><div className="prose prose-invert prose-sm max-w-none rounded-lg bg-black/15 p-3 text-white/75" dangerouslySetInnerHTML={{ __html: personalize(body, recipients[0]) }} /></div>
+            <div><div className="mb-2 text-xs uppercase tracking-wider text-white/40">Message preview</div><iframe title="Parent email preview" className="h-80 w-full rounded-lg border-0 bg-white" sandbox="" referrerPolicy="no-referrer" srcDoc={buildSafePreviewDocument(personalize(body, recipients[0]), subject)} /><p className="mt-1 text-xs text-white/45">Remote images are hidden in previews for privacy; safe images remain in the outgoing email.</p></div>
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={sendMutation.isPending} className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white">Cancel</AlertDialogCancel>

@@ -22,8 +22,20 @@ vi.mock("react", async importOriginal => {
 vi.mock("@/contexts/LanguageContext", () => ({
   useLanguage: () => ({ language: state.language }),
 }));
+vi.mock("@tanstack/react-query", () => ({
+  useQueryClient: () => ({ cancelQueries: vi.fn(), removeQueries: vi.fn() }),
+}));
+vi.mock("@trpc/react-query", () => ({ getQueryKey: () => [["private-family"]] }));
 vi.mock("@/lib/trpc", () => ({
-  trpc: { portal: { lookup: { useQuery: state.lookup } } },
+  trpc: {
+    portal: { lookup: { useQuery: state.lookup } }, payment: { listByLead: {} },
+    enrollment: {
+      getMine: {},
+      requestAccess: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
+      verifyAccess: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
+      logout: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
+    },
+  },
 }));
 vi.mock("framer-motion", async () => {
   const { createElement } = await import("react");
@@ -54,12 +66,14 @@ const record = {
 function renderPortal({
   language = "en",
   searched = false,
+  challenge = false,
   data = undefined as typeof record | undefined,
   isLoading = false,
   error = null as Error | null,
 }: {
   language?: "en" | "es";
   searched?: boolean;
+  challenge?: boolean;
   data?: typeof record;
   isLoading?: boolean;
   error?: Error | null;
@@ -69,8 +83,10 @@ function renderPortal({
   state.useState
     .mockImplementationOnce(() => ["ABC123XYZ456", vi.fn()])
     .mockImplementationOnce(() => ["family@example.com", vi.fn()])
+    .mockImplementationOnce(() => [challenge ? "00000000-0000-4000-8000-000000000001" : null, vi.fn()])
+    .mockImplementationOnce(() => ["", vi.fn()])
     .mockImplementationOnce(() => [searched, vi.fn()])
-    .mockImplementationOnce(() => [searched ? { leadId: "ABC123XYZ456", email: "family@example.com" } : null, vi.fn()]);
+    .mockImplementationOnce(() => [null, vi.fn()]);
   return renderToStaticMarkup(createElement(Portal));
 }
 
@@ -85,8 +101,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("Portal native localization", () => {
   it.each([
-    ["en", ["Family Admissions Portal", "Track Your", "Application", "Lead ID", "Parent Email Address", "(optional)", "Check Application Status", "Submit Application", "Track Status", "Scholarship Awards", "Apply Now", "Enter Above", "Learn More", "Visit Site"]],
-    ["es", ["Portal de admisiones para familias", "Da seguimiento a tu", "solicitud", "ID de solicitud", "Correo electrónico de madre, padre o tutor", "(opcional)", "Consultar estado de la solicitud", "Enviar solicitud", "Consultar estado", "Becas y reconocimientos", "Solicitar admisión", "Ingresa tus datos arriba", "Más información", "Visitar sitio"]],
+    ["en", ["Family Admissions Portal", "Track Your", "Application", "Lead ID", "Parent Email Address", "Send access code", "Submit Application", "Track Status", "Scholarship Awards", "Apply Now", "Enter Above", "Learn More", "Visit Site"]],
+    ["es", ["Portal de admisiones para familias", "Da seguimiento a tu", "solicitud", "ID de solicitud", "Correo electrónico de madre, padre o tutor", "Enviar código de acceso", "Enviar solicitud", "Consultar estado", "Becas y reconocimientos", "Solicitar admisión", "Ingresa tus datos arriba", "Más información", "Visitar sitio"]],
   ] as const)("renders the initial interface in %s without a translation service", (language, labels) => {
     const html = renderPortal({ language });
     for (const label of labels) expect(html).toContain(label);
@@ -98,19 +114,28 @@ describe("Portal native localization", () => {
     expect(html).toContain('value="ABC123XYZ456"');
     expect(html).toContain(language === "es" ? "Ej.: ABC123XYZ456" : "e.g. ABC123XYZ456");
     expect(state.lookup).toHaveBeenCalledWith(
-      { leadId: undefined, email: undefined },
-      { enabled: false },
+      {},
+      { enabled: false, retry: false, staleTime: 0, gcTime: 0 },
     );
   });
 
   it.each(["en", "es"] as const)("localizes loading and lookup errors in %s", language => {
-    expect(renderPortal({ language, isLoading: true })).toContain(language === "es" ? "Buscando..." : "Looking up...");
+    expect(renderPortal({ language, searched: true, isLoading: true })).toContain(language === "es" ? "Cargando tu solicitud..." : "Loading your application...");
     const notFound = renderPortal({ language, searched: true });
-    expect(notFound).toContain(language === "es" ? "Solicitud no encontrada" : "Application Not Found");
-    expect(notFound).toContain(language === "es" ? "envía una nueva solicitud" : "submit a new application");
+    expect(notFound).toContain(language === "es" ? "Verifica de nuevo tu acceso" : "Please verify access again");
+    expect(notFound).toContain(language === "es" ? "contacta a admisiones" : "contact admissions");
     const failed = renderPortal({ language, searched: true, data: record, error: new Error("Private server details") });
-    expect(failed).toContain(language === "es" ? "Solicitud no encontrada" : "Application Not Found");
+    expect(failed).toContain(language === "es" ? "Verifica de nuevo tu acceso" : "Please verify access again");
     expect(failed).not.toContain("Private server details");
+  });
+
+  it.each(["en", "es"] as const)("requires a code and hides cached private records before verification in %s", language => {
+    const html = renderPortal({ language, challenge: true, data: record });
+    expect(html).toContain(language === "es" ? "Código de verificación" : "Verification code");
+    expect(html).toContain(language === "es" ? "Si los datos coinciden" : "If those details match");
+    expect(html).toContain('autoComplete="one-time-code"');
+    expect(html).not.toContain(record.studentLastName);
+    expect(html).not.toContain(record.scholarshipName);
   });
 
   it.each([
@@ -129,8 +154,8 @@ describe("Portal native localization", () => {
       expect(html).toContain(`href="${href}"`);
     }
     expect(state.lookup).toHaveBeenCalledWith(
-      { leadId: "ABC123XYZ456", email: "family@example.com" },
-      { enabled: true },
+      {},
+      { enabled: true, retry: false, staleTime: 0, gcTime: 0 },
     );
   });
 
@@ -165,10 +190,10 @@ describe("Portal native localization", () => {
     expect(source).toContain("key={card.key}");
     expect(source).toContain("key={step.key}");
     expect(source).not.toContain("key={card.title}");
-    expect(source).not.toMatch(/GoogleTranslate|googtrans|translate\.google|localStorage|sessionStorage|document\.|window\.|location\.reload|useEffect|fetch\(/);
+    expect(source).not.toMatch(/GoogleTranslate|googtrans|translate\.google|localStorage|sessionStorage|document\.|window\.|location\.reload|fetch\(/);
     expect(source).not.toMatch(/\[language,\s*setLanguage\]|useState\(["'](?:en|es)["']\)/);
-    expect(source).toContain("leadId: leadId.trim() ? leadId.trim().toUpperCase() : undefined");
-    expect(source).toContain("email: email.trim() ? email.trim().toLowerCase() : undefined");
+    expect(source).toContain("leadId: leadId.trim().toUpperCase()");
+    expect(source).toContain("email: email.trim().toLowerCase()");
     expect(source).toContain('USD: "$", EUR: "€", GBP: "£", MXN: "MX$"');
   });
 

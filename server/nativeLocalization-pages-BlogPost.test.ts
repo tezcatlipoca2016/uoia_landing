@@ -110,11 +110,24 @@ describe("BlogPost native localization", () => {
     expect(html).not.toContain("Invalid Date");
   });
 
+  it("sanitizes legacy stored HTML in SSR while preserving legitimate editor formatting and links", () => {
+    mocks.query.mockReturnValue({ data: {
+      ...article,
+      content: '<h2 style="text-align:center">Artículo</h2><p><strong>Welcome</strong><u>Hola</u></p><a href="https://example.com/source">Source</a><script>alert(1)</script><img src="https://example.com/safe.jpg" onerror="alert(1)"><a href="jav&#x61;script:alert(1)">Bad</a><iframe srcdoc="bad"></iframe><svg onload="alert(1)"></svg>',
+    }, isLoading: false, error: null });
+    const html = render();
+    expect(html).toContain('<h2 style="text-align:center">Artículo</h2>');
+    expect(html).toContain('<strong>Welcome</strong><u>Hola</u>');
+    expect(html).toContain('href="https://example.com/source"');
+    expect(html).toContain('src="https://example.com/safe.jpg"');
+    expect(html).not.toMatch(/<script|<iframe|<svg onload|\sonerror=|\sonload=|srcdoc=|javascript:/i);
+  });
+
   it("uses only shared language state and leaves query, content, and share sources intact", () => {
     expect(source).toContain('import { useLanguage } from "@/contexts/LanguageContext"');
     expect(source).toContain("const { language } = useLanguage();");
     expect(source).toContain('const isSpanish = language === "es";');
-    expect(source).toContain('dangerouslySetInnerHTML={{ __html: post.content ?? "" }}');
+    expect(source).toContain('dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(post.content ?? "") }}');
     expect(source).toContain('src={post.coverImage} alt={post.title}');
     expect(source).toContain("navigator.share({ title: post?.title, url: window.location.href });");
     expect(source).toContain("navigator.clipboard.writeText(window.location.href);");

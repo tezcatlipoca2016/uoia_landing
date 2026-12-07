@@ -9,7 +9,7 @@ import { google } from "googleapis";
 import { getDb } from "./db";
 import { adminGoogleAccounts } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
-import { SignJWT } from "jose";
+import { issueStaffSession } from "./staffSessionSecurity";
 
 const router = Router();
 
@@ -25,20 +25,6 @@ function getOAuth2Client(origin: string) {
 
   const redirectUri = `${origin}/api/admin/auth/google/callback`;
   return new google.auth.OAuth2(clientId, clientSecret, redirectUri);
-}
-
-async function signStaffJwt(payload: {
-  id: number;
-  email: string;
-  name: string | null;
-  role: string;
-}) {
-  const secret = new TextEncoder().encode(process.env.JWT_SECRET ?? "fallback-secret");
-  return new SignJWT({ ...payload, loginMethod: "google" })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime("12h")
-    .sign(secret);
 }
 
 // ─── routes ─────────────────────────────────────────────────────────────────
@@ -126,12 +112,11 @@ router.get("/api/admin/auth/google/callback", async (req, res) => {
       .where(eq(adminGoogleAccounts.id, account.id));
 
     // Issue staff JWT cookie (same format as password-based staff login)
-    const token = await signStaffJwt({
-      id: account.id,
-      email: account.email,
-      name: account.name ?? name,
-      role: account.role,
-    });
+    const token = await issueStaffSession({
+      ...account,
+      googleId: googleId ?? account.googleId,
+      name,
+    }, "google");
 
     res.cookie("staff_token", token, {
       httpOnly: true,

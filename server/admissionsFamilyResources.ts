@@ -1,5 +1,6 @@
 import { emailLogs } from "../drizzle/schema";
 import { buildHtmlEmail, sendEmail } from "./emailService";
+import { escapeHtml } from "../shared/htmlSafety";
 
 export type FamilyResourceLanguage = "en" | "es";
 
@@ -33,7 +34,7 @@ export function createFamilyResourcesEmail(
   parentName: string | null | undefined,
   language: FamilyResourceLanguage = "en",
 ): FamilyResourceEmail {
-  const name = safeName(parentName);
+  const name = escapeHtml(safeName(parentName));
   const englishLinks = `
     <ul>
       <li><a href="${absolutePath(FAMILY_RESOURCE_LINKS.englishMediaKit)}">Download the English Parent Media Kit (PDF)</a></li>

@@ -1,12 +1,9 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { and, desc, eq, gte, isNull } from "drizzle-orm";
-import { jwtVerify } from "jose";
 import type { Request } from "express";
 import {
   applications,
   activityLog,
-  staffAccounts,
-  adminGoogleAccounts,
   users,
   type Application,
 } from "../drizzle/schema";
@@ -26,6 +23,8 @@ import {
 } from "../shared/fullEnrollment";
 import type { TrpcContext } from "./_core/context";
 import { getDb } from "./db";
+import { requireActiveStaff } from "./staffSessionSecurity";
+import { TRPCError } from "@trpc/server";
 import { sendEmail } from "./emailService";
 import { storagePut, storageGetSignedUrl } from "./storage";
 import {
@@ -685,123 +684,25 @@ export async function submitEnrollmentPacket(family: EnrollmentFamily) {
   });
 }
 
-// Legacy staff cookies retain their existing signing keys/claims; require explicit HS256 and a
-// live account lookup. Enrollment JWTs themselves require strict issuer/audience and <=1h life.
+// Owner OAuth is re-read; all local/Google staff use the same revocation-aware verifier.
 export async function authenticateEnrollmentStaff(
   ctx: Pick<TrpcContext, "req" | "user">,
   tx?: Executor
 ): Promise<EnrollmentStaff | null> {
   const owner = process.env.OWNER_OPEN_ID;
-  const staffToken = enrollmentCookie(ctx.req, "staff_session");
-  const googleToken = enrollmentCookie(ctx.req, "staff_token");
-  if (
-    !(
-      owner &&
-      ctx.user?.role === "admin" &&
-      secureEqual(ctx.user.openId, owner)
-    ) &&
-    !staffToken &&
-    !googleToken
-  )
-    return null;
-  const db = tx ?? (await database());
-  if (
-    owner &&
-    ctx.user?.role === "admin" &&
-    secureEqual(ctx.user.openId, owner)
-  ) {
-    const [live] = await db
-      .select()
-      .from(users)
-      .where(eq(users.id, ctx.user.id))
-      .limit(1)
-      // TiDB rejects LOCK IN SHARE MODE; use its supported current locking read.
-      .for("update");
-    if (live?.role === "admin" && secureEqual(live.openId, owner))
-      return { actor: `manus-admin:${live.id}` };
+  if (owner && ctx.user?.role === "admin" && secureEqual(ctx.user.openId, owner)) {
+    const db = tx ?? (await database());
+    const [live] = await db.select().from(users).where(eq(users.id, ctx.user.id)).limit(1).for("update");
+    if (live?.role === "admin" && secureEqual(live.openId, owner)) return { actor: `manus-admin:${live.id}` };
   }
-  const secret = process.env.JWT_SECRET;
-  if (!secret) return null;
-  if (staffToken) {
-    try {
-      const { payload } = await jwtVerify(
-        staffToken,
-        new TextEncoder().encode(`${secret}_staff`),
-        { algorithms: ["HS256"], requiredClaims: ["exp"] }
-      );
-      if (
-        Number.isSafeInteger(payload.staffId) &&
-        typeof payload.email === "string" &&
-        (payload.role === "admin" || payload.role === "admissions")
-      ) {
-        const [live] = await db
-          .select()
-          .from(staffAccounts)
-          .where(
-            and(
-              eq(staffAccounts.id, payload.staffId as number),
-              eq(staffAccounts.isActive, true)
-            )
-          )
-          .limit(1)
-          .for("update");
-        if (
-          live &&
-          (live.role === "admin" || live.role === "admissions") &&
-          live.role === payload.role &&
-          secureEqual(
-            normalizeEnrollmentEmail(live.email),
-            normalizeEnrollmentEmail(payload.email)
-          )
-        )
-          return { actor: `staff:${live.id}` };
-      }
-    } catch {
-      /* No token or account details in errors. */
-    }
+  try {
+    if (!ctx.req.headers.cookie?.split(";").some(value => /^staff_(session|token)=/.test(value.trim()))) return null;
+    const identity = await requireActiveStaff(ctx.req, ["admin", "admissions"], tx ?? await database());
+    return { actor: identity.actor };
+  } catch (error) {
+    if (error instanceof TRPCError && (error.code === "UNAUTHORIZED" || error.code === "FORBIDDEN")) return null;
+    throw error;
   }
-  if (googleToken) {
-    try {
-      const { payload } = await jwtVerify(
-        googleToken,
-        new TextEncoder().encode(secret),
-        {
-          algorithms: ["HS256"],
-          requiredClaims: ["exp", "iat"],
-          maxTokenAge: "12h",
-        }
-      );
-      if (
-        payload.loginMethod === "google" &&
-        Number.isSafeInteger(payload.id) &&
-        payload.role === "admin" &&
-        typeof payload.email === "string"
-      ) {
-        const [live] = await db
-          .select()
-          .from(adminGoogleAccounts)
-          .where(
-            and(
-              eq(adminGoogleAccounts.id, payload.id as number),
-              eq(adminGoogleAccounts.isActive, true)
-            )
-          )
-          .limit(1)
-          .for("update");
-        if (
-          live?.role === "admin" &&
-          secureEqual(
-            normalizeEnrollmentEmail(live.email),
-            normalizeEnrollmentEmail(payload.email)
-          )
-        )
-          return { actor: `google-admin:${live.id}` };
-      }
-    } catch {
-      /* Fail closed. */
-    }
-  }
-  return null;
 }
 export async function requireEnrollmentStaff(
   ctx: Pick<TrpcContext, "req" | "user">,

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Request, Response } from "express";
 import { SignJWT } from "jose";
 import { randomUUID } from "node:crypto";
@@ -177,6 +177,20 @@ describe("enrollment scoped session and origin", () => {
       req({ origin: "https://school.test/path", host: "school.test" }),
     ])
       expect(() => requireEnrollmentOrigin(request)).toThrow("Same-origin");
+  });
+  it("accepts only exact published HTTPS origins behind an internal HTTP proxy and keeps cookies Secure", () => {
+    const res = { cookie: vi.fn(), clearCookie: vi.fn() } as unknown as Response;
+    for (const origin of ["https://universaloneacademy.com", "https://www.universaloneacademy.com", "https://uoia-academy-kyh38nq6.manus.space"]) {
+      const request = req({ origin, host: "internal-upstream:3000" }, "http");
+      expect(() => requireEnrollmentOrigin(request)).not.toThrow();
+      setEnrollmentCookie(request, res, "mock-session");
+      clearEnrollmentCookie(request, res);
+      expect(res.cookie).toHaveBeenLastCalledWith("enrollment_session", "mock-session", expect.objectContaining({ secure: true, httpOnly: true, sameSite: "strict", path: "/api" }));
+      expect(res.clearCookie).toHaveBeenLastCalledWith("enrollment_session", expect.objectContaining({ secure: true, httpOnly: true, sameSite: "strict", path: "/api" }));
+    }
+    for (const origin of ["https://universaloneacademy.com.attacker.test", "https://other.manus.space", "http://universaloneacademy.com", "https://universaloneacademy.com/path", "null"]) {
+      expect(() => requireEnrollmentOrigin(req({ origin, host: "internal-upstream:3000", "x-forwarded-host": "universaloneacademy.com", "x-forwarded-proto": "https" }, "http"))).toThrow("Same-origin");
+    }
   });
   it("bounds repeated IP attempts without trusting forwarded headers", () => {
     const request = req({ "x-forwarded-for": "spoofed" });
