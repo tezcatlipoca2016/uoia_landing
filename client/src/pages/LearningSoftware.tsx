@@ -12,6 +12,7 @@ import { learningSoftwareDirectory } from "@/lib/learningSoftwareDirectory";
 import { edTechLicenseHref } from "@/lib/edTechLicensing";
 import SoftwareScreenshotPreview from "@/components/SoftwareScreenshotPreview";
 import { getEdTechLicensePrice } from "@shared/edTechLicenseCatalog";
+import EdTechTimeFeature from "@/components/EdTechTimeFeature";
 
 type ProductId = "typebridge" | "starnetquest" | "amoxcalli" | "bundle";
 type Term = "semester" | "annual";
@@ -172,6 +173,7 @@ export default function LearningSoftware() {
   return <div className="min-h-screen bg-[#f8f5ec] text-emerald-950"><NavBar /><main lang={language} translate="no" className="notranslate pt-24">
     <header className="mx-auto max-w-7xl px-4 pt-8 sm:px-6"><Link href="/student-dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-emerald-800 underline underline-offset-4 ${focus}`}>{isSpanish ? "Volver al panel del estudiante" : "Back to Student Dashboard"}</Link><h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">{isSpanish ? "Software educativo para la academia y tu homeschool." : "Learning software for the academy and your homeschool."}</h1><p className="mt-5 max-w-3xl text-lg leading-8 text-emerald-950/80">{isSpanish ? "Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex, UNI1 Stars FC y STEAM Arcade: todas tus herramientas y juegos educativos en una misma página. Las licencias de abajo corresponden únicamente a Typebridge, StarNet Quest y Amoxcalli." : "Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex, UNI1 Stars FC and STEAM Arcade: all your tools and educational games on one page. The license options below cover only Typebridge, StarNet Quest and Amoxcalli."}</p></header>
     {new URLSearchParams(search).get("checkout") === "cancelled" && <p role="status" className="mx-auto mt-6 max-w-7xl rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">{isSpanish ? "Pago cancelado. No se activó ninguna licencia. Puedes elegir otra opción o consultar al equipo." : "Checkout cancelled. No license was activated. You can choose another option or ask the team for help."}</p>}
+    <EdTechTimeFeature isSpanish={isSpanish} />
     <LicensePlans isSpanish={isSpanish} />
   </main><Footer /></div>;
 }
