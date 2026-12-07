@@ -39,10 +39,13 @@ describe("educational-software licensing presentation", () => {
     expect(html).toContain("request=included-access");
     expect(html).toContain("request=school-quote");
   });
-  it.each([false, true])("promotes six resources while limiting homepage license and school-code access to three tools (Spanish: %s)", isSpanish => {
+  it.each([false, true])("promotes seven resources while limiting homepage license and school-code access to three tools (Spanish: %s)", isSpanish => {
     const language = isSpanish ? "es" : "en";
     const html = render(React.createElement(EdTechToolsFeature, { isSpanish }));
-    expect(html.match(/<article/g)).toHaveLength(6);
+    expect(html.match(/<article/g)).toHaveLength(7);
+    expect([...html.matchAll(/data-learning-resource="([^"]+)"/g)].map(match => match[1])).toEqual([
+      "typebridge", "starnetquest", "amoxcalli", "numera-quests", "uni-forex", "uni1-stars-fc", "steam-arcade",
+    ]);
     expect(html).toContain('href="/learning-software"');
     expect(edTechTools.map(tool => tool.id)).toEqual(["typebridge", "starnetquest", "amoxcalli"]);
     for (const resource of learningSoftwareDirectory) {

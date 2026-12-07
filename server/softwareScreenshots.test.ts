@@ -66,6 +66,8 @@ const cardById = (html: string, id: string) =>
 const anchorTags = (html: string) =>
   [...html.matchAll(/<a[^>]+href="https:[^>]+>/g)].map(match => match[0]);
 
+const visibleText = (html: string) => html.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
+
 const screenshotById = (id: string) =>
   softwareScreenshots[id as SoftwareScreenshotId];
 
@@ -82,7 +84,7 @@ function renderDialogBody() {
 }
 
 describe("real-software screenshot previews", () => {
-  it("covers all six canonical learning resources with native bilingual metadata", () => {
+  it("covers all seven canonical learning resources with native bilingual metadata", () => {
     expect(Object.keys(softwareScreenshots)).toEqual([
       "typebridge",
       "starnetquest",
@@ -90,6 +92,7 @@ describe("real-software screenshot previews", () => {
       "numera-quests",
       "uni-forex",
       "uni1-stars-fc",
+      "steam-arcade",
     ]);
     expect(Object.keys(softwareScreenshots)).toEqual(
       learningSoftwareDirectory.map(resource => resource.id)
@@ -101,6 +104,85 @@ describe("real-software screenshot previews", () => {
         expect(screenshot.caption[language]).toBeTruthy();
       }
     }
+  });
+
+  it("retains the managed URLs and all bilingual metadata of the original six screenshots", async () => {
+    const actual = await vi.importActual<typeof import("../client/src/lib/softwareScreenshots")>("../client/src/lib/softwareScreenshots");
+    const originalIds = ["typebridge", "starnetquest", "amoxcalli", "numera-quests", "uni-forex", "uni1-stars-fc"] as const;
+    expect(Object.fromEntries(originalIds.map(id => [id, actual.softwareScreenshots[id]]))).toEqual({
+      typebridge: {
+        url: "/manus-storage/public/typebridge-practice-focus_1ce45b27.webp",
+        name: { en: "Typebridge", es: "Typebridge" },
+        alt: {
+          en: "Typebridge guest typing lesson with words, coach guidance, a keyboard and illustrated hand positioning",
+          es: "Lección de mecanografía de muestra de Typebridge con palabras, orientación del tutor, teclado y guía ilustrada de las manos",
+        },
+        caption: {
+          en: "Typing, language practice and keyboard guidance. Public guest sample; progress is not saved.",
+          es: "Mecanografía, práctica de idiomas y guía del teclado. Muestra pública de invitado; el progreso no se guarda.",
+        },
+      },
+      starnetquest: {
+        url: "/manus-storage/public/starnetquest-lesson-path_33ed3203.webp",
+        name: { en: "StarNet Quest", es: "StarNet Quest" },
+        alt: {
+          en: "StarNet Quest lesson path showing Network Basics, vocabulary lessons and a first-network building mission",
+          es: "Ruta de lecciones de StarNet Quest con fundamentos de redes, vocabulario y una misión para construir la primera red",
+        },
+        caption: {
+          en: "Lesson-path preview captured December 3, 2026. Sign-in is now required; current access and interface may differ.",
+          es: "Vista de la ruta de lecciones capturada el 3 de diciembre de 2026. Ahora se requiere iniciar sesión; el acceso y la interfaz pueden variar.",
+        },
+      },
+      amoxcalli: {
+        url: "/manus-storage/public/amoxcalli-reading_bd80ace8.webp",
+        name: { en: "Amoxcalli", es: "Amoxcalli" },
+        alt: {
+          en: "Amoxcalli sample reading La casa de los vientos with Spanish and English controls, listening speeds and vocabulary support",
+          es: "Lectura de muestra La casa de los vientos en Amoxcalli con controles de español e inglés, velocidades de audio y apoyo de vocabulario",
+        },
+        caption: {
+          en: "A real bilingual reading sample with listening and vocabulary tools. Guest practice is not saved.",
+          es: "Una lectura bilingüe de muestra con audio y herramientas de vocabulario. La práctica de invitado no se guarda.",
+        },
+      },
+      "numera-quests": {
+        url: "/manus-storage/public/numera-math-practice_4bbaeb25.webp",
+        name: { en: "Numera", es: "Numera" },
+        alt: {
+          en: "Numera math practice with a scientific-notation question, four answer choices and guidance in the Cities of Wisdom demo workspace",
+          es: "Práctica de matemáticas de Numera con una pregunta de notación científica, cuatro opciones de respuesta y orientación en la demostración de Cities of Wisdom",
+        },
+        caption: {
+          en: "A real Math Quests practice question with guidance. Public demo; progress stays on this device, not in a student account.",
+          es: "Una pregunta real de práctica de Math Quests con orientación. Demostración pública; el progreso queda en este dispositivo, no en una cuenta estudiantil.",
+        },
+      },
+      "uni-forex": {
+        url: "/manus-storage/public/uni-forex-lesson_7c288cd1.webp",
+        name: { en: "UNI Forex", es: "UNI Forex" },
+        alt: {
+          en: "UNI Forex Currency Pairs and Quoting lesson with its four-level curriculum sidebar and an explanation of base and quote currencies",
+          es: "Lección Currency Pairs and Quoting de UNI Forex con el menú del curso de cuatro niveles y una explicación de las monedas base y cotizada",
+        },
+        caption: {
+          en: "A real public lesson on currency pairs and quoting. Classroom education only—not financial advice or real-money trading.",
+          es: "Una lección pública real sobre pares de divisas y cotizaciones. Solo educación en el aula: no es asesoría financiera ni operación con dinero real.",
+        },
+      },
+      "uni1-stars-fc": {
+        url: "/manus-storage/public/uni1-stars-training-complete_a8420c20.webp",
+        name: { en: "UNI1 Stars FC", es: "UNI1 Stars FC" },
+        alt: {
+          en: "UNI1 Stars FC Training Camp showing a soccer pitch, goalkeeper and three target choices in the Find the open corner exercise",
+          es: "Training Camp de UNI1 Stars FC con una cancha de fútbol, portero y tres opciones de tiro en el ejercicio Find the open corner",
+        },
+        caption: {
+          en: "A real guest soccer decision-making exercise. Practice progress stays on this device; it does not measure real athletic performance.",
+          es: "Un ejercicio real de toma de decisiones en fútbol para invitados. El progreso de práctica queda en este dispositivo; no mide el rendimiento deportivo real.",
+        },
+      },
+    });
   });
 
   it("keeps school-code tools and paid licenses limited to the original three", () => {
@@ -252,14 +334,16 @@ describe("real-software screenshot previews", () => {
   });
 
   it.each([false, true])(
-    "places all six homepage previews before aligned branding while preserving links and three-tool school access (Spanish=%s)",
+    "places all seven homepage previews before aligned branding while preserving links and three-tool school access (Spanish=%s)",
     isSpanish => {
       const language = isSpanish ? "es" : "en";
       const html = render(
         React.createElement(EdTechToolsFeature, { isSpanish })
       );
-      expect(html.match(/<article/g)).toHaveLength(6);
-      expect(html.match(/data-software-screenshot=/g)).toHaveLength(6);
+      expect(html.match(/<article/g)).toHaveLength(7);
+      expect([...html.matchAll(/data-software-screenshot="([^"]+)"/g)].map(match => match[1])).toEqual([
+        "typebridge", "starnetquest", "amoxcalli", "numera-quests", "uni-forex", "uni1-stars-fc", "steam-arcade",
+      ]);
       expect(html).toContain(`lang="${language}" translate="no"`);
       const articles = html.match(/<article[\s\S]*?<\/article>/g) ?? [];
       const classes = articles.map(card => card.match(/class="([^"]+)"/)?.[1]);
@@ -282,18 +366,18 @@ describe("real-software screenshot previews", () => {
         } else {
           expect(card).toContain("h-8 w-8 text-emerald-800");
         }
-        expect(card).toContain(resource.title[language]);
-        expect(card).toContain(resource.tagline[language]);
+        expect(visibleText(card)).toContain(resource.title[language]);
+        expect(visibleText(card)).toContain(resource.tagline[language]);
         expect(card).toContain(`href="${resource.url}"`);
-        expect(card).toContain(resource.description[language]);
-        expect(card).toContain(resource.actionLabel[language]);
+        expect(visibleText(card)).toContain(resource.description[language]);
+        expect(visibleText(card)).toContain(resource.actionLabel[language]);
       });
       expect(html).toContain('href="/learning-software"');
       expect(html).toContain('href="/student-software"');
       expect(html).toContain(
         isSpanish ? "acceso incluido, sin pagar" : "included access, no payment"
       );
-      expect(html).toContain(isSpanish ? "seis recursos de aprendizaje" : "six learning resources");
+      expect(html).toContain(isSpanish ? "siete recursos de aprendizaje" : "seven learning resources");
       expect(html).toContain(isSpanish
         ? "licencias semestrales y anuales de UOIA cubren únicamente Typebridge, StarNet Quest y Amoxcalli"
         : "Semester and annual UOIA licenses cover only Typebridge, StarNet Quest and Amoxcalli");
@@ -303,6 +387,9 @@ describe("real-software screenshot previews", () => {
       expect(html).toContain(isSpanish
         ? "Numera, UNI Forex y UNI1 Stars FC gestionan su acceso por separado"
         : "Numera, UNI Forex and UNI1 Stars FC manage access separately");
+      expect(html).toMatch(isSpanish
+        ? /STEAM Arcade[^<]*público[^<]*progreso[^<]*navegador/
+        : /STEAM Arcade[^<]*public[^<]*progress[^<]*browser/);
       expect(html).not.toMatch(/data-license-plan|#ticket=|<iframe/);
       for (const anchor of anchorTags(html)) {
         expect(anchor).toContain('target="_blank"');
@@ -312,13 +399,15 @@ describe("real-software screenshot previews", () => {
   );
 
   it.each([false, true])(
-    "keeps six directory cards, exact links and five aligned subgrid rows with screenshots in all headers (Spanish=%s)",
+    "keeps seven directory cards, exact links and five aligned subgrid rows with screenshots in all headers (Spanish=%s)",
     isSpanish => {
       const html = render(
         React.createElement(LearningToolsDirectory, { isSpanish })
       );
-      expect(html.match(/data-learning-tool=/g)).toHaveLength(6);
-      expect(html.match(/data-software-screenshot=/g)).toHaveLength(6);
+      expect([...html.matchAll(/data-learning-tool="([^"]+)"/g)].map(match => match[1])).toEqual([
+        "typebridge", "starnetquest", "amoxcalli", "numera-quests", "uni-forex", "uni1-stars-fc", "steam-arcade",
+      ]);
+      expect(html.match(/data-software-screenshot=/g)).toHaveLength(7);
       for (const resource of learningSoftwareDirectory) {
         const card = cardById(html, resource.id);
         expect(card).toContain("row-span-5");
@@ -347,7 +436,7 @@ describe("real-software screenshot previews", () => {
           card.indexOf(`id="${resource.id}-title"`)
         );
       }
-      expect(anchorTags(html)).toHaveLength(7);
+      expect(anchorTags(html)).toHaveLength(8);
       for (const anchor of anchorTags(html)) {
         expect(anchor).toContain('target="_blank"');
         expect(anchor).toContain('rel="noopener noreferrer"');

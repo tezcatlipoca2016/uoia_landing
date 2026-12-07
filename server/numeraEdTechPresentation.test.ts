@@ -16,14 +16,15 @@ const render = (isSpanish: boolean) => renderToStaticMarkup(
 );
 const article = (html: string, id: string) => html.match(new RegExp(`<article[^>]+data-learning-tool="${id}"[\\s\\S]*?</article>`))?.[0] ?? "";
 
-describe("uniform six-tool EdTech directory", () => {
-  it("includes all six exact destinations without adding prices or school-code entitlements", () => {
+describe("uniform seven-resource learning directory", () => {
+  it("includes all seven exact destinations without adding prices or school-code entitlements", () => {
     expect(learningSoftwareDirectory.map(tool => tool.id)).toEqual([
-      "typebridge", "starnetquest", "amoxcalli", "numera-quests", "uni-forex", "uni1-stars-fc",
+      "typebridge", "starnetquest", "amoxcalli", "numera-quests", "uni-forex", "uni1-stars-fc", "steam-arcade",
     ]);
     expect(learningSoftwareDirectory.map(tool => tool.url)).toEqual([
       "https://typebridge.click/", "https://starnetquest.club/", "https://amoxcalli.club/",
       "https://numera-aznmvqt4.manus.space/quests", "https://uniforex-gwqvmkys.manus.space/", "https://uni1stars-e47huwxu.manus.space/",
+      "https://steamarcade-iemb9qev.manus.space/",
     ]);
     expect(edTechTools.map(tool => tool.id)).toEqual(["typebridge", "starnetquest", "amoxcalli"]);
     expect(Object.keys(EDTECH_LICENSE_CATALOG)).toEqual(["typebridge", "starnetquest", "amoxcalli", "bundle"]);
@@ -48,7 +49,9 @@ describe("uniform six-tool EdTech directory", () => {
 
   it.each([false, true])("uses shared aligned sections and safe links for every card (Spanish=%s)", isSpanish => {
     const html = render(isSpanish);
-    expect(html.match(/data-learning-tool=/g)).toHaveLength(6);
+    expect([...html.matchAll(/data-learning-tool="([^"]+)"/g)].map(match => match[1])).toEqual([
+      "typebridge", "starnetquest", "amoxcalli", "numera-quests", "uni-forex", "uni1-stars-fc", "steam-arcade",
+    ]);
     expect(html).toContain("grid-cols-1");
     expect(html).toContain("md:grid-cols-2");
     expect(html).toContain("xl:grid-cols-3");
@@ -65,7 +68,7 @@ describe("uniform six-tool EdTech directory", () => {
       expect(card).toContain(`href="${resource.url}"`);
     }
     const anchors = [...html.matchAll(/<a[^>]+href="https:[^>]+>/g)].map(match => match[0]);
-    expect(anchors).toHaveLength(7);
+    expect(anchors).toHaveLength(8);
     for (const anchor of anchors) {
       expect(anchor).toContain('target="_blank"');
       expect(anchor).toContain('rel="noopener noreferrer"');

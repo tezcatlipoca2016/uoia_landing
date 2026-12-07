@@ -70,7 +70,7 @@ describe("Student Council voting presentation", () => {
     expect(cardSource).not.toMatch(/\b(?:fetch|useAuth|useMutation|useQuery|localStorage|sessionStorage)\b|trpc\.|<iframe|<form|onSubmit|onClick/);
   });
 
-  it.each([false, true])("renders the voting card after school-code guidance without replacing the portal or six-resource directory (Spanish: %s)", isSpanish => {
+  it.each([false, true])("renders the voting card after school-code guidance without replacing the portal or seven-resource directory (Spanish: %s)", isSpanish => {
     const html = renderDashboard(isSpanish);
     const votingCard = html.match(/<section id="student-council-voting"[\s\S]*?<\/section>/)?.[0];
     expect(votingCard).toBe(renderCard(isSpanish));
@@ -79,7 +79,9 @@ describe("Student Council voting presentation", () => {
     expect(html.indexOf('id="student-council-voting"')).toBeLessThan(html.indexOf('id="student-resources"'));
     expect(html).toContain('href="/student-software"');
     expect(html).toContain('href="https://uni1starstimeback.click/login"');
-    expect(html.match(/data-resource-id=/g)).toHaveLength(6);
+    expect([...html.matchAll(/data-resource-id="([^"]+)"/g)].map(match => match[1])).toEqual([
+      "uni-forex", "uni1-stars-fc", "worldschool-yucatan", "typebridge", "starnetquest", "amoxcalli", "steam-arcade",
+    ]);
   });
 
   it("shares the Student Life voting config across desktop/mobile and uses the shared destination in the dashboard", () => {
@@ -110,19 +112,18 @@ describe("Student Council voting presentation", () => {
     expect(nav.match(/href="https:\/\/uni1starstimeback\.click\/login"/g)).toHaveLength(2);
   });
 
-  it("describes all six educational tools with protected native bilingual licensing copy", () => {
+  it("describes world educational games and three-tool licenses with protected native bilingual copy", () => {
     const nav = source("client/src/components/NavBar.tsx");
     const software = nav.split("\n").find(line => line.includes('label: "Learning Software & Licenses"'))!;
     expect(software).toContain('href: "/learning-software"');
     const descriptions = [...software.matchAll(/desc(?:Es)?: "([^"]+)"/g)].map(match => match[1]);
     expect(descriptions).toHaveLength(2);
-    for (const description of descriptions) {
-      for (const tool of ["Typebridge", "StarNet Quest", "Amoxcalli", "Numera", "UNI Forex", "UNI1 Stars"]) {
-        expect(description).toContain(tool);
-      }
-    }
-    expect(descriptions[0]).toContain("Tools & licenses");
-    expect(descriptions[1]).toContain("Herramientas y licencias");
+    expect(descriptions[0]).toMatch(/learning tools/i);
+    expect(descriptions[0]).toMatch(/world.*educational games/i);
+    expect(descriptions[0]).toMatch(/three-tool licenses/i);
+    expect(descriptions[1]).toMatch(/herramientas/i);
+    expect(descriptions[1]).toMatch(/juegos educativos.*mundo/i);
+    expect(descriptions[1]).toMatch(/licencias.*tres/i);
     expect(nav).toMatch(/<div translate=\{child\.href === "\/student-dashboard" \|\| child\.href === "\/learning-software"[^\n]+notranslate[^\n]+navigationDescription\(child, language\)/);
   });
 });

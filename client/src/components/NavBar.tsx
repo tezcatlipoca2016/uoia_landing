@@ -3,9 +3,10 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar, ShoppingBag, HeartHandshake, BarChart3, Leaf, LayoutDashboard, Vote } from "lucide-react";
+import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Settings, Star, Trophy, Tent, GraduationCap, ClipboardCheck, Calendar, ShoppingBag, HeartHandshake, BarChart3, Leaf, LayoutDashboard, Vote, Gamepad2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { STUDENT_COUNCIL_VOTING_URL } from "@/lib/studentCouncilVoting";
+import { STEAM_ARCADE_URL } from "@/lib/educationalArcade";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { navigationLabel, navigationDescription } from "@/lib/navigationLocalization";
 
@@ -28,7 +29,8 @@ export const NAV_LINKS = [
     children: [
       { label: "Student Dashboard", labelEs: "Panel del estudiante", href: "/student-dashboard", icon: LayoutDashboard, desc: "All student courses and community resources in one place", descEs: "Cursos y recursos de la comunidad en un solo lugar" },
       { label: "Student Council Voting", labelEs: "Votación del Consejo Estudiantil", href: STUDENT_COUNCIL_VOTING_URL, icon: Vote, desc: "Special voting · use your student ID and private voting code", descEs: "Votación especial · usa tu ID de estudiante y código privado", external: true },
-      { label: "Learning Software & Licenses", labelEs: "Software educativo y licencias", href: "/learning-software", icon: BookOpen, desc: "Tools & licenses · Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex & UNI1 Stars", descEs: "Herramientas y licencias · Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex y UNI1 Stars" },
+      { label: "Learning Software & Licenses", labelEs: "Software educativo y licencias", href: "/learning-software", icon: BookOpen, desc: "Learning tools, world educational games and three-tool licenses", descEs: "Herramientas, juegos educativos del mundo y licencias de tres plataformas" },
+      { label: "World Games Arcade", labelEs: "Arcade de juegos del mundo", href: STEAM_ARCADE_URL, icon: Gamepad2, desc: "Play and learn · educational games from around the world", descEs: "Juega y aprende · juegos educativos de distintas partes del mundo", external: true },
       { label: "Worldschool Yucatán", href: "/worldschool", icon: Leaf, desc: "Our eco-community · Conkal Hub in development" },
       { label: "Athletics", href: "/athletics", icon: Trophy, desc: "Training, teamwork, and student athletic development" },
       { label: "UNI1 Stars FC", href: "https://uni1stars-e47huwxu.manus.space/", icon: Star, desc: "Football lessons and training games for young players", external: true },

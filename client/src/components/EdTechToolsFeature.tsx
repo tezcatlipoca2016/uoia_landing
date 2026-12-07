@@ -7,6 +7,7 @@ import {
   Calculator,
   BarChart3,
   Trophy,
+  Gamepad2,
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "wouter";
@@ -21,6 +22,7 @@ const icons: Record<string, LucideIcon> = {
   "numera-quests": Calculator,
   "uni-forex": BarChart3,
   "uni1-stars-fc": Trophy,
+  "steam-arcade": Gamepad2,
 };
 
 export default function EdTechToolsFeature({ isSpanish }: { isSpanish: boolean }) {
@@ -32,7 +34,7 @@ export default function EdTechToolsFeature({ isSpanish }: { isSpanish: boolean }
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[.16em] text-emerald-800">{isSpanish ? "Software educativo que usan nuestros estudiantes" : "Learning software our students use"}</p>
             <h2 id="edtech-feature-title" className="mt-3 text-3xl font-black leading-tight tracking-tight sm:text-4xl">{isSpanish ? "Herramientas del aula. También para tu homeschool." : "Classroom tools. Ready for your homeschool."}</h2>
-            <p className="mt-4 text-base leading-7 text-emerald-950/80">{isSpanish ? "Explora seis recursos de aprendizaje: mecanografía, habilidades digitales, lectura bilingüe, matemáticas, educación financiera y fútbol. Las licencias semestrales y anuales de UOIA cubren únicamente Typebridge, StarNet Quest y Amoxcalli." : "Explore six learning resources for typing, digital skills, bilingual reading, math, financial literacy and soccer. Semester and annual UOIA licenses cover only Typebridge, StarNet Quest and Amoxcalli."}</p>
+            <p className="mt-4 text-base leading-7 text-emerald-950/80">{isSpanish ? "Explora siete recursos de aprendizaje: mecanografía, habilidades digitales, lectura bilingüe, matemáticas, educación financiera, fútbol y juegos educativos del mundo. Las licencias semestrales y anuales de UOIA cubren únicamente Typebridge, StarNet Quest y Amoxcalli." : "Explore seven learning resources for typing, digital skills, bilingual reading, math, financial literacy, soccer and world educational games. Semester and annual UOIA licenses cover only Typebridge, StarNet Quest and Amoxcalli."}</p>
           </div>
           <Button asChild className="min-h-12 whitespace-normal rounded-xl bg-emerald-800 px-5 py-3 text-white hover:bg-emerald-900">
             <Link href="/learning-software">{isSpanish ? "Ver opciones de licencia" : "Explore license options"}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link>
@@ -57,7 +59,7 @@ export default function EdTechToolsFeature({ isSpanish }: { isSpanish: boolean }
           })}
         </div>
         <div className="mt-6 rounded-2xl border border-emerald-800/20 bg-emerald-50 p-5 text-emerald-950"><p className="text-sm leading-7"><strong>{isSpanish ? "Estudiantes inscritos de Universal One: acceso incluido, sin pagar." : "Enrolled Universal One students: included access, no payment."}</strong> {isSpanish ? "El acceso con código escolar incluye únicamente Typebridge, StarNet Quest y Amoxcalli. Usa el código que te dio tu docente." : "School-code access covers only Typebridge, StarNet Quest and Amoxcalli. Use the code your teacher gave you."}</p><Link href="/student-software" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg font-bold text-emerald-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800">{isSpanish ? "Entrar con código escolar" : "Enter with school code"}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link></div>
-        <p className="mt-5 text-sm leading-6 text-emerald-950/75">{isSpanish ? "Las licencias UOIA para estas tres herramientas cubren a un estudiante o una familia de hasta cuatro estudiantes; el equipo confirma y activa el acceso. Numera, UNI Forex y UNI1 Stars FC gestionan su acceso por separado. Cada plataforma tiene su propio inicio de sesión." : "UOIA licenses for these three tools cover one student or a family of up to four learners; the team confirms and activates access. Numera, UNI Forex and UNI1 Stars FC manage access separately. Each platform has its own sign-in."}</p>
+        <p className="mt-5 text-sm leading-6 text-emerald-950/75">{isSpanish ? "Las licencias UOIA para estas tres herramientas cubren a un estudiante o una familia de hasta cuatro estudiantes; el equipo confirma y activa el acceso. Numera, UNI Forex y UNI1 Stars FC gestionan su acceso por separado. STEAM Arcade es público y guarda el progreso en tu navegador, sin cuenta." : "UOIA licenses for these three tools cover one student or a family of up to four learners; the team confirms and activates access. Numera, UNI Forex and UNI1 Stars FC manage access separately. STEAM Arcade is public and saves progress in your browser, without an account."}</p>
       </div>
     </section>
   );

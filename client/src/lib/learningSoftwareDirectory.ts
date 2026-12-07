@@ -35,4 +35,5 @@ export const learningSoftwareDirectory: readonly LearningSoftwareDirectoryEntry[
     logo: "/manus-storage/public/numera-official-mark_cc19403a.svg",
   },
   ...studentLearningResources.filter(resource => resource.id === "uni-forex" || resource.id === "uni1-stars-fc"),
+  ...studentLearningResources.filter(resource => resource.id === "steam-arcade"),
 ];

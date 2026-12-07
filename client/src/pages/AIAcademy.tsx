@@ -500,7 +500,7 @@ export default function AIAcademy() {
       <nav aria-label={isSpanish ? "En esta página" : "On this page"} className="border-y border-emerald-900/15 bg-[#edeedf]">
         <div className="container flex flex-wrap gap-x-6 gap-y-1 py-2">
           {[
-            { href: "#learning-tools", label: isSpanish ? "6 herramientas" : "6 learning tools" },
+            { href: "#learning-tools", label: isSpanish ? "7 herramientas" : "7 learning tools" },
             { href: "#focus-method", label: isSpanish ? "El método" : "The method" },
             { href: "#parent-resources", label: isSpanish ? "Para familias" : "For parents" },
             { href: "#electives", label: isSpanish ? "Optativas" : "Electives" },
@@ -512,7 +512,7 @@ export default function AIAcademy() {
 
       <div className="container pt-12 sm:pt-16">
         <section aria-labelledby="school-access-title" className="mb-10 grid gap-5 rounded-2xl border border-emerald-900/20 bg-[#eaf1df] p-6 sm:grid-cols-[1fr_auto] sm:items-center">
-          <div><p className="text-xs font-bold uppercase tracking-[.14em] text-emerald-800">{isSpanish ? "Acceso escolar · Solo tres herramientas" : "School access · Exactly three tools"}</p><h2 id="school-access-title" className="mt-2 text-xl font-bold">Typebridge, StarNet Quest {isSpanish ? "y" : "and"} Amoxcalli</h2><p className="mt-3 max-w-3xl text-sm leading-7 text-emerald-950/80">{isSpanish ? "Estas tres herramientas están incluidas para estudiantes inscritos de Universal One. Usa el código escolar de tu docente. El directorio de seis herramientas de abajo no es una lista de accesos incluidos; cada plataforma confirma su propio acceso." : "These three tools are included for enrolled Universal One students. Use your teacher’s school code. The six-tool directory below is not a list of included entitlements; each platform confirms its own access."}</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-[.14em] text-emerald-800">{isSpanish ? "Acceso escolar · Solo tres herramientas" : "School access · Exactly three tools"}</p><h2 id="school-access-title" className="mt-2 text-xl font-bold">Typebridge, StarNet Quest {isSpanish ? "y" : "and"} Amoxcalli</h2><p className="mt-3 max-w-3xl text-sm leading-7 text-emerald-950/80">{isSpanish ? "Estas tres herramientas están incluidas para estudiantes inscritos de Universal One. Usa el código escolar de tu docente. El directorio de siete herramientas de abajo no es una lista de accesos incluidos; cada plataforma confirma su propio acceso." : "These three tools are included for enrolled Universal One students. Use your teacher’s school code. The seven-tool directory below is not a list of included entitlements; each platform confirms its own access."}</p></div>
           <a href="/student-software" className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-emerald-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-emerald-900 ${focus}`}>{isSpanish ? "Entrar con código escolar" : "Enter with school code"}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></a>
         </section>
         <LearningToolsDirectory isSpanish={isSpanish} />

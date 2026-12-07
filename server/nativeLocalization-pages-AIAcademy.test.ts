@@ -158,11 +158,13 @@ describe("AI Academy native page localization", () => {
     expect(source).not.toMatch(/Gap Year|Dallas/);
   });
 
-  it.each(["en", "es"] as const)("renders all six canonical tools, not license purchasing, in %s", language => {
+  it.each(["en", "es"] as const)("renders all seven canonical resources, not license purchasing, in %s", language => {
     const html = render(language);
     const rendered = text(html);
-    expect([...html.matchAll(/data-learning-tool="([^"]+)"/g)].map(match => match[1])).toHaveLength(6);
-    for (const brand of ["Typebridge", "StarNet Quest", "Amoxcalli", "Numera", "UNI Forex", "UNI1 Stars FC"]) expect(rendered).toContain(brand);
+    expect([...html.matchAll(/data-learning-tool="([^"]+)"/g)].map(match => match[1])).toEqual([
+      "typebridge", "starnetquest", "amoxcalli", "numera-quests", "uni-forex", "uni1-stars-fc", "steam-arcade",
+    ]);
+    for (const brand of ["Typebridge", "StarNet Quest", "Amoxcalli", "Numera", "UNI Forex", "UNI1 Stars FC", "STEAM Arcade"]) expect(rendered).toContain(brand);
     expect(html).not.toContain("data-license-plan");
     expect(html).not.toContain('id="license-plans"');
     expect(html).toContain(`data-botany-language="${language}"`);
@@ -175,9 +177,9 @@ describe("AI Academy native page localization", () => {
     const photos = [...html.matchAll(/<img\b[^>]*src="\/manus-storage\/uoia_[^>]*>/g)].map(match => match[0]);
     expect(photos).toHaveLength(3);
     for (const photo of photos) expect(photo).toContain("object-contain");
-    // Three hero photo captions, plus separate captions beneath all six real
-    // software previews, including Numera, UNI Forex and UNI1 Stars FC.
-    expect(html.match(/<figcaption/g)).toHaveLength(9);
+    // Three hero photo captions, plus separate captions beneath all seven real
+    // software previews, including the appended STEAM Arcade.
+    expect(html.match(/<figcaption/g)).toHaveLength(10);
     expect(html).not.toMatch(/object-cover|group-hover:scale/);
     expect(text(html)).not.toMatch(/\p{Extended_Pictographic}/u);
   });

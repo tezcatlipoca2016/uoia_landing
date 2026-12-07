@@ -34,13 +34,15 @@ describe("professional native EN/ES language system", () => {
     const items = NAV_LINKS.flatMap(item => [item, ...("children" in item ? item.children ?? [] : [])]);
     for (const item of items) {
       expect(navigationLabel(item, "en")).toBe(item.label);
-      expect(navigationSpanishLabels[item.label], item.label).toBeTruthy();
+      const expectedLabel = ("labelEs" in item ? item.labelEs : undefined) ?? navigationSpanishLabels[item.label];
+      expect(expectedLabel, item.label).toBeTruthy();
       const spanish = navigationLabel(item, "es");
-      expect(spanish).toBeTruthy();
+      expect(spanish).toBe(expectedLabel);
       if ("desc" in item && item.desc) {
         expect(navigationDescription(item, "en")).toBe(item.desc);
-        expect(navigationSpanishDescriptions[item.desc], item.desc).toBeTruthy();
-        expect(navigationDescription(item, "es")).toBeTruthy();
+        const expectedDescription = ("descEs" in item ? item.descEs : undefined) ?? navigationSpanishDescriptions[item.desc];
+        expect(expectedDescription, item.desc).toBeTruthy();
+        expect(navigationDescription(item, "es")).toBe(expectedDescription);
       }
     }
     expect(navigationSpanishLabels.Athletics).not.toBe("Atletismo");

@@ -6,7 +6,8 @@ export type SoftwareScreenshotId =
   | "amoxcalli"
   | "numera-quests"
   | "uni-forex"
-  | "uni1-stars-fc";
+  | "uni1-stars-fc"
+  | "steam-arcade";
 
 export interface SoftwareScreenshot {
   /** Managed storage URL of a real, reviewed software capture. */
@@ -88,6 +89,18 @@ export const softwareScreenshots: Readonly<Record<SoftwareScreenshotId, Software
     caption: {
       en: "A real guest soccer decision-making exercise. Practice progress stays on this device; it does not measure real athletic performance.",
       es: "Un ejercicio real de toma de decisiones en fútbol para invitados. El progreso de práctica queda en este dispositivo; no mide el rendimiento deportivo real.",
+    },
+  },
+  "steam-arcade": {
+    url: "/manus-storage/public/steam-arcade-world-games_5816583f.webp",
+    name: { en: "STEAM Arcade", es: "STEAM Arcade" },
+    alt: {
+      en: "STEAM Arcade public game catalog with world-region and S.T.E.A.M. filters and six visible arcade game cards",
+      es: "Catálogo público de STEAM Arcade con filtros por regiones del mundo y áreas de S.T.E.A.M. y seis tarjetas de juegos visibles",
+    },
+    caption: {
+      en: "A real public arcade catalog. Play games from around the world and pause for S.T.E.A.M. questions; progress stays in your browser.",
+      es: "Catálogo público real del arcade. Juega títulos de distintas partes del mundo y haz pausas para preguntas de S.T.E.A.M.; el progreso queda en tu navegador.",
     },
   },
 };

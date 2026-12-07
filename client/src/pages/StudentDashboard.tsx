@@ -6,6 +6,7 @@ import {
   BookOpen,
   Compass,
   ExternalLink,
+  Gamepad2,
   Home,
   Info,
   Leaf,
@@ -73,6 +74,14 @@ const resourceStyles: Record<StudentResourceCategory, {
     button: "bg-indigo-800 text-white hover:bg-indigo-900",
     notice: "bg-indigo-50 text-indigo-950",
   },
+  games: {
+    icon: Gamepad2,
+    top: "bg-[#f2ecff] text-violet-950",
+    iconBox: "bg-violet-200/60 text-violet-900",
+    category: "bg-violet-100 text-violet-950",
+    button: "bg-violet-800 text-white hover:bg-violet-900",
+    notice: "bg-violet-50 text-violet-950",
+  },
 };
 
 const copy = {
@@ -80,7 +89,7 @@ const copy = {
     heading: "Student Dashboard",
     eyebrow: "Universal One · Student resources",
     intro: "A little curiosity. A world of possibilities.",
-    lead: "Practice typing and reading, explore digital and financial skills, grow your game, and discover our eco-community. Choose a resource and continue on its own website.",
+    lead: "Practice typing and reading, explore digital and financial skills, play educational games from around the world, grow your game, and discover our eco-community. Choose a resource and continue on its own website.",
     navigation: "Student resource navigation",
     sidebarTitle: "Your launchpad",
     sidebarBody: "A public resource directory for students and families.",
@@ -106,6 +115,7 @@ const copy = {
     sport: "Sport",
     community: "Community",
     edtech: "Learning software",
+    games: "Educational games",
     category: "Category",
     details: "What to explore",
     reset: "Clear search and filters",
@@ -120,7 +130,7 @@ const copy = {
     heading: "Panel del estudiante",
     eyebrow: "Universal One · Recursos para estudiantes",
     intro: "Un poco de curiosidad. Un mundo de posibilidades.",
-    lead: "Practica mecanografía y lectura, explora habilidades digitales y financieras, mejora tu juego y descubre nuestra eco-comunidad. Elige un recurso y continúa en su propio sitio web.",
+    lead: "Practica mecanografía y lectura, explora habilidades digitales y financieras, disfruta juegos educativos de distintas partes del mundo, mejora tu juego y descubre nuestra eco-comunidad. Elige un recurso y continúa en su propio sitio web.",
     navigation: "Navegación de recursos para estudiantes",
     sidebarTitle: "Tu punto de partida",
     sidebarBody: "Un directorio público de recursos para estudiantes y familias.",
@@ -146,6 +156,7 @@ const copy = {
     sport: "Deporte",
     community: "Comunidad",
     edtech: "Software educativo",
+    games: "Juegos educativos",
     category: "Categoría",
     details: "Qué puedes explorar",
     reset: "Borrar búsqueda y filtros",
@@ -269,7 +280,7 @@ export function StudentDashboardContent({ isSpanish }: { isSpanish: boolean }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<StudentResourceFilterCategory>("all");
   const resources = filterStudentResources(query, category, isSpanish);
-  const filters: StudentResourceFilterCategory[] = ["all", "edtech", "finance", "sport", "community"];
+  const filters: StudentResourceFilterCategory[] = ["all", "edtech", "games", "finance", "sport", "community"];
   const hasFilters = query.length > 0 || category !== "all";
   const resetFilters = () => {
     setQuery("");

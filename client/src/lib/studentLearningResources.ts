@@ -1,11 +1,12 @@
 import { edTechTools } from "./edTechTools";
+import { educationalArcadeResource } from "./educationalArcade";
 
 export type Localized<T = string> = {
   readonly en: T;
   readonly es: T;
 };
 
-export type StudentResourceCategory = "finance" | "sport" | "community" | "edtech";
+export type StudentResourceCategory = "finance" | "sport" | "community" | "edtech" | "games";
 export type StudentResourceFilterCategory = "all" | StudentResourceCategory;
 
 export interface StudentLearningResource {
@@ -159,6 +160,7 @@ export const studentLearningResources: readonly StudentLearningResource[] = [
       label: { en: "School students: enter with code", es: "Estudiantes: entrar con código escolar" },
     },
   })),
+  educationalArcadeResource,
 ];
 
 function normalizeSearchText(value: string): string {

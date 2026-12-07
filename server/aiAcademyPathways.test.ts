@@ -54,7 +54,7 @@ describe("AI Academy learning pathways", () => {
   it("separates the three included school tools from the public directory and school engagement platform", () => {
     expect(source).toContain('href="/student-software"');
     expect(source).toContain("These three tools are included for enrolled Universal One students.");
-    expect(source).toContain("The six-tool directory below is not a list of included entitlements");
+    expect(source).toMatch(/seven-(?:tool|resource) directory[^"<]*not a list of included entitlements/i);
     expect(source).toContain("A school engagement and recognition tool, separate from included access to Typebridge, StarNet Quest and Amoxcalli.");
     expect(source.indexOf('id="stars-timeback"')).toBeGreaterThan(source.indexOf('id="electives"'));
   });
