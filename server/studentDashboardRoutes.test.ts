@@ -37,8 +37,10 @@ describe("student resource dashboard navigation", () => {
   });
   it("provides an explicit homepage family-utility path and shared footer resources", () => {
     expect(home).toContain('href: "#existing-families"');
-    expect(home).toContain("Go to Existing families");
-    expect(home).toContain("Ir a Familias actuales");
+    expect(home).toContain("Go to Student Hub");
+    expect(home).toContain("Ir al Centro del estudiante");
+    expect(home).toContain("In Student Hub, you can find courses");
+    expect(home).toContain("En el Centro del estudiante encontrarás cursos");
     expect(footer).toContain('id="existing-families"');
     expect(footer).toContain("{groupLinks(EXISTING_FAMILIES)}");
     expect(nav).toContain('href: "/student-dashboard"');

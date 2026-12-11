@@ -8,6 +8,10 @@ Use the existing native professional English and Mexican Spanish language system
 
 Preserve the shared seven-resource learning software directory and its exact existing destinations. Only Typebridge, StarNet Quest and Amoxcalli use school-code/paid-license access. School codes remain server-only. Preserve the separate UniversalOne EdTech Time — 2027 tracker feature and describe only its verified capabilities.
 
+## Student Hub navigation
+
+Name the existing student-resource utility “Student Hub” in English and “Centro del estudiante” in Spanish. Use the same label in desktop navigation, the mobile menu, the footer and the homepage resource shortcut. Keep all existing destinations, access rules and the `#existing-families` footer deep link unchanged; this is a display rename, not a new portal.
+
 ## Country-aware application and enrollment
 
 The family declares the student's country of origin; do not infer it from location, language or IP. Offer Mexico, United States, Canada and a named Other country, with the same country shared by the public application and its preparation checklist.
@@ -26,7 +30,7 @@ On `/learning-software`, provide a prominent native-language Play STEAM Arcade s
 
 The homepage's visible Programs section includes “Homeschool Curriculum Licenses” / “Licencias de currículo para homeschool” immediately after AI Academy, while retaining the language and sport/creativity pathways. Describe Typebridge, StarNet Quest and Amoxcalli, licenses for one student or up to four students in one household, and the distinction from school enrollment. Link to `/learning-software#homeschool-licenses` with “View curriculum licenses” / “Ver licencias de currículo”; do not show prices on this card. Reuse the existing card style with a single mobile column and a balanced two-by-two layout from tablet widths.
 
-Present the existing `/learning-software` license area as a place for homeschool families to buy learning-software licenses for their students. Keep the four main menu groups. Add a Programs link to `/learning-software#homeschool-licenses`, labeled “Homeschool Curriculum & Licenses” / “Currículo y licencias para homeschool”. Its description is “Student and family licenses for learning at home” / “Licencias individuales y familiares para aprender en casa”. Preserve the separate Existing Families “Learning Software & Licenses” / “Software educativo y licencias” link to `/learning-software` and its existing description.
+Present the existing `/learning-software` license area as a place for homeschool families to buy learning-software licenses for their students. Keep the four main menu groups. Add a Programs link to `/learning-software#homeschool-licenses`, labeled “Homeschool Curriculum & Licenses” / “Currículo y licencias para homeschool”. Its description is “Student and family licenses for learning at home” / “Licencias individuales y familiares para aprender en casa”. Preserve the separate Student Hub “Learning Software & Licenses” / “Software educativo y licencias” link to `/learning-software` and its existing description.
 
 Use the page heading “Homeschool curriculum & learning software.” / “Currículo homeschool y software educativo.” Add a visible header link to `#homeschool-licenses`: “View homeschool curriculum licenses” / “Ver licencias para homeschool”. Keep the original outer `#license-plans`, directory/tool anchors and three `#license-…` card anchors. Give the pricing-heading wrapper the unique ID `homeschool-licenses`, `scroll-mt-28` and `tabIndex={-1}`.
 

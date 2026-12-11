@@ -24,7 +24,7 @@ const preservedHrefs = [
 const labels = [
   ["Talk with Admissions", "Habla con Admisiones"], ["13 km from Mérida", "A 13 km de Mérida"], ["Mon–Fri: 8:00 AM–5:00 PM", "Lun–vie: 8:00 AM–5:00 PM"],
   ["Public skate classes: Friday & Saturday. Confirm session times and availability with the team.", "Clases públicas de skate: viernes y sábados. Consulta horarios y disponibilidad con el equipo."],
-  ["View tuition and fees", "Ver colegiaturas y cuotas"], ["Existing families", "Familias actuales"], ["Courses and resources for enrolled students, separate from admissions status.", "Cursos y recursos de estudiantes inscritos, separados del seguimiento de admisiones."],
+  ["View tuition and fees", "Ver colegiaturas y cuotas"], ["Student Hub", "Centro del estudiante"], ["Courses and resources for enrolled students, separate from admissions status.", "Cursos y recursos de estudiantes inscritos, separados del seguimiento de admisiones."],
   ["All rights reserved.", "Todos los derechos reservados."], ["Privacy policy", "Aviso de privacidad"], ["Contact and enquiries", "Contacto y consultas"],
 ] as const;
 function renderFooter(language: "en" | "es", path = "/") {

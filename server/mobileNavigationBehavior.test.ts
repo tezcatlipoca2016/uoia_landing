@@ -37,7 +37,7 @@ describe("parent-first typed navigation behavior", () => {
     locale.language = language;
     const html = render(React.createElement(NavBar));
     expect(html).toContain("English"); expect(html).toContain("Español");
-    expect(html).toContain(language === "es" ? "Familias actuales" : "Existing families");
+    expect(html).toContain(language === "es" ? "Centro del estudiante" : "Student Hub");
     expect(html).toContain(language === "es" ? "Conoce Admisiones" : "Explore admissions");
     expect(html).not.toContain('href="/cms"');
     expect(html).toContain('data-public-menu-open="false"');

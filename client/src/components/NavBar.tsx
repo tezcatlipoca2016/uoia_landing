@@ -75,7 +75,7 @@ const ORIGINAL_LINKS: readonly NavigationGroup[] = [
 ];
 
 export const EXISTING_FAMILIES: NavigationGroup = {
-  label: "Existing families", labelEs: "Familias actuales", href: "/student-dashboard",
+  label: "Student Hub", labelEs: "Centro del estudiante", href: "/student-dashboard",
   children: [
     { label: "Student courses", labelEs: "Cursos del estudiante", href: "https://uni1starstimeback.click/login", icon: LayoutDashboard, desc: "Course dashboard for enrolled students, not application status", descEs: "Cursos para estudiantes inscritos; no es el estado de tu solicitud", external: true },
     ...ORIGINAL_LINKS[1].children,
@@ -182,7 +182,7 @@ export default function NavBar() {
             <Dialog.Overlay className="public-menu-backdrop" />
             <Dialog.Content className="public-mobile-menu" lang={language} translate="no">
               <div className="public-mobile-menu-header"><Dialog.Title>{es ? "Explora Universal One" : "Explore Universal One"}</Dialog.Title><Dialog.Close className="public-menu-close" aria-label={es ? "Cerrar menú" : "Close menu"}><X aria-hidden="true" className="h-5 w-5" /></Dialog.Close></div>
-              <Dialog.Description className="sr-only">{es ? "Programas, campus, admisiones y recursos para familias actuales." : "Programs, campuses, admissions, and existing-family resources."}</Dialog.Description>
+              <Dialog.Description className="sr-only">{es ? "Programas, campus, admisiones y recursos del Centro del estudiante." : "Programs, campuses, admissions, and Student Hub resources."}</Dialog.Description>
               <LanguageSwitcher variant="navigation" />
               <nav aria-label={es ? "Navegación principal móvil" : "Mobile main navigation"}>
                 {NAV_LINKS.map(group => <div key={group.label} className="public-mobile-group">

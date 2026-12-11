@@ -16,7 +16,7 @@ describe("separate existing-family homepage utility", () => {
     locale.language = language;
     const html = renderToStaticMarkup(React.createElement(Router, { ssrPath: "/" }, React.createElement(Footer)));
     expect(html).toContain('id="existing-families"');
-    expect(html).toContain(language === "es" ? "Familias actuales" : "Existing families");
+    expect(html).toContain(language === "es" ? "Centro del estudiante" : "Student Hub");
     expect(html).toContain('href="https://uni1starstimeback.click/login" target="_blank" rel="noopener noreferrer"');
     expect(html).toContain('href="/student-dashboard"'); expect(html).toContain('href="/portal"');
     expect(html).toContain(language === "es" ? "Cursos del estudiante" : "Student courses");
