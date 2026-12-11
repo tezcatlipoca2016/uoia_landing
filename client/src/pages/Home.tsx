@@ -342,11 +342,12 @@ export default function Home() {
           <p className="public-eyebrow">{isSpanish ? "Elige por dónde empezar" : "Choose where to begin"}</p>
           <h2 id="program-choice-title">{isSpanish ? "Aprendizaje que parte de tu hijo." : "Learning that starts with your child."}</h2>
           <p>{isSpanish ? "Conoce las rutas principales y confirma con Admisiones cuál se adapta a los intereses y necesidades de tu familia." : "Explore the main pathways, then talk with Admissions about what fits your family’s interests and needs."}</p>
-          <div className="public-choice-grid">{[
+          <div className="public-choice-grid public-choice-grid--curriculum">{[
             { title: isSpanish ? "Academia de IA" : "AI Academy", body: isSpanish ? "Práctica académica adaptativa, acompañamiento humano y proyectos STEAM de 5 a 18 años." : "Adaptive academic practice, human guidance, and STEAM projects for ages 5–18.", href: "/ai-academy" },
+            { title: isSpanish ? "Licencias de currículo para homeschool" : "Homeschool Curriculum Licenses", body: isSpanish ? "Aprende en casa con Typebridge, StarNet Quest y Amoxcalli. Licencias de software para un estudiante o para hasta cuatro estudiantes del mismo hogar; no son una inscripción escolar." : "Learn at home with Typebridge, StarNet Quest and Amoxcalli. Software licenses for one student or a family of up to four students in the same household—not school enrollment.", href: "/learning-software#homeschool-licenses", cta: isSpanish ? "Ver licencias de currículo" : "View curriculum licenses" },
             { title: isSpanish ? "Idiomas y LIOTA" : "Languages & LIOTA", body: isSpanish ? "Explora el aprendizaje de idiomas y nuestra colaboración con LIOTA." : "Explore language learning and our LIOTA partnership.", href: "/polyglot" },
             { title: isSpanish ? "Deporte y creatividad" : "Sport & creativity", body: isSpanish ? "Conoce las opciones deportivas y las optativas STEAM que complementan el aprendizaje." : "Discover athletics and STEAM electives that complement academic learning.", href: "/athletics" },
-          ].map(item => <a key={item.href} href={item.href} className="public-choice-card"><h3>{item.title}</h3><p>{item.body}</p><span>{isSpanish ? "Conoce la ruta" : "Explore the pathway"}<ArrowRight aria-hidden="true" className="h-4 w-4" /></span></a>)}</div>
+          ].map(item => <a key={item.href} href={item.href} className="public-choice-card"><h3>{item.title}</h3><p>{item.body}</p><span>{item.cta ?? (isSpanish ? "Conoce la ruta" : "Explore the pathway")}<ArrowRight aria-hidden="true" className="h-4 w-4" /></span></a>)}</div>
           <a href="#learning-details" className="public-text-link">{isSpanish ? "Ver todos los programas, el horario y las herramientas" : "See all programs, the daily rhythm, and learning tools"}</a>
         </div>
       </section>

@@ -18,6 +18,7 @@ import { navigationLabel, navigationDescription } from "../client/src/lib/naviga
 import { edTechTools } from "../client/src/lib/edTechTools";
 import { learningSoftwareDirectory } from "../client/src/lib/learningSoftwareDirectory";
 import { getEdTechLicenseInquiry } from "../client/src/lib/edTechLicensing";
+import { getEdTechLicensePrice } from "../shared/edTechLicenseCatalog";
 
 beforeAll(() => vi.stubGlobal("React", React));
 afterAll(() => vi.unstubAllGlobals());
@@ -48,17 +49,58 @@ describe("educational-software licensing presentation", () => {
     expect(html).toContain('<section id="license-plans" aria-labelledby="license-plans-title"');
     const renderedIds = ids(html);
     expect(new Set(renderedIds).size).toBe(renderedIds.length);
-    for (const id of ["license-plans", "license-plans-title", "homeschool-licenses", "learning-tools", ...learningSoftwareDirectory.map(resource => resource.id), ...edTechTools.map(tool => `license-${tool.id}`)]) {
+    for (const id of ["license-plans", "license-plans-title", "homeschool-licenses", "family-curriculum-license", "family-curriculum-license-title", "individual-tool-licenses", "learning-tools", ...learningSoftwareDirectory.map(resource => resource.id), ...edTechTools.map(tool => `license-${tool.id}`)]) {
       expect(renderedIds.filter(value => value === id), id).toHaveLength(1);
     }
     expect([...html.matchAll(/data-license-plan="([^"]+)"/g)].map(match => match[1])).toEqual([
-      ...edTechTools.flatMap(tool => [`${tool.id}:annual:individual:${isSpanish ? "mxn" : "usd"}`, `${tool.id}:annual:family:${isSpanish ? "mxn" : "usd"}`]),
       `bundle:annual:family:${isSpanish ? "mxn" : "usd"}`,
+      ...edTechTools.flatMap(tool => [`${tool.id}:annual:individual:${isSpanish ? "mxn" : "usd"}`, `${tool.id}:annual:family:${isSpanish ? "mxn" : "usd"}`]),
     ]);
     expect(html).toContain('href="/student-software"');
     expect(text(html)).toContain(isSpanish ? "Usa el código escolar de tu docente en lugar de comprar una licencia." : "Use your teacher’s school code instead of purchasing a license.");
     expect(text(html)).toContain(isSpanish ? "La licencia familiar no cubre aulas ni escuelas." : "A household family license does not cover classrooms or schools.");
     expect(text(html)).not.toMatch(/fully accredited|full curriculum|currículo completo|totalmente acreditad/i);
+  });
+
+  it.each([false, true])("features the original annual household bundle before individual-tool offers at approved prices (Spanish: %s)", isSpanish => {
+    const html = render(React.createElement(LicensePlans, { isSpanish }));
+    const currency = isSpanish ? "mxn" : "usd";
+    const bundle = html.match(/<article\b[^>]*id="family-curriculum-license"[^>]*>[\s\S]*?<\/article>/)?.[0];
+    expect(bundle).toBeDefined();
+    const tag = bundle!.match(/^<article[^>]*>/)![0];
+    expect(tag).toContain('data-curriculum-license="family-bundle"');
+    expect(tag).toContain('aria-labelledby="family-curriculum-license-title"');
+    expect(tag).toMatch(/class="[^"]*\bscroll-mt-28\b/);
+    const heading = bundle!.match(/<h3\b[^>]*id="family-curriculum-license-title"[^>]*>([\s\S]*?)<\/h3>/)?.[1];
+    expect(heading && text(heading)).toBe(isSpanish ? "Licencia familiar de currículo homeschool" : "Homeschool curriculum family license");
+    expect(html.match(/All-Access Academy Bundle/g)).toHaveLength(1);
+    expect(text(bundle!)).toContain(isSpanish
+      ? "Typebridge, StarNet Quest y Amoxcalli. Licencia anual familiar de 12 meses para hasta cuatro estudiantes del mismo hogar."
+      : "Typebridge, StarNet Quest and Amoxcalli. A 12-month annual family license for up to four learners in the same household.");
+    const comparison = bundle!.match(/<a\b[^>]*href="#individual-tool-licenses"[^>]*>[\s\S]*?<\/a>/)?.[0];
+    expect(comparison && text(comparison)).toBe(isSpanish ? "¿Prefieres herramientas individuales? Compara las licencias abajo" : "Prefer individual tools? Compare licenses below");
+    expect(html).toMatch(/<div\b[^>]*id="individual-tool-licenses"[^>]*class="[^"]*\bscroll-mt-28\b/);
+    expect(html.indexOf('role="status"')).toBeLessThan(html.indexOf('id="family-curriculum-license"'));
+    expect(html.indexOf('id="family-curriculum-license"')).toBeLessThan(html.indexOf('id="individual-tool-licenses"'));
+    expect(html.match(/data-license-plan="bundle:[^"]+"/g)).toEqual([`data-license-plan="bundle:annual:family:${currency}"`]);
+
+    const panels = [...html.matchAll(/<details\b[^>]*data-license-plan="([^"]+)"[^>]*>[\s\S]*?<\/details>/g)];
+    expect(panels).toHaveLength(7);
+    const selections = [["bundle", "family"], ...edTechTools.flatMap(tool => [[tool.id, "individual"], [tool.id, "family"]])] as const;
+    panels.forEach((panel, index) => {
+      const [productId, tier] = selections[index] as ["bundle" | "typebridge" | "starnetquest" | "amoxcalli", "individual" | "family"];
+      const amount = getEdTechLicensePrice(productId, "annual", tier, currency)!;
+      const price = new Intl.NumberFormat(isSpanish ? "es-MX" : "en-US", { style: "currency", currency: currency.toUpperCase(), maximumFractionDigits: 0 }).format(amount / 100) + ` ${currency.toUpperCase()}`;
+      expect(text(panel[0])).toContain(price);
+      expect(panel[0].match(/<summary\b[^>]*>[\s\S]*?<\/summary>/)?.[0]).not.toMatch(/\$|\b(?:MXN|USD)\b/);
+    });
+    expect(text(html.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g, ""))).not.toMatch(/\$|\d[\d,.]*\s(?:MXN|USD)\b/);
+  });
+
+  it("keeps both changed public pages free of server credentials and source-secret access", () => {
+    for (const path of ["client/src/pages/Home.tsx", "client/src/pages/LearningSoftware.tsx"]) {
+      expect(source(path)).not.toMatch(/(?:process|import\.meta)\.env|STRIPE_SECRET_KEY|ACADEMY_SCHOOL_CODES|JWT_SECRET|\bsk_(?:live|test)_[A-Za-z0-9]|from\s+["'][^"']*server\//);
+    }
   });
 
   it.each(["en", "es"] as const)("renders one homeschool header CTA and retains the tracker and seven resources in %s", language => {

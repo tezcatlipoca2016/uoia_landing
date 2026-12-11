@@ -122,6 +122,31 @@ function render(language: "en" | "es") {
 const languages = ["en", "es"] as const;
 
 describe("homepage visible academic evidence", () => {
+  it.each(languages)("offers a visible native homeschool curriculum pathway alongside all three original program choices in %s", language => {
+    const page = render(language);
+    const programs = page.byId("programs");
+    const cards = page.nodes.filter(node => node.tag === "a" && node.attributes.class === "public-choice-card" && ancestors(node).includes(programs));
+    expect(programs.parent).toBe(page.byId("main-content"));
+    expect(cards.map(card => card.attributes.href)).toEqual([
+      "/ai-academy", "/learning-software#homeschool-licenses", "/polyglot", "/athletics",
+    ]);
+    const curriculum = cards[1];
+    expect(cards.every(card => !ancestors(card).some(node => node.tag === "details" || "hidden" in node.attributes || node.attributes["aria-hidden"] === "true"))).toBe(true);
+    expect(decode(curriculum.children.find(node => node.tag === "h3")!.text)).toBe(language === "es" ? "Licencias de currículo para homeschool" : "Homeschool Curriculum Licenses");
+    expect(decode(curriculum.children.find(node => node.tag === "p")!.text)).toBe(language === "es"
+      ? "Aprende en casa con Typebridge, StarNet Quest y Amoxcalli. Licencias de software para un estudiante o para hasta cuatro estudiantes del mismo hogar; no son una inscripción escolar."
+      : "Learn at home with Typebridge, StarNet Quest and Amoxcalli. Software licenses for one student or a family of up to four students in the same household—not school enrollment.");
+    expect(decode(curriculum.children.find(node => node.tag === "span")!.text)).toBe(language === "es" ? "Ver licencias de currículo" : "View curriculum licenses");
+    expect(curriculum.attributes.target).toBeUndefined();
+    expect(decode(curriculum.text)).not.toMatch(/\$|\b(?:MXN|USD)\b|accredited|acreditad|full curriculum|currículo completo/i);
+    for (const card of [cards[0], cards[2], cards[3]]) {
+      expect(decode(card.children.find(node => node.tag === "span")!.text)).toBe(language === "es" ? "Conoce la ruta" : "Explore the pathway");
+    }
+    expect(curriculum.parent!.attributes.class).toContain("public-choice-grid--curriculum");
+    const renderedIds = page.nodes.flatMap(node => node.attributes.id ? [node.attributes.id] : []);
+    expect(new Set(renderedIds).size).toBe(renderedIds.length);
+  });
+
   it.each(languages)("keeps the original hero, then one visible annual result and compact September summary in %s", language => {
     const page = render(language);
     const main = page.byId("main-content");

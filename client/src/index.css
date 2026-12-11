@@ -449,6 +449,7 @@ body:has([data-public-menu-open="true"]) [data-company-chat], body:has([role="di
   .public-nav-actions > .public-nav-admissions { display: inline-flex; }
   .public-campus-grid, .public-footer-contact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .public-choice-grid, .public-admissions-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .public-choice-grid--curriculum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .public-featured-story { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; }
   .public-footer-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .public-footer-families { grid-template-columns: 1fr 1fr; }
