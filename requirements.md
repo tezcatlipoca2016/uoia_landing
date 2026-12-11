@@ -24,7 +24,13 @@ On `/learning-software`, provide a prominent native-language Play STEAM Arcade s
 
 ## Student council candidate preview
 
-Set up equal, responsive candidate cards in the existing Academy Student Dashboard voting area for Aiko, Eduardo, Violeta, Stella, Charley, Quin, Gram, Laura and Tonatiuh, preserving the owner's exact spellings and order. The owner will supply images and remaining details later; use clearly identified initials-based photo placeholders now, without invented portraits, biographies, grades, offices or campaign claims. Native English/Spanish copy must say photos and council positions are pending and that this is a candidate preview, not a ballot.
+Keep equal, responsive candidate cards in the existing Academy Student Dashboard voting area in this order: Aiko, Eduardo, Violeta, Stella, Charly, Quin, Gram, Laura, Tonatiuh, Aurora. Aurora is appended to the previous roster; Charly follows the latest owner-supplied photo filename, with the existing roster position retained.
+
+Use the seven supplied, filename-labeled photos for Aiko, Eduardo, Violeta, Stella, Charly, Laura and Aurora. The duplicate Charly upload is not a second student. Preserve the uploaded originals unchanged outside the repository, without reopening them for viewing. Display optimized metadata-free copies from durable public site storage, keeping the complete 3:4 portrait without cropping or stretching.
+
+Quin, Gram and Tonatiuh still need photos and retain equally sized accessible initials placeholders. Provide native English/Spanish photo descriptions and an accessible fallback if a portrait fails to load. Do not invent portraits, biographies, grades, offices, campaign claims or saved learner-profile attributes.
+
+Preserve the existing heading and native styling. The notice reads “Council positions and the remaining photos will be added soon. This is a candidate preview, not a ballot.” / “Próximamente añadiremos los cargos del consejo y las fotos restantes. Esta es una presentación de candidaturas, no una boleta de votación.” Below each name, photo cards say “Council position coming soon” / “Cargo del consejo próximamente”; missing-photo cards retain “Photo coming soon” / “Foto próximamente”.
 
 Keep the exact existing safe link to the separate official voting portal. This Academy preview does not configure candidate eligibility/races in that independent app, collect student IDs or voting codes, cast ballots, publish totals or alter election settings. The seven learning resources and school-code licensing remain separate. Actual ballot candidate configuration still requires access to its original project and the remaining office/race details.
 

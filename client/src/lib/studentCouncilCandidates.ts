@@ -1,17 +1,81 @@
+export interface StudentCouncilCandidatePhoto {
+  readonly src: string;
+  readonly sourceFilename: string;
+  readonly width: number;
+  readonly height: number;
+  readonly alt: string;
+  readonly altEs: string;
+}
+
 export interface StudentCouncilCandidate {
   readonly id: string;
   readonly name: string;
+  readonly photo?: StudentCouncilCandidatePhoto;
 }
 
-/** Owner-supplied public preview only; independent of official ballot records. */
-export const studentCouncilCandidates: readonly StudentCouncilCandidate[] = Object.freeze([
-  { id: "aiko", name: "Aiko" },
-  { id: "eduardo", name: "Eduardo" },
-  { id: "violeta", name: "Violeta" },
-  { id: "stella", name: "Stella" },
-  { id: "charley", name: "Charley" },
+// Filename labels are the identity mapping. Original JPEGs stay outside the repo;
+// these full-frame public WebPs contain no original EXIF/location metadata.
+const candidateEntries: StudentCouncilCandidate[] = [
+  {
+    id: "aiko", name: "Aiko",
+    photo: {
+      src: "/manus-storage/public/aiko_f6407fc8.webp", sourceFilename: "Aiko.jpeg",
+      width: 900, height: 1200, alt: "Portrait of Aiko", altEs: "Retrato de Aiko",
+    },
+  },
+  {
+    id: "eduardo", name: "Eduardo",
+    photo: {
+      src: "/manus-storage/public/eduardo_1d56878b.webp", sourceFilename: "Eduardo.jpeg",
+      width: 900, height: 1200, alt: "Portrait of Eduardo", altEs: "Retrato de Eduardo",
+    },
+  },
+  {
+    id: "violeta", name: "Violeta",
+    photo: {
+      src: "/manus-storage/public/violeta_1d995fea.webp", sourceFilename: "Violeta.jpeg",
+      width: 900, height: 1200, alt: "Portrait of Violeta", altEs: "Retrato de Violeta",
+    },
+  },
+  {
+    id: "stella", name: "Stella",
+    photo: {
+      src: "/manus-storage/public/stella_675ad634.webp", sourceFilename: "Stella.jpeg",
+      width: 900, height: 1200, alt: "Portrait of Stella", altEs: "Retrato de Stella",
+    },
+  },
+  {
+    // Stable existing ID; display spelling follows the owner's latest photo label.
+    // Charly(1).jpeg is byte-identical to Charly.jpeg, not a second candidate.
+    id: "charley", name: "Charly",
+    photo: {
+      src: "/manus-storage/public/charly_60c92f52.webp", sourceFilename: "Charly.jpeg",
+      width: 900, height: 1200, alt: "Portrait of Charly", altEs: "Retrato de Charly",
+    },
+  },
   { id: "quin", name: "Quin" },
   { id: "gram", name: "Gram" },
-  { id: "laura", name: "Laura" },
+  {
+    id: "laura", name: "Laura",
+    photo: {
+      src: "/manus-storage/public/laura_76798ca5.webp", sourceFilename: "Laura.jpeg",
+      width: 900, height: 1200, alt: "Portrait of Laura", altEs: "Retrato de Laura",
+    },
+  },
   { id: "tonatiuh", name: "Tonatiuh" },
-].map(candidate => Object.freeze(candidate)));
+  {
+    id: "aurora", name: "Aurora",
+    photo: {
+      src: "/manus-storage/public/aurora_67d721e1.webp", sourceFilename: "Aurora.jpeg",
+      width: 900, height: 1200, alt: "Portrait of Aurora", altEs: "Retrato de Aurora",
+    },
+  },
+];
+
+/** Owner-supplied public preview only; independent of official ballot records. */
+export const studentCouncilCandidates: readonly StudentCouncilCandidate[] = Object.freeze(
+  candidateEntries.map(candidate => Object.freeze({
+    ...candidate,
+    ...(candidate.photo ? { photo: Object.freeze(candidate.photo) } : {}),
+  })),
+);

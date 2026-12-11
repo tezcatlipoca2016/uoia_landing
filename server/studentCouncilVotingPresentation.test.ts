@@ -25,31 +25,107 @@ const renderDashboard = (isSpanish: boolean) => renderToStaticMarkup(
 );
 
 describe("Student Council voting presentation", () => {
-  it("preserves the owner's nine exact names and order without extra personal or ballot data", () => {
-    expect(studentCouncilCandidates.map(candidate => candidate.name)).toEqual(["Aiko", "Eduardo", "Violeta", "Stella", "Charley", "Quin", "Gram", "Laura", "Tonatiuh"]);
-    expect(new Set(studentCouncilCandidates.map(candidate => candidate.id)).size).toBe(9);
+  it("preserves the ten-candidate order, latest Charly spelling and stable IDs without extra personal or ballot data", () => {
+    expect(studentCouncilCandidates.map(candidate => [candidate.id, candidate.name])).toEqual([
+      ["aiko", "Aiko"],
+      ["eduardo", "Eduardo"],
+      ["violeta", "Violeta"],
+      ["stella", "Stella"],
+      ["charley", "Charly"],
+      ["quin", "Quin"],
+      ["gram", "Gram"],
+      ["laura", "Laura"],
+      ["tonatiuh", "Tonatiuh"],
+      ["aurora", "Aurora"],
+    ]);
+    expect(new Set(studentCouncilCandidates.map(candidate => candidate.id)).size).toBe(10);
     expect(Object.isFrozen(studentCouncilCandidates)).toBe(true);
     for (const candidate of studentCouncilCandidates) {
-      expect(Object.keys(candidate).sort()).toEqual(["id", "name"]);
+      expect(Object.keys(candidate).filter(key => key !== "photo").sort()).toEqual(["id", "name"]);
       expect(Object.isFrozen(candidate)).toBe(true);
     }
   });
 
-  it.each([false, true])("shows nine equal, accessible photo placeholders and clearly pending details (Spanish: %s)", isSpanish => {
+  it("maps exactly seven supplied filenames to frozen, full-frame public WebP metadata and native alt text", () => {
+    const expectedPhotos = [
+      ["aiko", "Aiko.jpeg", "Aiko"],
+      ["eduardo", "Eduardo.jpeg", "Eduardo"],
+      ["violeta", "Violeta.jpeg", "Violeta"],
+      ["stella", "Stella.jpeg", "Stella"],
+      ["charley", "Charly.jpeg", "Charly"],
+      ["laura", "Laura.jpeg", "Laura"],
+      ["aurora", "Aurora.jpeg", "Aurora"],
+    ];
+    expect(studentCouncilCandidates.filter(candidate => candidate.photo).map(candidate => candidate.id)).toEqual(expectedPhotos.map(([id]) => id));
+    expect(studentCouncilCandidates.filter(candidate => !candidate.photo).map(candidate => candidate.id)).toEqual(["quin", "gram", "tonatiuh"]);
+    for (const [id, sourceFilename, name] of expectedPhotos) {
+      const photo = studentCouncilCandidates.find(candidate => candidate.id === id)!.photo!;
+      expect(Object.keys(photo).sort()).toEqual(["alt", "altEs", "height", "sourceFilename", "src", "width"]);
+      expect(Object.isFrozen(photo)).toBe(true);
+      expect(photo).toEqual({
+        src: expect.stringMatching(/^\/manus-storage\/public\/[^?#\s]+\.webp$/),
+        sourceFilename,
+        width: 900,
+        height: 1200,
+        alt: `Portrait of ${name}`,
+        altEs: `Retrato de ${name}`,
+      });
+    }
+    expect(new Set(studentCouncilCandidates.flatMap(candidate => candidate.photo ? [candidate.photo.src] : [])).size).toBe(7);
+  });
+
+  it.each([false, true])("shows seven uncropped portraits and three equal, accessible pending-photo cards (Spanish: %s)", isSpanish => {
     const html = renderCard(isSpanish);
     expect([...html.matchAll(/data-council-candidate="([^"]+)"/g)].map(match => match[1])).toEqual(studentCouncilCandidates.map(candidate => candidate.id));
     expect([...html.matchAll(/<h4[^>]*>([^<]+)<\/h4>/g)].map(match => match[1])).toEqual(studentCouncilCandidates.map(candidate => candidate.name));
-    expect(html.match(/data-candidate-photo="placeholder"/g)).toHaveLength(9);
-    expect(html.match(/role="img"/g)).toHaveLength(9);
-    expect(html.match(/aspect-\[4\/3\]/g)).toHaveLength(9);
+    expect(html.match(/data-candidate-photo="portrait"/g)).toHaveLength(7);
+    expect(html.match(/data-candidate-photo="placeholder"/g)).toHaveLength(3);
+    expect(html.match(/<img\b/g)).toHaveLength(7);
+    expect(html.match(/aspect-\[3\/4\]/g)).toHaveLength(10);
+    const cards = new Map([...html.matchAll(/<li\b[^>]*data-council-candidate="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)].map(match => [match[1], match[2]]));
+    expect(cards.size).toBe(10);
     for (const candidate of studentCouncilCandidates) {
-      expect(html).toContain(isSpanish ? `Imagen provisional para ${candidate.name}; foto pendiente` : `Temporary placeholder for ${candidate.name}; photo pending`);
+      const card = cards.get(candidate.id)!;
+      expect(card.match(/data-candidate-photo="(?:portrait|placeholder)"/g)).toHaveLength(1);
+      expect(card).toContain("aspect-[3/4]");
+      if (candidate.photo) {
+        const image = card.match(/<img\b[^>]*>/g);
+        expect(image).toHaveLength(1);
+        expect(image![0]).toContain(`src="${candidate.photo.src}"`);
+        expect(image![0]).toContain(`alt="${isSpanish ? candidate.photo.altEs : candidate.photo.alt}"`);
+        expect(image![0]).toContain('width="900"');
+        expect(image![0]).toContain('height="1200"');
+        expect(image![0]).toContain('loading="lazy"');
+        expect(image![0]).toContain('decoding="async"');
+        expect(image![0]).toMatch(/class="[^"]*\bobject-contain\b[^"]*"/);
+        expect(card).toContain(isSpanish ? "Cargo del consejo próximamente" : "Council position coming soon");
+        expect(card).not.toContain(isSpanish ? "Foto próximamente" : "Photo coming soon");
+      } else {
+        expect(card).toContain('data-candidate-photo="placeholder"');
+        expect(card).toContain('role="img"');
+        expect(card).toContain(isSpanish ? `Imagen provisional para ${candidate.name}; foto pendiente` : `Temporary placeholder for ${candidate.name}; photo pending`);
+        expect(card).toMatch(new RegExp(`<span[^>]*aria-hidden="true"[^>]*>${candidate.name.charAt(0)}<\\/span>`));
+        expect(card).toContain(isSpanish ? "Foto próximamente" : "Photo coming soon");
+        expect(card).not.toMatch(/<img\b/);
+      }
     }
-    expect(html).toContain(isSpanish ? "Foto próximamente" : "Photo coming soon");
-    expect(html).toContain(isSpanish ? "no una boleta de votación" : "not a ballot");
-    expect(html).toContain(isSpanish ? "las fotos y los cargos del consejo" : "Photos and council positions will be added soon");
-    expect(html).not.toMatch(/<img\b|<iframe\b|\b(?:President|Secretary|Treasurer|Presidente|Secretario|Tesorero)\b/);
+    expect(html).toContain(isSpanish
+      ? "Próximamente añadiremos los cargos del consejo y las fotos restantes. Esta es una presentación de candidaturas, no una boleta de votación."
+      : "Council positions and the remaining photos will be added soon. This is a candidate preview, not a ballot.");
+    expect(html).not.toMatch(/object-cover|aspect-\[4\/3\]|<iframe\b|\b(?:President|Secretary|Treasurer|Presidente|Secretario|Tesorero)\b/);
     expect(renderDashboard(isSpanish)).toContain('href="#student-council-voting"');
+  });
+
+  it("declares a local image-error fallback with an unavailable marker and native accessible wording", () => {
+    // Static rendering cannot dispatch image load failures; retain a source-level
+    // guard for the local error path alongside the rendered portrait assertions.
+    const component = source("client/src/components/StudentCouncilCandidates.tsx");
+    expect(component).toMatch(/\bonError=\{\(\) => setPhotoFailed\(true\)\}/);
+    expect(component).toMatch(/data-candidate-photo=\{[^}]*photoFailed\s*\?\s*"unavailable"/);
+    expect(component).toMatch(/\brole=\{[^}]*"img"\}/);
+    expect(component).toMatch(/aria-label=\{[^}]*placeholderLabel\}/);
+    expect(component).toMatch(/(?:Photo|Portrait) (?:is )?unavailable/);
+    expect(component).toMatch(/(?:Foto|Retrato) no disponible/);
   });
 
   it.each([false, true])("links only to the exact canonical ballot portal safely (Spanish: %s)", isSpanish => {
