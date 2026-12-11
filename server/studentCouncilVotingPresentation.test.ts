@@ -25,14 +25,14 @@ const renderDashboard = (isSpanish: boolean) => renderToStaticMarkup(
 );
 
 describe("Student Council voting presentation", () => {
-  it("preserves the ten-candidate order, latest Charly spelling and stable IDs without extra personal or ballot data", () => {
+  it("preserves the ten-candidate order, latest Charly and Quinn spellings and stable IDs without extra personal or ballot data", () => {
     expect(studentCouncilCandidates.map(candidate => [candidate.id, candidate.name])).toEqual([
       ["aiko", "Aiko"],
       ["eduardo", "Eduardo"],
       ["violeta", "Violeta"],
       ["stella", "Stella"],
       ["charley", "Charly"],
-      ["quin", "Quin"],
+      ["quin", "Quinn"],
       ["gram", "Gram"],
       ["laura", "Laura"],
       ["tonatiuh", "Tonatiuh"],
@@ -46,41 +46,55 @@ describe("Student Council voting presentation", () => {
     }
   });
 
-  it("maps exactly seven supplied filenames to frozen, full-frame public WebP metadata and native alt text", () => {
+  it("maps exactly nine portrait filenames to frozen, full-frame public WebP metadata, natural dimensions and native alt text", () => {
     const expectedPhotos = [
-      ["aiko", "Aiko.jpeg", "Aiko"],
-      ["eduardo", "Eduardo.jpeg", "Eduardo"],
-      ["violeta", "Violeta.jpeg", "Violeta"],
-      ["stella", "Stella.jpeg", "Stella"],
-      ["charley", "Charly.jpeg", "Charly"],
-      ["laura", "Laura.jpeg", "Laura"],
-      ["aurora", "Aurora.jpeg", "Aurora"],
-    ];
+      ["aiko", "Aiko.jpeg", "Aiko", 900, 1200, "Portrait of Aiko", "Retrato de Aiko"],
+      ["eduardo", "Eduardo.jpeg", "Eduardo", 900, 1200, "Portrait of Eduardo", "Retrato de Eduardo"],
+      ["violeta", "Violeta.jpeg", "Violeta", 900, 1200, "Portrait of Violeta", "Retrato de Violeta"],
+      ["stella", "Stella.jpeg", "Stella", 900, 1200, "Portrait of Stella", "Retrato de Stella"],
+      ["charley", "Charly.jpeg", "Charly", 900, 1200, "Portrait of Charly", "Retrato de Charly"],
+      ["quin", "quinn-academy-portrait.png", "Quinn", 900, 1200, "Portrait of Quinn (edited background and uniform)", "Retrato de Quinn (fondo y uniforme editados)"],
+      ["laura", "Laura.jpeg", "Laura", 900, 1200, "Portrait of Laura", "Retrato de Laura"],
+      ["tonatiuh", "WhatsAppImage2026-12-11at10.41.10AM.jpeg", "Tonatiuh", 720, 1280, "Portrait of Tonatiuh", "Retrato de Tonatiuh"],
+      ["aurora", "Aurora.jpeg", "Aurora", 900, 1200, "Portrait of Aurora", "Retrato de Aurora"],
+    ] as const;
+    const preservedSources: Record<string, string> = {
+      aiko: "/manus-storage/public/aiko_f6407fc8.webp",
+      eduardo: "/manus-storage/public/eduardo_1d56878b.webp",
+      violeta: "/manus-storage/public/violeta_1d995fea.webp",
+      stella: "/manus-storage/public/stella_675ad634.webp",
+      charley: "/manus-storage/public/charly_60c92f52.webp",
+      laura: "/manus-storage/public/laura_76798ca5.webp",
+      aurora: "/manus-storage/public/aurora_67d721e1.webp",
+    };
     expect(studentCouncilCandidates.filter(candidate => candidate.photo).map(candidate => candidate.id)).toEqual(expectedPhotos.map(([id]) => id));
-    expect(studentCouncilCandidates.filter(candidate => !candidate.photo).map(candidate => candidate.id)).toEqual(["quin", "gram", "tonatiuh"]);
-    for (const [id, sourceFilename, name] of expectedPhotos) {
-      const photo = studentCouncilCandidates.find(candidate => candidate.id === id)!.photo!;
+    expect(studentCouncilCandidates.filter(candidate => !candidate.photo).map(candidate => candidate.id)).toEqual(["gram"]);
+    for (const [id, sourceFilename, name, width, height, alt, altEs] of expectedPhotos) {
+      const candidate = studentCouncilCandidates.find(candidate => candidate.id === id)!;
+      expect(candidate.name).toBe(name);
+      const photo = candidate.photo!;
       expect(Object.keys(photo).sort()).toEqual(["alt", "altEs", "height", "sourceFilename", "src", "width"]);
       expect(Object.isFrozen(photo)).toBe(true);
       expect(photo).toEqual({
         src: expect.stringMatching(/^\/manus-storage\/public\/[^?#\s]+\.webp$/),
         sourceFilename,
-        width: 900,
-        height: 1200,
-        alt: `Portrait of ${name}`,
-        altEs: `Retrato de ${name}`,
+        width,
+        height,
+        alt,
+        altEs,
       });
+      if (preservedSources[id]) expect(photo.src).toBe(preservedSources[id]);
     }
-    expect(new Set(studentCouncilCandidates.flatMap(candidate => candidate.photo ? [candidate.photo.src] : [])).size).toBe(7);
+    expect(new Set(studentCouncilCandidates.flatMap(candidate => candidate.photo ? [candidate.photo.src] : [])).size).toBe(9);
   });
 
-  it.each([false, true])("shows seven uncropped portraits and three equal, accessible pending-photo cards (Spanish: %s)", isSpanish => {
+  it.each([false, true])("shows nine uncropped portraits and Gram's one equal, accessible pending-photo card (Spanish: %s)", isSpanish => {
     const html = renderCard(isSpanish);
     expect([...html.matchAll(/data-council-candidate="([^"]+)"/g)].map(match => match[1])).toEqual(studentCouncilCandidates.map(candidate => candidate.id));
     expect([...html.matchAll(/<h4[^>]*>([^<]+)<\/h4>/g)].map(match => match[1])).toEqual(studentCouncilCandidates.map(candidate => candidate.name));
-    expect(html.match(/data-candidate-photo="portrait"/g)).toHaveLength(7);
-    expect(html.match(/data-candidate-photo="placeholder"/g)).toHaveLength(3);
-    expect(html.match(/<img\b/g)).toHaveLength(7);
+    expect(html.match(/data-candidate-photo="portrait"/g)).toHaveLength(9);
+    expect(html.match(/data-candidate-photo="placeholder"/g)).toHaveLength(1);
+    expect(html.match(/<img\b/g)).toHaveLength(9);
     expect(html.match(/aspect-\[3\/4\]/g)).toHaveLength(10);
     const cards = new Map([...html.matchAll(/<li\b[^>]*data-council-candidate="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)].map(match => [match[1], match[2]]));
     expect(cards.size).toBe(10);
@@ -93,8 +107,8 @@ describe("Student Council voting presentation", () => {
         expect(image).toHaveLength(1);
         expect(image![0]).toContain(`src="${candidate.photo.src}"`);
         expect(image![0]).toContain(`alt="${isSpanish ? candidate.photo.altEs : candidate.photo.alt}"`);
-        expect(image![0]).toContain('width="900"');
-        expect(image![0]).toContain('height="1200"');
+        expect(image![0]).toContain(`width="${candidate.photo.width}"`);
+        expect(image![0]).toContain(`height="${candidate.photo.height}"`);
         expect(image![0]).toContain('loading="lazy"');
         expect(image![0]).toContain('decoding="async"');
         expect(image![0]).toMatch(/class="[^"]*\bobject-contain\b[^"]*"/);

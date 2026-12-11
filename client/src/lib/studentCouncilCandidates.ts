@@ -53,7 +53,17 @@ const candidateEntries: StudentCouncilCandidate[] = [
       width: 900, height: 1200, alt: "Portrait of Charly", altEs: "Retrato de Charly",
     },
   },
-  { id: "quin", name: "Quin" },
+  {
+    // Latest owner spelling; keep the existing card identity and roster position.
+    // Owner-requested background/uniform edit, not a new or substituted student.
+    id: "quin", name: "Quinn",
+    photo: {
+      src: "/manus-storage/public/quinn_aeabcf2c.webp", sourceFilename: "quinn-academy-portrait.png",
+      width: 900, height: 1200,
+      alt: "Portrait of Quinn (edited background and uniform)",
+      altEs: "Retrato de Quinn (fondo y uniforme editados)",
+    },
+  },
   { id: "gram", name: "Gram" },
   {
     id: "laura", name: "Laura",
@@ -62,7 +72,13 @@ const candidateEntries: StudentCouncilCandidate[] = [
       width: 900, height: 1200, alt: "Portrait of Laura", altEs: "Retrato de Laura",
     },
   },
-  { id: "tonatiuh", name: "Tonatiuh" },
+  {
+    id: "tonatiuh", name: "Tonatiuh",
+    photo: {
+      src: "/manus-storage/public/tonatiuh_74d117f9.webp", sourceFilename: "WhatsAppImage2026-12-11at10.41.10AM.jpeg",
+      width: 720, height: 1280, alt: "Portrait of Tonatiuh", altEs: "Retrato de Tonatiuh",
+    },
+  },
   {
     id: "aurora", name: "Aurora",
     photo: {
