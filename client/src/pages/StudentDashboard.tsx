@@ -22,6 +22,7 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
+import StudentCouncilCandidates from "@/components/StudentCouncilCandidates";
 import { STUDENT_COUNCIL_VOTING_URL } from "@/lib/studentCouncilVoting";
 import {
   filterStudentResources,
@@ -259,7 +260,7 @@ function ResourceCard({ resource, isSpanish }: {
 
 export function StudentCouncilVotingCard({ isSpanish }: { isSpanish: boolean }) {
   return (
-    <section id="student-council-voting" aria-labelledby="student-council-voting-title" lang={isSpanish ? "es" : "en"} translate="no" className="notranslate mt-6 grid gap-5 rounded-3xl border border-indigo-900/15 bg-[#eff1ff] p-6 text-indigo-950 sm:p-7 xl:grid-cols-[minmax(0,1fr)_260px]">
+    <section id="student-council-voting" aria-labelledby="student-council-voting-title" lang={isSpanish ? "es" : "en"} translate="no" className="notranslate mt-6 grid scroll-mt-28 gap-5 rounded-3xl border border-indigo-900/15 bg-[#eff1ff] p-6 text-indigo-950 sm:p-7 xl:grid-cols-[minmax(0,1fr)_260px]">
       <div>
         <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.12em] text-indigo-800"><Vote className="h-5 w-5 shrink-0" aria-hidden="true" />{isSpanish ? "Votación especial · Participación estudiantil" : "Special voting · Student voice"}</p>
         <h2 id="student-council-voting-title" className="mt-3 text-2xl font-black">{isSpanish ? "Votación del Consejo Estudiantil" : "Student Council Voting"}</h2>
@@ -269,6 +270,7 @@ export function StudentCouncilVotingCard({ isSpanish }: { isSpanish: boolean }) 
         <Button asChild className={`h-auto min-h-12 w-full whitespace-normal rounded-xl bg-indigo-800 px-4 py-3 text-center font-bold text-white hover:bg-indigo-900 ${focusRing} ${interaction}`}><a href={STUDENT_COUNCIL_VOTING_URL} target="_blank" rel="noopener noreferrer">{isSpanish ? "Abrir votación estudiantil" : "Open student voting"}<ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="sr-only"> ({isSpanish ? "Se abre en una pestaña nueva" : "Opens in a new tab"})</span></a></Button>
         <p className="mt-3 text-xs leading-6 text-indigo-950/70">{isSpanish ? "Vota solo en el portal oficial. Tu código de votación es distinto del código del software escolar; no lo compartas." : "Vote only on the official portal. Your voting code is separate from the school software code; keep it private."}</p>
       </div>
+      <StudentCouncilCandidates isSpanish={isSpanish} />
     </section>
   );
 }
@@ -306,6 +308,9 @@ export function StudentDashboardContent({ isSpanish }: { isSpanish: boolean }) {
             <nav aria-label={text.navigation} className="flex flex-wrap gap-2 lg:mt-7 lg:flex-col">
               <a href="#student-resources" className={navAction}>
                 <BookOpen aria-hidden="true" className="h-4 w-4 shrink-0" />{text.resources}
+              </a>
+              <a href="#student-council-voting" className={navAction}>
+                <Vote aria-hidden="true" className="h-4 w-4 shrink-0" />{isSpanish ? "Candidatos del consejo" : "Council candidates"}
               </a>
               <a href="#student-support" className={navAction}>
                 <LifeBuoy aria-hidden="true" className="h-4 w-4 shrink-0" />{text.support}

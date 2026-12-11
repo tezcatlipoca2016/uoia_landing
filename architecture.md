@@ -18,6 +18,8 @@ Reuse the existing cream/emerald editorial design, typography, accessible contro
 
 `learningSoftwareDirectory.ts` remains the single seven-resource source of truth. The Arcade shortcut reuses the existing `steam-arcade` resource. Exactly three tools retain school-code/license access. AI Academy changes only local navigation/section placement: focus and morning schedule precede the existing access banner and shared directory.
 
+The Academy Student Dashboard's existing voting card includes `StudentCouncilCandidates`, a static native EN/es-MX preview sourced from the owner's nine exact first names in `studentCouncilCandidates.ts`. Equal initials-based photo placeholders are explicitly labeled, without inferred images or offices. A local navigation anchor makes the preview discoverable. Voting remains a safe external link to the independent ballot portal; no election records, voter credentials or ballot mutations are managed here.
+
 ## Verification
 
 Vitest exercises shared country aliases, Mexican parity, passport/PR substitution, protected profile validation, backend applicability/submission/cleanup and page order. TypeScript, production build and diff checks run with an empty database URL. Separate Playwright validation uses unsent synthetic public input, mocked private packets and blocked mutations at 320, 390 and 1440 pixels in native English and Spanish. Existing historical-document exposure/provider follow-up is not declared resolved by these checks.

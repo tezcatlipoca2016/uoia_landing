@@ -22,6 +22,12 @@ On `/ai-academy`, show the focus/Pomodoro explanation and morning schedule befor
 
 On `/learning-software`, provide a prominent native-language Play STEAM Arcade shortcut using the existing seventh resource at `https://steamarcade-iemb9qev.manus.space/`. Open it in a new tab with `noopener noreferrer`; do not add an eighth directory card or extend license/school-code entitlements.
 
+## Student council candidate preview
+
+Set up equal, responsive candidate cards in the existing Academy Student Dashboard voting area for Aiko, Eduardo, Violeta, Stella, Charley, Quin, Gram, Laura and Tonatiuh, preserving the owner's exact spellings and order. The owner will supply images and remaining details later; use clearly identified initials-based photo placeholders now, without invented portraits, biographies, grades, offices or campaign claims. Native English/Spanish copy must say photos and council positions are pending and that this is a candidate preview, not a ballot.
+
+Keep the exact existing safe link to the separate official voting portal. This Academy preview does not configure candidate eligibility/races in that independent app, collect student IDs or voting codes, cast ballots, publish totals or alter election settings. The seven learning resources and school-code licensing remain separate. Actual ballot candidate configuration still requires access to its original project and the remaining office/race details.
+
 ## Validation and release
 
 Use `DATABASE_URL=''` for automated tests, checks and builds. Browser validation must use synthetic/mocked protected packets and block application, enrollment, email, OTP, upload, payment and account mutations. Preserve all unrelated working files.

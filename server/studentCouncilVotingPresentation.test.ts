@@ -9,6 +9,7 @@ import {
   StudentDashboardContent,
 } from "../client/src/pages/StudentDashboard";
 import { STUDENT_COUNCIL_VOTING_URL } from "../client/src/lib/studentCouncilVoting";
+import { studentCouncilCandidates } from "../client/src/lib/studentCouncilCandidates";
 
 beforeAll(() => vi.stubGlobal("React", React));
 afterAll(() => vi.unstubAllGlobals());
@@ -24,6 +25,33 @@ const renderDashboard = (isSpanish: boolean) => renderToStaticMarkup(
 );
 
 describe("Student Council voting presentation", () => {
+  it("preserves the owner's nine exact names and order without extra personal or ballot data", () => {
+    expect(studentCouncilCandidates.map(candidate => candidate.name)).toEqual(["Aiko", "Eduardo", "Violeta", "Stella", "Charley", "Quin", "Gram", "Laura", "Tonatiuh"]);
+    expect(new Set(studentCouncilCandidates.map(candidate => candidate.id)).size).toBe(9);
+    expect(Object.isFrozen(studentCouncilCandidates)).toBe(true);
+    for (const candidate of studentCouncilCandidates) {
+      expect(Object.keys(candidate).sort()).toEqual(["id", "name"]);
+      expect(Object.isFrozen(candidate)).toBe(true);
+    }
+  });
+
+  it.each([false, true])("shows nine equal, accessible photo placeholders and clearly pending details (Spanish: %s)", isSpanish => {
+    const html = renderCard(isSpanish);
+    expect([...html.matchAll(/data-council-candidate="([^"]+)"/g)].map(match => match[1])).toEqual(studentCouncilCandidates.map(candidate => candidate.id));
+    expect([...html.matchAll(/<h4[^>]*>([^<]+)<\/h4>/g)].map(match => match[1])).toEqual(studentCouncilCandidates.map(candidate => candidate.name));
+    expect(html.match(/data-candidate-photo="placeholder"/g)).toHaveLength(9);
+    expect(html.match(/role="img"/g)).toHaveLength(9);
+    expect(html.match(/aspect-\[4\/3\]/g)).toHaveLength(9);
+    for (const candidate of studentCouncilCandidates) {
+      expect(html).toContain(isSpanish ? `Imagen provisional para ${candidate.name}; foto pendiente` : `Temporary placeholder for ${candidate.name}; photo pending`);
+    }
+    expect(html).toContain(isSpanish ? "Foto próximamente" : "Photo coming soon");
+    expect(html).toContain(isSpanish ? "no una boleta de votación" : "not a ballot");
+    expect(html).toContain(isSpanish ? "las fotos y los cargos del consejo" : "Photos and council positions will be added soon");
+    expect(html).not.toMatch(/<img\b|<iframe\b|\b(?:President|Secretary|Treasurer|Presidente|Secretario|Tesorero)\b/);
+    expect(renderDashboard(isSpanish)).toContain('href="#student-council-voting"');
+  });
+
   it.each([false, true])("links only to the exact canonical ballot portal safely (Spanish: %s)", isSpanish => {
     expect(STUDENT_COUNCIL_VOTING_URL).toBe(canonicalDestination);
     const html = renderCard(isSpanish);
@@ -58,7 +86,7 @@ describe("Student Council voting presentation", () => {
     expect(html).not.toContain('href="/student-software"');
   });
 
-  it.each([false, true])("is navigation only without dates, election status, embedded voting or student data (Spanish: %s)", isSpanish => {
+  it.each([false, true])("keeps voting external without dates, election status, embedded ballots or voter credentials (Spanish: %s)", isSpanish => {
     const html = renderCard(isSpanish);
     const text = html.replace(/<[^>]*>/g, "");
     expect(html).not.toMatch(/<(?:iframe|form|input|select|textarea|button|script|time)\b|\bdatetime=|\bon(?:click|submit)=/i);
