@@ -301,6 +301,10 @@ export function EnrollmentReviewContent({
               </dd>
             </div>
             <div>
+              <dt className="text-slate-600">{isSpanish ? "País de procedencia del estudiante" : "Country the student is coming from"}</dt>
+              <dd className="mt-1 font-semibold">{packet.profile.countryOfOrigin ?? (isSpanish ? "México · perfil anterior" : "Mexico · legacy profile")}</dd>
+            </div>
+            <div>
               <dt className="text-slate-600">{text.psychological}</dt>
               <dd className="mt-1 font-semibold">
                 {packet.profile.externalPsychologicalSupport

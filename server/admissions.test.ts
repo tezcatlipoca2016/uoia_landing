@@ -136,6 +136,16 @@ describe("admissions.stats - non-admin access", () => {
 });
 
 describe("admissions.submit - public", () => {
+  it.each(["Other", " otro ", "Otro país", "OTHER COUNTRY"]) ("rejects unresolved country %s before any side effect", country => {
+    const result = admissionsSubmitInput.safeParse({ studentFirstName: "Synthetic", studentLastName: "Student", parentName: "Synthetic Parent", parentEmail: "synthetic@example.test", country });
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error.issues.some(issue => issue.path[0] === "country")).toBe(true);
+  });
+
+  it.each([undefined, "", "United States", "Canada", "Brazil"]) ("preserves optional or named country %s", country => {
+    expect(admissionsSubmitInput.safeParse({ studentFirstName: "Synthetic", studentLastName: "Student", parentName: "Synthetic Parent", parentEmail: "synthetic@example.test", country }).success).toBe(true);
+  });
+
   it("throws INTERNAL_SERVER_ERROR when db is unavailable", async () => {
     const ctx = createPublicContext();
     const caller = appRouter.createCaller(ctx);

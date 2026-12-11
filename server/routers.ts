@@ -33,6 +33,7 @@ import { clearPasswordAccountThrottle, DUMMY_PASSWORD_HASH, identityEvent, ident
 import { sdk } from "./_core/sdk";
 import { enforceMfa } from "./identityMfa";
 import { identityMfaRouter } from "./identityMfaRouter";
+import { isEnrollmentCountryPlaceholder } from "../shared/enrollmentRequirements";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -64,7 +65,7 @@ export const admissionsSubmitInput = z.object({
   parentName: z.string().trim().min(1).max(200).optional(),
   parentEmail: z.string().trim().email().max(320),
   parentPhone: z.string().trim().max(50).optional(),
-  country: z.string().trim().max(100).optional(),
+  country: z.string().trim().max(100).refine(country => !isEnrollmentCountryPlaceholder(country), "Enter the country name.").optional(),
   programId: z.number().int().positive().optional(),
   academicInterest: z.string().trim().max(100).optional(),
   inquiryType: z.string().trim().max(100).optional(),

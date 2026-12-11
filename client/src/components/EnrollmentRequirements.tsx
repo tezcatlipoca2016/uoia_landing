@@ -1,13 +1,18 @@
 import { useId, useState } from "react";
 import { Link } from "wouter";
+import EnrollmentCountrySelect from "./EnrollmentCountrySelect";
+import EnrollmentIdentityOptions from "./EnrollmentIdentityOptions";
 import {
   enrollmentLevels,
   getEnrollmentRequirements,
   type EnrollmentLevel,
+  type EnrollmentIdentityDocument,
 } from "@/lib/enrollmentRequirements";
 
 export interface EnrollmentRequirementsProps {
   isSpanish: boolean;
+  country?: string;
+  onCountryChange?: (country: string) => void;
 }
 
 const copy = {
@@ -59,8 +64,8 @@ const copy = {
   },
 } as const;
 
-/** Informational only. Its local level selector never changes the inquiry form. */
-export default function EnrollmentRequirements({ isSpanish }: EnrollmentRequirementsProps) {
+/** Preparation only: country may be shared with the inquiry, but no files or ID numbers are collected. */
+export default function EnrollmentRequirements({ isSpanish, country, onCountryChange }: EnrollmentRequirementsProps) {
   const language = isSpanish ? "es" : "en";
   const text = copy[language];
   const instanceId = useId();
@@ -69,7 +74,11 @@ export default function EnrollmentRequirements({ isSpanish }: EnrollmentRequirem
   const levelHintId = `${instanceId}-enrollment-level-hint`;
   const checklistHeadingId = `${instanceId}-enrollment-checklist-heading`;
   const [selectedLevel, setSelectedLevel] = useState<EnrollmentLevel | "">("");
-  const requirements = getEnrollmentRequirements(selectedLevel || undefined);
+  const [localCountry, setLocalCountry] = useState(country ?? "");
+  const [identityDocument, setIdentityDocument] = useState<EnrollmentIdentityDocument>("passport");
+  // Without a parent change handler, country is an initial checklist-only value.
+  const selectedCountry = onCountryChange ? (country ?? "") : localCountry;
+  const requirements = getEnrollmentRequirements(selectedLevel || undefined, selectedCountry, identityDocument);
   const selectedCategory = enrollmentLevels.find((level) => level.id === selectedLevel);
 
   return (
@@ -92,6 +101,13 @@ export default function EnrollmentRequirements({ isSpanish }: EnrollmentRequirem
       <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm leading-6 text-emerald-950 sm:px-4">
         <p className="font-bold">{text.inquiry}</p>
         <p className="mt-1">{text.inquiryDetail}</p>
+      </div>
+
+      <div className="mt-4 space-y-4">
+        <EnrollmentCountrySelect id={`${instanceId}-preparation-country`} value={selectedCountry}
+          onChange={next => { setLocalCountry(next); onCountryChange?.(next); setIdentityDocument("passport"); }} language={language} />
+        <EnrollmentIdentityOptions id={`${instanceId}-preparation-identity`} country={selectedCountry}
+          value={identityDocument} onChange={value => setIdentityDocument(value || "passport")} language={language} />
       </div>
 
       {/* Native disclosure stays closed initially and keeps its native marker. */}

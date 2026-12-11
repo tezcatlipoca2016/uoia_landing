@@ -187,6 +187,7 @@ export function enrollmentSummary(
     applicationId: app.id,
     leadId: app.leadId,
     studentName: `${app.studentFirstName} ${app.studentLastName}`.trim(),
+    countryOfOrigin: app.country?.trim() ?? "",
     profile,
     status: packet.status,
     revision: packet.revision,

@@ -19,6 +19,7 @@ type Term = "semester" | "annual";
 type Tier = "individual" | "family";
 type Currency = "mxn" | "usd";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700";
+const studentArcade = learningSoftwareDirectory.find(resource => resource.id === "steam-arcade");
 
 export function LearningToolsDirectory({ isSpanish }: { isSpanish: boolean }) {
   const language = isSpanish ? "es" : "en";
@@ -172,6 +173,15 @@ export default function LearningSoftware() {
   useEffect(() => { const old = document.title; document.title = `${isSpanish ? "Software educativo y licencias" : "Learning software & licenses"} | Universal One`; window.scrollTo(0, 0); return () => { document.title = old; }; }, [isSpanish]);
   return <div className="min-h-screen bg-[#f8f5ec] text-emerald-950"><NavBar /><main lang={language} translate="no" className="notranslate pt-24">
     <header className="mx-auto max-w-7xl px-4 pt-8 sm:px-6"><Link href="/student-dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-emerald-800 underline underline-offset-4 ${focus}`}>{isSpanish ? "Volver al panel del estudiante" : "Back to Student Dashboard"}</Link><h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">{isSpanish ? "Software educativo para la academia y tu homeschool." : "Learning software for the academy and your homeschool."}</h1><p className="mt-5 max-w-3xl text-lg leading-8 text-emerald-950/80">{isSpanish ? "Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex, UNI1 Stars FC y STEAM Arcade: todas tus herramientas y juegos educativos en una misma página. Las licencias de abajo corresponden únicamente a Typebridge, StarNet Quest y Amoxcalli." : "Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex, UNI1 Stars FC and STEAM Arcade: all your tools and educational games on one page. The license options below cover only Typebridge, StarNet Quest and Amoxcalli."}</p></header>
+    {studentArcade && <section aria-labelledby="student-arcade-title" className="mx-auto mt-7 max-w-7xl px-4 sm:px-6">
+      <div className="flex flex-col gap-4 rounded-2xl border border-emerald-200 bg-[#eaf1df] p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0"><h2 id="student-arcade-title" className="text-xl font-bold">{isSpanish ? "Para estudiantes: juega y aprende" : "For students: play and learn"}</h2>
+          <p className="mt-2 text-sm leading-6">{isSpanish ? "Juegos educativos de todo el mundo, listos para jugar." : "Educational games from around the world, ready to play."}</p></div>
+        <a href={studentArcade.url} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-center font-bold text-white hover:bg-emerald-900 ${focus}`}>
+          <Gamepad2 aria-hidden="true" className="h-5 w-5" />{isSpanish ? "Jugar en STEAM Arcade" : "Play STEAM Arcade"}<ExternalLink aria-hidden="true" className="h-4 w-4" /><span className="sr-only"> ({isSpanish ? "Se abre en una pestaña nueva" : "Opens in a new tab"})</span>
+        </a>
+      </div>
+    </section>}
     {new URLSearchParams(search).get("checkout") === "cancelled" && <p role="status" className="mx-auto mt-6 max-w-7xl rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">{isSpanish ? "Pago cancelado. No se activó ninguna licencia. Puedes elegir otra opción o consultar al equipo." : "Checkout cancelled. No license was activated. You can choose another option or ask the team for help."}</p>}
     <EdTechTimeFeature isSpanish={isSpanish} />
     <LicensePlans isSpanish={isSpanish} />

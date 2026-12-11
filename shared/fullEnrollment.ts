@@ -1,14 +1,19 @@
 import { z } from "zod";
-import { getEnrollmentRequirements, type EnrollmentRequirement } from "./enrollmentRequirements";
+import { getEnrollmentOrigin, getEnrollmentRequirements, isEnrollmentCountryPlaceholder, type EnrollmentRequirement } from "./enrollmentRequirements";
 
 export const enrollmentProfileInput = z.object({
   schoolLevel: z.enum(["maternal", "preschool", "primary", "secondary", "preparatory"]),
+  countryOfOrigin: z.string().trim().min(1).max(100).refine(country => !isEnrollmentCountryPlaceholder(country), "Enter the country name.").optional(),
+  identityDocument: z.enum(["passport", "permanent-resident-card"]).optional(),
   transfersFromOtherSystem: z.boolean(),
   uadySecondOrThirdYear: z.boolean(),
   externalPsychologicalSupport: z.boolean(),
 }).strict().superRefine((profile, ctx) => {
   if (profile.schoolLevel !== "preparatory" && (profile.transfersFromOtherSystem || profile.uadySecondOrThirdYear)) {
     ctx.addIssue({ code: "custom", message: "Preparatory-only conditions cannot apply to another school level.", path: ["schoolLevel"] });
+  }
+  if (profile.countryOfOrigin !== undefined && getEnrollmentOrigin(profile.countryOfOrigin) !== "MX" && profile.identityDocument === undefined) {
+    ctx.addIssue({ code: "custom", message: "Choose a passport or permanent resident card for international enrollment.", path: ["identityDocument"] });
   }
 });
 export type EnrollmentProfile = z.infer<typeof enrollmentProfileInput>;
@@ -22,7 +27,7 @@ export const ENROLLMENT_PACKET_STATUSES = ["draft", "submitted", "changes_reques
 
 export function getFullEnrollmentRequirements(profile: EnrollmentProfile): readonly EnrollmentRequirement[] {
   const p = enrollmentProfileInput.parse(profile);
-  return getEnrollmentRequirements(p.schoolLevel).filter((row) => {
+  return getEnrollmentRequirements(p.schoolLevel, p.countryOfOrigin, p.identityDocument).filter((row) => {
     if (row.status === "required") return true;
     if (row.id === "study-revalidation") return p.transfersFromOtherSystem;
     if (row.id === "english-approval" || row.id === "computing-approval") return p.uadySecondOrThirdYear;
@@ -44,6 +49,8 @@ export interface EnrollmentPacketSummary {
   applicationId: number;
   leadId: string;
   studentName: string;
+  /** Non-secret prefill from the existing application; saved profile remains authoritative. */
+  countryOfOrigin?: string;
   profile: EnrollmentProfile | null;
   status: typeof ENROLLMENT_PACKET_STATUSES[number];
   revision: number;

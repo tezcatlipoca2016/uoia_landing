@@ -692,3 +692,65 @@ describe("enrollment staff and downloads", () => {
     ).rejects.toThrow("Enrollment request could not be completed.");
   });
 });
+
+
+describe("international enrollment saved-profile requirements", () => {
+  it.each([
+    ["USA", "passport", "student-passport"],
+    ["USA", "permanent-resident-card", "student-resident-card"],
+    ["Canada", "passport", "student-passport"],
+    ["Canada", "permanent-resident-card", "student-resident-card"],
+  ] as const)("protects %s %s applicability and complete submission", async (countryOfOrigin, identityDocument, category) => {
+    const international: EnrollmentProfile = { ...profile, countryOfOrigin, identityDocument };
+    store.data.applications[0].country = countryOfOrigin;
+    const saved = await saveEnrollmentProfile(family(), international);
+    expect(saved.countryOfOrigin).toBe(countryOfOrigin);
+    expect(saved.profile).toEqual(international);
+    expect(saved.missingRequirementIds).toContain(category);
+    expect(saved.missingRequirementIds).toContain("guardian-government-id");
+    for (const rejected of ["curp", "guardian-ine", category === "student-passport" ? "student-resident-card" : "student-passport"]) {
+      await expect(uploadEnrollmentDocument(family(), rejected, pdf(rejected), "synthetic.pdf", "application/pdf")).rejects.toThrow("not applicable");
+    }
+    expect(mocks.put).not.toHaveBeenCalled();
+    await expect(submitEnrollmentPacket(family())).rejects.toThrow("all applicable required");
+    let ready = saved;
+    for (const row of getFullEnrollmentRequirements(international)) ready = await uploadEnrollmentDocument(family(), row.id, pdf(row.id), `${row.id}.pdf`, "application/pdf");
+    expect(ready.ready).toBe(true);
+    const submitted = await submitEnrollmentPacket(family());
+    expect(submitted.status).toBe("submitted");
+    expect(fetch).toHaveBeenCalledTimes(ready.documents.length);
+    expect(store.data.applications[0].status).toBe("prospective");
+    expect(store.writes).not.toContain("update:applications");
+    expect(JSON.stringify(submitted)).not.toContain("storageKey");
+    expect(mocks.sendEmail).not.toHaveBeenCalled();
+  });
+  it("replaces legacy Mexican slots when changing to a saved international profile", async () => {
+    await draft();
+    for (const id of ["curp", "guardian-ine", "birth-certificate"]) await uploadEnrollmentDocument(family(), id, pdf(id), `${id}.pdf`, "application/pdf");
+    const changed = await saveEnrollmentProfile(family(), { ...profile, countryOfOrigin: "USA", identityDocument: "passport" });
+    expect(changed.documents.map(row => row.requirementId)).toEqual(["birth-certificate"]);
+    expect(changed.missingRequirementIds).toContain("student-passport");
+    expect(changed.missingRequirementIds).toContain("guardian-government-id");
+    expect(changed.ready).toBe(false);
+    expect(store.data.enrollment_documents.map(row => row.requirementId)).not.toContain("curp");
+  });
+  it("keeps common files but invalidates the previous identity alternative on a saved switch", async () => {
+    await saveEnrollmentProfile(family(), { ...profile, countryOfOrigin: "Canada", identityDocument: "passport" });
+    for (const id of ["student-passport", "guardian-government-id"]) await uploadEnrollmentDocument(family(), id, pdf(id), `${id}.pdf`, "application/pdf");
+    const changed = await saveEnrollmentProfile(family(), { ...profile, countryOfOrigin: "Canada", identityDocument: "permanent-resident-card" });
+    expect(changed.documents.map(row => row.requirementId)).toEqual(["guardian-government-id"]);
+    expect(changed.missingRequirementIds).toContain("student-resident-card");
+    await expect(uploadEnrollmentDocument(family(), "student-passport", pdf("old"), "synthetic.pdf", "application/pdf")).rejects.toThrow("not applicable");
+    expect(changed.ready).toBe(false);
+  });
+  it("passes existing application origin only in the authenticated summary without changing legacy profiles", async () => {
+    store.data.applications[0].country = "Canada";
+    const empty = await getEnrollmentMine(await familyRequest());
+    expect(empty?.countryOfOrigin).toBe("Canada");
+    expect(empty?.profile).toBeNull();
+    const legacy = await draft();
+    expect(legacy.profile?.countryOfOrigin).toBeUndefined();
+    expect(legacy.missingRequirementIds).toContain("curp");
+    expect(await getEnrollmentMine(request())).toBeNull();
+  });
+});

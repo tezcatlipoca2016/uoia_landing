@@ -5,6 +5,27 @@ export type EnrollmentLevel =
   | "secondary"
   | "preparatory";
 
+export type EnrollmentIdentityDocument = "passport" | "permanent-resident-card";
+export type EnrollmentOrigin = "MX" | "US" | "CA" | "OTHER" | "UNKNOWN";
+
+/** A selected Other option must be replaced by the family's actual country name. */
+export function isEnrollmentCountryPlaceholder(country?: string): boolean {
+  const normalized = (country ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z]/g, "");
+  return ["other", "otro", "otropais", "othercountry"].includes(normalized);
+}
+
+/** Country aliases are compared without case, accents, spaces, or punctuation. */
+export function getEnrollmentOrigin(country?: string): EnrollmentOrigin {
+  if (country === undefined || country.trim() === "") return "UNKNOWN";
+  const normalized = country.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (["mx", "mexico"].includes(normalized)) return "MX";
+  if (["us", "usa", "unitedstates", "unitedstatesofamerica", "estadosunidos", "eeuu"].includes(normalized)) return "US";
+  if (["ca", "canada"].includes(normalized)) return "CA";
+  return "OTHER";
+}
+
 export type EnrollmentLocalizedText = {
   readonly en: string;
   readonly es: string;
@@ -13,8 +34,8 @@ export type EnrollmentLocalizedText = {
 export interface EnrollmentRequirement {
   readonly id: string;
   readonly label: EnrollmentLocalizedText;
-  /** Exact Spanish label from the approved, user-supplied source matrix. */
-  readonly sourceLabel: string;
+  /** Exact Spanish source-matrix label; absent on country-specific variants. */
+  readonly sourceLabel?: string;
   readonly levels: readonly EnrollmentLevel[];
   /** Enrollment preparation status, never an initial-inquiry prerequisite. */
   readonly status: "required" | "conditional";
@@ -188,16 +209,67 @@ export const enrollmentRequirements: readonly EnrollmentRequirement[] = Object.f
   condition: requirement.condition ? Object.freeze(requirement.condition) : null,
 })));
 
+/** New variants deliberately carry no approved-Mexico-matrix sourceLabel. */
+function internationalRequirement(
+  requirement: EnrollmentRequirement,
+  origin: EnrollmentOrigin,
+  identityDocument: EnrollmentIdentityDocument,
+): EnrollmentRequirement {
+  let id: string;
+  let label: EnrollmentLocalizedText;
+  if (requirement.id === "guardian-ine") {
+    id = "guardian-government-id";
+    label = {
+      en: "Guardians’ passport or government-issued photo ID",
+      es: "Pasaporte o identificación oficial con fotografía de los tutores",
+    };
+  } else if (requirement.id === "curp") {
+    if (identityDocument === "permanent-resident-card") {
+      id = "student-resident-card";
+      label = origin === "US" ? {
+        en: "Student’s U.S. permanent resident card (Green Card)",
+        es: "Tarjeta de residente permanente de Estados Unidos (Green Card) del estudiante",
+      } : origin === "CA" ? {
+        en: "Student’s Canadian permanent resident (PR) card",
+        es: "Tarjeta de residente permanente de Canadá (PR) del estudiante",
+      } : {
+        en: "Student’s permanent resident card",
+        es: "Tarjeta de residente permanente del estudiante",
+      };
+    } else {
+      id = "student-passport";
+      label = { en: "Student’s passport", es: "Pasaporte del estudiante" };
+    }
+  } else {
+    return requirement;
+  }
+  return Object.freeze({
+    id,
+    label: Object.freeze(label),
+    levels: requirement.levels,
+    status: requirement.status,
+    condition: requirement.condition,
+  });
+}
+
 /**
- * Pure, read-only local filtering. Undefined returns shared records, including
- * the conditional psychology report. No input is read from the inquiry form.
+ * Pure, read-only filtering. An undefined level returns shared records.
+ * An omitted country preserves the exact legacy Mexico matrix; an explicit
+ * non-Mexican or blank country uses international preparation guidance, with
+ * passport as the default alternative until a family chooses its document.
  */
 export function getEnrollmentRequirements(
   level?: EnrollmentLevel,
+  countryOfOrigin?: string,
+  identityDocument: EnrollmentIdentityDocument = "passport",
 ): readonly EnrollmentRequirement[] {
-  return Object.freeze(enrollmentRequirements.filter((requirement) =>
+  const rows = enrollmentRequirements.filter((requirement) =>
     level === undefined
       ? allLevels.every((schoolLevel) => requirement.levels.includes(schoolLevel))
       : requirement.levels.includes(level),
-  ));
+  );
+  const origin = getEnrollmentOrigin(countryOfOrigin);
+  return Object.freeze(countryOfOrigin === undefined || origin === "MX"
+    ? rows
+    : rows.map((requirement) => internationalRequirement(requirement, origin, identityDocument)));
 }

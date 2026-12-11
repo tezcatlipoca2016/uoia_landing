@@ -37,8 +37,8 @@ describe("AI Academy learning pathways", () => {
     const parents = source.indexOf("<AcademyParentResources isSpanish={isSpanish} />");
     const electives = source.indexOf('id="electives"');
     expect(directory).toBeGreaterThan(0);
-    expect(method).toBeGreaterThan(directory);
-    expect(botany).toBeGreaterThan(method);
+    expect(directory).toBeGreaterThan(method);
+    expect(botany).toBeGreaterThan(directory);
     expect(parents).toBeGreaterThan(botany);
     expect(electives).toBeGreaterThan(parents);
     expect(source).toContain('href="#parent-resources"');

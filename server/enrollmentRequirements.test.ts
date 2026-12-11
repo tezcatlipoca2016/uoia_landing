@@ -49,7 +49,7 @@ describe("enrollment document preparation requirements", () => {
     expect(html).toContain(isSpanish ? "Si aplica" : "If applicable");
     expect(html).toContain(isSpanish ? "Elige un nivel escolar" : "Choose a school level");
     expect(html).toContain('href="/contact"');
-    expect(html.match(/<option /g)?.length).toBe(enrollmentLevels.length + 1);
+    expect(html.match(/<option /g)?.length).toBe(enrollmentLevels.length + 1 + 5);
     expect(html.match(/<li /g)?.length).toBe(common.length);
     expect(html).toContain("<summary");
     expect(html).toContain("<select");

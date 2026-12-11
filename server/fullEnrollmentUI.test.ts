@@ -268,7 +268,7 @@ describe("full enrollment UI safety gates", () => {
     expect(html).not.toContain('type="file"');
     expect(html).not.toMatch(/type="radio"[^>]*checked/);
     expect(html).toContain("Save the school profile first");
-    expect(html.match(/<option/g)?.length).toBe(6);
+    expect(html.match(/<option/g)?.length).toBe(11);
   });
   it.each(["submitted", "verified"] as const)(
     "makes %s packet read-only and uses only secured download links",
@@ -379,5 +379,39 @@ describe("full enrollment UI safety gates", () => {
     expect(pageSource).toContain('href="/apply"');
     expect(reviewSource).toContain("enabled: approved && selected");
     expect(reviewSource).not.toContain("storageKey");
+  });
+});
+
+
+describe("international protected enrollment UI", () => {
+  it("requires country and international identity choice in new browser profiles while retaining legacy drafts", () => {
+    expect(enrollmentDraftToProfile({ ...profile, countryOfOrigin: "USA", identityDocument: "" })).toBeNull();
+    expect(enrollmentDraftToProfile({ ...profile, countryOfOrigin: "", identityDocument: "passport" })).toBeNull();
+    expect(enrollmentDraftToProfile({ ...profile, countryOfOrigin: "Other", identityDocument: "passport" })).toBeNull();
+    expect(enrollmentDraftToProfile({ ...profile, countryOfOrigin: "Canada", identityDocument: "permanent-resident-card" })).toEqual({ ...profile, countryOfOrigin: "Canada", identityDocument: "permanent-resident-card" });
+    expect(enrollmentDraftToProfile(profile)).toEqual(profile);
+  });
+  it.each([false, true])("shows saved international slots and native guardian ID guidance (Spanish: %s)", isSpanish => {
+    const international: EnrollmentProfile = { ...profile, countryOfOrigin: "USA", identityDocument: "passport" };
+    const value = packet({ profile: international, countryOfOrigin: "USA", missingRequirementIds: getFullEnrollmentRequirements(international).map(row => row.id) });
+    const html = renderWorkspace(value, isSpanish);
+    expect(html).toContain(isSpanish ? "Pasaporte del estudiante" : "Student’s passport");
+    expect(html).not.toContain("CURP (copy)");
+    expect(html).not.toContain("CURP (copia)");
+    expect(html).not.toContain("INE tutores");
+    expect(html.match(/type="file"/g)).toHaveLength(getFullEnrollmentRequirements(international).length);
+    expect(html.match(/type="checkbox"/g)).toHaveLength(2);
+    expect(html).not.toContain("storageKey");
+    const review = renderToStaticMarkup(React.createElement(EnrollmentReviewContent, { packet: value, isSpanish }));
+    expect(review).toContain("USA");
+    expect(review).toContain(isSpanish ? "País de procedencia" : "Country the student");
+    expect(review).toContain(isSpanish ? "Pasaporte del estudiante" : "Student’s passport");
+  });
+  it("prefills application country without silently selecting an identity document", () => {
+    const html = renderWorkspace(packet({ profile: null, countryOfOrigin: "Canada" }));
+    expect(html).toContain('value="Canada" selected=""');
+    expect(html).toContain("Choose one document");
+    expect(html).not.toContain('value="passport" selected=""');
+    expect(html).not.toContain('type="file"');
   });
 });

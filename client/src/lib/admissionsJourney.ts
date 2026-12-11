@@ -1,6 +1,8 @@
+import { isEnrollmentCountryPlaceholder } from "@shared/enrollmentRequirements";
+
 export type JourneyLanguage = "en" | "es";
 export type ApplicationStage = 1 | 2 | 3 | 4;
-export type JourneyIssue = { field: string; kind: "required" | "email" | "age" | "length" | "year" | "years" | "date" };
+export type JourneyIssue = { field: string; kind: "required" | "email" | "age" | "length" | "year" | "years" | "date" | "country" };
 
 export const applicationStages = {
   en: ["Your plans", "Parent or guardian", "Student", "Review and send"],
@@ -49,6 +51,7 @@ export function validateApplicationStage(draft: ApplicationJourneyDraft, stage?:
   }
   if (draft.parentEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.parentEmail.trim())) add("parentEmail", "email");
   if (draft.contactPreference === "phone" && !draft.parentPhone.trim()) add("parentPhone", "required");
+  if (isEnrollmentCountryPlaceholder(draft.country)) add("country", "country");
   if (draft.studentAge.trim() && (!/^\d+$/.test(draft.studentAge.trim()) || Number(draft.studentAge) < 3 || Number(draft.studentAge) > 25)) add("studentAge", "age");
   const limits = { parentName: 200, parentEmail: 320, parentPhone: 50, studentFirstName: 100, studentLastName: 100, country: 100, academicInterest: 100, inquiryType: 100, referralName: 200, message: 48000 } as const;
   for (const [field, limit] of Object.entries(limits)) {
@@ -85,8 +88,9 @@ export const journeyFieldNames: Record<string, Record<JourneyLanguage, string>> 
 export function journeyIssueText(issue: JourneyIssue, language: JourneyLanguage): string {
   const field = journeyFieldNames[issue.field]?.[language] ?? issue.field;
   const text = {
-    en: { required: "Complete this required field.", email: "Enter a valid email address.", age: "Enter a whole-number age from 3 to 25, or leave blank.", length: "Shorten this answer to the stated limit.", year: "Enter a year from 2010 to 2100.", years: "Enter a whole number from 1 to 25.", date: "Choose a valid Monday–Friday date, today or later in Mérida local time." },
-    es: { required: "Completa este campo obligatorio.", email: "Ingresa un correo electrónico válido.", age: "Ingresa una edad entera de 3 a 25 años o deja el campo vacío.", length: "Acorta la respuesta al límite indicado.", year: "Ingresa un año de 2010 a 2100.", years: "Ingresa un número entero de 1 a 25.", date: "Elige una fecha válida de lunes a viernes, de hoy en adelante en el horario local de Mérida." },
+    // Country remains optional; choosing Other requires a real country name.
+    en: { required: "Complete this required field.", email: "Enter a valid email address.", age: "Enter a whole-number age from 3 to 25, or leave blank.", length: "Shorten this answer to the stated limit.", year: "Enter a year from 2010 to 2100.", years: "Enter a whole number from 1 to 25.", date: "Choose a valid Monday–Friday date, today or later in Mérida local time.", country: "Enter the country name, or choose a listed country." },
+    es: { required: "Completa este campo obligatorio.", email: "Ingresa un correo electrónico válido.", age: "Ingresa una edad entera de 3 a 25 años o deja el campo vacío.", length: "Acorta la respuesta al límite indicado.", year: "Ingresa un año de 2010 a 2100.", years: "Ingresa un número entero de 1 a 25.", date: "Elige una fecha válida de lunes a viernes, de hoy en adelante en el horario local de Mérida.", country: "Escribe el nombre del país o elige uno de la lista." },
   };
   return `${field}: ${text[language][issue.kind]}`;
 }

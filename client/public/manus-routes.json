@@ -1,0 +1,193 @@
+{
+  "routes": [
+    {
+      "path": "/"
+    },
+    {
+      "path": "/athletics"
+    },
+    {
+      "path": "/international-athletics"
+    },
+    {
+      "path": "/skateboard-academy"
+    },
+    {
+      "path": "/apply"
+    },
+    {
+      "path": "/admissions"
+    },
+    {
+      "path": "/enrollment"
+    },
+    {
+      "path": "/schedule-visit"
+    },
+    {
+      "path": "/new-family"
+    },
+    {
+      "path": "/academy-data"
+    },
+    {
+      "path": "/parent-stories/:slug"
+    },
+    {
+      "path": "/parent-stories"
+    },
+    {
+      "path": "/worldschool"
+    },
+    {
+      "path": "/student-dashboard"
+    },
+    {
+      "path": "/student/dashboard"
+    },
+    {
+      "path": "/learning-software"
+    },
+    {
+      "path": "/software-license-confirmation"
+    },
+    {
+      "path": "/student-software"
+    },
+    {
+      "path": "/admin/login"
+    },
+    {
+      "path": "/admin/setup"
+    },
+    {
+      "path": "/admin/security"
+    },
+    {
+      "path": "/admin"
+    },
+    {
+      "path": "/portal"
+    },
+    {
+      "path": "/track"
+    },
+    {
+      "path": "/contact"
+    },
+    {
+      "path": "/privacy"
+    },
+    {
+      "path": "/about"
+    },
+    {
+      "path": "/media"
+    },
+    {
+      "path": "/gallery"
+    },
+    {
+      "path": "/payment-success"
+    },
+    {
+      "path": "/payment-cancel"
+    },
+    {
+      "path": "/ai-academy"
+    },
+    {
+      "path": "/steam-curriculum"
+    },
+    {
+      "path": "/steam"
+    },
+    {
+      "path": "/polyglot"
+    },
+    {
+      "path": "/polyglot-program"
+    },
+    {
+      "path": "/gap-year"
+    },
+    {
+      "path": "/gap-year-program"
+    },
+    {
+      "path": "/international-coach-training"
+    },
+    {
+      "path": "/coach-training"
+    },
+    {
+      "path": "/track-selection"
+    },
+    {
+      "path": "/select-tracks"
+    },
+    {
+      "path": "/english-placement"
+    },
+    {
+      "path": "/english-level-check"
+    },
+    {
+      "path": "/careers"
+    },
+    {
+      "path": "/merch"
+    },
+    {
+      "path": "/beca2026"
+    },
+    {
+      "path": "/beca-pioneros-ia"
+    },
+    {
+      "path": "/journal"
+    },
+    {
+      "path": "/journal/:id"
+    },
+    {
+      "path": "/student/journal"
+    },
+    {
+      "path": "/student/journal/new"
+    },
+    {
+      "path": "/student/journal/:id"
+    },
+    {
+      "path": "/blog"
+    },
+    {
+      "path": "/blog/:slug"
+    },
+    {
+      "path": "/cms"
+    },
+    {
+      "path": "/cms/blog"
+    },
+    {
+      "path": "/cms/blog/new"
+    },
+    {
+      "path": "/cms/blog/:id"
+    },
+    {
+      "path": "/cms/pages"
+    },
+    {
+      "path": "/cms/staff"
+    },
+    {
+      "path": "/cms/media"
+    },
+    {
+      "path": "/cms/settings"
+    }
+  ]
+}

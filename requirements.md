@@ -1,0 +1,29 @@
+# Universal One International Academy requirements
+
+Maintain the existing Universal One International Academy website and repository. This is the continuing migration from the original WebWave site, not a new website. Preserve the current cream/emerald design, original media, academic evidence, parent stories, admissions, staff authorization, protected family enrollment, school inbox and bulk-email tools.
+
+## Languages, programs and access
+
+Use the existing native professional English and Mexican Spanish language system, not Google Translate. Preserve current Mérida and Denver positioning, tuition and scholarships. Keep the Gap Year routes withdrawn until the owner requests otherwise. Leave live Stripe/payment configuration for later.
+
+Preserve the shared seven-resource learning software directory and its exact existing destinations. Only Typebridge, StarNet Quest and Amoxcalli use school-code/paid-license access. School codes remain server-only. Preserve the separate UniversalOne EdTech Time — 2027 tracker feature and describe only its verified capabilities.
+
+## Country-aware application and enrollment
+
+The family declares the student's country of origin; do not infer it from location, language or IP. Offer Mexico, United States, Canada and a named Other country, with the same country shared by the public application and its preparation checklist.
+
+Mexico retains the existing CURP and guardian INE requirements and school-level matrix. Legacy protected profiles with no country retain the same Mexican rules. For explicitly international students, require either the student's passport or a permanent-resident card, not both and not CURP. Use Green Card wording for the United States, PR-card wording for Canada, and guardian passport/government-photo-ID guidance instead of INE. Reject unresolved Other/otro placeholders in protected profiles. School identity guidance is not travel or immigration authorization.
+
+The public application is an initial inquiry: no public identity uploads or ID-number collection. Preserve its existing validation, review and back-navigation behavior. Collect required records only through the authenticated protected enrollment packet. Persist country/identity choice in the existing profile JSON; no database migration is required. Existing server-side category checks, encrypted private storage and trusted completeness remain authoritative. Unsaved profile changes block uploads/submission; saved country/identity changes remove incompatible document categories. Staff review displays the saved country and identifies the legacy Mexico default.
+
+## Requested page placement
+
+On `/ai-academy`, show the focus/Pomodoro explanation and morning schedule before the existing school-access banner and seven-tool directory. Preserve the remaining Botany, family resources, elective and online program content.
+
+On `/learning-software`, provide a prominent native-language Play STEAM Arcade shortcut using the existing seventh resource at `https://steamarcade-iemb9qev.manus.space/`. Open it in a new tab with `noopener noreferrer`; do not add an eighth directory card or extend license/school-code entitlements.
+
+## Validation and release
+
+Use `DATABASE_URL=''` for automated tests, checks and builds. Browser validation must use synthetic/mocked protected packets and block application, enrollment, email, OTP, upload, payment and account mutations. Preserve all unrelated working files.
+
+A working Preview, a saved checkpoint and a live deployment are separate states. Report only freshly verified publication/availability. Legacy historical-document containment and other previously documented security/provider blockers remain open unless separately resolved with evidence.

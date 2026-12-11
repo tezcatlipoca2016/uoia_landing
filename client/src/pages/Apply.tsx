@@ -19,6 +19,8 @@ import { ArrowRight, Globe, Award, CheckCircle, MapPin, DollarSign, CreditCard, 
 import { useLanguage } from "@/contexts/LanguageContext";
 import ParentResourcesCard from "@/components/ParentResourcesCard";
 import EnrollmentRequirements from "@/components/EnrollmentRequirements";
+import EnrollmentCountrySelect from "@/components/EnrollmentCountrySelect";
+import { enrollmentIdentityHelp } from "@/components/EnrollmentIdentityOptions";
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$", EUR: "€", GBP: "£", MXN: "MX$",
@@ -309,7 +311,7 @@ export default function Apply() {
             </div>
           </div>
 
-          <div className="mb-8 text-left"><EnrollmentRequirements isSpanish={language === "es"} /></div>
+          <div className="mb-8 text-left"><EnrollmentRequirements isSpanish={language === "es"} country={form.country} /></div>
 
           <div className="mb-8 rounded-2xl border border-teal-200 bg-white p-6 text-left">
             <h2 className="text-xl font-bold text-gray-900">{language === "es" ? "Visita opcional" : "Optional visit"}</h2>
@@ -727,7 +729,7 @@ export default function Apply() {
             </CardHeader>
             <CardContent>
               <ParentResourcesCard compact className="mb-7" />
-              <div className="mb-7"><EnrollmentRequirements isSpanish={language === "es"} /></div>
+              <div className="mb-7"><EnrollmentRequirements isSpanish={language === "es"} country={form.country} onCountryChange={country => setForm(f => ({ ...f, country }))} /></div>
               <form id="application-form" noValidate onSubmit={handleSubmit} className="space-y-6">
 
                 <p id="apply-form-help" className="text-sm leading-6 text-white/80">{language === "es" ? "* Obligatorio. Los demás campos son opcionales. No incluyas documentos de identidad, datos médicos, domicilio completo ni archivos. Tus respuestas se conservan al volver o cambiar idioma, pero no se guardan al salir de esta página." : "* Required. Other fields are optional. Do not include identity documents, medical details, a full address, or files. Answers stay when you go back or change language, but are not saved when you leave this page."}</p>
@@ -787,13 +789,11 @@ export default function Apply() {
                       />{fieldError("parentPhone")}
                     </div>
                     <div>
-                      <Label htmlFor="apply-country" className="text-white/80 text-sm mb-1 block">{journeyFieldNames.country[language]}</Label>
-                      <Input {...fieldAccessibility("country")} autoComplete="section-parent country-name" maxLength={100}
-                        value={form.country}
-                        onChange={e => setForm(f => ({ ...f, country: e.target.value }))}
-                        placeholder={nativeCopy("Your country")}
-                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                      />{fieldError("country")}
+                      <EnrollmentCountrySelect id="apply-country" value={form.country} dark language={language}
+                        onChange={country => setForm(f => ({ ...f, country }))}
+                        invalid={issues.some(issue => issue.field === "country")} describedBy="apply-country-help" />
+                      <p id="apply-country-help" role="status" className="mt-2 text-sm leading-6 text-white/80">{enrollmentIdentityHelp(form.country, language)}</p>
+                      {fieldError("country")}
                     </div>
                     <div>
                       <Label htmlFor="apply-inquiryType" className="text-white/80 text-sm mb-1 block">{journeyFieldNames.inquiryType[language]}</Label>

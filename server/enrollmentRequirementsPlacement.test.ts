@@ -20,7 +20,7 @@ describe("enrollment requirements placement", () => {
   it("keeps the document guidance on the application confirmation screen", () => {
     const successStart = apply.indexOf("if (submitted)");
     const successEnd = apply.indexOf('data-translation-safe-form="admissions"');
-    expect(apply.slice(successStart, successEnd)).toContain('<EnrollmentRequirements isSpanish={language === "es"} />');
+    expect(apply.slice(successStart, successEnd)).toContain('<EnrollmentRequirements isSpanish={language === "es"} country={form.country} />');
   });
   it("reuses the bilingual guidance in New Family without replacing media-kit resources", () => {
     expect(family).toContain('<EnrollmentRequirements isSpanish={spanish} />');

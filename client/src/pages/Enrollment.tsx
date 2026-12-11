@@ -14,6 +14,8 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { trpc } from "@/lib/trpc";
+import EnrollmentCountrySelect from "@/components/EnrollmentCountrySelect";
+import EnrollmentIdentityOptions from "@/components/EnrollmentIdentityOptions";
 import {
   ENROLLMENT_FILE_ACCEPT,
   ENROLLMENT_MAX_FILE_BYTES,
@@ -25,7 +27,7 @@ import {
   type EnrollmentProfile,
 } from "@shared/fullEnrollment";
 import { enrollmentChecklist } from "@/lib/admissionsJourney";
-import { enrollmentLevels } from "@shared/enrollmentRequirements";
+import { enrollmentLevels, getEnrollmentOrigin, type EnrollmentIdentityDocument } from "@shared/enrollmentRequirements";
 
 const copy = {
   en: {
@@ -296,6 +298,8 @@ const copy = {
 type EnrollmentText = typeof copy.en | typeof copy.es;
 export interface EnrollmentProfileDraft {
   schoolLevel: EnrollmentProfile["schoolLevel"] | "";
+  countryOfOrigin?: string;
+  identityDocument?: EnrollmentIdentityDocument | "";
   transfersFromOtherSystem: boolean | undefined;
   uadySecondOrThirdYear: boolean | undefined;
   externalPsychologicalSupport: boolean | undefined;
@@ -318,6 +322,8 @@ export function enrollmentDraftToProfile(
     return null;
   const result = enrollmentProfileInput.safeParse({
     schoolLevel: draft.schoolLevel,
+    ...(draft.countryOfOrigin !== undefined ? { countryOfOrigin: draft.countryOfOrigin === "Other" ? "" : draft.countryOfOrigin.trim() } : {}),
+    ...(draft.countryOfOrigin !== undefined && getEnrollmentOrigin(draft.countryOfOrigin) !== "MX" ? { identityDocument: draft.identityDocument || undefined } : {}),
     externalPsychologicalSupport: draft.externalPsychologicalSupport,
     transfersFromOtherSystem:
       draft.schoolLevel === "preparatory"
@@ -350,6 +356,8 @@ export function enrollmentProfilesEqual(
     !!a &&
     !!b &&
     a.schoolLevel === b.schoolLevel &&
+    a.countryOfOrigin === b.countryOfOrigin &&
+    a.identityDocument === b.identityDocument &&
     a.transfersFromOtherSystem === b.transfersFromOtherSystem &&
     a.uadySecondOrThirdYear === b.uadySecondOrThirdYear &&
     a.externalPsychologicalSupport === b.externalPsychologicalSupport
@@ -521,6 +529,8 @@ export function EnrollmentWorkspace({
     () =>
       packet.profile ?? {
         schoolLevel: "",
+        countryOfOrigin: packet.countryOfOrigin ?? "",
+        identityDocument: "",
         transfersFromOtherSystem: undefined,
         uadySecondOrThirdYear: undefined,
         externalPsychologicalSupport: undefined,
@@ -545,6 +555,8 @@ export function EnrollmentWorkspace({
     setDraft(
       packet.profile ?? {
         schoolLevel: "",
+        countryOfOrigin: packet.countryOfOrigin ?? "",
+        identityDocument: "",
         transfersFromOtherSystem: undefined,
         uadySecondOrThirdYear: undefined,
         externalPsychologicalSupport: undefined,
@@ -720,6 +732,15 @@ export function EnrollmentWorkspace({
               void onSaveProfile(proposedProfile).catch(() => undefined);
           }}
         >
+          <EnrollmentCountrySelect id={`${id}-country`} value={draft.countryOfOrigin ?? "Mexico"}
+            language={language} required disabled={disabled}
+            onChange={countryOfOrigin => changeDraft({ ...draft, countryOfOrigin, identityDocument: "" })} />
+          <EnrollmentIdentityOptions id={`${id}-identity`} country={draft.countryOfOrigin ?? "Mexico"}
+            language={language} value={draft.identityDocument ?? ""} required disabled={disabled}
+            onChange={identityDocument => changeDraft({ ...draft, identityDocument })} />
+          {editable && packet.profile && !unchanged && <p className="text-sm leading-6 text-slate-600">
+            {language === "es" ? "Al guardar un cambio de país o tipo de documento, los archivos que ya no correspondan dejan de formar parte del expediente. Los documentos comunes se conservan. Sube el nuevo documento requerido antes de enviar." : "When you save a country or document-type change, files for categories that no longer apply are removed from this file's checklist. Shared documents are retained. Upload the newly required document before submitting."}
+          </p>}
           <div>
             <label htmlFor={`${id}-level`} className="text-sm font-semibold">
               {text.level}
