@@ -117,9 +117,10 @@ export function LicensePlans({ isSpanish }: { isSpanish: boolean }) {
         <Link href="/student-software" className={`mt-4 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-emerald-900 sm:mt-0 ${focus}`}>{isSpanish ? "Entrar con código escolar" : "Enter with school code"}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link>
       </section>
       <LearningToolsDirectory isSpanish={isSpanish} />
-      <div className="max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-[.16em] text-emerald-800">{isSpanish ? "Licencias para aprender desde casa" : "Licenses for learning at home"}</p>
-        <h2 id="license-plans-title" className="mt-3 text-3xl font-black leading-tight sm:text-4xl">{isSpanish ? "Elige el acceso que necesita tu familia." : "Choose the access your family needs."}</h2>
+      <div id="homeschool-licenses" tabIndex={-1} className="max-w-3xl scroll-mt-28">
+        <p className="text-xs font-bold uppercase tracking-[.16em] text-emerald-800">{isSpanish ? "Para familias homeschool" : "For homeschool families"}</p>
+        <h2 id="license-plans-title" className="mt-3 text-3xl font-black leading-tight sm:text-4xl">{isSpanish ? "Currículo y licencias para homeschool" : "Homeschool curriculum & licenses"}</h2>
+        <p className="mt-4 text-base leading-7 text-emerald-950/80">{isSpanish ? "Complementa tu aprendizaje en casa con Typebridge, StarNet Quest y Amoxcalli. Elige una licencia individual o una licencia familiar para hasta cuatro estudiantes del mismo hogar. Son licencias de software educativo, no una inscripción escolar." : "Build your at-home learning routine with Typebridge, StarNet Quest and Amoxcalli. Choose a single-student license or a family license for up to four students in the same household. These are learning-software licenses, not school enrollment."}</p>
         <p className="mt-4 text-base leading-7 text-emerald-950/80">{isSpanish ? "Selecciona moneda y duración. Haz clic en el nombre de una licencia para mostrar su precio. Estas son las ofertas de licencia UOIA; el equipo coordina la activación en cada plataforma." : "Choose your currency and duration. Click a license name to reveal its price. These are UOIA license offers; the team coordinates activation on each platform."}</p>
       </div>
       <div className="mt-7 flex flex-wrap items-end justify-between gap-5 rounded-2xl border border-emerald-900/10 bg-white p-5">
@@ -170,9 +171,27 @@ export default function LearningSoftware() {
   const { language } = useLanguage();
   const isSpanish = language === "es";
   const search = useSearch();
-  useEffect(() => { const old = document.title; document.title = `${isSpanish ? "Software educativo y licencias" : "Learning software & licenses"} | Universal One`; window.scrollTo(0, 0); return () => { document.title = old; }; }, [isSpanish]);
+  useEffect(() => {
+    const old = document.title;
+    document.title = `${isSpanish ? "Currículo homeschool y software educativo" : "Homeschool curriculum & learning software"} | Universal One`;
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+        if (target.id === "homeschool-licenses") target.focus({ preventScroll: true });
+      } else window.scrollTo(0, 0);
+    });
+    return () => { window.cancelAnimationFrame(frame); document.title = old; };
+  }, [isSpanish]);
   return <div className="min-h-screen bg-[#f8f5ec] text-emerald-950"><NavBar /><main lang={language} translate="no" className="notranslate pt-24">
-    <header className="mx-auto max-w-7xl px-4 pt-8 sm:px-6"><Link href="/student-dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-emerald-800 underline underline-offset-4 ${focus}`}>{isSpanish ? "Volver al panel del estudiante" : "Back to Student Dashboard"}</Link><h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">{isSpanish ? "Software educativo para la academia y tu homeschool." : "Learning software for the academy and your homeschool."}</h1><p className="mt-5 max-w-3xl text-lg leading-8 text-emerald-950/80">{isSpanish ? "Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex, UNI1 Stars FC y STEAM Arcade: todas tus herramientas y juegos educativos en una misma página. Las licencias de abajo corresponden únicamente a Typebridge, StarNet Quest y Amoxcalli." : "Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex, UNI1 Stars FC and STEAM Arcade: all your tools and educational games on one page. The license options below cover only Typebridge, StarNet Quest and Amoxcalli."}</p></header>
+    <header className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+      <Link href="/student-dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-emerald-800 underline underline-offset-4 ${focus}`}>{isSpanish ? "Volver al panel del estudiante" : "Back to Student Dashboard"}</Link>
+      <h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">{isSpanish ? "Currículo homeschool y software educativo." : "Homeschool curriculum & learning software."}</h1>
+      <p className="mt-5 max-w-3xl text-lg leading-8 text-emerald-950/80">{isSpanish ? "Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex, UNI1 Stars FC y STEAM Arcade: todas tus herramientas y juegos educativos en una misma página. Las licencias de abajo corresponden únicamente a Typebridge, StarNet Quest y Amoxcalli." : "Typebridge, StarNet Quest, Amoxcalli, Numera, UNI Forex, UNI1 Stars FC and STEAM Arcade: all your tools and educational games on one page. The license options below cover only Typebridge, StarNet Quest and Amoxcalli."}</p>
+      <a href="#homeschool-licenses" className={`mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-emerald-900 ${focus}`}>
+        {isSpanish ? "Ver licencias para homeschool" : "View homeschool curriculum licenses"}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+      </a>
+    </header>
     {studentArcade && <section aria-labelledby="student-arcade-title" className="mx-auto mt-7 max-w-7xl px-4 sm:px-6">
       <div className="flex flex-col gap-4 rounded-2xl border border-emerald-200 bg-[#eaf1df] p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0"><h2 id="student-arcade-title" className="text-xl font-bold">{isSpanish ? "Para estudiantes: juega y aprende" : "For students: play and learn"}</h2>

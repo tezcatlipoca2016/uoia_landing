@@ -24,6 +24,7 @@ const ORIGINAL_LINKS: readonly NavigationGroup[] = [
     children: [
       { label: "AI Academy", href: "/ai-academy", icon: BookOpen, desc: "AI-supported learning blocks and STEAM electives", featured: true },
       { label: "STEAM Curriculum", href: "/steam-curriculum", icon: Zap, desc: "Science, technology, engineering, arts, and math" },
+      { label: "Homeschool Curriculum & Licenses", labelEs: "Currículo y licencias para homeschool", href: "/learning-software#homeschool-licenses", icon: BookOpen, desc: "Student and family licenses for learning at home", descEs: "Licencias individuales y familiares para aprender en casa" },
       { label: "UNI Forex Course", labelEs: "Curso UNI Forex", href: "https://uniforex-gwqvmkys.manus.space/", icon: BarChart3, desc: "Student financial literacy · education, not trading advice", descEs: "Educación financiera · no es asesoría de inversión", external: true },
       { label: "Polyglot & LIOTA", href: "/polyglot", icon: Globe, desc: "Multilingual learning with the LIOTA partnership" },
       { label: "English Placement", href: "/english-placement", icon: ClipboardCheck, desc: "Age-appropriate English level guidance" },
