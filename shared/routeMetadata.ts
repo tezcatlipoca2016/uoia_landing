@@ -19,10 +19,16 @@ export type RouteMetadataValue = {
   imageType?: string;
   locale: string;
   structuredData: Record<string, unknown>[];
+  articlePublishedTime?: string;
+  articleModifiedTime?: string;
+  articleSection?: string;
+  articleTags?: string[];
+  articleAuthor?: string;
 };
 
 const SOCIAL_IMAGE_WIDTH = 1200;
 const SOCIAL_IMAGE_HEIGHT = 630;
+export const PUBLIC_ROBOTS = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
 export function routeMetadata(input: string, language: "en" | "es" = "en"): RouteMetadataValue {
   const resolved = resolveRoute(input);
@@ -75,7 +81,7 @@ export function routeMetadata(input: string, language: "en" | "es" = "en"): Rout
     description,
     keywords,
     heading,
-    robots: route.indexable ? "index, follow" : "noindex, nofollow",
+    robots: route.indexable ? PUBLIC_ROBOTS : "noindex, nofollow",
     status: 200,
     ogType: story ? "video.other" : "website",
     locale: language === "es" ? "es_MX" : "en_US",
@@ -124,10 +130,13 @@ export function routeHeadHtml(metadata: RouteMetadataValue): string {
     ? `<link rel="canonical" href="${escape(metadata.canonical)}"><meta property="og:url" content="${escape(metadata.canonical)}"><meta name="twitter:url" content="${escape(metadata.canonical)}">`
     : "";
   const imageTags = metadata.image
-    ? `<meta property="og:image" content="${escape(metadata.image)}"><meta property="og:image:secure_url" content="${escape(metadata.image)}"><meta property="og:image:type" content="${metadata.imageType ?? "image/jpeg"}"><meta property="og:image:alt" content="${escape(metadata.imageAlt ?? "")}"><meta property="og:image:width" content="${metadata.imageWidth}"><meta property="og:image:height" content="${metadata.imageHeight}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(metadata.image)}"><meta name="twitter:image:alt" content="${escape(metadata.imageAlt ?? "")}">`
+    ? `<meta property="og:image" content="${escape(metadata.image)}"><meta property="og:image:secure_url" content="${escape(metadata.image)}"><meta property="og:image:type" content="${metadata.imageType ?? "image/jpeg"}"><meta property="og:image:alt" content="${escape(metadata.imageAlt ?? "")}">${metadata.imageWidth !== undefined && metadata.imageHeight !== undefined ? `<meta property="og:image:width" content="${metadata.imageWidth}"><meta property="og:image:height" content="${metadata.imageHeight}">` : ""}<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(metadata.image)}"><meta name="twitter:image:alt" content="${escape(metadata.imageAlt ?? "")}">`
     : `<meta name="twitter:card" content="summary">`;
   const structuredData = metadata.structuredData.length
     ? `<script type="application/ld+json">${serializeRouteJsonLd(metadata.structuredData)}</script>`
     : "";
-  return `<title>${escape(metadata.title)}</title><meta name="description" content="${escape(metadata.description)}">${keywordTags}<meta name="robots" content="${metadata.robots}"><meta name="referrer" content="no-referrer"><meta name="author" content="Universal One International Academy"><meta name="theme-color" content="#0d9488"><meta name="geo.region" content="MX-YUC"><meta name="geo.placename" content="Conkal, Yucatán"><meta property="og:title" content="${escape(metadata.title)}"><meta property="og:description" content="${escape(metadata.description)}"><meta property="og:type" content="${metadata.ogType}"><meta property="og:site_name" content="Universal One International Academy"><meta property="og:locale" content="${metadata.locale}">${canonicalTags}${imageTags}<meta name="twitter:title" content="${escape(metadata.title)}"><meta name="twitter:description" content="${escape(metadata.description)}">${structuredData}`;
+  const articleTags = metadata.ogType === "article"
+    ? `${metadata.articlePublishedTime ? `<meta property="article:published_time" content="${escape(metadata.articlePublishedTime)}">` : ""}${metadata.articleModifiedTime ? `<meta property="article:modified_time" content="${escape(metadata.articleModifiedTime)}">` : ""}${metadata.articleSection ? `<meta property="article:section" content="${escape(metadata.articleSection)}">` : ""}${metadata.articleAuthor ? `<meta property="article:author" content="${escape(metadata.articleAuthor)}">` : ""}${metadata.articleTags?.length ? metadata.articleTags.map(tag => `<meta property="article:tag" content="${escape(tag)}">`).join("") : ""}`
+    : "";
+  return `<title>${escape(metadata.title)}</title><meta name="description" content="${escape(metadata.description)}">${keywordTags}<meta name="robots" content="${metadata.robots}"><meta name="referrer" content="no-referrer"><meta name="author" content="Universal One International Academy"><meta name="theme-color" content="#0d9488"><meta name="geo.region" content="MX-YUC"><meta name="geo.placename" content="Conkal, Yucatán"><meta property="og:title" content="${escape(metadata.title)}"><meta property="og:description" content="${escape(metadata.description)}"><meta property="og:type" content="${metadata.ogType}"><meta property="og:site_name" content="Universal One International Academy"><meta property="og:locale" content="${metadata.locale}">${canonicalTags}${imageTags}${articleTags}<meta name="twitter:title" content="${escape(metadata.title)}"><meta name="twitter:description" content="${escape(metadata.description)}">${structuredData}`;
 }

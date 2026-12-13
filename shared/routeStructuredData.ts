@@ -58,6 +58,15 @@ export function routeStructuredData(input: StructuredDataInput): Record<string, 
       email: "admissions@universaloneacademy.com",
       availableLanguage: ["en", "es"],
     },
+    telephone: "+529901014135",
+    email: "admissions@universaloneacademy.com",
+    knowsLanguage: ["en", "es", "pt", "fr"],
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "08:00",
+      closes: "17:00",
+    },
     areaServed: ["Mérida", "Yucatán", "Denver"],
     sameAs,
   };
@@ -79,6 +88,7 @@ export function routeStructuredData(input: StructuredDataInput): Record<string, 
     headline: heading,
     description,
     inLanguage: language === "es" ? "es-MX" : "en",
+    dateModified: SEO_CONTENT_UPDATED,
     isPartOf: { "@id": websiteId },
     about: { "@id": organizationId },
     publisher: { "@id": organizationId },
@@ -93,6 +103,9 @@ export function routeStructuredData(input: StructuredDataInput): Record<string, 
     ];
     if (page === "ParentStories" && slug) {
       crumbs.push({ name: language === "es" ? "Historias de familias" : "Parent stories", item: `${CANONICAL_ORIGIN}/parent-stories` });
+    }
+    if (page === "BlogPost") {
+      crumbs.push({ name: language === "es" ? "Blog" : "Blog", item: `${CANONICAL_ORIGIN}/blog` });
     }
     crumbs.push({ name: heading, item: url });
     webPage.breadcrumb = { "@id": `${url}#breadcrumb` };
@@ -142,3 +155,4 @@ export function routeStructuredData(input: StructuredDataInput): Record<string, 
 
   return graph;
 }
+export const SEO_CONTENT_UPDATED = "2026-12-13";

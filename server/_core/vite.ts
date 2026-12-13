@@ -5,7 +5,7 @@ import { nanoid } from "nanoid";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import viteConfig from "../../vite.config";
-import { composeRouteHtml, registerRouteResources } from "../routeDelivery";
+import { composeRouteHtmlAsync, registerRouteResources } from "../routeDelivery";
 
 export async function setupVite(app: Express, server: Server) {
   const serverOptions = { middlewareMode: true, hmr: { server }, allowedHosts: true as const };
@@ -19,7 +19,7 @@ export async function setupVite(app: Express, server: Server) {
       let template = await fs.promises.readFile(clientTemplate, "utf-8");
       template = template.replace('src="/src/main.tsx"', `src="/src/main.tsx?v=${nanoid()}"`);
       const page = await vite.transformIndexHtml(req.originalUrl, template);
-      const rendered = composeRouteHtml(page, req.originalUrl);
+      const rendered = await composeRouteHtmlAsync(page, req.originalUrl);
       res.status(rendered.status).set({ "Content-Type": "text/html", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": rendered.robots }).end(rendered.html);
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
@@ -38,7 +38,7 @@ export function serveStatic(app: Express) {
     if (req.method !== "GET" && req.method !== "HEAD") return res.status(404).end();
     try {
       const template = await fs.promises.readFile(path.resolve(distPath, "index.html"), "utf-8");
-      const rendered = composeRouteHtml(template, req.originalUrl);
+      const rendered = await composeRouteHtmlAsync(template, req.originalUrl);
       res.status(rendered.status).set({ "Content-Type": "text/html", "Cache-Control": rendered.private ? "no-store" : "no-cache", "Referrer-Policy": "no-referrer", "X-Robots-Tag": rendered.robots }).send(rendered.html);
     } catch (error) {
       next(error);

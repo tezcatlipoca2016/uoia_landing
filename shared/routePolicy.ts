@@ -69,6 +69,8 @@ export const ROUTE_MANIFEST: readonly RouteDefinition[] = [
   sensitive("/student/journal/new", "StudentJournal"),
   sensitive("/student/journal/:id", "JournalEntry"),
   publicRoute("/blog", "Blog", copy("Academy blog", "Blog de la academia"), copy("Read news and articles from Universal One International Academy.", "Lee noticias y artículos de Universal One International Academy.")),
+  // Dynamic article rows are indexable only after the server confirms status=published.
+  // Keeping the static route fail-closed prevents unknown slugs from becoming 200 pages.
   { ...publicRoute("/blog/:slug", "BlogPost", copy("Academy article", "Artículo de la academia"), copy("Read an article from Universal One International Academy.", "Lee un artículo de Universal One International Academy.")), indexable: false },
   sensitive("/cms", "CMSDashboard", [], true),
   sensitive("/cms/blog", "CMSBlogList", [], true),

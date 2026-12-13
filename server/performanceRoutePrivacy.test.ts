@@ -9,6 +9,7 @@ import { buildTourBookingUrl, cleanLegacyBookingUrl, consumeTourBookingPrefill, 
 import { canLoadMarketingPixel } from "../client/src/components/MetaPixel";
 import { installMarketingPrivacyBoundary, needsCleanDocument } from "../client/src/lib/marketingPrivacy";
 import { composeRouteHtml, registerRouteResources, robotsText, sitemapXml } from "./routeDelivery";
+import { publishedBlogSitemapEntries } from "./blogDelivery";
 import { registerGapYearOffline } from "./gapYearOffline";
 import { registerParentStoryPreviews } from "./parentStoryPreviews";
 
@@ -176,7 +177,7 @@ describe("real synthetic HTTP crawler boundary", () => {
     expect(await robots.text()).toBe(robotsText());
     const sitemap = await fetch(`${base}/sitemap.xml`);
     expect(sitemap.headers.get("content-type")).toContain("application/xml");
-    expect(await sitemap.text()).toBe(sitemapXml());
+    expect(await sitemap.text()).toBe(sitemapXml(await publishedBlogSitemapEntries()));
     expect(sitemapXml()).toContain("<lastmod>2026-12-13</lastmod>");
     expect(sitemapXml()).toContain("xmlns:image=");
     expect(sitemapXml()).toContain("<image:loc>https://universaloneacademy.com/og-universal-one.jpg</image:loc>");

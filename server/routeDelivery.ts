@@ -3,6 +3,8 @@ import { CANONICAL_ORIGIN, publicSitemapPaths, resolveRoute } from "../shared/ro
 import { escapeRouteHtml, routeHeadHtml, routeMetadata } from "../shared/routeMetadata";
 import { cleanLegacyBookingUrl } from "../shared/chatTour";
 import { seoPageContent, type SeoFaq, type SeoImage, type SeoLink, type SeoPage, type SeoSection } from "../shared/seoContent";
+import { blogIndexPostsHtml, blogPostArticleHtml, blogPostMetadata, type BlogSeoPost } from "../shared/blogSeo";
+import { findPublishedBlogPost, listPublishedBlogPosts, publishedBlogSitemapEntries, type BlogSitemapEntry } from "./blogDelivery";
 import { parentStoryPreviewHtml } from "./parentStoryPreviews";
 
 export function robotsText(): string {
@@ -10,21 +12,36 @@ export function robotsText(): string {
   return `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /__manus__/\nDisallow: /admin\nDisallow: /cms\nDisallow: /portal\nDisallow: /track\nDisallow: /student\nDisallow: /journal\nDisallow: /enrollment\nDisallow: /payment-\nDisallow: /gap-year\nDisallow: /software-license-confirmation\nDisallow: /new-family\nDisallow: /beca2026\nDisallow: /track-selection\nDisallow: /english-placement\nSitemap: ${CANONICAL_ORIGIN}/sitemap.xml\n`;
 }
 
-export function sitemapXml(): string {
+export function sitemapXml(extraEntries: BlogSitemapEntry[] = []): string {
   const lastmod = "2026-12-13";
-  const entries = publicSitemapPaths().map(path => {
+  const staticEntries: BlogSitemapEntry[] = publicSitemapPaths().map(path => {
     const metadata = routeMetadata(path);
-    const image = metadata.image
-      ? `<image:image><image:loc>${escapeRouteHtml(metadata.image)}</image:loc><image:title>${escapeRouteHtml(metadata.imageAlt ?? metadata.title)}</image:title></image:image>`
+    return {
+      path,
+      lastmod,
+      image: metadata.image,
+      imageTitle: metadata.imageAlt ?? metadata.title,
+    };
+  });
+  const entries = [...staticEntries, ...extraEntries].map(entry => {
+    const image = entry.image
+      ? `<image:image><image:loc>${escapeRouteHtml(entry.image)}</image:loc><image:title>${escapeRouteHtml(entry.imageTitle ?? "")}</image:title></image:image>`
       : "";
-    return `<url><loc>${escapeRouteHtml(`${CANONICAL_ORIGIN}${path}`)}</loc><lastmod>${lastmod}</lastmod>${image}</url>`;
+    return `<url><loc>${escapeRouteHtml(`${CANONICAL_ORIGIN}${entry.path}`)}</loc><lastmod>${escapeRouteHtml(entry.lastmod)}</lastmod>${image}</url>`;
   }).join("");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${entries}</urlset>\n`;
 }
 
 export function registerRouteResources(app: Express): void {
   app.get("/robots.txt", (_req, res) => res.type("text/plain").set("Cache-Control", "no-cache").send(robotsText()));
-  app.get("/sitemap.xml", (_req, res) => res.type("application/xml").set("Cache-Control", "no-cache").send(sitemapXml()));
+  app.get("/sitemap.xml", async (_req, res, next) => {
+    try {
+      const entries = await publishedBlogSitemapEntries();
+      res.type("application/xml").set("Cache-Control", "no-cache").send(sitemapXml(entries));
+    } catch (error) {
+      next(error);
+    }
+  });
   app.use((req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
     const clean = cleanLegacyBookingUrl(req.originalUrl);
@@ -93,9 +110,42 @@ export function composeRouteHtml(template: string, input: string): { html: strin
   const story = resolved?.route.page === "ParentStories" ? parentStoryPreviewHtml(resolved.canonicalPath.split("/")[2]) : undefined;
   const head = story?.match(/<head>([\s\S]*)<\/head>/)?.[1] ?? routeHeadHtml(metadata);
   const cleanHead = story ? head.replace(/<meta charset=[^>]*>|<meta name="viewport"[^>]*>/g, "") : head;
-  let html = template.replace("<!--app-head-->", () => cleanHead).replace("<!--app-html-->", () => routeIntroHtml(input));
+  return assembleRouteHtml(template, cleanHead, routeIntroHtml(input), metadata, !resolved || resolved.route.privacy !== "marketing");
+}
+
+function assembleRouteHtml(
+  template: string,
+  head: string,
+  body: string,
+  metadata: ReturnType<typeof routeMetadata>,
+  privateRoute: boolean,
+): { html: string; status: 200 | 404; private: boolean; robots: string } {
+  let html = template.replace("<!--app-head-->", () => head).replace("<!--app-html-->", () => body);
   // The dev collector captures input values/request bodies; omit only that script.
   // Keep the Manus platform runtime untouched pending provider review.
   html = html.replace(/<script\b[^>]*\bsrc=["']\/__manus__\/debug-collector\.js["'][^>]*>\s*<\/script>/gi, "");
-  return { html, status: metadata.status, private: !resolved || resolved.route.privacy !== "marketing", robots: metadata.robots };
+  return { html, status: metadata.status, private: privateRoute, robots: metadata.robots };
+}
+
+export function composeBlogPostHtml(template: string, post: BlogSeoPost): { html: string; status: 200 | 404; private: boolean; robots: string } {
+  const metadata = blogPostMetadata(post);
+  return assembleRouteHtml(template, routeHeadHtml(metadata), blogPostArticleHtml(post), metadata, false);
+}
+
+/** Published CMS articles need async database delivery; every other route stays synchronous. */
+export async function composeRouteHtmlAsync(template: string, input: string): Promise<{ html: string; status: 200 | 404; private: boolean; robots: string }> {
+  const resolved = resolveRoute(input);
+  if (resolved?.route.page === "BlogPost" && resolved.status === 200 && resolved.route.privacy === "marketing") {
+    const slug = resolved.canonicalPath.split("/")[2];
+    const post = await findPublishedBlogPost(slug);
+    if (!post) return composeRouteHtml(template, "/__blog-post-unavailable__");
+    return composeBlogPostHtml(template, post);
+  }
+  if (resolved?.route.page === "Blog" && resolved.status === 200) {
+    const rendered = composeRouteHtml(template, input);
+    const posts = await listPublishedBlogPosts();
+    if (!posts.length) return rendered;
+    return { ...rendered, html: rendered.html.replace("</main>", () => `${blogIndexPostsHtml(posts)}</main>`) };
+  }
+  return composeRouteHtml(template, input);
 }
