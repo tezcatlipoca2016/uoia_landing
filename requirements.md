@@ -61,3 +61,11 @@ Keep the exact existing safe link to the separate official voting portal. This A
 Use `DATABASE_URL=''` for automated tests, checks and builds. Browser validation must use synthetic/mocked protected packets and block application, enrollment, email, OTP, upload, payment and account mutations. Preserve all unrelated working files.
 
 A working Preview, a saved checkpoint and a live deployment are separate states. Report only freshly verified publication/availability. Legacy historical-document containment and other previously documented security/provider blockers remain open unless separately resolved with evidence.
+
+## Search visibility and crawler content
+
+Keep every public marketing route indexable with a route-specific title, meta description, 3–8 keywords, one H1, at least one H2, a canonical URL, an Open Graph/Twitter image and JSON-LD. Keep private forms, portals, staff tools and student records noindex and out of the sitemap. Do not invent `/es/` URLs or `hreflang` variants.
+
+The initial HTML for each public page must contain substantive English and Mexican Spanish program copy, internal links, meaningful images and, on the homepage, visible FAQs matching the FAQ schema. Parent-story pages retain original Spanish video previews and add breadcrumbs, related-story links and video schema without claiming outcomes.
+
+Keep `sitemap.xml` limited to verified public routes, with lastmod and image entries, and keep `robots.txt` consistent with the private-route policy. The default social card is `/og-universal-one.jpg`; parent stories use their original posters. Use the real academy phone number in `tel:` links: `+529901014135`.

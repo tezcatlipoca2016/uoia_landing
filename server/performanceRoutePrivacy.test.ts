@@ -99,6 +99,21 @@ describe("crawlable route composition", () => {
     expect(rendered.html).toContain('id="platform-runtime"');
     expect(rendered.html.match(/<title>/g)).toHaveLength(1);
   });
+  it("renders substantive crawler content, keywords, social image and valid JSON-LD for a public program page", () => {
+    const rendered = composeRouteHtml(shell, "/ai-academy");
+    expect(rendered.html.match(/<h1\b/g)).toHaveLength(1);
+    expect(rendered.html.match(/<h2\b/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(rendered.html).toContain('name="keywords"');
+    expect(rendered.html).toContain('property="og:image" content="https://universaloneacademy.com/og-universal-one.jpg"');
+    expect(rendered.html).toContain('name="twitter:image:alt"');
+    const main = rendered.html.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
+    const words = main.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean);
+    expect(words.length).toBeGreaterThan(350);
+    const raw = rendered.html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    expect(raw).toBeTruthy();
+    const graph = (JSON.parse(raw!) as { "@graph": Array<Record<string, unknown>> })["@graph"];
+    expect(graph.map(node => node["@type"])).toEqual(expect.arrayContaining(["EducationalOrganization", "WebSite", "WebPage", "BreadcrumbList"]));
+  });
   it.each(["/portal?email=synthetic@example.test", "/admin", "/journal/synthetic", "/enrollment"])("keeps %s noindex with no canonical/private values", path => {
     const rendered = composeRouteHtml(shell, path);
     expect(rendered.private).toBe(true);
@@ -119,6 +134,8 @@ describe("crawlable route composition", () => {
     expect(rendered.html).toContain(`href="https://universaloneacademy.com${story.video}"`);
     expect(rendered.html).not.toContain("?t=98");
     expect(rendered.html.match(/rel="canonical"/g)).toHaveLength(1);
+    expect(rendered.html).toContain('name="keywords"');
+    expect(rendered.html).toContain('"@type":"VideoObject"');
   });
   it("escapes all metadata and never invents language URL variants", () => {
     const meta = routeMetadata("/about", "es");
@@ -160,6 +177,9 @@ describe("real synthetic HTTP crawler boundary", () => {
     const sitemap = await fetch(`${base}/sitemap.xml`);
     expect(sitemap.headers.get("content-type")).toContain("application/xml");
     expect(await sitemap.text()).toBe(sitemapXml());
+    expect(sitemapXml()).toContain("<lastmod>2026-12-13</lastmod>");
+    expect(sitemapXml()).toContain("xmlns:image=");
+    expect(sitemapXml()).toContain("<image:loc>https://universaloneacademy.com/og-universal-one.jpg</image:loc>");
   });
   it("redirects legacy booking queries without reflecting identifiers", async () => {
     const response = await fetch(`${base}/schedule-visit?email=synthetic@example.test&date=2027-01-11&time=10:00`, { redirect: "manual" });

@@ -122,7 +122,7 @@ export default function Contact() {
                     <div className="break-all text-sm font-semibold">admissions@universaloneacademy.com</div>
                   </div>
                 </a>
-                <a href="tel:+19901014135" className="flex items-center gap-3 text-white/70 hover:text-teal-400 transition-colors group">
+                <a href="tel:+529901014135" className="flex items-center gap-3 text-white/70 hover:text-teal-400 transition-colors group">
                   <div className="w-9 h-9 bg-teal-500/20 rounded-xl flex items-center justify-center group-hover:bg-teal-500/30 transition-colors">
                     <Phone className="w-4 h-4 text-teal-400" />
                   </div>

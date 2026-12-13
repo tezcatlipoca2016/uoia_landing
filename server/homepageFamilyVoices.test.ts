@@ -54,7 +54,7 @@ const originalStories = [
     quoteEn: "Hearing my daughter speak English. It’s wonderful.",
     summary: {
       en: "Mafer shares why her daughter’s trial day mattered, the joy she sees in school, and the English conversations she now hears at home.",
-      es: "Mafer comparte por qué fue importante el día de prueba de su hija, la alegría que ve al ir a la escuela y las conversaciones en inglés que ahora escucha en casa.",
+      es: "Mafer comparte por qué fue importante el día de prueba de su hija, la alegría que ve al ir a la escuela y las conversaciones en inglés que escucha en casa.",
     },
   },
   {

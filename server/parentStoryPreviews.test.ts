@@ -15,6 +15,7 @@ const fallback = '<!doctype html><html><body><div id="root">interactive React fa
 const transport = createMockRouteTransport(registerParentStoryPreviews, fallback);
 
 const escape = (value: string) => value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]!));
+const withoutJsonLd = (html: string) => html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
 function metadata(html: string, key: string) {
   return Array.from(html.matchAll(/<meta\b[^>]*>/g), match => match[0]).find(tag => tag.includes(`property="${key}"`) || tag.includes(`name="${key}"`))?.match(/content="([^"]*)"/)?.[1];
 }
@@ -32,15 +33,18 @@ describe("parent-story social preview HTML", () => {
     expect(metadata(html, "og:url")).toBe("https://universaloneacademy.com/parent-stories");
     expect(metadata(html, "twitter:card")).toBe("summary_large_image");
     expect(metadata(html, "og:locale")).toBe("es_MX");
-    expect(metadata(html, "og:image")).toBe(`https://universaloneacademy.com${stories.PARENT_STORIES[0].poster}`);
+    expect(metadata(html, "og:image")).toBe("https://universaloneacademy.com/og-universal-one.jpg");
+    expect(metadata(html, "og:image:width")).toBe("1200");
+    expect(metadata(html, "og:image:height")).toBe("630");
     for (const story of stories.PARENT_STORIES) expect(html).toContain(`<a href="${stories.parentStoryUrl(story.slug)}">${escape(story.title.es)}</a>`);
     expect(html).toContain('rel="canonical" href="https://universaloneacademy.com/parent-stories"');
-    expect(html).not.toMatch(/<script\b|<iframe\b|<video\b|<form\b|autoplay/i);
+    expect(withoutJsonLd(html)).not.toMatch(/<script\b|<iframe\b|<video\b|<form\b|autoplay/i);
+    expect(html).toContain('"@type":"BreadcrumbList"');
   });
 
   it.each(stories.PARENT_STORIES)("uses $parent's matching original poster, native metadata and video link", story => {
     const html = parentStoryPreviewHtml(story.slug)!;
-    const title = `${story.title.es} | Universal One`;
+    const title = `${story.title.es} | UOIA`;
     const canonical = stories.parentStoryUrl(story.slug);
     const image = `https://universaloneacademy.com${story.poster}`;
     expect(html).toContain(`<title>${escape(title)}</title>`);
@@ -62,7 +66,9 @@ describe("parent-story social preview HTML", () => {
     expect(html).toContain(`<p lang="es">“${escape(story.quoteEs)}”</p>`);
     expect(html).toContain(`${escape(story.parent)} · ${escape(story.role.es)}`);
     expect(html).toContain("Experiencias personales, no garantías de resultados.");
-    expect(html).not.toMatch(/<script\b|<iframe\b|<video\b|<form\b|autoplay/i);
+    expect(html).toContain('name="keywords"');
+    expect(html).toContain('"@type":"VideoObject"');
+    expect(withoutJsonLd(html)).not.toMatch(/<script\b|<iframe\b|<video\b|<form\b|autoplay/i);
   });
 
   it("escapes all text metadata, quote and attribution fields instead of allowing injected markup", () => {
@@ -78,15 +84,15 @@ describe("parent-story social preview HTML", () => {
     try {
       const html = parentStoryPreviewHtml(story.slug)!;
       const safe = escape(hostile);
-      expect(metadata(html, "og:title")).toBe(`${safe} | Universal One`);
-      expect(metadata(html, "twitter:title")).toBe(`${safe} | Universal One`);
+      expect(metadata(html, "og:title")).toBe(`${safe} | UOIA`);
+      expect(metadata(html, "twitter:title")).toBe(`${safe} | UOIA`);
       for (const key of ["description", "og:description", "twitter:description", "og:image:alt"]) expect(metadata(html, key)).toBe(safe);
-      expect(html).toContain(`<h1>${safe} | Universal One</h1>`);
+      expect(html).toContain(`<h1>${safe}</h1>`);
       expect(html).toContain(`<p lang="es">“${safe}”</p>`);
       expect(html).toContain(`${safe} · ${safe}`);
       expect(html).toContain(`alt="${safe}"`);
       expect(html).not.toContain(hostile);
-      expect(html).not.toMatch(/<script\b|<\/script>/i);
+      expect(withoutJsonLd(html)).not.toMatch(/<script\b|<\/script>/i);
     } finally {
       find.mockRestore();
     }

@@ -20,7 +20,7 @@ export const PARENT_STORIES: readonly ParentStory[] = [
     topic: { en: "English & joyful learning", es: "Inglés y ganas de aprender" },
     question: { en: "English and happiness?", es: "¿Inglés y felicidad?" },
     title: { en: "Hearing her daughter speak English", es: "Escuchar a su hija hablar inglés" },
-    summary: { en: "Mafer shares why her daughter’s trial day mattered, the joy she sees in school, and the English conversations she now hears at home.", es: "Mafer comparte por qué fue importante el día de prueba de su hija, la alegría que ve al ir a la escuela y las conversaciones en inglés que ahora escucha en casa." },
+    summary: { en: "Mafer shares why her daughter’s trial day mattered, the joy she sees in school, and the English conversations she now hears at home.", es: "Mafer comparte por qué fue importante el día de prueba de su hija, la alegría que ve al ir a la escuela y las conversaciones en inglés que escucha en casa." },
     posterAlt: { en: "Original testimonial portrait of Mafer, a UOIA mother wearing pink glasses", es: "Retrato original del testimonio de Mafer, madre de UOIA con lentes rosas" },
     poster: "/manus-storage/public/choice-poster_c8c24994.webp", posterWidth: 957, posterHeight: 1644,
     video: "/manus-storage/public/choice_5a161ab3.mp4", duration: 238.282993, durationLabel: stamp(Math.round(238.282993)),

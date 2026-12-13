@@ -24,7 +24,7 @@ export default function Footer() {
       </div>
       <section aria-labelledby="footer-contact-heading"><h2 id="footer-contact-heading">{isSpanish ? "Habla con Admisiones" : "Talk with Admissions"}</h2>
         <a href="https://maps.google.com/?q=Calle+18+101,+97345+Conkal,+Yucatán,+Mexico" target="_blank" rel="noopener noreferrer"><MapPin aria-hidden="true" className="h-4 w-4 shrink-0" /><span>Calle 18 101, 97345 Conkal, Yucatán, México<br /><small>{isSpanish ? "A 13 km de Mérida" : "13 km from Mérida"}</small></span></a>
-        <a href="tel:+19901014135"><Phone aria-hidden="true" className="h-4 w-4 shrink-0" />990 101 4135</a>
+        <a href="tel:+529901014135"><Phone aria-hidden="true" className="h-4 w-4 shrink-0" />990 101 4135</a>
         <a href="mailto:admissions@universaloneacademy.com"><Mail aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="break-all">admissions@universaloneacademy.com</span></a>
         <p>{isSpanish ? "Lun–vie: 8:00 AM–5:00 PM" : "Mon–Fri: 8:00 AM–5:00 PM"}</p><p>{isSpanish ? "Clases públicas de skate: viernes y sábados. Consulta horarios y disponibilidad con el equipo." : "Public skate classes: Friday & Saturday. Confirm session times and availability with the team."}</p>
       </section>

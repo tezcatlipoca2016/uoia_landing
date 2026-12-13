@@ -18,7 +18,7 @@ afterAll(() => vi.unstubAllGlobals());
 const footerSource = readFileSync(resolve(process.cwd(), "client/src/components/Footer.tsx"), "utf8");
 const preservedHrefs = [
   "https://www.facebook.com/universaloneacademy", "https://www.instagram.com/uone.international.academy/", "https://www.youtube.com/@universalonemerida", "https://universaloneacademy.com",
-  "https://maps.google.com/?q=Calle+18+101,+97345+Conkal,+Yucatán,+Mexico", "tel:+19901014135", "mailto:admissions@universaloneacademy.com",
+  "https://maps.google.com/?q=Calle+18+101,+97345+Conkal,+Yucatán,+Mexico", "tel:+529901014135", "mailto:admissions@universaloneacademy.com",
   "/", "/parent-stories", "/student-dashboard", "/learning-software", "/ai-academy", "/polyglot", "/athletics", "/skateboard-academy", "/worldschool", "/blog", "/about", "/media", "/contact", "/apply", "/portal", "/apply#scholarships", "/apply#tuition", "https://uni1starstimeback.click/login", "/privacy",
 ];
 const labels = [
