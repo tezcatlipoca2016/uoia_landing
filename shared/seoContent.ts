@@ -1,9 +1,10 @@
 import type { PageKey } from "./routePolicy";
 
 export type SeoLink = { href: string; label: string };
+export type SeoParagraph = string | Array<string | SeoLink>;
 export type SeoSection = {
   heading: string;
-  body: string[];
+  body: SeoParagraph[];
   bullets?: string[];
   links?: SeoLink[];
   image?: SeoImage;
@@ -42,7 +43,11 @@ const pages: Partial<Record<PageKey, { en: SeoPage; es: SeoPage }>> = {
         {
           heading: "Pathways for ages 5–18",
           body: [
-            "Families can explore the AI Academy, LIOTA language learning, athletics and leadership, arts and music, skateboard classes with NIIK Skate, and seasonal LIOTA camps. Homeschool families can also compare software licenses for Typebridge, StarNet Quest and Amoxcalli.",
+            [
+              "Families can explore the AI Academy, LIOTA language learning, athletics and leadership, arts and music, skateboard classes with NIIK Skate, and ",
+              { href: "https://liotacamps.com/en", label: "Winter Camp for Kids in Conkal, near Mérida" },
+              ". Homeschool families can also compare software licenses for Typebridge, StarNet Quest and Amoxcalli.",
+            ],
             "Each pathway is different. Admissions can confirm current ages, schedules, eligibility, availability and fees before a family makes a commitment.",
           ],
           bullets: [
@@ -103,7 +108,11 @@ const pages: Partial<Record<PageKey, { en: SeoPage; es: SeoPage }>> = {
         {
           heading: "Rutas para edades de 5 a 18 años",
           body: [
-            "Las familias pueden explorar la Academia de IA, el aprendizaje de idiomas con LIOTA, atletismo y liderazgo, artes y música, clases de skateboard con NIIK Skate y campamentos de temporada con LIOTA. Las familias homeschool también pueden comparar licencias para Typebridge, StarNet Quest y Amoxcalli.",
+            [
+              "Las familias pueden explorar la Academia de IA, el aprendizaje de idiomas con LIOTA, atletismo y liderazgo, artes y música, clases de skateboard con NIIK Skate y ",
+              { href: "https://liotacamps.com/", label: "Campamento de Invierno en Conkal, cerca de Mérida" },
+              ". Las familias homeschool también pueden comparar licencias para Typebridge, StarNet Quest y Amoxcalli.",
+            ],
             "Cada ruta es distinta. Admisiones confirma edades, horarios, elegibilidad, disponibilidad y cuotas vigentes antes de que una familia tome una decisión.",
           ],
           bullets: [

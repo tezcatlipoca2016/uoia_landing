@@ -15,6 +15,7 @@ export default function Footer() {
     {location === "/" && <div className="container"><NewsletterPopup inline /></div>}
     <div className="container public-footer-contact">
       <div><a href="/" className="public-footer-brand">Universal One<span>{isSpanish ? "Academia Internacional" : "International Academy"}</span></a><p>{isSpanish ? "Aprendizaje personal, idiomas y comunidad internacional. Conoce nuestras rutas en Mérida y Denver." : "Personal learning, languages, and international community. Explore our pathways in Mérida and Denver."}</p>
+        <p><a href={isSpanish ? "https://liotacamps.com/" : "https://liotacamps.com/en"} className="inline-flex min-h-11 items-center underline underline-offset-4">{isSpanish ? "Campamento de Invierno en Conkal, cerca de Mérida" : "Winter Camp for Kids in Conkal, near Mérida"}</a></p>
         <div className="public-footer-socials">{[
           { href: "https://www.facebook.com/universaloneacademy", title: "Facebook", Icon: Facebook },
           { href: "https://www.instagram.com/uone.international.academy/", title: "Instagram", Icon: Instagram },

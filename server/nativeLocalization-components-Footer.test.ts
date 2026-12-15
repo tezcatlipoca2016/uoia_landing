@@ -55,6 +55,17 @@ describe("Footer native localization", () => {
       for (const anchor of html.match(/<a\b[^>]*>/g) ?? []) if (anchor.includes('target="_blank"')) expect(anchor).toContain('rel="noopener noreferrer"');
       expect(html).not.toMatch(/<form|<iframe|<script/);
     });
+    it(`shows the exact native LIOTA winter camp link as an ordinary followed anchor in ${language}`, () => {
+      const html = renderFooter(language);
+      const href = language === "es" ? "https://liotacamps.com/" : "https://liotacamps.com/en";
+      const label = language === "es" ? "Campamento de Invierno en Conkal, cerca de Mérida" : "Winter Camp for Kids in Conkal, near Mérida";
+      const anchors = Array.from(html.matchAll(/<a\b[^>]*>[^<]*<\/a>/g), match => match[0]);
+      const matches = anchors.filter(anchor => anchor.includes(`href="${href}"`));
+      expect(matches).toHaveLength(1);
+      expect(matches[0]).toContain(`>${label}</a>`);
+      expect(matches[0]).toContain('class="inline-flex min-h-11 items-center underline underline-offset-4"');
+      expect(matches[0]).not.toMatch(/nofollow|sponsored|ugc|target=|hidden|sr-only/);
+    });
   }
   it("mounts only the inline newsletter on Home and never on sensitive/student/form surfaces", () => {
     expect(renderFooter("en")).toContain("data-inline-newsletter");
@@ -68,6 +79,7 @@ describe("Footer native localization", () => {
     expect(footerSource).not.toMatch(/useState|useEffect|window\.|document\.|localStorage|sessionStorage|fetch\(|axios|google\.translate|translate\.google|key=\{language\}|key=\{link\.label\}/);
     const english = renderFooter("en"); const spanish = renderFooter("es");
     expect(english).not.toEqual(spanish); expect(renderFooter("en")).toEqual(english);
-    expect(hrefs(spanish)).toEqual(hrefs(english));
+    const withoutWinterCamp = (html: string) => hrefs(html).filter(href => href !== "https://liotacamps.com/en" && href !== "https://liotacamps.com/");
+    expect(withoutWinterCamp(spanish)).toEqual(withoutWinterCamp(english));
   });
 });

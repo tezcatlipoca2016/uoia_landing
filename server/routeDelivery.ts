@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { CANONICAL_ORIGIN, publicSitemapPaths, resolveRoute } from "../shared/routePolicy";
 import { escapeRouteHtml, routeHeadHtml, routeMetadata } from "../shared/routeMetadata";
 import { cleanLegacyBookingUrl } from "../shared/chatTour";
-import { seoPageContent, type SeoFaq, type SeoImage, type SeoLink, type SeoPage, type SeoSection } from "../shared/seoContent";
+import { seoPageContent, type SeoFaq, type SeoImage, type SeoLink, type SeoPage, type SeoParagraph, type SeoSection } from "../shared/seoContent";
 import { blogIndexPostsHtml, blogPostArticleHtml, blogPostMetadata, type BlogSeoPost } from "../shared/blogSeo";
 import { findPublishedBlogPost, listPublishedBlogPosts, publishedBlogSitemapEntries, type BlogSitemapEntry } from "./blogDelivery";
 import { parentStoryPreviewHtml } from "./parentStoryPreviews";
@@ -65,7 +65,13 @@ const renderImage = (image: SeoImage | undefined, eager = false): string => imag
   ? `<img src="${escapeRouteHtml(image.src)}" alt="${escapeRouteHtml(image.alt)}" width="${image.width}" height="${image.height}" loading="${eager ? "eager" : "lazy"}" decoding="async"${eager ? ' fetchpriority="high"' : ""} style="max-width:100%;height:auto">`
   : "";
 
-const renderSection = (section: SeoSection): string => `<section><h2>${escapeRouteHtml(section.heading)}</h2>${section.body.map(paragraph => `<p>${escapeRouteHtml(paragraph)}</p>`).join("")}${section.bullets?.length ? `<ul>${section.bullets.map(item => `<li>${escapeRouteHtml(item)}</li>`).join("")}</ul>` : ""}${renderImage(section.image)}${renderLinks(section.links)}</section>`;
+const renderParagraph = (paragraph: SeoParagraph): string => typeof paragraph === "string"
+  ? escapeRouteHtml(paragraph)
+  : paragraph.map(part => typeof part === "string"
+    ? escapeRouteHtml(part)
+    : `<a href="${escapeRouteHtml(part.href)}">${escapeRouteHtml(part.label)}</a>`).join("");
+
+const renderSection = (section: SeoSection): string => `<section><h2>${escapeRouteHtml(section.heading)}</h2>${section.body.map(paragraph => `<p>${renderParagraph(paragraph)}</p>`).join("")}${section.bullets?.length ? `<ul>${section.bullets.map(item => `<li>${escapeRouteHtml(item)}</li>`).join("")}</ul>` : ""}${renderImage(section.image)}${renderLinks(section.links)}</section>`;
 
 const renderFaq = (faq: SeoFaq[] | undefined, heading: string): string => faq?.length
   ? `<section><h2>${escapeRouteHtml(heading)}</h2>${faq.map(item => `<section><h3>${escapeRouteHtml(item.question)}</h3><p>${escapeRouteHtml(item.answer)}</p>${item.href && item.linkLabel ? `<p><a href="${escapeRouteHtml(item.href)}">${escapeRouteHtml(item.linkLabel)}</a></p>` : ""}</section>`).join("")}</section>`

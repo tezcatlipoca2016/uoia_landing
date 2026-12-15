@@ -12,6 +12,10 @@ Preserve the shared seven-resource learning software directory and its exact exi
 
 Name the existing student-resource utility “Student Hub” in English and “Centro del estudiante” in Spanish. Use the same label in desktop navigation, the mobile menu, the footer and the homepage resource shortcut. Keep all existing destinations, access rules and the `#existing-families` footer deep link unchanged; this is a display rename, not a new portal.
 
+## LIOTA Camps sister-site links
+
+Provide a visible normal followed link in the existing footer and replace the homepage's existing seasonal LIOTA camps mention with an inline link. English uses exactly “Winter Camp for Kids in Conkal, near Mérida” linking to `https://liotacamps.com/en`; Spanish uses exactly “Campamento de Invierno en Conkal, cerca de Mérida” linking to `https://liotacamps.com/`. Do not add `nofollow`, camp dates or prices, or alter other website content. Base this change on the latest live source, run affected checks and save an unpublished checkpoint; the owner will review and publish. Automatic publication must remain off for this checkpoint.
+
 ## Country-aware application and enrollment
 
 The family declares the student's country of origin; do not infer it from location, language or IP. Offer Mexico, United States, Canada and a named Other country, with the same country shared by the public application and its preparation checklist.
