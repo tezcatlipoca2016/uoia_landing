@@ -40,8 +40,11 @@ describe("Student Council voting presentation", () => {
     ]);
     expect(new Set(studentCouncilCandidates.map(candidate => candidate.id)).size).toBe(10);
     expect(Object.isFrozen(studentCouncilCandidates)).toBe(true);
+    expect(studentCouncilCandidates.filter(candidate => candidate.slogan).map(candidate => candidate.id))
+      .toEqual(["stella", "charley", "tonatiuh"]);
     for (const candidate of studentCouncilCandidates) {
-      expect(Object.keys(candidate).filter(key => key !== "photo").sort()).toEqual(["id", "name"]);
+      const expectedKeys = candidate.slogan ? ["id", "name", "slogan"] : ["id", "name"];
+      expect(Object.keys(candidate).filter(key => key !== "photo").sort()).toEqual(expectedKeys);
       expect(Object.isFrozen(candidate)).toBe(true);
     }
   });

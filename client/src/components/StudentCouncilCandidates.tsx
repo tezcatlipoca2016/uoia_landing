@@ -36,6 +36,11 @@ function CandidateCard({ candidate, isSpanish }: { candidate: StudentCouncilCand
       </div>
       <div className="p-3 sm:p-4">
         <h4 className="break-words text-base font-bold leading-6 text-indigo-950 sm:text-lg">{candidate.name}</h4>
+        {candidate.slogan && (
+          <p data-candidate-slogan={candidate.id} className="mt-2 rounded-lg bg-emerald-50 px-2 py-1.5 text-sm font-semibold italic leading-5 text-emerald-900">
+            “{isSpanish ? candidate.slogan.es : candidate.slogan.en}”
+          </p>
+        )}
         <p className="mt-1 text-xs leading-5 text-indigo-950/65">
           {photoFailed
             ? (isSpanish ? "Foto no disponible por el momento" : "Photo temporarily unavailable")

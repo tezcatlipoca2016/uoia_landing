@@ -10,6 +10,8 @@ export interface StudentCouncilCandidatePhoto {
 export interface StudentCouncilCandidate {
   readonly id: string;
   readonly name: string;
+  /** Owner-supplied campaign slogan (English + native Spanish). */
+  readonly slogan?: { readonly en: string; readonly es: string };
   readonly photo?: StudentCouncilCandidatePhoto;
 }
 
@@ -39,6 +41,10 @@ const candidateEntries: StudentCouncilCandidate[] = [
   },
   {
     id: "stella", name: "Stella",
+    slogan: {
+      en: "Vote for us! Better parties, funner field trips, and unforgettable memories!",
+      es: "¡Vota por nosotros! ¡Mejores fiestas, excursiones más divertidas y recuerdos inolvidables!",
+    },
     photo: {
       src: "/manus-storage/public/stella_675ad634.webp", sourceFilename: "Stella.jpeg",
       width: 900, height: 1200, alt: "Portrait of Stella", altEs: "Retrato de Stella",
@@ -48,6 +54,10 @@ const candidateEntries: StudentCouncilCandidate[] = [
     // Stable existing ID; display spelling follows the owner's latest photo label.
     // Charly(1).jpeg is byte-identical to Charly.jpeg, not a second candidate.
     id: "charley", name: "Charly",
+    slogan: {
+      en: "Vote for us! Better parties, funner field trips, and unforgettable memories!",
+      es: "¡Vota por nosotros! ¡Mejores fiestas, excursiones más divertidas y recuerdos inolvidables!",
+    },
     photo: {
       src: "/manus-storage/public/charly_60c92f52.webp", sourceFilename: "Charly.jpeg",
       width: 900, height: 1200, alt: "Portrait of Charly", altEs: "Retrato de Charly",
@@ -74,6 +84,10 @@ const candidateEntries: StudentCouncilCandidate[] = [
   },
   {
     id: "tonatiuh", name: "Tonatiuh",
+    slogan: {
+      en: "We Run Together. We Learn Together. We Never Quit.",
+      es: "Corremos juntos. Aprendemos juntos. Nunca nos rendimos.",
+    },
     photo: {
       src: "/manus-storage/public/tonatiuh_74d117f9.webp", sourceFilename: "WhatsAppImage2026-12-11at10.41.10AM.jpeg",
       width: 720, height: 1280, alt: "Portrait of Tonatiuh", altEs: "Retrato de Tonatiuh",
