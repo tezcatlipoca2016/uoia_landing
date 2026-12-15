@@ -23,6 +23,7 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import StudentCouncilCandidates from "@/components/StudentCouncilCandidates";
+import StudentCouncilElectionInfo from "@/components/StudentCouncilElectionInfo";
 import { STUDENT_COUNCIL_VOTING_URL } from "@/lib/studentCouncilVoting";
 import {
   filterStudentResources,
@@ -271,6 +272,7 @@ export function StudentCouncilVotingCard({ isSpanish }: { isSpanish: boolean }) 
         <p className="mt-3 text-xs leading-6 text-indigo-950/70">{isSpanish ? "Vota solo en el portal oficial. Tu código de votación es distinto del código del software escolar; no lo compartas." : "Vote only on the official portal. Your voting code is separate from the school software code; keep it private."}</p>
       </div>
       <StudentCouncilCandidates isSpanish={isSpanish} />
+      <StudentCouncilElectionInfo isSpanish={isSpanish} />
     </section>
   );
 }
