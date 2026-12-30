@@ -6,6 +6,7 @@ import { seoPageContent, type SeoFaq, type SeoImage, type SeoLink, type SeoPage,
 import { blogIndexPostsHtml, blogPostArticleHtml, blogPostMetadata, type BlogSeoPost } from "../shared/blogSeo";
 import { findPublishedBlogPost, listPublishedBlogPosts, publishedBlogSitemapEntries, type BlogSitemapEntry } from "./blogDelivery";
 import { parentStoryPreviewHtml } from "./parentStoryPreviews";
+import { CONKAL_GUIDE_PATH, CONKAL_GUIDE_URL } from "../shared/conkalGuide";
 
 export function robotsText(): string {
   // Crawling is not an authorization boundary. Private HTML also carries noindex.
@@ -34,6 +35,9 @@ export function sitemapXml(extraEntries: BlogSitemapEntry[] = []): string {
 
 export function registerRouteResources(app: Express): void {
   app.get("/robots.txt", (_req, res) => res.type("text/plain").set("Cache-Control", "no-cache").send(robotsText()));
+  app.get(CONKAL_GUIDE_PATH, (_req, res) => {
+    res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow" }).redirect(302, CONKAL_GUIDE_URL);
+  });
   app.get("/sitemap.xml", async (_req, res, next) => {
     try {
       const entries = await publishedBlogSitemapEntries();

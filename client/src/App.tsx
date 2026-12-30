@@ -62,6 +62,7 @@ const LearningSoftware = lazy(() => import("./pages/LearningSoftware"));
 const SoftwareLicenseConfirmation = lazy(() => import("./pages/SoftwareLicenseConfirmation"));
 const StudentSoftware = lazy(() => import("./pages/StudentSoftware"));
 const ParentStories = lazy(() => import("./pages/ParentStories"));
+const ConkalGuide = lazy(() => import("./pages/ConkalGuide"));
 
 function RouteLoading() {
   const { language } = useLanguage();
@@ -81,6 +82,7 @@ function Router() {
       <Route path={"/enrollment"} component={Enrollment} />
       <Route path={"/schedule-visit"} component={ScheduleVisit} />
       <Route path={"/new-family"} component={NewFamily} />
+      <Route path={"/conkal"} component={ConkalGuide} />
       <Route path={"/academy-data"} component={AcademyData} />
       <Route path={"/parent-stories/:slug"} component={ParentStories} />
       <Route path={"/parent-stories"} component={ParentStories} />

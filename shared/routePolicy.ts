@@ -1,9 +1,10 @@
 import { findParentStory, PARENT_STORIES } from "./parentStories";
+import { CONKAL_GUIDE_PATH } from "./conkalGuide";
 
 export const CANONICAL_ORIGIN = "https://universaloneacademy.com";
 export type NativeRouteCopy = { en: string; es: string };
 export type RoutePrivacy = "marketing" | "sensitive" | "withdrawn";
-export type PageKey = "Home" | "Athletics" | "SkateboardAcademy" | "Apply" | "Enrollment" | "ScheduleVisit" | "NewFamily" | "AcademyData" | "ParentStories" | "Worldschool" | "StudentDashboard" | "LearningSoftware" | "SoftwareLicenseConfirmation" | "StudentSoftware" | "AdminLogin" | "AdminSetup" | "AdminSecurity" | "AdminDashboard" | "Portal" | "Contact" | "PrivacyPolicy" | "About" | "MediaHub" | "PaymentSuccess" | "PaymentCancel" | "AIAcademy" | "SteamCurriculum" | "Polyglot" | "GapYearUnavailable" | "CoachTraining" | "TrackSelection" | "EnglishPlacement" | "Careers" | "Merch" | "BecaPionerosIA" | "StudentJournal" | "JournalEntry" | "Blog" | "BlogPost" | "CMSDashboard" | "CMSBlogList" | "CMSBlogEditor" | "CMSPageContent" | "CMSStaff" | "CMSMediaLibrary" | "CMSSiteSettings" | "NotFound";
+export type PageKey = "Home" | "ConkalGuide" | "Athletics" | "SkateboardAcademy" | "Apply" | "Enrollment" | "ScheduleVisit" | "NewFamily" | "AcademyData" | "ParentStories" | "Worldschool" | "StudentDashboard" | "LearningSoftware" | "SoftwareLicenseConfirmation" | "StudentSoftware" | "AdminLogin" | "AdminSetup" | "AdminSecurity" | "AdminDashboard" | "Portal" | "Contact" | "PrivacyPolicy" | "About" | "MediaHub" | "PaymentSuccess" | "PaymentCancel" | "AIAcademy" | "SteamCurriculum" | "Polyglot" | "GapYearUnavailable" | "CoachTraining" | "TrackSelection" | "EnglishPlacement" | "Careers" | "Merch" | "BecaPionerosIA" | "StudentJournal" | "JournalEntry" | "Blog" | "BlogPost" | "CMSDashboard" | "CMSBlogList" | "CMSBlogEditor" | "CMSPageContent" | "CMSStaff" | "CMSMediaLibrary" | "CMSSiteSettings" | "NotFound";
 export type RouteDefinition = {
   path: string;
   aliases: readonly string[];
@@ -34,6 +35,7 @@ export const ROUTE_MANIFEST: readonly RouteDefinition[] = [
   sensitive("/enrollment", "Enrollment"),
   sensitive("/schedule-visit", "ScheduleVisit"),
   sensitive("/new-family", "NewFamily"),
+  { ...publicRoute(CONKAL_GUIDE_PATH, "ConkalGuide", copy("Conkal family guide", "Guía para familias de Conkal"), copy("Open the Spanish-language family guide while its source files are being prepared for the academy website.", "Abre la guía en español para familias mientras se preparan sus archivos para el sitio de la academia."), [], false), indexable: false },
   publicRoute("/academy-data", "AcademyData", copy("About our academy", "Información de la academia"), copy("Read information about Universal One’s educational approach and learning community.", "Consulta información sobre el enfoque educativo y la comunidad de aprendizaje de Universal One.")),
   publicRoute("/parent-stories/:slug", "ParentStories", copy("Parent stories", "Historias de familias"), copy("Watch original interviews with Universal One families. Personal experiences are not guarantees of outcomes.", "Mira entrevistas originales con familias de Universal One. Las experiencias personales no son garantías de resultados."), [], false),
   publicRoute("/parent-stories", "ParentStories", copy("Parent stories", "Historias de familias"), copy("Four original interviews with current Universal One families about learning, English and life at the academy.", "Cuatro entrevistas originales con familias actuales de Universal One sobre el aprendizaje, el inglés y la vida en la academia."), [], false),

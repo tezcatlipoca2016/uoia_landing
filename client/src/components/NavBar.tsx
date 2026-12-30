@@ -5,6 +5,7 @@ import { Menu, X, ChevronDown, Globe, Zap, Award, BookOpen, Users, Camera, Star,
 import { useLanguage } from "@/contexts/LanguageContext";
 import { STUDENT_COUNCIL_VOTING_URL } from "@/lib/studentCouncilVoting";
 import { STEAM_ARCADE_URL } from "@/lib/educationalArcade";
+import { CONKAL_GUIDE_PATH } from "@shared/conkalGuide";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { navigationLabel, navigationDescription } from "@/lib/navigationLocalization";
 import { claimPublicOverlay, releasePublicOverlay } from "@/lib/publicUiOverlays";
@@ -50,6 +51,7 @@ const ORIGINAL_LINKS: readonly NavigationGroup[] = [
     href: "/apply",
     children: [
       { label: "Request a Visit", labelEs: "Solicitar una visita", href: "/schedule-visit", icon: Calendar, desc: "Request a tour; Admissions confirms availability", descEs: "Solicita un recorrido; Admisiones confirma la disponibilidad", featured: true },
+      { label: "Conkal · Family Guide", labelEs: "Conkal · Guía para familias", href: CONKAL_GUIDE_PATH, icon: MapPin, desc: "Spanish-language guide to the academy", descEs: "Guía en español para conocer la academia" },
       { label: "New Family Guide", href: "/new-family", icon: HeartHandshake, desc: "Downloads, tour guidance, and next steps" },
       { label: "Parent Stories", href: "/parent-stories", icon: Users, desc: "Real parent interviews about learning, English, and school life" },
       { label: "Start an Application", href: "/apply", icon: GraduationCap, desc: "Begin your family’s UOIA application" },

@@ -16,6 +16,10 @@ Name the existing student-resource utility “Student Hub” in English and “C
 
 Provide a visible normal followed link in the existing footer and replace the homepage's existing seasonal LIOTA camps mention with an inline link. English uses exactly “Winter Camp for Kids in Conkal, near Mérida” linking to `https://liotacamps.com/en`; Spanish uses exactly “Campamento de Invierno en Conkal, cerca de Mérida” linking to `https://liotacamps.com/`. Do not add `nofollow`, camp dates or prices, or alter other website content. Base this change on the latest live source, run affected checks and save an unpublished checkpoint; the owner will review and publish. Automatic publication must remain off for this checkpoint.
 
+## Temporary Conkal family guide
+
+While the owner collects the parent-created site's source files, `/conkal` temporarily opens exactly `https://universalone.pages.dev/#inicio`. Add “Conkal · Family Guide” / “Conkal · Guía para familias” to the shared Admissions menu, keeping Request a Visit first; the shared footer includes the same link. Clearly identify the destination as a Spanish-language guide. Use a reversible temporary redirect and a client-navigation fallback, without embedding or copying the external site, forwarding query parameters or collecting new data. Keep this transitional route non-indexed and out of the sitemap until the approved page is hosted here. Preserve existing applications, enrollment, visits, Student Hub, pricing, programs and all other content. Save and validate without publishing; automatic publication remains off.
+
 ## Country-aware application and enrollment
 
 The family declares the student's country of origin; do not infer it from location, language or IP. Offer Mexico, United States, Canada and a named Other country, with the same country shared by the public application and its preparation checklist.
