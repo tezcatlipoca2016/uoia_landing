@@ -1063,6 +1063,99 @@ const pages: Partial<Record<PageKey, { en: SeoPage; es: SeoPage }>> = {
     },
   },
 
+  TeacherTraining: {
+    en: {
+      title: "Teacher Training in STEAM, ESL & AI Tools | Mérida, Mexico",
+      description: "Live teacher training in STEAM, ESL and AI tools in Mérida, Mexico, onsite or online. Choose 6-week, 3-month or 6-month programs, priced in USD.",
+      keywords: ["teacher training Mérida", "STEAM teacher training Mexico", "ESL teacher training abroad", "AI tools for teachers course", "professional development teachers Mexico"],
+      intro: "The UOIA Teacher Training Institute offers live professional development for teachers in STEAM, ESL and AI tools. Train onsite at our bilingual academy in Conkal, Mérida, Yucatán, or join the same trainers online. Programs run 6 weeks, 3 months or 6 months; 6 months is the longest option. All fees are quoted and paid in USD from the United States or from outside Mexico.",
+      sections: [
+        {
+          heading: "Three live training strands",
+          body: [
+            "Each program blends communicative ESL teaching, project-based STEAM learning and responsible use of AI tools for planning, differentiation and feedback. Longer plans add coding, robotics, AI policy and teacher-leadership modules.",
+            "Teachers practice in real UOIA classrooms with mentors who teach every day, then present a teaching portfolio at the end of the program.",
+          ],
+          bullets: [
+            "ESL lesson design, assessment and error correction",
+            "STEAM projects, Scratch, micro:bit and simple robotics",
+            "AI lesson assistants, prompt design and AI literacy",
+            "Supervised practicum in UOIA classrooms (onsite)",
+            "UOIA Certificate of Completion",
+          ],
+          links: [{ href: "/teacher-training#programs", label: "Explore programs and tuition" }],
+        },
+        {
+          heading: "Program lengths and formats",
+          body: [
+            "The 6-week intensive is designed for teachers with a full-time job or a summer break. The 3-month professional educator plan adds practicum and portfolio work. The 6-month advanced educator plan adds leadership, curriculum design and monthly one-on-one mentoring.",
+            "Every program is available live onsite in Mérida or live online on Mexico and U.S. Central time, with 60-day replays for the online plan. Optional add-ons include homestays, apartments, airport pickup and Spanish for Teachers.",
+          ],
+          links: [{ href: "/apply", label: "Apply and reserve a seat" }, { href: "/contact", label: "Ask Admissions about dates and groups" }],
+        },
+        {
+          heading: "USD pricing, groups and visa guidance",
+          body: [
+            "All program fees are charged in U.S. dollars and paid from the U.S. or abroad by international card or USD bank transfer directly to UOIA in Mérida. Schools and districts can send a team of three or more teachers with group pricing and one shared invoice.",
+            "Entry to Mexico depends on nationality. Many visitors, including U.S. citizens, may receive a visitor permit of up to 180 days. Participants are responsible for confirming their eligibility with Mexican authorities; UOIA does not sponsor visas or guarantee entry.",
+          ],
+          links: [{ href: "/teacher-training#groups", label: "Group pricing and payments" }],
+        },
+      ],
+      faq: [
+        { question: "What currency are teacher training fees in?", answer: "All fees are quoted and charged in USD, paid from the United States or outside Mexico directly to UOIA in Mérida, Yucatán." },
+        { question: "How long can I study in Mérida?", answer: "Our longest program is 6 months, which fits within the 180-day visitor permit many nationalities receive. We also offer 3-month and 6-week programs." },
+        { question: "Is the online teacher training live?", answer: "Yes. Online programs are live virtual classes with UOIA trainers, plus a small amount of guided asynchronous work and 60-day replays." },
+      ],
+      schemaType: "WebPage",
+    },
+    es: {
+      title: "Formación docente en STEAM, ESL e IA | Mérida, México",
+      description: "Formación docente en vivo en STEAM, ESL y herramientas de IA en Mérida, México, presencial o en línea. Programas de 6 semanas, 3 y 6 meses con cuotas en USD.",
+      keywords: ["formación docente Mérida", "formación STEAM docentes México", "curso ESL docentes", "herramientas de IA para docentes", "desarrollo profesional docentes México"],
+      intro: "El Instituto de Formación Docente de UOIA ofrece desarrollo profesional en vivo para docentes en STEAM, ESL y herramientas de IA. Fórmate de forma presencial en nuestra academia bilingüe de Conkal, Mérida, Yucatán, o en línea con los mismos formadores. Los programas duran 6 semanas, 3 meses o 6 meses; 6 meses es la opción más larga. Todas las cuotas se cotizan y se pagan en USD desde EE. UU. o desde fuera de México.",
+      sections: [
+        {
+          heading: "Tres ejes de formación en vivo",
+          body: [
+            "Cada programa combina la enseñanza comunicativa de ESL, el aprendizaje STEAM basado en proyectos y el uso responsable de herramientas de IA para planeación, diferenciación y retroalimentación. Los planes más largos agregan programación, robótica, políticas de IA y módulos de liderazgo docente.",
+            "Los docentes practican en aulas reales de UOIA con mentores que dan clase todos los días y presentan un portafolio docente al final del programa.",
+          ],
+          bullets: [
+            "Diseño de clases ESL, evaluación y corrección de errores",
+            "Proyectos STEAM, Scratch, micro:bit y robótica sencilla",
+            "Asistentes de IA, diseño de prompts y alfabetización en IA",
+            "Práctica supervisada en aulas de UOIA (presencial)",
+            "Certificado de terminación de UOIA",
+          ],
+          links: [{ href: "/teacher-training#programs", label: "Ver programas y cuotas" }],
+        },
+        {
+          heading: "Duración y formatos",
+          body: [
+            "El intensivo de 6 semanas está pensado para docentes con empleo de tiempo completo o vacaciones de verano. El plan profesional de 3 meses agrega práctica y portafolio. El plan avanzado de 6 meses agrega liderazgo, diseño curricular y mentoría individual mensual.",
+            "Todos los programas están disponibles en vivo presencial en Mérida o en línea con horario México y EE. UU. Central, con repeticiones por 60 días en la modalidad en línea. Los complementos opcionales incluyen familia anfitriona, departamentos, traslado desde el aeropuerto y Español para docentes.",
+          ],
+          links: [{ href: "/apply", label: "Solicita y reserva tu lugar" }, { href: "/contact", label: "Pregunta a Admisiones por fechas y grupos" }],
+        },
+        {
+          heading: "Cuotas en USD, grupos y visas",
+          body: [
+            "Todas las cuotas se cobran en dólares estadounidenses y se pagan desde EE. UU. o el extranjero con tarjeta internacional o transferencia en USD directamente a UOIA en Mérida. Las escuelas y distritos pueden enviar un equipo de tres o más docentes con precio grupal y una sola factura.",
+            "La entrada a México depende de la nacionalidad. Muchos visitantes, incluidos los ciudadanos de EE. UU., pueden recibir un permiso de visitante de hasta 180 días. Cada participante es responsable de confirmar su elegibilidad ante las autoridades mexicanas; UOIA no patrocina visas ni garantiza la entrada.",
+          ],
+          links: [{ href: "/teacher-training#groups", label: "Precios grupales y pagos" }],
+        },
+      ],
+      faq: [
+        { question: "¿En qué moneda están las cuotas de formación docente?", answer: "Todas las cuotas se cotizan y cobran en USD, pagadas desde EE. UU. o fuera de México directamente a UOIA en Mérida, Yucatán." },
+        { question: "¿Cuánto tiempo puedo estudiar en Mérida?", answer: "Nuestro programa más largo es de 6 meses, compatible con el permiso de visitante de 180 días que reciben muchas nacionalidades. También ofrecemos programas de 3 meses y de 6 semanas." },
+        { question: "¿La formación en línea es en vivo?", answer: "Sí. Los programas en línea son clases virtuales en vivo con formadores de UOIA, más una pequeña cantidad de trabajo asincrónico guiado y repeticiones por 60 días." },
+      ],
+      schemaType: "WebPage",
+    },
+  },
+
   CoachTraining: {
     en: {
       title: "International Coach Training in Mérida & Denver",

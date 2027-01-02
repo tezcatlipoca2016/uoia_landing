@@ -29,6 +29,7 @@ const ORIGINAL_LINKS: readonly NavigationGroup[] = [
       { label: "UNI Forex Course", labelEs: "Curso UNI Forex", href: "https://uniforex-gwqvmkys.manus.space/", icon: BarChart3, desc: "Student financial literacy · education, not trading advice", descEs: "Educación financiera · no es asesoría de inversión", external: true },
       { label: "Polyglot & LIOTA", href: "/polyglot", icon: Globe, desc: "Multilingual learning with the LIOTA partnership" },
       { label: "English Placement", href: "/english-placement", icon: ClipboardCheck, desc: "Age-appropriate English level guidance" },
+      { label: "Teacher Training", href: "/teacher-training", icon: GraduationCap, desc: "Live STEAM, ESL & AI teacher training · Mérida or online", descEs: "Formación docente en vivo en STEAM, ESL e IA · Mérida o en línea" },
       { label: "Skateboard Academy", labelEs: "Academia de Skate", href: "/skateboard-academy", icon: Trophy, desc: "NIIK Skate partnership · Friday & Saturday public classes", descEs: "En alianza con NIIK Skate · viernes y sábados abiertos al público" },
     ],
   },

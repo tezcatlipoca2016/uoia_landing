@@ -122,6 +122,14 @@
       "path": "/international-coach-training"
     },
     {
+      "path": "/teacher-training",
+      "title": "Teacher Training Institute"
+    },
+    {
+      "path": "/international-teacher-training",
+      "title": "Teacher Training Institute"
+    },
+    {
       "path": "/coach-training"
     },
     {

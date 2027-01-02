@@ -36,6 +36,7 @@ export const navigationSpanishLabels: Readonly<Record<string, string>> = {
   "News & Updates": "Noticias y novedades",
   "Join Our Team": "Únete a nuestro equipo",
   "Coach Training": "Formación para docentes y entrenadores",
+  "Teacher Training": "Formación docente",
 };
 
 export const navigationSpanishDescriptions: Readonly<Record<string, string>> = {

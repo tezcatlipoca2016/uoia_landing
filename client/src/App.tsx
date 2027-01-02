@@ -27,6 +27,7 @@ const SteamCurriculum = lazy(() => import("./pages/SteamCurriculum"));
 const Polyglot = lazy(() => import("./pages/Polyglot"));
 const GapYearUnavailable = lazy(() => import("./pages/GapYearUnavailable"));
 const CoachTraining = lazy(() => import("./pages/CoachTraining"));
+const TeacherTraining = lazy(() => import("./pages/TeacherTraining"));
 const ScheduleVisit = lazy(() => import("./pages/ScheduleVisit"));
 const StudentJournal = lazy(() => import("./pages/StudentJournal"));
 const JournalEntry = lazy(() => import("./pages/JournalEntry"));
@@ -122,6 +123,8 @@ function Router() {
       <Route path={"/gap-year-program"} component={GapYearUnavailable} />
       <Route path={"/international-coach-training"} component={CoachTraining} />
       <Route path={"/coach-training"} component={CoachTraining} />
+      <Route path={"/teacher-training"} component={TeacherTraining} />
+      <Route path={"/international-teacher-training"} component={TeacherTraining} />
       {/* Track Selection Form */}
       <Route path={"/track-selection"} component={TrackSelection} />
       <Route path={"/select-tracks"} component={TrackSelection} />
